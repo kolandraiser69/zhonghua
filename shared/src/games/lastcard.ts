@@ -250,7 +250,7 @@ export const lastcard: GameModule<LastCardState, LastCardMove, LastCardRules, La
       state.discard.push(c);
     }
     if (jump) state.turn = seat;
-    events.push(count > 1 ? { type: 'many', id, count } : { type: jump ? 'jump' : 'play', id });
+    events.push(count > 1 ? { type: 'many', id, cards } : { type: jump ? 'jump' : 'play', id });
     state.color = isWild(card) ? move.color! : (cards.at(-1)![0] as LastCardColor);
     const effect = isWild(card) ? card : card[1]!;
     const two = state.seats.length === 2;

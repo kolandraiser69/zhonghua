@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Avatar } from '../ui/Avatar.tsx';
-import { Fly } from './Fly.tsx';
+import { Fly, Tick } from './Fly.tsx';
 import { LastCardBack } from './LastCardFace.tsx';
 import { Bubble, useTable } from './useTable.tsx';
 
@@ -21,7 +21,7 @@ export function Seat({ id, active, faded = false, mark, children }: SeatProps) {
     <li className={`member${faded || away ? ' away' : ''}${active ? ' active' : ''}`}>
       <span className="seat" data-at={id}>
         <Avatar seed={member?.avatar ?? 'leer'} size={48} />
-        {mark && <span className="mark">{mark}</span>}
+        {mark && <span className="mark"><Tick>{mark}</Tick></span>}
         <Taken id={id} />
         <Bubble id={id} />
       </span>
@@ -38,7 +38,7 @@ function Taken({ id }: { id: string }) {
   return (
     <span key={moment.id} className="taken" aria-hidden>
       {Array.from({ length: Math.min(4, moment.cards) }, (_, i) => (
-        <Fly key={i} from="pile" delay={i * 0.1} vanish>
+        <Fly key={i} from={moment.from} delay={i * 0.1} vanish>
           <LastCardBack />
         </Fly>
       ))}

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { handNeeds, type PokerView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { Button, Confirm, Round, Sheet } from '../ui/controls.tsx';
+import { Tick } from './Fly.tsx';
 import { PlayingCard } from './PlayingCard.tsx';
 import { Seat } from './Seat.tsx';
 import { Bubble, Status, useRemaining, useTable } from './useTable.tsx';
@@ -49,7 +50,7 @@ export function Poker({ view }: { view: PokerView }) {
             faded={seat.folded}
             mark={view.button === seat.id && 'D'}
           >
-            <span className="muted tabular">{number(seat.stack)}</span>
+            <span className="muted tabular"><Tick>{number(seat.stack)}</Tick></span>
             {!seat.folded && (
               <span className="mini fixed">
                 {/* Verdeckte Karten sagen nichts aus, gezeigte schon. */}
@@ -74,7 +75,7 @@ export function Poker({ view }: { view: PokerView }) {
           ))}
         </div>
         <p className="muted tabular">
-          {t('pot')} {number(view.pot)}
+          {t('pot')} <Tick>{number(view.pot)}</Tick>
         </p>
       </section>
 
@@ -88,7 +89,7 @@ export function Poker({ view }: { view: PokerView }) {
                 ))}
             </div>
             <p className="tabular">
-              <strong>{number(mine.stack)}</strong> <span className="muted">{t('chips')}</span>
+              <strong><Tick>{number(mine.stack)}</Tick></strong> <span className="muted">{t('chips')}</span>
               {view.button === you && <span className="mark inline">D</span>}
               {mine.bet > 0 && view.phase === 'play' && <span className="wager">{number(mine.bet)}</span>}
             </p>

@@ -139,7 +139,7 @@ describe('Letzte Karte', () => {
     const s = game(hands, 'r5', on('double'));
     const three = go(s, 'a', many)!;
     // Die zuletzt gelegte Karte liegt oben und bestimmt die Farbe.
-    expect(three).toMatchObject({ turn: 1, color: 'y', discard: ['r5', 'r7', 'b7', 'y7'], events: [{ type: 'many', id: 'a', count: 3 }] });
+    expect(three).toMatchObject({ turn: 1, color: 'y', discard: ['r5', 'r7', 'b7', 'y7'], events: [{ type: 'many', id: 'a', cards: ['r7', 'b7', 'y7'] }] });
     expect(three.seats[0]!.hand).toEqual(['b3', 'r1']);
     // Die erste muss passen, alle brauchen denselben Wert, und man muss sie haben.
     expect(go(s, 'a', { type: 'play', card: 'b7', more: ['r7'] })).toBeNull();

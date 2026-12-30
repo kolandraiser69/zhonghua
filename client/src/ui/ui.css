@@ -280,10 +280,32 @@
 .sheet {
   animation: rise 220ms ease-out;
 }
+.sheet::backdrop {
+  animation: dim 220ms ease-out;
+}
+.sheet[data-leaving] {
+  translate: 0 24px;
+  opacity: 0;
+  transition: translate 130ms ease-in, opacity 130ms ease-in;
+}
+.sheet[data-leaving]::backdrop {
+  opacity: 0;
+  transition: opacity 130ms ease-in;
+}
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+/* Wechsel zwischen Hell und Dunkel */
+::view-transition-group(root) {
+  animation-duration: 200ms;
+}
 :root[data-calm] :is(.button, .quiet, .round) {
   transition: none;
 }
-:root[data-calm] :is(.sheet) {
+:root[data-calm] .sheet,
+:root[data-calm] .sheet::backdrop {
   animation: none;
 }
 

@@ -8,12 +8,13 @@ import {
   Megaphone,
   SkipForward,
 } from '@phosphor-icons/react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { LastCard, LastCardColor, LastCardView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Round, Sheet } from '../ui/controls.tsx';
-import { Fly, rememberTap } from './Fly.tsx';
+import { giverOf } from './feedback.ts';
+import { Fly, rememberTap, useCloseUp } from './Fly.tsx';
 import { ColorSign, LAST_CARD_COLORS, LastCardBack, LastCardFace } from './LastCardFace.tsx';
 import { Seat } from './Seat.tsx';
 import { Bubble, Status, useTable } from './useTable.tsx';
@@ -113,11 +114,22 @@ export function LastCardGame({ view }: { view: LastCardView }) {
 
   const played = view.events.find((e) => e.type === 'play' || e.type === 'jump' || e.type === 'many');
   const swapped = view.events.find((e) => e.type === 'swap');
-  const handFrom = swapped && [swapped.id, swapped.with].includes(you)
-    ? swapped.id === you
+  const rotated = view.events.some((e) => e.type === 'rotate');
+  const handFrom =
+    swapped?.id === you
       ? swapped.with
-      : swapped.id
-    : 'pile';
+      : swapped?.with === you
+        ? swapped.id
+        : rotated && mine
+          ? giverOf(view, you)
+          : 'pile';
+  /** Eine getauschte Hand kommt ganz neu, auch wenn gleiche Karten darin sind. */
+  const deal = useRef(0);
+  if (handFrom !== 'pile') deal.current = view.step;
+  const fan = useRef<HTMLDivElement>(null);
+  useCloseUp(fan);
+  const lower = played?.type === 'many' ? played.cards.slice(0, -1) : [];
+  const playedFrom = played ? (played.id === you ? 'tap' : played.id) : 'pile';
   const canCatch = view.exposed !== null && view.exposed !== you;
   const drawLabel = view.pending > 0 ? t('lcTake', { n: view.pending }) : t('lcDraw');
 
@@ -144,7 +156,17 @@ export function LastCardGame({ view }: { view: LastCardView }) {
           </button>
           <span className="stacked">
             {view.below && <LastCardFace card={view.below} />}
-            <Fly key={`${view.round}-${view.played}`} from={played ? (played.id === you ? 'tap' : played.id) : 'pile'}>
+            {lower.map((card, i) => (
+              <Fly key={`${view.round}-${view.played}-${i}`} from={playedFrom} delay={i * 0.12}>
+                <LastCardFace card={card} />
+              </Fly>
+            ))}
+            <Fly
+              key={`${view.round}-${view.played}`}
+              from={playedFrom}
+              delay={lower.length * 0.12}
+              thrown={played?.type === 'jump'}
+            >
               <LastCardFace card={view.top} chosen={view.color} />
             </Fly>
           </span>
@@ -157,10 +179,11 @@ export function LastCardGame({ view }: { view: LastCardView }) {
 
       <section className="lastHand" aria-label={t('you')}>
         <Bubble id={you} />
-        <div className={view.hand.length > 14 ? 'fan many' : 'fan'}>
+        <div ref={fan} className={view.hand.length > 14 ? 'fan many' : 'fan'}>
           {view.hand.map((card, i) => (
             <button
-              key={slots[i]}
+              key={`${deal.current}-${slots[i]}`}
+              data-slot={slots[i]}
               type="button"
               className={`${wrong === slots[i] ? 'wrong' : picked.includes(slots[i]!) ? 'picked' : ''}${done || usable(card) ? '' : ' off'}`}
               aria-pressed={picked.length > 0 ? picked.includes(slots[i]!) : undefined}
@@ -170,7 +193,7 @@ export function LastCardGame({ view }: { view: LastCardView }) {
                 tap(card, slots[i]!);
               }}
             >
-              <Fly from={handFrom} gap={0.09}>
+              <Fly from={handFrom} gap={0.09} back={<LastCardBack />}>
                 <LastCardFace card={card} />
               </Fly>
               {picked.length > 1 && picked.includes(slots[i]!) && (
@@ -201,7 +224,11 @@ export function LastCardGame({ view }: { view: LastCardView }) {
               main={picked.length > 0}
               busy={busy}
               off={picked.length === 0}
-              onClick={() => advance({ cards: picked.map(cardAt), slot: picked[0]! })}
+              onClick={() => {
+                const cards = [...(fan.current?.children ?? [])] as HTMLElement[];
+                rememberTap(...picked.map((slot) => cards.find((card) => card.dataset.slot === slot)!));
+                advance({ cards: picked.map(cardAt), slot: picked[0]! });
+              }}
             />
           )}
           <Round

@@ -29,6 +29,14 @@
 }
 
 /* Wer am Zug ist, trägt den Ring. */
+:is(.member, .side) .avatar {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 180ms ease-out;
+}
+:root[data-calm] :is(.member, .side) .avatar {
+  transition: none;
+}
 .member.active .avatar,
 .side.active .avatar {
   outline: 3px solid var(--accent);

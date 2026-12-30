@@ -29,5 +29,7 @@ export function setMotion(motion: Motion): void {
 
 export function setTheme(theme: Theme): void {
   saveTheme(theme);
-  applyTheme();
+  // Weich überblenden, wo der Browser es kann.
+  if (calm() || !document.startViewTransition) applyTheme();
+  else document.startViewTransition(applyTheme);
 }

@@ -138,6 +138,10 @@
   }
 }
 
+.tick {
+  display: inline-block;
+}
+
 .glide {
   position: relative;
   display: grid;

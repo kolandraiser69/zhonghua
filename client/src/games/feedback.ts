@@ -1,4 +1,4 @@
-import type { PokerView, TableView } from 'shared';
+import type { LastCardView, PokerView, TableView } from 'shared';
 import type { MessageKey } from '../i18n/index.ts';
 import type { Sound } from '../sound.ts';
 
@@ -12,8 +12,15 @@ export interface Say {
 export interface Feedback {
   sounds: Sound[];
   says: Say[];
-  /** Verdeckte Karten, die zu einer Person fliegen. */
-  takes: { id: string; count: number }[];
+  /** Verdeckte Karten, die zu einer Person fliegen, ohne `from` vom Stapel. */
+  takes: { id: string; count: number; from?: string }[];
+}
+
+/** Von wem jemand die Hand bekommt, wenn alle weitergeben. */
+export function giverOf(view: LastCardView, id: string): string {
+  const { seats, clockwise } = view;
+  const at = seats.findIndex((s) => s.id === id);
+  return seats[(at + (clockwise ? -1 : 1) + seats.length) % seats.length]!.id;
 }
 
 /** Vergleicht zwei Stände und sagt, was man davon hören und sehen soll. */
@@ -32,12 +39,17 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
     else if (before.step !== v.step) {
       for (const e of v.events) {
         if (e.type === 'jump') say(e.id, 'sayJump');
-        else if (e.type === 'many') say(e.id, e.count === 2 ? 'sayBoth' : 'sayMany', { values: { n: e.count } });
+        else if (e.type === 'many') say(e.id, e.cards.length === 2 ? 'sayBoth' : 'sayMany', { values: { n: e.cards.length } });
         else if (e.type === 'reverse') say(e.id, 'sayReverse');
         else if (e.type === 'skip') say(e.id, 'satOut');
         else if (e.type === 'pass') say(e.id, 'skip');
-        else if (e.type === 'rotate') say(e.id, 'sayRotate');
-        else if (e.type === 'swap') say(e.id, 'saySwap', { about: e.with });
+        else if (e.type === 'rotate') {
+          say(e.id, 'sayRotate');
+          out.takes.push(...v.seats.map((s) => ({ id: s.id, count: 3, from: giverOf(v, s.id) })));
+        } else if (e.type === 'swap') {
+          say(e.id, 'saySwap', { about: e.with });
+          out.takes.push({ id: e.id, count: 3, from: e.with }, { id: e.with, count: 3, from: e.id });
+        }
         else if (e.type === 'call') {
           say(e.id, 'lcCall');
           sound('call');

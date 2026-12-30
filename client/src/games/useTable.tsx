@@ -26,6 +26,8 @@ export interface Moment {
   id: number;
   text: string;
   cards: number;
+  /** Woher die Karten kommen. */
+  from: string;
 }
 
 const Context = createContext<TableContext | null>(null);
@@ -85,7 +87,7 @@ export function useTableState(view: LobbyView, fresh: boolean): TableContext {
     const { sounds, says, takes } = feedback(old, table, view.youId);
     sounds.forEach((name) => play(name));
     const next: Record<string, Moment> = {};
-    const entry = (id: string) => (next[id] ??= { id: ++moments, text: '', cards: 0 });
+    const entry = (id: string) => (next[id] ??= { id: ++moments, text: '', cards: 0, from: 'pile' });
     for (const { id, key, values = {}, about } of says) {
       const shown = Object.fromEntries(
         Object.entries(values).map(([name, value]) => [name, typeof value === 'number' ? number(value) : value]),
@@ -94,7 +96,7 @@ export function useTableState(view: LobbyView, fresh: boolean): TableContext {
       const it = entry(id);
       it.text = it.text ? `${it.text}, ${text}` : text;
     }
-    for (const { id, count } of takes) entry(id).cards = count;
+    for (const { id, count, from = 'pile' } of takes) Object.assign(entry(id), { cards: count, from });
     const ids = Object.entries(next).map(([id, { id: n }]) => [id, n] as const);
     if (ids.length === 0) return;
     setActive((now) => ({ ...now, ...next }));

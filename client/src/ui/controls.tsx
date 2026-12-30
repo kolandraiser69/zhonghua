@@ -1,5 +1,6 @@
 import { X, type Icon } from '@phosphor-icons/react';
 import { useEffect, useRef, type ReactNode } from 'react';
+import { calm } from '../theme.ts';
 import { useI18n } from '../i18n/index.ts';
 
 interface ButtonProps {
@@ -150,6 +151,14 @@ export function Sheet({ title, onClose, children }: SheetProps) {
     return () => dialog?.close();
   }, []);
 
+  /** Das Blatt gleitet erst weg, dann ist es zu. */
+  const leave = () => {
+    if (calm()) return onClose();
+    if (!ref.current || 'leaving' in ref.current.dataset) return;
+    ref.current.dataset.leaving = '';
+    setTimeout(onClose, 130);
+  };
+
   return (
     <dialog
       ref={ref}
@@ -157,19 +166,19 @@ export function Sheet({ title, onClose, children }: SheetProps) {
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        leave();
       }}
       onPointerDown={(event) => {
         if (event.target !== event.currentTarget) return;
         const box = event.currentTarget.getBoundingClientRect();
         const inside =
           event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
-        if (!inside) onClose();
+        if (!inside) leave();
       }}
     >
       <header>
         <h2>{title}</h2>
-        <Quiet icon={X} label={t('close')} onClick={onClose} />
+        <Quiet icon={X} label={t('close')} onClick={leave} />
       </header>
       <div className="stack">{children}</div>
     </dialog>
