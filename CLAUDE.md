@@ -13,7 +13,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Runde 1 der Spielewünsche (Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Auswahl in Gruppen): live.
 - Runde 2 (Roulette, Steinregen, Drei Ringe, Hühnerlauf): live.
 - Runde 3 (Wortnetz, Impostor, Werwölfe): live.
-- Runde 4 (Lückenfüller): fertig und lokal geprüft, noch nicht gepusht. Offen: Karten in weiteren Sprachen. Markennamen bekommen eigene Namen.
+- Runde 4 (Lückenfüller): live. Offen: Karten in weiteren Sprachen. Markennamen bekommen eigene Namen.
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
 ## Befehle
