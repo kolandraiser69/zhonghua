@@ -1,4 +1,5 @@
 import type { RingSign, RoadLevel } from './odds.ts';
+import type { WolfExtra, WolfRole, WordCategory, WordLanguage } from './words.ts';
 import type { SlotRound } from './slots.ts';
 import type { Ship } from './fleet.ts';
 import type { ContinentId, LandId } from './worldmap.ts';
@@ -26,6 +27,9 @@ export type TableView = { key: string } & (
   | { game: 'ships'; view: ShipsView }
   | { game: 'code'; view: CodeView }
   | { game: 'fives'; view: FivesView }
+  | { game: 'clues'; view: CluesView }
+  | { game: 'impostor'; view: ImpostorView }
+  | { game: 'wolves'; view: WolvesView }
   | { game: 'roulette'; view: RouletteView }
   | { game: 'gems'; view: SoloView<GemsMine> }
   | { game: 'rings'; view: SoloView<RingsMine> }
@@ -637,4 +641,92 @@ export interface ChickenMine {
   level: RoadLevel;
   lane: number;
   phase: 'ready' | 'run' | 'hit' | 'home';
+}
+
+export type CluesOwner = 0 | 1 | 'neutral' | 'bomb';
+export type CluesMove =
+  | { type: 'join'; team: 0 | 1; spy: boolean }
+  | { type: 'shuffle' | 'begin' | 'pass' | 'next' }
+  | { type: 'clue'; word: string; count: number }
+  | { type: 'guess'; at: number };
+export interface CluesView {
+  phase: 'teams' | 'clue' | 'guess' | 'done';
+  round: number;
+  language: WordLanguage;
+  leader: string | null;
+  /** `spy` kennt den Plan und gibt die Hinweise. */
+  teams: { id: string; team: 0 | 1; spy: boolean }[];
+  /** `owner` ist nur für aufgedeckte Wörter da, für `spy` und am Ende für alle. */
+  cards: { word: string; open: boolean; owner: CluesOwner | null }[];
+  turn: 0 | 1 | null;
+  clue: { word: string; count: number } | null;
+  left: number;
+  mayPass: boolean;
+  remaining: [number, number];
+  log: { team: 0 | 1; word: string; count: number }[];
+  last: number | null;
+  winner: 0 | 1 | null;
+  reason: 'words' | 'bomb' | 'left' | null;
+  mayBegin: boolean;
+}
+
+export type ImpostorMove =
+  | { type: 'hint'; word: string }
+  | { type: 'vote'; id: string }
+  | { type: 'guess'; choice: number }
+  | { type: 'next' };
+export interface ImpostorView {
+  phase: 'hints' | 'vote' | 'guess' | 'done';
+  round: number;
+  language: WordLanguage;
+  category: WordCategory;
+  /** Fehlt dem Impostor und allen, die nicht mitspielen. */
+  word: string | null;
+  youAre: 'impostor' | 'group' | null;
+  seats: { id: string; hints: string[]; voted: boolean; vote: string | null; points: number }[];
+  turn: string | null;
+  /** Der Impostor wählt daraus, wenn er erwischt wurde. */
+  choices: string[] | null;
+  guess: number | null;
+  impostor: string | null;
+  result: 'found' | 'guessed' | 'escaped' | 'left' | null;
+}
+
+export type WolvesMove =
+  | { type: 'sleep' | 'peek' | 'next' }
+  | { type: 'pick' | 'shoot'; id: string }
+  | { type: 'love'; ids: [string, string] }
+  | { type: 'brew'; heal: boolean; poison: string | null }
+  | { type: 'vote'; id: string | null };
+export interface WolvesView {
+  phase: 'night' | 'witch' | 'hunter' | 'day' | 'dusk' | 'done';
+  round: number;
+  day: number;
+  leader: string | null;
+  extras: WolfExtra[];
+  /** Zahl der Werwölfe zu Beginn. */
+  wolves: number;
+  /** `role` ist nur da, wenn die Person sie kennen darf. */
+  seats: { id: string; alive: boolean; role: WolfRole | null; voted: boolean; vote: string | null }[];
+  me: {
+    role: WolfRole;
+    alive: boolean;
+    lover: string | null;
+    acted: boolean;
+    /** Wen die Werwölfe gerade meinen. */
+    picks: Record<string, string>;
+    seen: { id: string; role: WolfRole }[];
+    /** Zwei Namen, einer davon ist ein Werwolf. */
+    peek: string[] | null;
+    lastGuarded: string | null;
+    heal: boolean;
+    poison: boolean;
+    victim: string | null;
+    vote: string | null;
+    voted: boolean;
+  } | null;
+  /** Wer gerade gestorben ist. */
+  news: string[];
+  turn: string | null;
+  result: 'village' | 'wolves' | 'lovers' | 'nobody' | null;
 }

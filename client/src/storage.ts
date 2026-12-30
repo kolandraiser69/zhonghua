@@ -52,6 +52,10 @@ export const saveSound = (on: boolean) => write('zh:sound', on ? null : '0');
 export const savedRules = (): string[] => (read('zh:lcrules') ?? '').split(',').filter(Boolean);
 export const saveRules = (rules: string[]) => write('zh:lcrules', rules.join() || null);
 
+/** Rollen, die der Host zuletzt für Werwölfe gewählt hat. */
+export const savedRoles = (): string[] => (read('zh:roles') ?? 'seer,witch').split(',').filter(Boolean);
+export const saveRoles = (roles: string[]) => write('zh:roles', roles.join());
+
 /** 8 Zeichen: Der Zeichner leitet daraus ein ganzes Gesicht ab. */
 export const randomSeed = (): string =>
   Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join('');

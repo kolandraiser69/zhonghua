@@ -7,3 +7,4 @@ export * from './slots.ts';
 export * from './worldmap.ts';
 export * from './youtube.ts';
 export * from './views.ts';
+export * from './words.ts';

@@ -84,6 +84,43 @@ const PIECES: Record<GameId, ReactElement> = {
       <circle cx="60" cy="60" r="4" fill="var(--ink)" />
     </>
   ),
+  clues: (
+    <>
+      {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+        <g key={i} transform={`translate(${4 + (i % 3) * 38} ${17 + Math.floor(i / 3) * 30})`}>
+          <rect width="35" height="26" rx="5" fill={['var(--piece)', 'var(--red)', 'var(--piece)', 'var(--blue)', 'var(--piece)', 'var(--red)', 'var(--back)', 'var(--piece)', 'var(--blue)'][i]} />
+          <path d="M9 13H26" stroke={[1, 3, 5, 8].includes(i) ? 'var(--piece)' : 'var(--ink)'} strokeWidth="4" strokeLinecap="round" />
+        </g>
+      ))}
+    </>
+  ),
+  impostor: (
+    <>
+      {[4, 80].map((x) => (
+        <g key={x} transform={`translate(${x} 24)`}>
+          <rect width="36" height="72" rx="7" fill="var(--piece)" />
+          <path d="M8 36H28" stroke="var(--ink)" strokeWidth="5" strokeLinecap="round" />
+        </g>
+      ))}
+      <rect x="38" y="12" width="44" height="88" rx="8" fill="var(--red)" className="cut" strokeWidth="3" />
+      <text x="60" y="71" textAnchor="middle" fontSize="44" fontWeight="600" fill="var(--piece)">
+        ?
+      </text>
+    </>
+  ),
+  wolves: (
+    <>
+      <circle cx="66" cy="54" r="48" fill="var(--yellow)" />
+      <path
+        d="M16 114C18 86 28 72 44 64L40 36 58 50 76 26 80 54C94 62 104 70 112 78L96 92 76 94 88 114Z"
+        fill="var(--ink)"
+        stroke="var(--piece)"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path d="M72 64 82 68 72 72Z" fill="var(--piece)" />
+    </>
+  ),
   world: (
     <>
       <path

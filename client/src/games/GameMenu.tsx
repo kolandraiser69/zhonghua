@@ -9,7 +9,8 @@ import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Confirm, Sheet } from '../ui/controls.tsx';
 
 const OPEN: GameId[] = [
-  'blackjack', 'poker', 'baccarat', 'race', 'roulette', 'gems', 'rings', 'chicken', 'lastcard', 'songs', 'code', 'fives',
+  'blackjack', 'poker', 'baccarat', 'race', 'roulette', 'gems', 'rings', 'chicken', 'lastcard', 'songs', 'clues', 'impostor', 'wolves', 'code',
+  'fives',
 ];
 
 /** Alles, was nicht zum nächsten Zug gehört. */

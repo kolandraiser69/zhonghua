@@ -9,6 +9,9 @@ const files = {
   race: () => import('./Race.tsx'),
   lastcard: () => import('./LastCardGame.tsx'),
   songs: () => import('./SongBattle.tsx'),
+  clues: () => import('./CluesGame.tsx'),
+  impostor: () => import('./ImpostorGame.tsx'),
+  wolves: () => import('./WolvesGame.tsx'),
   world: () => import('./WorldGame.tsx'),
   chess: () => import('./ChessGame.tsx'),
   backgammon: () => import('./BackgammonGame.tsx'),
@@ -53,3 +56,6 @@ export const RouletteGame = lazy(() => files.roulette().then((f) => only(f.Roule
 export const GemsGame = lazy(() => files.gems().then((f) => only(f.GemsGame)));
 export const RingsGame = lazy(() => files.rings().then((f) => only(f.RingsGame)));
 export const ChickenGame = lazy(() => files.chicken().then((f) => only(f.ChickenGame)));
+export const CluesGame = lazy(() => files.clues().then((f) => only(f.CluesGame)));
+export const ImpostorGame = lazy(() => files.impostor().then((f) => only(f.ImpostorGame)));
+export const WolvesGame = lazy(() => files.wolves().then((f) => only(f.WolvesGame)));

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { cleanText, LAST_CARD_RULES, type GameId, type LobbyView } from 'shared';
-import { useI18n, type MessageKey } from '../i18n/index.ts';
+import { cleanText, LAST_CARD_RULES, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type WordLanguage } from 'shared';
+import { LANGUAGES, useI18n, type MessageKey } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
-import { savedRules, saveRules } from '../storage.ts';
+import { savedRoles, savedRules, saveRoles, saveRules } from '../storage.ts';
 import { Button, Choice, Sheet, Toggle } from '../ui/controls.tsx';
 
 const CLOCKS = [
@@ -26,9 +26,12 @@ const SIDES = {
 
 const sidesOf = (game: GameId): readonly MessageKey[] => (game in SIDES ? SIDES[game as keyof typeof SIDES] : []);
 
+/** Spiele mit fester Mindestzahl. Zuschauer zählen nicht mit. */
+const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN };
+
 /** Einstellungen vor dem Start. Nur der Host sieht sie. */
 export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyView; onClose: () => void }) {
-  const { t, number } = useI18n();
+  const { t, number, language } = useI18n();
   const people = [...view.members].sort((a, b) => Number(a.role === 'spectator') - Number(b.role === 'spectator'));
   const sides = sidesOf(game);
   const [seats, setSeats] = useState(() => people.slice(0, sides.length).map((m) => m.id));
@@ -43,6 +46,9 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const [length, setLength] = useState(4);
   const [missions, setMissions] = useState(1);
   const [rules, setRules] = useState(savedRules);
+  const [words, setWords] = useState<WordLanguage>(language);
+  const [roles, setRoles] = useState(savedRoles);
+  const extras = WOLF_EXTRAS.filter((role) => roles.includes(role));
   const [problem, setProblem] = useState<Problem | null>(null);
 
   // Wer schon auf einem anderen Platz sitzt, tauscht.
@@ -61,6 +67,9 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     race: {},
     lastcard: Object.fromEntries(rules.map((rule) => [rule, true])),
     songs: { theme, perPerson },
+    clues: { language: words },
+    impostor: { language: words },
+    wolves: { extras },
     world: { missions: missions === 1 },
     checkers: { white: first, black: second },
     connect: { first, second },
@@ -86,7 +95,9 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
         : (sides.length > 0 ? people.length : players) < (sides.length > 0 || game === 'lastcard' || game === 'songs' ? 2 : 0)
           ? 'needTwo'
           : null;
-  const tooFew = needed !== null;
+  const minimum = MINIMUM[game] ?? 0;
+  const tooFew = needed !== null || players < minimum;
+  const crowded = game === 'wolves' && wolvesFor(players) + extras.length > players;
 
   return (
     <Sheet title={t(`game.${game}`)} onClose={onClose}>
@@ -182,6 +193,33 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
           ))}
         </div>
       )}
+      {(game === 'clues' || game === 'impostor') && !tooFew && (
+        <Choice
+          label={t('wordLanguage')}
+          value={words}
+          onChange={setWords}
+          options={WORD_LANGUAGES.map((id) => ({ value: id, label: LANGUAGES[id].name, lang: id }))}
+        />
+      )}
+      {game === 'wolves' && !tooFew && (
+        <div className="stack" role="group" aria-label={t('wwRoles')}>
+          <p className="small muted">{t('wwCount', { n: wolvesFor(players) })}</p>
+          {WOLF_EXTRAS.map((role) => (
+            <Toggle
+              key={role}
+              label={t(`wwRole.${role}`)}
+              text={t(`wwRoleText.${role}`)}
+              on={roles.includes(role)}
+              onChange={(on) => {
+                const next = on ? [...roles, role] : roles.filter((r) => r !== role);
+                saveRoles(next);
+                setRoles(next);
+              }}
+            />
+          ))}
+          {crowded && <p role="alert">{t('wwTooMany', { n: players })}</p>}
+        </div>
+      )}
       {game === 'code' && (
         <Choice
           label={t('cdLength')}
@@ -201,11 +239,11 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
           ]}
         />
       )}
-      {(tooFew || problem) && <p role="alert">{needed ? t(needed) : t(`error.${problem!}`)}</p>}
+      {(tooFew || problem) && <p role="alert">{needed ? t(needed) : tooFew ? t('needPlayers', { n: minimum }) : t(`error.${problem!}`)}</p>}
       {!tooFew && (
         <Button
           main
-          busy={game === 'songs' && !cleanText(theme, 60)}
+          busy={(game === 'songs' && !cleanText(theme, 60)) || crowded}
           onClick={() => void lobby.startGame(options).then((result) => (result ? setProblem(result) : onClose()))}
         >
           {t('startGame')}

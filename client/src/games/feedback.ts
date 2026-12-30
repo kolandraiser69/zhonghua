@@ -159,6 +159,35 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
       sound(v.last.sunk ? 'call' : v.last.hit ? 'place' : 'flip');
     }
     if (v.result && !before.result) ended(v.result.winner, v.seas.map((s) => s.id));
+  } else if (old?.game === 'clues' && next.game === 'clues') {
+    const [before, v] = [old.view, next.view];
+    const me = v.teams.find((s) => s.id === you);
+    const opened = v.cards.findIndex((c, i) => c.open && before.cards[i]?.open === false);
+    if (opened >= 0) sound(v.cards[opened]!.owner === before.turn ? 'place' : v.cards[opened]!.owner === 'bomb' ? 'caught' : 'no');
+    if (v.winner !== null && before.winner === null) {
+      if (me) sound(me.team === v.winner ? 'win' : 'lose');
+    } else if (me?.team === v.turn && v.phase === (me?.spy ? 'clue' : 'guess') && (v.phase !== before.phase || v.turn !== before.turn)) sound('turn');
+  } else if (old?.game === 'impostor' && next.game === 'impostor') {
+    const [before, v] = [old.view, next.view];
+    if (before.round === v.round) {
+      const hints = (view: typeof v) => view.seats.reduce((n, s) => n + s.hints.length, 0);
+      if (hints(v) > hints(before)) sound('place');
+      if (v.phase === 'vote' && before.phase !== 'vote' && v.youAre) sound('turn');
+      if (v.result && !before.result && v.result !== 'left' && v.youAre) {
+        sound((v.youAre === 'impostor') === (v.result !== 'found') ? 'win' : 'lose');
+      }
+    }
+  } else if (old?.game === 'wolves' && next.game === 'wolves') {
+    // Nachts bleibt es still, auch bei der Hexe: Ein Ton würde im selben Raum die Rolle verraten.
+    const [before, v] = [old.view, next.view];
+    if (v.round === before.round && v.phase !== before.phase) {
+      if (v.news.length > before.news.length) sound('caught');
+      if (v.phase === 'day') sound('turn');
+      if (v.phase === 'done' && v.me) {
+        const won = v.result === 'lovers' ? v.me.lover !== null : v.result === (v.me.role === 'wolf' ? 'wolves' : 'village');
+        sound(won ? 'win' : 'lose');
+      }
+    }
   } else if (old?.game === 'code' && next.game === 'code') {
     const [before, v] = [old.view, next.view];
     if (before.round === v.round) {

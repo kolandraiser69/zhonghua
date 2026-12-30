@@ -1,6 +1,6 @@
 # 中华 (zhonghua)
 
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe.
 
 @DESIGN.md
 
@@ -12,7 +12,8 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Heller Modus, neue Avatare, Animationen, Sprechblasen, Töne, Spielregeln und Sonderregeln für Letzte Karte: live.
 - Runde 1 der Spielewünsche (Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Auswahl in Gruppen): live.
 - Runde 2 (Roulette, Steinregen, Drei Ringe, Hühnerlauf): live.
-- Geplant: Runde 3 Codenames-Prinzip, Impostor, Werwölfe. Runde 4 Cards-Against-Humanity-Prinzip mit eigenen Karten. Markennamen bekommen eigene Namen.
+- Runde 3 (Wortnetz, Impostor, Werwölfe): fertig und lokal geprüft, noch nicht gepusht.
+- Geplant: Runde 4 Cards-Against-Humanity-Prinzip mit eigenen Karten. Markennamen bekommen eigene Namen.
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
 ## Befehle
@@ -84,6 +85,10 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Steinregen (Slots): 7×7, Gruppen ab 5. Der Server würfelt die ganze Runde auf einmal, `slotFrames` legt für beide Seiten die Dauer fest, das Geld kommt danach oder bei „Überspringen“. Der Faktor wächst pro Nachfallen, in Freispielen (ab 3 Bonus-Ziegeln, 6 bis 15) durchgehend. Höchstens 1.000-facher Einsatz.
 - Drei Ringe (Vortex-Prinzip, eigene Werte): Jede Drehung kostet den Einsatz, der fest bleibt, solange etwas in den Ringen liegt. Der Totenkopf nimmt jedem Ring ein Feld, volle Ringe zahlen von selbst. Kein Bonusspiel.
 - Hühnerlauf (Chicken-Road-Prinzip, eigene Werte): vier Stufen, der Schritt entscheidet sich erst beim Gehen. Die letzte Spur zahlt von selbst aus.
+- Wortliste für Wortnetz und Impostor: `shared/src/games/words.ts`, 140 Begriffe in 10 Kategorien, eine Zeile pro Begriff mit allen sechs Sprachen. Jedes Wort darf pro Sprache nur einmal vorkommen, `-` zeigt die Trennstelle. Die Sprache wählt der Host beim Start.
+- Wortnetz (Codenames-Prinzip, eigener Name): ab 4 Personen, 25 Wörter, 9, 8, 7 neutrale, 1 Bombe. Den Plan sehen nur die beiden, die Hinweise geben, am Ende alle. Hinweis ist ein Wort, das kein offenes Wort enthält. Ein Versuch mehr als angesagt, mindestens einer. Hat ein Team unter 2 Personen, verliert es.
+- Impostor: ab 3 Personen, zwei Runden Hinweise, geheime Abstimmung, Gleichstand lässt den Impostor entkommen. Erwischt wählt er aus 8 Wörtern derselben Kategorie. Der Server lehnt das geheime Wort als Hinweis nur bei den anderen ab, beim Impostor würde die Ablehnung es verraten.
+- Werwölfe: ab 5 Personen, bis 6 ein Werwolf, ab 7 zwei. Alle handeln nachts gleichzeitig, auch wer nichts zu tun hat, tippt auf „Schlafen“. Danach wacht die Hexe auf. Fremde Sichten und `key` ändern sich nachts nicht, und es gibt keinen Ton, sonst wären Rollen erkennbar. Kleines Mädchen: zwei Namen, einer ist ein Werwolf, 1 von 4 fliegt auf. Tote sehen alles, der Jäger erst nach dem Schuss. Wer geht, stirbt ohne Folgen. Zur nächsten Nacht schaltet der Host.
 - Die Spielauswahl gruppiert nach `GROUPS` in `screens/sheets.tsx`. Neue Spiele dort eintragen.
 - Wer im Zweierspiel die Lobby verlässt, verliert. Revanche tauscht die Seiten.
 - Brettfelder sind Mischungen aus `--muted`, `--surface` und `--table`, siehe `client/src/games/boards.css`.

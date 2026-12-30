@@ -5,10 +5,12 @@ import { blackjack } from './blackjack.ts';
 import { checkers } from './checkers.ts';
 import { chess } from './chess.ts';
 import { chicken } from './chicken.ts';
+import { clues } from './clues.ts';
 import { code } from './code.ts';
 import { fives } from './fives.ts';
 import { gems } from './gems.ts';
 import { go } from './go.ts';
+import { impostor } from './impostor.ts';
 import { lastcard } from './lastcard.ts';
 import { connect, tictactoe } from './lines.ts';
 import { mahjong } from './mahjong.ts';
@@ -20,6 +22,7 @@ import { roulette } from './roulette.ts';
 import { ships } from './ships.ts';
 import { shogi } from './shogi.ts';
 import { songs } from './songs.ts';
+import { wolves } from './wolves.ts';
 import { world } from './world.ts';
 
 export type { Ctx, GameModule, SeatInfo, Step } from './module.ts';
@@ -51,4 +54,7 @@ export const GAME_MODULES: Record<GameId, AnyGame> = {
   gems,
   rings,
   chicken,
+  clues,
+  impostor,
+  wolves,
 };
