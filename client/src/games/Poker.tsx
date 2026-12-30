@@ -1,12 +1,11 @@
 import { Prohibit, TrendUp } from '@phosphor-icons/react';
-import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import type { PokerView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { Button, Confirm, Round, Sheet } from '../ui/controls.tsx';
 import { PlayingCard } from './PlayingCard.tsx';
 import { Seat } from './Seat.tsx';
-import { Status, useRemaining, useTable } from './useTable.tsx';
+import { Bubble, Status, useRemaining, useTable } from './useTable.tsx';
 
 export function Poker({ view }: { view: PokerView }) {
   const { t, number } = useI18n();
@@ -63,11 +62,9 @@ export function Poker({ view }: { view: PokerView }) {
         <div className="cards board">
           {Array.from({ length: 5 }, (_, i) => (
             <span key={i} className="slot">
-              <AnimatePresence initial={false}>
                 {view.board[i] && (
                   <PlayingCard key={`${view.hand}-${i}`} card={view.board[i]} order={i < 3 ? i : 0} />
                 )}
-              </AnimatePresence>
             </span>
           ))}
         </div>
@@ -77,14 +74,13 @@ export function Poker({ view }: { view: PokerView }) {
       </section>
 
       <section className="hands" aria-label={t('you')}>
+        <Bubble id={you} />
         {mine && (
           <div className={mine.folded ? 'hand idle' : 'hand'}>
             <div className="cards">
-              <AnimatePresence initial={false}>
                 {mine.cards.map((card, i) => (
                   <PlayingCard key={`${view.hand}-${i}`} card={card} order={i} />
                 ))}
-              </AnimatePresence>
             </div>
             <p className="tabular">
               <strong>{number(mine.stack)}</strong> <span className="muted">{t('chips')}</span>

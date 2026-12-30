@@ -6,13 +6,25 @@ import { GLYPHS } from './src/brand/glyphs.ts';
 
 const server = 'http://localhost:3000';
 
+/** Läuft vor dem ersten Bild, damit die Seite nicht im falschen Modus aufblitzt. Siehe src/theme.ts. */
+const THEME = `(()=>{let t;try{t=localStorage.getItem('zh:theme')}catch{}t??=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t})()`;
+const themeFile = `assets/theme-${createHash('sha256').update(THEME).digest('hex').slice(0, 8)}.js`;
+const theme = (): Plugin => ({
+  name: 'theme',
+  apply: 'build',
+  buildStart() {
+    this.emitFile({ type: 'asset', fileName: themeFile, source: THEME });
+  },
+  transformIndexHtml: (html) => html.replace('<!--theme-->', `<script src="/${themeFile}"></script>`),
+});
+
 /** Die Marke steht schon im HTML, damit sie vor dem Skript erscheint. Gleiche Lage wie im Startscreen. */
 const shell = (): Plugin => ({
   name: 'shell',
   transformIndexHtml(html) {
     const tile = (x: number, glyph: string, color: string) =>
-      `<g transform="translate(${x} 0)"><rect y="12" width="100" height="128" rx="10" fill="#9AA2AA"/><rect width="100" height="128" rx="10" fill="#EDEAE3"/><path transform="translate(11 21) scale(.078 .086)" fill="${color}" d="${glyph}"/></g>`;
-    const brand = `<svg viewBox="0 0 212 140" width="212" role="img" aria-label="中华">${tile(0, GLYPHS.zhong, '#B93A32')}${tile(112, GLYPHS.hua, '#15171A')}</svg>`;
+      `<g transform="translate(${x} 0)"><rect y="12" width="100" height="128" rx="10" fill="var(--back)"/><rect width="100" height="128" rx="10" fill="var(--piece)"/><path transform="translate(11 21) scale(.078 .086)" fill="${color}" d="${glyph}"/></g>`;
+    const brand = `<svg viewBox="0 0 212 140" width="212" role="img" aria-label="中华">${tile(0, GLYPHS.zhong, 'var(--red)')}${tile(112, GLYPHS.hua, 'var(--ink)')}</svg>`;
     return html.replace('<!--brand-->', brand);
   },
 });
@@ -43,6 +55,6 @@ const offline = (): Plugin => ({
 });
 
 export default defineConfig({
-  plugins: [react(), shell(), offline()],
+  plugins: [react(), theme(), shell(), offline()],
   server: { proxy: { '/api': server, '/socket.io': { target: server, ws: true } } },
 });

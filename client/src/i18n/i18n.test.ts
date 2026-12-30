@@ -1,3 +1,4 @@
+import { GAMES } from 'shared';
 import { describe, expect, it } from 'vitest';
 import { LANGUAGE_IDS, LANGUAGES, loadTranslator, pickLanguage } from './index.ts';
 import { de, type MessageKey } from './de.ts';
@@ -14,6 +15,14 @@ describe.each(LANGUAGE_IDS)('Sprache %s', (id) => {
       expect(text, key).not.toMatch(/—/);
     }
   });
+});
+
+it.each(LANGUAGE_IDS)('Spielregeln %s haben zu jedem Spiel dieselben Abschnitte', async (id) => {
+  const [reference, rules] = await Promise.all([LANGUAGES.de.rules(), LANGUAGES[id].rules()]);
+  for (const game of GAMES) {
+    expect(rules[game].length, game).toBe(reference[game].length);
+    for (const part of rules[game].flat()) expect(part, game).not.toMatch(/—|^\s*$/);
+  }
 });
 
 it('wählt gespeicherte Sprache vor Browsersprache, sonst Deutsch', () => {

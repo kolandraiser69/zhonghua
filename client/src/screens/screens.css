@@ -64,6 +64,13 @@
   justify-items: center;
   gap: var(--space-2);
 }
+
+.pickerActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--space-2);
+}
 @media (min-height: 700px) and (min-width: 768px) {
   .simple .bottom {
     padding-bottom: 12dvh;
@@ -121,9 +128,10 @@
   left: 50%;
   padding: 0 var(--space-2);
   border-radius: var(--radius-tile);
-  background: var(--piece);
-  color: var(--ink);
+  background: var(--strong);
+  color: var(--on-strong);
   font-weight: 600;
+  white-space: nowrap;
   transform: translateX(-50%);
 }
 .watchers {

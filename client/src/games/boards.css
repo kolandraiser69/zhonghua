@@ -2,6 +2,18 @@
 :root {
   --square-light: color-mix(in srgb, var(--muted) 42%, var(--table));
   --square-dark: var(--surface);
+  --grid: var(--square-light);
+}
+:root[data-theme='light'] {
+  --square-light: var(--surface);
+  --square-dark: #bfbcae;
+  --grid: #b0aea5;
+}
+/* Helle Spielstücke brauchen auf hellem Grund eine Kontur. */
+:root[data-theme='light'] svg:not(.lastCard) :is(rect, path, circle)[fill='var(--piece)']:not([stroke]),
+:root[data-theme='light'] .lastCard > rect:first-child {
+  stroke: var(--edge);
+  stroke-width: 2;
 }
 
 .chessBoard,
@@ -42,8 +54,8 @@
 .shogiBoard {
   grid-template-columns: repeat(9, 1fr);
   gap: 1px;
-  border: 1px solid var(--square-light);
-  background: var(--square-light);
+  border: 1px solid var(--grid);
+  background: var(--grid);
 }
 .shogiBoard button {
   aspect-ratio: 1 / 1.08;
@@ -62,11 +74,11 @@
 .selected::before {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--piece) 16%, transparent);
+  background: color-mix(in srgb, var(--strong) 16%, transparent);
   content: '';
 }
 .selected::before {
-  background: color-mix(in srgb, var(--piece) 36%, transparent);
+  background: color-mix(in srgb, var(--strong) 36%, transparent);
 }
 .chessBoard svg,
 .shogiBoard svg {
@@ -76,14 +88,14 @@
   width: 26%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--piece);
+  background: var(--strong);
   opacity: 0.6;
   content: '';
 }
 .capture::after {
   position: absolute;
   inset: 0;
-  border: 3px solid var(--piece);
+  border: 3px solid var(--strong);
   border-radius: 4px;
   content: '';
 }
@@ -156,6 +168,9 @@
 }
 .goBoard .stone.white {
   fill: var(--piece);
+  stroke: var(--edge);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
 }
 .goBoard .stone.black {
   fill: var(--ink);
@@ -178,4 +193,9 @@
 }
 .goBoard .lastStone.onWhite {
   stroke: var(--ink);
+}
+
+/* Trennt überlappende Karten ohne Schatten. */
+.cut {
+  stroke: var(--table);
 }

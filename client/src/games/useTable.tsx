@@ -1,7 +1,9 @@
 import { createContext, use, useCallback, useEffect, useRef, useState } from 'react';
-import type { BoardResult, LobbyView, MemberView } from 'shared';
+import type { BoardResult, LobbyView, MemberView, TableView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { lobby, serverNow, type Problem } from '../lobby.ts';
+import { play } from '../sound.ts';
+import { feedback } from './feedback.ts';
 
 export interface TableContext {
   you: string;
@@ -10,9 +12,20 @@ export interface TableContext {
   nameOf: (id: string) => string;
   memberOf: (id: string) => MemberView | undefined;
   /** Schickt einen Zug zur aktuellen Stellung. Weitere Züge warten auf die Antwort. */
-  send: (move: unknown) => void;
+  send: (move: unknown) => Promise<Problem | null>;
   busy: boolean;
   problem: Problem | null;
+  /** Sprechblasen und fliegende Karten pro Person. */
+  moments: Record<string, Moment>;
+  /** Falsch beim Laden der Seite, damit dann nichts fliegt. */
+  lively: () => boolean;
+  onLoaded: () => void;
+}
+export interface Moment {
+  /** Neu bei jedem Ereignis, damit die Bewegung von vorn beginnt. */
+  id: number;
+  text: string;
+  cards: number;
 }
 
 const Context = createContext<TableContext | null>(null);
@@ -24,8 +37,11 @@ export function useTable(): TableContext {
   return value;
 }
 
-export function useTableState(view: LobbyView): TableContext {
-  const { t } = useI18n();
+const MOMENT_MS = 2_400;
+let moments = 0;
+
+export function useTableState(view: LobbyView, fresh: boolean): TableContext {
+  const { t, number } = useI18n();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   const key = view.table?.key;
@@ -35,28 +51,70 @@ export function useTableState(view: LobbyView): TableContext {
   useEffect(() => setProblem(null), [key]);
 
   const send = useCallback(
-    (move: unknown) => {
-      if (!key || pending.current) return;
+    (move: unknown): Promise<Problem | null> => {
+      if (!key || pending.current) return Promise.resolve(null);
       pending.current = true;
       setBusy(true);
       setProblem(null);
-      void lobby.move(key, move).then((result) => {
+      return lobby.move(key, move).then((result) => {
         pending.current = false;
         setBusy(false);
         setProblem(result);
+        if (result) play('no');
+        return result;
       });
     },
     [key],
   );
   const memberOf = (id: string) => view.members.find((m) => m.id === id);
+  const nameOf = (id: string) => (id === view.youId ? t('you') : (memberOf(id)?.name ?? t('gone')));
+
+  // Beim Start aus der Lobby fliegen die ersten Karten, nach dem Neuladen der Seite nicht.
+  const [started] = useState(fresh);
+  const loaded = useRef(0);
+  const onLoaded = useCallback(() => void (loaded.current = Date.now()), []);
+  const lively = useCallback(() => started || (loaded.current > 0 && Date.now() - loaded.current > 300), [started]);
+  const [active, setActive] = useState<Record<string, Moment>>({});
+  const previous = useRef<TableView | null>(null);
+  const { table } = view;
+  useEffect(() => {
+    const old = previous.current;
+    if (!table || old === table) return;
+    previous.current = table;
+    if (!old && !started) return;
+    const { sounds, says, takes } = feedback(old, table, view.youId);
+    sounds.forEach((name) => play(name));
+    const next: Record<string, Moment> = {};
+    const entry = (id: string) => (next[id] ??= { id: ++moments, text: '', cards: 0 });
+    for (const { id, key, values = {}, about } of says) {
+      const shown = Object.fromEntries(
+        Object.entries(values).map(([name, value]) => [name, typeof value === 'number' ? number(value) : value]),
+      );
+      const text = t(key, { ...shown, ...(about ? { name: nameOf(about) } : {}) });
+      const it = entry(id);
+      it.text = it.text ? `${it.text}, ${text}` : text;
+    }
+    for (const { id, count } of takes) entry(id).cards = count;
+    const ids = Object.entries(next).map(([id, { id: n }]) => [id, n] as const);
+    if (ids.length === 0) return;
+    setActive((now) => ({ ...now, ...next }));
+    // Räumt nur auf, was seitdem nicht ersetzt wurde.
+    setTimeout(() => {
+      setActive((now) => Object.fromEntries(Object.entries(now).filter(([id, m]) => !ids.some(([i, n]) => i === id && n === m.id))));
+    }, MOMENT_MS);
+  });
+
   return {
     you: view.youId,
     members: view.members,
     memberOf,
-    nameOf: (id) => (id === view.youId ? t('you') : (memberOf(id)?.name ?? t('gone'))),
+    nameOf,
     send,
     busy,
     problem,
+    moments: active,
+    lively,
+    onLoaded,
   };
 }
 
@@ -71,14 +129,31 @@ export function useRemaining(until: number | null): number | null {
   return until === null ? null : Math.max(0, until - serverNow());
 }
 
+export function Bubble({ id }: { id: string }) {
+  const moment = useTable().moments[id];
+  return moment?.text ? (
+    <span key={moment.id} className="bubble" role="status" style={{ zIndex: 4 + moment.id }}>
+      {moment.text}
+    </span>
+  ) : null;
+}
+
 /** Eine Zeile, die immer sagt, worauf gerade gewartet wird. */
-export function Status({ turn, note }: { turn: string | null; note?: string | null | undefined }) {
+interface StatusProps {
+  turn: string | null;
+  note?: string | null | undefined;
+  /** Eigener Hinweis, wenn der Server einen Zug ablehnt. */
+  illegal?: string;
+}
+export function Status({ turn, note, illegal }: StatusProps) {
   const { t } = useI18n();
   const { you, nameOf, memberOf, problem } = useTable();
   const mine = turn === you;
   const away = turn !== null && !mine && memberOf(turn)?.connected === false;
   const text = problem
-    ? t(`error.${problem}`)
+    ? problem === 'illegal' && illegal
+      ? illegal
+      : t(`error.${problem}`)
     : note
       ? note
       : mine
@@ -87,9 +162,11 @@ export function Status({ turn, note }: { turn: string | null; note?: string | nu
           ? t(away ? 'isAway' : 'turnOf', { name: nameOf(turn) })
           : '';
   return (
-    <p className={mine && !problem ? 'status mine' : 'status'} role="status">
-      {text}
-    </p>
+    <div className="statusLine" data-at={you}>
+      <p className={mine && !problem ? 'status mine' : 'status'} role="status">
+        {text}
+      </p>
+    </div>
   );
 }
 

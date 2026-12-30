@@ -1,4 +1,12 @@
-import type { LastCard, LastCardColor, LastCardMove, LastCardView } from '../views.ts';
+import {
+  LAST_CARD_RULES,
+  type LastCard,
+  type LastCardColor,
+  type LastCardEvent,
+  type LastCardMove,
+  type LastCardRules,
+  type LastCardView,
+} from '../views.ts';
 import { shuffle } from './cards.ts';
 import { copy, isRecord, type Ctx, type GameModule, type Step } from './module.ts';
 
@@ -6,6 +14,7 @@ const COLORS: LastCardColor[] = ['r', 'b', 'g', 'y'];
 const HAND = 7;
 
 export interface LastCardState {
+  rules: LastCardRules;
   phase: 'play' | 'done';
   round: number;
   step: number;
@@ -20,6 +29,10 @@ export interface LastCardState {
   /** Gerade gezogene Karte. Nur sie darf noch gespielt werden. */
   drawn: LastCard | null;
   exposed: string | null;
+  /** Gestapelte Strafkarten für die Person am Zug. */
+  pending: number;
+  /** Nur vom letzten Schritt. */
+  events: LastCardEvent[];
   winner: string | null;
   won: number;
 }
@@ -36,8 +49,10 @@ export const cardPoints = (card: LastCard): number =>
 
 const topOf = (state: LastCardState): LastCard => state.discard.at(-1)!;
 
-function playable(state: LastCardState, hand: LastCard[]): LastCard[] {
+export function playable(state: LastCardState, hand: LastCard[]): LastCard[] {
   const top = topOf(state);
+  // Auf +2 passt jede +2 und +4, auf +4 nur +4.
+  if (state.pending > 0) return [...new Set(hand)].filter((c) => c === 'F' || (top !== 'F' && c[1] === 'D'));
   const cards = state.drawn ? [state.drawn] : hand;
   return [...new Set(cards)].filter((card) => {
     if (card === 'W') return true;
@@ -74,10 +89,11 @@ function passTurn(state: LastCardState, by = 1): void {
 
 const playersOf = (ctx: Ctx) => ctx.seats.filter((s) => s.role === 'player');
 
-function deal(old: LastCardState | null, ctx: Ctx): LastCardState | null {
+function deal(old: LastCardState | null, rules: LastCardRules, ctx: Ctx): LastCardState | null {
   const players = playersOf(ctx).filter((p) => p.connected);
   if (players.length < 2) return null;
   const state: LastCardState = {
+    rules,
     phase: 'play',
     round: (old?.round ?? 0) + 1,
     step: 0,
@@ -91,6 +107,8 @@ function deal(old: LastCardState | null, ctx: Ctx): LastCardState | null {
     turn: (old?.round ?? 0) % players.length,
     drawn: null,
     exposed: null,
+    pending: 0,
+    events: [],
     winner: null,
     won: 0,
   };
@@ -106,6 +124,7 @@ function finish(state: LastCardState, winner: string | null): Step<LastCardState
   state.phase = 'done';
   state.exposed = null;
   state.drawn = null;
+  state.pending = 0;
   state.winner = winner;
   state.won = winner ? state.seats.flatMap((s) => s.hand).reduce((n, c) => n + cardPoints(c), 0) : 0;
   if (winner) {
@@ -115,11 +134,12 @@ function finish(state: LastCardState, winner: string | null): Step<LastCardState
   return { state };
 }
 
-export const lastcard: GameModule<LastCardState, LastCardMove, Record<string, never>, LastCardView> = {
-  parseOptions: () => ({}),
+export const lastcard: GameModule<LastCardState, LastCardMove, LastCardRules, LastCardView> = {
+  parseOptions: (input) =>
+    Object.fromEntries(LAST_CARD_RULES.map((r) => [r, isRecord(input) && input[r] === true])) as LastCardRules,
 
-  start(_options, ctx) {
-    const state = deal(null, ctx);
+  start(rules, ctx) {
+    const state = deal(null, rules, ctx);
     return state && { state };
   },
 
@@ -129,7 +149,13 @@ export const lastcard: GameModule<LastCardState, LastCardMove, Record<string, ne
       const { card } = input;
       if (typeof card !== 'string' || !/^([rbgy][0-9SRD]|W|F)$/.test(card)) return null;
       const color = COLORS.find((c) => c === input.color);
-      return { type: 'play', card, ...(color ? { color } : {}) };
+      return {
+        type: 'play',
+        card,
+        ...(color ? { color } : {}),
+        ...(input.both === true ? { both: true } : {}),
+        ...(typeof input.target === 'string' ? { target: input.target } : {}),
+      };
     }
     const type = (['draw', 'pass', 'call', 'catch', 'next'] as const).find((t) => t === input.type);
     return type ? { type } : null;
@@ -138,58 +164,114 @@ export const lastcard: GameModule<LastCardState, LastCardMove, Record<string, ne
   move(old, id, move, ctx) {
     if (move.type === 'next') {
       if (old.phase !== 'done' || !playersOf(ctx).some((p) => p.id === id)) return null;
-      const state = deal(copy(old), ctx);
+      const state = deal(copy(old), old.rules, ctx);
       return state && { state };
     }
     const state = copy(old);
     const seat = state.seats.findIndex((s) => s.id === id);
     if (state.phase !== 'play' || seat < 0) return null;
     state.step++;
+    state.events = [];
+    const { rules, events } = state;
 
     if (move.type === 'call') {
       if (state.exposed !== id) return null;
       state.exposed = null;
+      events.push({ type: 'call', id });
       return { state };
     }
     if (move.type === 'catch') {
       if (!state.exposed || state.exposed === id) return null;
-      take(state, state.seats.findIndex((s) => s.id === state.exposed), 2, ctx);
+      const caught = take(state, state.seats.findIndex((s) => s.id === state.exposed), 2, ctx);
+      events.push({ type: 'caught', id: state.exposed, count: caught.length });
       state.exposed = null;
       return { state };
     }
 
-    if (seat !== state.turn) return null;
     const { hand } = state.seats[seat]!;
+    // Zwischenwerfen: genau die oberste Karte, von egal welchem Platz. Danach geht es dort weiter.
+    const jump = move.type === 'play' && rules.jump && seat !== state.turn;
+    if (jump ? isWild(move.card) || move.card !== topOf(state) || !hand.includes(move.card) : seat !== state.turn) {
+      return null;
+    }
     // Wer die nächste Handlung macht, beendet die Frist für Ansage und Erwischen.
     state.exposed = null;
     if (move.type === 'draw') {
       if (state.drawn) return null;
-      const [card] = take(state, seat, 1, ctx);
-      state.drawn = card ?? null;
-      if (!card || playable(state, hand).length === 0) passTurn(state);
+      if (state.pending > 0) {
+        events.push({ type: 'draw', id, count: take(state, seat, state.pending, ctx).length });
+        state.pending = 0;
+        passTurn(state);
+        return { state };
+      }
+      let count = 0;
+      let fits = false;
+      do {
+        const [card] = take(state, seat, 1, ctx);
+        state.drawn = card ?? null;
+        if (!card) break;
+        count++;
+        fits = playable(state, hand).length > 0;
+      } while (rules.drawUntil && !fits);
+      events.push({ type: 'draw', id, count });
+      if (!fits) passTurn(state);
       return { state };
     }
     if (move.type !== 'play') {
       if (!state.drawn) return null;
+      events.push({ type: 'pass', id });
       passTurn(state);
       return { state };
     }
 
     const { card } = move;
-    if (!playable(state, hand).includes(card)) return null;
+    if (!jump && !playable(state, hand).includes(card)) return null;
     if (isWild(card) && !move.color) return null;
-    hand.splice(hand.lastIndexOf(card), 1);
-    state.discard.push(card);
+    const count = move.both ? 2 : 1;
+    if (move.both && (!rules.double || isWild(card) || hand.filter((c) => c === card).length < 2)) return null;
+    // Mit der 7 tauscht man die Hand, außer man hat damit gewonnen.
+    const swap = rules.sevenZero && card[1] === '7' && hand.length > count;
+    const target = swap ? state.seats.find((s) => s.id === move.target && s.id !== id) : undefined;
+    if (swap && !target) return null;
+    for (let i = 0; i < count; i++) {
+      hand.splice(hand.lastIndexOf(card), 1);
+      state.discard.push(card);
+    }
+    if (jump) state.turn = seat;
+    events.push({ type: jump ? 'jump' : move.both ? 'both' : 'play', id });
     state.color = isWild(card) ? move.color! : (card[0] as LastCardColor);
     const effect = isWild(card) ? card : card[1]!;
-    if (effect === 'R') state.direction = state.direction === 1 ? -1 : 1;
-    const penalty = effect === 'D' ? 2 : effect === 'F' ? 4 : 0;
-    if (penalty) take(state, after(state), penalty, ctx);
+    const two = state.seats.length === 2;
+    if (effect === 'R' && count === 1) state.direction = state.direction === 1 ? -1 : 1;
+    if (effect === 'R' && !two) events.push({ type: 'reverse', id });
+    const penalty = effect === 'D' ? 2 * count : effect === 'F' ? 4 : 0;
+    // Beim Stapeln wartet die Strafe auf den Nächsten. Mit der letzten Karte gilt sie sofort.
+    const wait = rules.stack && penalty > 0 && hand.length > 0;
+    state.pending += penalty;
+    if (state.pending > 0 && !wait) {
+      const next = after(state);
+      events.push({ type: 'draw', id: state.seats[next]!.id, count: take(state, next, state.pending, ctx).length });
+      state.pending = 0;
+    }
     if (hand.length === 0) return finish(state, id);
-    if (hand.length === 1) state.exposed = id;
-    // Zu zweit wirkt der Richtungswechsel wie Aussetzen.
-    const skips = effect === 'S' || penalty > 0 || (effect === 'R' && state.seats.length === 2);
-    passTurn(state, skips ? 2 : 1);
+    if (target) {
+      const mine = state.seats[seat]!;
+      [mine.hand, target.hand] = [target.hand, mine.hand];
+      events.push({ type: 'swap', id, with: target.id });
+    }
+    if (rules.sevenZero && effect === '0') {
+      const hands = state.seats.map((s) => s.hand);
+      const n = hands.length;
+      state.seats.forEach((s, i) => (s.hand = hands[(i - state.direction + n) % n]!));
+      events.push({ type: 'rotate', id });
+    }
+    if (state.seats[seat]!.hand.length === 1) state.exposed = id;
+    // Zu zweit wirkt der Richtungswechsel wie Aussetzen, und wer aussetzen lässt, ist wieder dran.
+    const skips = effect === 'S' || (effect === 'R' && two) ? (two ? 1 : count) : penalty > 0 && !wait ? 1 : 0;
+    if (effect === 'S' || (effect === 'R' && two)) {
+      for (let i = 1; i <= skips; i++) events.push({ type: 'skip', id: state.seats[after(state, i)]!.id });
+    }
+    passTurn(state, 1 + skips);
     return { state };
   },
 
@@ -199,6 +281,7 @@ export const lastcard: GameModule<LastCardState, LastCardMove, Record<string, ne
     if (old.phase === 'done' || old.seats.every((s) => here.has(s.id))) return { state: old };
     const state = copy(old);
     state.step++;
+    state.events = [];
     const current = state.seats[state.turn]!.id;
     for (let i = state.seats.length - 1; i >= 0; i--) {
       const seat = state.seats[i]!;
@@ -231,14 +314,18 @@ export const lastcard: GameModule<LastCardState, LastCardMove, Record<string, ne
       round: state.round,
       seats: state.seats.map(({ id, hand, points }) => ({ id, count: hand.length, points })),
       hand: [...(mine?.hand ?? [])].sort((a, b) => order(a) - order(b)),
-      playable: myTurn ? playable(state, mine!.hand) : [],
       top: topOf(state),
+      below: state.discard.at(-2) ?? null,
       played: state.discard.length,
       color: state.color,
       clockwise: state.direction === 1,
       turn: state.phase === 'play' ? state.seats[state.turn]!.id : null,
       mayDraw: myTurn && !state.drawn,
       mayPass: myTurn && state.drawn !== null,
+      rules: state.rules,
+      pending: state.pending,
+      step: state.step,
+      events: state.events,
       exposed: state.exposed,
       winner: state.winner,
       won: state.won,

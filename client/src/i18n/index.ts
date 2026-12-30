@@ -1,17 +1,18 @@
 import { createContext, use } from 'react';
 import type { MessageKey, Messages } from './de.ts';
+import type { Rules } from './rules/de.ts';
 
 export type { MessageKey } from './de.ts';
 
 /** Jede Sprache ist eine eigene Datei. `numbers` ist getrennt: Chrome kennt `gsw` nicht und formatiert `bs` englisch statt mit Punkt. */
 export const LANGUAGES = {
-  de: { name: 'Deutsch', load: () => import('./de.ts').then((f) => f.de), numbers: 'de-DE' },
-  gsw: { name: 'Schwiizerdütsch', load: () => import('./gsw.ts').then((f) => f.gsw), numbers: 'de-CH' },
-  'zh-Hans': { name: '简体中文', load: () => import('./zh.ts').then((f) => f.zh), numbers: 'zh-CN' },
-  ja: { name: '日本語', load: () => import('./ja.ts').then((f) => f.ja), numbers: 'ja-JP' },
-  it: { name: 'Italiano', load: () => import('./it.ts').then((f) => f.it), numbers: 'it-IT' },
-  bs: { name: 'Bosanski', load: () => import('./bs.ts').then((f) => f.bs), numbers: 'de-DE' },
-} satisfies Record<string, { name: string; load: () => Promise<Messages>; numbers: string }>;
+  de: { name: 'Deutsch', load: () => import('./de.ts').then((f) => f.de), rules: () => import('./rules/de.ts').then((f) => f.de), numbers: 'de-DE' },
+  gsw: { name: 'Schwiizerdütsch', load: () => import('./gsw.ts').then((f) => f.gsw), rules: () => import('./rules/gsw.ts').then((f) => f.gsw), numbers: 'de-CH' },
+  'zh-Hans': { name: '简体中文', load: () => import('./zh.ts').then((f) => f.zh), rules: () => import('./rules/zh.ts').then((f) => f.zh), numbers: 'zh-CN' },
+  ja: { name: '日本語', load: () => import('./ja.ts').then((f) => f.ja), rules: () => import('./rules/ja.ts').then((f) => f.ja), numbers: 'ja-JP' },
+  it: { name: 'Italiano', load: () => import('./it.ts').then((f) => f.it), rules: () => import('./rules/it.ts').then((f) => f.it), numbers: 'it-IT' },
+  bs: { name: 'Bosanski', load: () => import('./bs.ts').then((f) => f.bs), rules: () => import('./rules/bs.ts').then((f) => f.bs), numbers: 'de-DE' },
+} satisfies Record<string, { name: string; load: () => Promise<Messages>; rules: () => Promise<Rules>; numbers: string }>;
 
 export type Language = keyof typeof LANGUAGES;
 export const LANGUAGE_IDS = Object.keys(LANGUAGES) as Language[];

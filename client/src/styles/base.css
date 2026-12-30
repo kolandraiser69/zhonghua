@@ -7,7 +7,6 @@
 html {
   background: var(--table);
   color: var(--text);
-  color-scheme: dark;
   font: 400 var(--size-m) / 1.4 var(--font);
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
@@ -36,6 +35,12 @@ h2 {
 
 p {
   text-wrap: pretty;
+}
+:root {
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 button,

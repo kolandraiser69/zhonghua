@@ -18,7 +18,7 @@ function Card({ rank, suit, red = false, transform }: CardProps) {
   const color = red ? 'var(--red)' : 'var(--ink)';
   return (
     <g transform={transform} fill={color}>
-      <rect width="66" height="92" rx="8" fill="var(--piece)" stroke="var(--table)" strokeWidth="3" />
+      <rect width="66" height="92" rx="8" fill="var(--piece)" className="cut" strokeWidth="3" />
       <text x="9" y="29" fontSize="25" fontWeight="600">
         {rank}
       </text>
@@ -63,11 +63,11 @@ const PIECES: Record<GameId, ReactElement> = {
   lastcard: (
     <>
       <g transform="translate(12 18) rotate(-10)">
-        <rect width="62" height="88" rx="9" fill="var(--piece)" stroke="var(--table)" strokeWidth="3" />
+        <rect width="62" height="88" rx="9" fill="var(--piece)" className="cut" strokeWidth="3" />
         <rect x="5" y="5" width="52" height="78" rx="6" fill="var(--blue)" />
       </g>
       <g transform="translate(46 12) rotate(8)">
-        <rect width="62" height="88" rx="9" fill="var(--piece)" stroke="var(--table)" strokeWidth="3" />
+        <rect width="62" height="88" rx="9" fill="var(--piece)" className="cut" strokeWidth="3" />
         <rect x="5" y="5" width="52" height="78" rx="6" fill="var(--yellow)" />
         <text x="31" y="60" textAnchor="middle" fontSize="46" fontWeight="600" fill="var(--ink)">
           1
@@ -88,7 +88,7 @@ const PIECES: Record<GameId, ReactElement> = {
     <>
       <path
         d="M30 12 62 4 90 14 100 40 116 44 104 72 90 88 84 112 66 116 58 84 34 70 18 58 16 34Z"
-        fill="var(--muted)"
+        fill="var(--back)"
         stroke="var(--muted)"
         strokeWidth="6"
         strokeLinejoin="round"
@@ -107,7 +107,7 @@ const PIECES: Record<GameId, ReactElement> = {
   ),
   backgammon: (
     <>
-      <path d="M4 8 22 104 40 8ZM80 8 98 104 116 8Z" fill="var(--muted)" />
+      <path d="M4 8 22 104 40 8ZM80 8 98 104 116 8Z" fill="var(--back)" />
       <circle cx="60" cy="88" r="20" fill="var(--piece)" />
       <circle cx="22" cy="28" r="19.5" fill="var(--ink)" stroke="var(--piece)" strokeWidth="1.5" />
       <circle cx="98" cy="28" r="20" fill="var(--piece)" />
@@ -134,7 +134,7 @@ const PIECES: Record<GameId, ReactElement> = {
   ),
   mahjong: (
     <>
-      <rect x="21" y="14" width="78" height="102" rx="8" fill="var(--muted)" />
+      <rect x="21" y="14" width="78" height="102" rx="8" fill="var(--back)" />
       <rect x="21" y="4" width="78" height="102" rx="8" fill="var(--piece)" />
       <path transform="translate(28 19) scale(.063 .072)" fill="var(--ink)" d={GLYPHS.fa} />
     </>

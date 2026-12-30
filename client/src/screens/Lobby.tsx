@@ -1,4 +1,4 @@
-import { Armchair, CardsThree, Eye, SignOut, UserPlus } from '@phosphor-icons/react';
+import { Armchair, BookOpen, CardsThree, Eye, SignOut, UserPlus } from '@phosphor-icons/react';
 import { useState, useEffect } from 'react';
 import { MAX_PLAYERS, type LobbyView, type MemberView } from 'shared';
 import { GamePiece } from '../brand/GamePiece.tsx';
@@ -8,10 +8,11 @@ import { useI18n } from '../i18n/index.ts';
 import { lobby } from '../lobby.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Quiet, Round } from '../ui/controls.tsx';
+import { RulesSheet } from './RulesSheet.tsx';
 import { GameSheet, LeaveSheet, MemberSheet } from './sheets.tsx';
 import { useInvite } from './useInvite.ts';
 
-type Open = { sheet: 'game' | 'start' | 'leave' } | { sheet: 'member'; id: string } | null;
+type Open = { sheet: 'game' | 'start' | 'leave' | 'rules' } | { sheet: 'member'; id: string } | null;
 
 export function Lobby({ view, connected }: { view: LobbyView; connected: boolean }) {
   const { t } = useI18n();
@@ -81,6 +82,7 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
             ? t('atTable', { n: players.length, max: MAX_PLAYERS })
             : t('hostChooses', { name: host?.name ?? '' })}
         </p>
+        {view.game && <Quiet icon={BookOpen} label={t('rules')} onClick={() => setOpen({ sheet: 'rules' })} />}
       </section>
 
       <p className="status" role="status">
@@ -105,6 +107,7 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
 
       {open?.sheet === 'game' && isHost && <GameSheet current={view.game} onClose={close} />}
       {open?.sheet === 'start' && isHost && view.game && <StartSheet game={view.game} view={view} onClose={close} />}
+      {open?.sheet === 'rules' && view.game && <RulesSheet game={view.game} onClose={close} />}
       {open?.sheet === 'leave' && <LeaveSheet onClose={close} />}
       {selected && (
         <MemberSheet

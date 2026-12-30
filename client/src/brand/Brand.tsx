@@ -13,7 +13,7 @@ export function Brand({ width }: { width: number }) {
 function Tile({ x, glyph, color }: { x: number; glyph: string; color: string }) {
   return (
     <g transform={`translate(${x} 0)`}>
-      <rect y="12" width="100" height="128" rx="10" fill="var(--muted)" />
+      <rect y="12" width="100" height="128" rx="10" fill="var(--back)" />
       <rect width="100" height="128" rx="10" fill="var(--piece)" />
       <path transform="translate(11 21) scale(.078 .086)" fill={color} d={glyph} />
     </g>

@@ -334,17 +334,27 @@ export type LastCardColor = 'r' | 'b' | 'g' | 'y';
  */
 export type LastCard = string;
 export type LastCardMove =
-  | { type: 'play'; card: LastCard; color?: LastCardColor }
+  | { type: 'play'; card: LastCard; color?: LastCardColor; both?: true; target?: string }
   | { type: 'draw' | 'pass' | 'call' | 'catch' | 'next' };
+
+/** Sonderregeln, die der Host vor dem Start einschaltet. */
+export const LAST_CARD_RULES = ['stack', 'jump', 'double', 'sevenZero', 'drawUntil'] as const;
+export type LastCardRules = Record<(typeof LAST_CARD_RULES)[number], boolean>;
+
+/** Was beim letzten Schritt passiert ist, für Sprechblasen, Töne und fliegende Karten. */
+export type LastCardEvent =
+  | { type: 'play' | 'jump' | 'both' | 'call' | 'pass' | 'skip' | 'reverse' | 'rotate'; id: string }
+  | { type: 'draw' | 'caught'; id: string; count: number }
+  | { type: 'swap'; id: string; with: string };
 
 export interface LastCardView {
   phase: 'play' | 'done';
   round: number;
   seats: { id: string; count: number; points: number }[];
   hand: LastCard[];
-  /** Was davon jetzt gespielt werden darf. */
-  playable: LastCard[];
   top: LastCard;
+  /** Liegt darunter. Sichtbar, solange die neue Karte noch fliegt. */
+  below: LastCard | null;
   /** Größe des Ablagestapels. Ändert sich, sobald jemand eine Karte legt. */
   played: number;
   /** Gültige Farbe, auch nach einer Farbwahl. */
@@ -353,6 +363,11 @@ export interface LastCardView {
   turn: string | null;
   mayDraw: boolean;
   mayPass: boolean;
+  rules: LastCardRules;
+  /** So viele Karten zieht, wer jetzt nicht drauflegt. Nur mit der Regel `stack`. */
+  pending: number;
+  step: number;
+  events: LastCardEvent[];
   /** Eine Karte übrig, aber noch nicht angesagt. */
   exposed: string | null;
   winner: string | null;

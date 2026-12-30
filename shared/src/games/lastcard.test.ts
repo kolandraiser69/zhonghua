@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { LastCardMove } from '../views.ts';
-import { cardPoints, isWild, lastcard, newCards, type LastCardState } from './lastcard.ts';
+import type { LastCardMove, LastCardRules } from '../views.ts';
+import { cardPoints, isWild, lastcard, newCards, playable, type LastCardState } from './lastcard.ts';
 import { rng, table } from './testing.ts';
+
+const PLAIN: LastCardRules = lastcard.parseOptions({})!;
 
 const chips = (n: number) => Object.fromEntries([...'abcdefgh'].slice(0, n).map((id) => [id, 1000]));
 function game(hands: string[], top: string, more: Partial<LastCardState> = {}): LastCardState {
-  const { state } = lastcard.start({}, table(chips(hands.length)))!;
+  const { state } = lastcard.start(PLAIN, table(chips(hands.length)))!;
   hands.forEach((h, i) => (state.seats[i]!.hand = h.split(' ')));
   return { ...state, discard: [top], color: top[0] as 'r', turn: 0, pile: Array(20).fill('g1'), ...more };
 }
@@ -15,15 +17,15 @@ const go = (state: LastCardState, id: string, move: LastCardMove, n = state.seat
 describe('Letzte Karte', () => {
   it('hat 108 Karten und gibt sieben', () => {
     expect(newCards()).toHaveLength(108);
-    const { state } = lastcard.start({}, table(chips(8)))!;
+    const { state } = lastcard.start(PLAIN, table(chips(8)))!;
     expect(state.seats.every((s) => s.hand.length === 7)).toBe(true);
     expect(state.discard[0]).toMatch(/^[rbgy]\d$/);
-    expect(lastcard.start({}, table(chips(1)))).toBeNull();
+    expect(lastcard.start(PLAIN, table(chips(1)))).toBeNull();
   });
 
   it('erlaubt gleiche Farbe, gleichen Wert und Farbwahl', () => {
     const s = game(['r1 b5 b6 W F', 'g1 g2'], 'r5');
-    expect(lastcard.view(s, 'a').playable).toEqual(['b5', 'r1', 'W'].sort((x, y) => 'r1b5W'.indexOf(x) - 'r1b5W'.indexOf(y)));
+    expect(playable(s, s.seats[0]!.hand)).toEqual(['r1', 'b5', 'W']);
     expect(go(s, 'a', { type: 'play', card: 'b6' })).toBeNull();
     // Vier ziehen nur ohne passende Farbe
     expect(go(s, 'a', { type: 'play', card: 'F', color: 'b' })).toBeNull();
@@ -48,7 +50,8 @@ describe('Letzte Karte', () => {
   it('lässt nach dem Ziehen nur die gezogene Karte zu', () => {
     const s = game(['r1 b2', 'g1 g2'], 'r5', { pile: ['g1', 'r9'] });
     const drawn = go(s, 'a', { type: 'draw' })!;
-    expect(lastcard.view(drawn, 'a')).toMatchObject({ playable: ['r9'], mayDraw: false, mayPass: true });
+    expect(playable(drawn, drawn.seats[0]!.hand)).toEqual(['r9']);
+    expect(lastcard.view(drawn, 'a')).toMatchObject({ mayDraw: false, mayPass: true });
     expect(go(drawn, 'a', { type: 'draw' })).toBeNull();
     expect(go(drawn, 'a', { type: 'pass' })).toMatchObject({ turn: 1, drawn: null });
     // Passt sie nicht, ist sofort der Nächste dran.
@@ -84,20 +87,94 @@ describe('Letzte Karte', () => {
     expect(lastcard.sync(s, table({ a: 1 })).state).toMatchObject({ phase: 'done', winner: null });
   });
 
+  const on = (...names: (keyof LastCardRules)[]) => ({
+    rules: { ...PLAIN, ...Object.fromEntries(names.map((n) => [n, true])) },
+  });
+
+  it('Stapeln: Strafkarten wandern weiter, bis jemand zieht', () => {
+    const s = game(['rD r1 r2', 'bD F r1', 'gD g4 F'], 'r5', on('stack'));
+    const one = go(s, 'a', { type: 'play', card: 'rD' })!;
+    expect(one).toMatchObject({ turn: 1, pending: 2 });
+    expect(playable(one, one.seats[1]!.hand)).toEqual(['bD', 'F']);
+    expect(go(one, 'b', { type: 'play', card: 'r1' })).toBeNull();
+    const two = go(one, 'b', { type: 'play', card: 'F', color: 'g' })!;
+    expect(two).toMatchObject({ turn: 2, pending: 6 });
+    // Auf +4 passt keine +2.
+    expect(go(two, 'c', { type: 'play', card: 'gD' })).toBeNull();
+    const taken = go(two, 'c', { type: 'draw' })!;
+    expect(taken).toMatchObject({ turn: 0, pending: 0, events: [{ type: 'draw', id: 'c', count: 6 }] });
+    expect(taken.seats[2]!.hand).toHaveLength(9);
+    // Als letzte Karte zieht der Nächste sofort.
+    expect(go(game(['rD', 'g1'], 'r5', on('stack')), 'a', { type: 'play', card: 'rD' })!.seats[1]!.hand).toHaveLength(3);
+  });
+
+  it('Zwischenwerfen: nur die gleiche Karte, danach geht es dort weiter', () => {
+    const hands = ['r1 r2', 'g1 g2', 'r5 g3 g4'];
+    expect(go(game(hands, 'r5'), 'c', { type: 'play', card: 'r5' })).toBeNull();
+    const s = game(hands, 'r5', on('jump'));
+    expect(go(s, 'c', { type: 'play', card: 'g3' })).toBeNull();
+    expect(go(s, 'b', { type: 'play', card: 'r5' })).toBeNull();
+    expect(go(s, 'c', { type: 'play', card: 'r5' })).toMatchObject({ turn: 0, events: [{ type: 'jump', id: 'c' }] });
+    expect(go(game(['r1 r2', 'W g1'], 'W', on('jump')), 'b', { type: 'play', card: 'W', color: 'r' })).toBeNull();
+  });
+
+  it('Doppelt werfen: zwei gleiche Karten wirken beide', () => {
+    const hands = ['rS rS rD rD r1', 'g1 g2', 'g3 g4', 'b1 b2'];
+    expect(go(game(hands, 'r5'), 'a', { type: 'play', card: 'rS', both: true })).toBeNull();
+    const s = game(hands, 'r5', on('double'));
+    expect(go(s, 'a', { type: 'play', card: 'r1', both: true })).toBeNull();
+    const skip = go(s, 'a', { type: 'play', card: 'rS', both: true })!;
+    expect(skip.turn).toBe(3);
+    expect(skip.seats[0]!.hand).toHaveLength(3);
+    expect(go(s, 'a', { type: 'play', card: 'rD', both: true })!.seats[1]!.hand).toHaveLength(6);
+  });
+
+  it('Sieben tauscht, Null reicht weiter', () => {
+    const s = game(['r7 r0 r1', 'g1', 'b1 b2'], 'r5', on('sevenZero'));
+    expect(go(s, 'a', { type: 'play', card: 'r7' })).toBeNull();
+    expect(go(s, 'a', { type: 'play', card: 'r7', target: 'a' })).toBeNull();
+    const seven = go(s, 'a', { type: 'play', card: 'r7', target: 'b' })!;
+    expect(seven.seats.map((x) => x.hand.length)).toEqual([1, 2, 2]);
+    expect(seven.exposed).toBe('a');
+    const zero = go(s, 'a', { type: 'play', card: 'r0' })!;
+    expect(zero.seats.map((x) => x.hand)).toEqual([['b1', 'b2'], ['r7', 'r1'], ['g1']]);
+    expect(go(game(['r7', 'g1'], 'r5', on('sevenZero')), 'a', { type: 'play', card: 'r7' })!.winner).toBe('a');
+  });
+
+  it('Ziehen, bis es passt', () => {
+    const s = game(['b2', 'g1'], 'r5', { ...on('drawUntil'), pile: ['g1', 'r9', 'g3', 'g4'] });
+    const drawn = go(s, 'a', { type: 'draw' })!;
+    expect(drawn).toMatchObject({ drawn: 'r9', turn: 0, events: [{ type: 'draw', id: 'a', count: 3 }] });
+  });
+
   it('spielt viele Runden zu Ende, ohne Karten zu verlieren oder zu verraten', () => {
     const random = rng(42);
-    for (let g = 0; g < 60; g++) {
+    for (let g = 0; g < 96; g++) {
       const players = 2 + (g % 7);
       const ctx = table(chips(players), random);
-      let state = lastcard.start({}, ctx)!.state;
+      // Jede Kombination der Sonderregeln kommt vor.
+      const on = (bit: number) => ((g >> bit) & 1) === 1;
+      const rules = { stack: on(0), jump: on(1), double: on(2), sevenZero: on(3), drawUntil: on(4) };
+      let state = lastcard.start(rules, ctx)!.state;
       const all = [...newCards()].sort().join();
       for (let i = 0; state.phase === 'play'; i++) {
         if (i > 5000) throw new Error('kein Ende');
-        const id = state.seats[state.turn]!.id;
+        const top = state.discard.at(-1)!;
+        const jumper = rules.jump && !isWild(top) ? state.seats.find((s) => s.hand.includes(top)) : undefined;
+        const seat = jumper ?? state.seats[state.turn]!;
+        const { id, hand } = seat;
         const v = lastcard.view(state, id);
-        const card = v.playable[random(v.playable.length || 1)];
+        const cards = jumper ? [top] : playable(state, hand);
+        const card = cards[random(cards.length || 1)];
+        const both = rules.double && card && !isWild(card) && hand.filter((c) => c === card).length > 1;
         const move: LastCardMove = card
-          ? { type: 'play', card, ...(isWild(card) ? { color: 'rbgy'[random(4)] as 'r' } : {}) }
+          ? {
+              type: 'play',
+              card,
+              ...(isWild(card) ? { color: 'rbgy'[random(4)] as 'r' } : {}),
+              ...(both ? { both } : {}),
+              target: state.seats.find((s) => s.id !== id)!.id,
+            }
           : { type: v.mayDraw ? 'draw' : 'pass' };
         state = lastcard.move(state, id, move, ctx)!.state;
         expect([...state.pile, ...state.discard, ...state.seats.flatMap((s) => s.hand)].sort().join()).toBe(all);

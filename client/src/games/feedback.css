@@ -1,0 +1,253 @@
+/* Fliegende und umgedrehte Karten. Sie starten auch außerhalb des Bildes. */
+.screen.game {
+  overflow: clip;
+}
+.fly {
+  position: relative;
+  display: block;
+}
+.fly[hidden],
+.side3d[hidden] {
+  display: none;
+}
+.card.fly {
+  display: block;
+}
+.side3d {
+  position: absolute;
+  inset: 0;
+}
+.side3d.front {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+.stacked {
+  display: grid;
+}
+.stacked > * {
+  grid-area: 1 / 1;
+}
+/* Karten, die jemand gerade zieht, landen auf dem Avatar. */
+.taken {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  width: 30px;
+  margin-left: -15px;
+  pointer-events: none;
+}
+.taken > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+.taken .face {
+  --w: 30px;
+  height: 42px;
+  outline: 1px solid var(--table);
+}
+
+/* Sprechblasen. Sie liegen über dem Spiel und verschieben nichts. */
+.bubble {
+  position: absolute;
+  top: calc(100% + 30px);
+  left: 50%;
+  z-index: 4;
+  width: max-content;
+  max-width: 150px;
+  padding: var(--space-1) 10px;
+  border-radius: 14px;
+  background: var(--strong);
+  color: var(--on-strong);
+  font-size: var(--size-s);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  pointer-events: none;
+  translate: -50% 0;
+  animation: pop 180ms ease-out;
+  /* Trennt Blasen, die sich überlappen. Die neueste liegt oben. */
+  outline: 2px solid var(--table);
+}
+.bubble::before {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top: 0;
+  border-bottom-color: var(--strong);
+  content: '';
+}
+.side .bubble {
+  top: 50%;
+  left: calc(100% + 10px);
+  translate: 0 -50%;
+}
+.side .bubble::before {
+  top: 50%;
+  right: 100%;
+  bottom: auto;
+  left: auto;
+  margin: -6px 0 0;
+  border: 6px solid transparent;
+  border-right-color: var(--strong);
+  border-left: 0;
+}
+/* Die eigene Blase steht über der eigenen Hand. */
+:is(.lastHand, .hands, .own) {
+  position: relative;
+}
+:is(.lastHand, .hands, .own) > .bubble {
+  top: auto;
+  bottom: calc(100% + 6px);
+  font-size: var(--size-m);
+}
+:is(.lastHand, .hands, .own) > .bubble::before {
+  top: 100%;
+  bottom: auto;
+  border: 6px solid transparent;
+  border-top-color: var(--strong);
+  border-bottom: 0;
+}
+@keyframes pop {
+  from {
+    scale: 0.7;
+    opacity: 0;
+  }
+}
+.side .avatarSpot {
+  position: relative;
+}
+
+/* Diese Karte passt nicht. */
+.wrong {
+  animation: shake 260ms ease-out;
+}
+@keyframes shake {
+  20%,
+  60% {
+    translate: -5px 0;
+  }
+  40%,
+  80% {
+    translate: 5px 0;
+  }
+}
+
+.glide {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+/* Avatar gestalten */
+.avatarEditor {
+  position: sticky;
+  top: calc(-1 * var(--space-4));
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin: 0 calc(-1 * var(--space-4));
+  padding: var(--space-2) var(--space-4);
+  background: var(--panel);
+}
+.avatarEditor .avatar,
+.avatarParts .avatar {
+  background: var(--control);
+}
+.avatarEditor .options {
+  justify-content: center;
+}
+.avatarParts,
+.avatarParts > div {
+  display: grid;
+  gap: var(--space-2);
+}
+.avatarParts {
+  gap: var(--space-3);
+}
+.looks {
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+}
+.swatches {
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+}
+.avatarParts button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.avatarParts button[aria-pressed='true'] {
+  outline: 3px solid var(--strong);
+  outline-offset: -1px;
+}
+.avatarParts img {
+  width: 100%;
+  height: auto;
+}
+.swatches svg {
+  width: 32px;
+}
+.swatches circle {
+  stroke: var(--muted);
+}
+
+/* Schalter mit Erklärung */
+.toggle {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px var(--space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-button);
+  background: var(--control);
+  text-align: start;
+}
+.toggle strong {
+  font-weight: 600;
+}
+.toggle .small {
+  grid-column: 1;
+}
+.toggle .state {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  min-width: 52px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-tile);
+  color: var(--muted);
+  font-size: var(--size-s);
+  text-align: center;
+}
+.toggle[aria-checked='true'] .state {
+  background: var(--strong);
+  color: var(--on-strong);
+  font-weight: 600;
+}
+
+/* Spielregeln */
+.rules {
+  display: grid;
+  gap: var(--space-3);
+}
+.rules h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--size-m);
+  font-weight: 600;
+}
+.rules p {
+  white-space: pre-line;
+}
+
+:root[data-calm] :is(.bubble, .wrong) {
+  animation: none;
+}

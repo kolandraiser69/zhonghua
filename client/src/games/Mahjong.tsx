@@ -1,12 +1,12 @@
 import { Prohibit, Rows, SquaresFour, Stack } from '@phosphor-icons/react';
-import * as m from 'motion/react-m';
 import { useEffect, useState } from 'react';
 import type { MahjongView, Tile } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { Button, Round, Sheet } from '../ui/controls.tsx';
+import { Fly, rememberTap } from './Fly.tsx';
 import { MahjongTile, useTileName } from './MahjongTile.tsx';
 import { Seat } from './Seat.tsx';
-import { Status, useTable } from './useTable.tsx';
+import { Bubble, Status, useTable } from './useTable.tsx';
 
 const WINDS = ['east', 'south', 'west', 'north'] as const;
 type SeatView = MahjongView['seats'][number];
@@ -75,15 +75,14 @@ export function Mahjong({ view }: { view: MahjongView }) {
             </p>
             <div className="discards">
               {[...view.pool, ...(offer ? [offer.tile] : [])].map((tile, i, all) => (
-                <m.span
+                <Fly
                   key={i}
-                  className={i === all.length - 1 ? 'latest' : undefined}
-                  initial={{ y: -16, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.12 }}
+                  className={i === all.length - 1 ? 'latest' : ''}
+                  from={offer?.from === you ? 'tap' : (offer?.from ?? 'pile')}
+                  sound="place"
                 >
                   <MahjongTile tile={tile} />
-                </m.span>
+                </Fly>
               ))}
             </div>
           </>
@@ -91,6 +90,7 @@ export function Mahjong({ view }: { view: MahjongView }) {
       </section>
 
       <section className="own" aria-label={t('you')}>
+        <Bubble id={you} />
         {/* Gewinnt man selbst, steht die Hand schon in der Mitte. */}
         {mine && result?.winner !== you && (
           <>
@@ -107,7 +107,11 @@ export function Mahjong({ view }: { view: MahjongView }) {
                   className={`${i === picked ? 'picked' : ''}${view.drawn && i === hand.length - 1 ? ' drawn' : ''}`}
                   disabled={!view.mayDiscard || busy}
                   aria-pressed={i === picked}
-                  onClick={() => (i === picked ? discard() : setPicked(i))}
+                  onClick={(e) => {
+                    rememberTap(e.currentTarget);
+                    if (i === picked) discard();
+                    else setPicked(i);
+                  }}
                 >
                   <MahjongTile tile={tile} />
                 </button>

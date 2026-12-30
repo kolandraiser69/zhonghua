@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { cleanText, type GameId, type LobbyView } from 'shared';
+import { cleanText, LAST_CARD_RULES, type GameId, type LobbyView } from 'shared';
 import { useI18n, type MessageKey } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
-import { Button, Choice, Sheet } from '../ui/controls.tsx';
+import { savedRules, saveRules } from '../storage.ts';
+import { Button, Choice, Sheet, Toggle } from '../ui/controls.tsx';
 
 const CLOCKS = [
   { minutes: 0, increment: 0 },
@@ -36,6 +37,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const [theme, setTheme] = useState('');
   const [perPerson, setPerPerson] = useState(1);
   const [missions, setMissions] = useState(1);
+  const [rules, setRules] = useState(savedRules);
   const [problem, setProblem] = useState<Problem | null>(null);
 
   // Wer schon auf einem anderen Platz sitzt, tauscht.
@@ -52,7 +54,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     backgammon: { white: first, black: second },
     baccarat: {},
     race: {},
-    lastcard: {},
+    lastcard: Object.fromEntries(rules.map((rule) => [rule, true])),
     songs: { theme, perPerson },
     world: { missions: missions === 1 },
   }[game];
@@ -146,6 +148,24 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
             options={[1, 2].map((n) => ({ value: n, label: number(n) }))}
           />
         </>
+      )}
+      {game === 'lastcard' && !tooFew && (
+        <div className="stack" role="group" aria-label={t('lcRules')}>
+          <p className="small muted">{t('lcRules')}</p>
+          {LAST_CARD_RULES.map((rule) => (
+            <Toggle
+              key={rule}
+              label={t(`lcRule.${rule}`)}
+              text={t(`lcRuleText.${rule}`)}
+              on={rules.includes(rule)}
+              onChange={(on) => {
+                const next = on ? [...rules, rule] : rules.filter((r) => r !== rule);
+                saveRules(next);
+                setRules(next);
+              }}
+            />
+          ))}
+        </div>
       )}
       {game === 'world' && !tooFew && (
         <Choice

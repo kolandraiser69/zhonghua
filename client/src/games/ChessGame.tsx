@@ -4,6 +4,7 @@ import type { ChessRole, ChessView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { Button, Confirm, Round, Sheet } from '../ui/controls.tsx';
 import { ChessPiece } from './chessPieces.tsx';
+import { Glide } from './Fly.tsx';
 import { Side } from './Seat.tsx';
 import { Status, useRemaining, useResultText, useTable } from './useTable.tsx';
 
@@ -76,13 +77,18 @@ export function ChessGame({ view }: { view: ChessView }) {
               <button
                 key={square}
                 type="button"
+                data-at={square}
                 className={classes.filter(Boolean).join(' ')}
                 aria-label={label}
                 aria-pressed={square === selected}
                 disabled={busy}
                 onClick={() => tap(square)}
               >
-                {piece && <ChessPiece {...piece} />}
+                {piece && (
+                  <Glide key={`${piece.color}${piece.role}`} from={view.last?.to === square ? view.last.from : null}>
+                    <ChessPiece {...piece} />
+                  </Glide>
+                )}
               </button>
             );
           })}

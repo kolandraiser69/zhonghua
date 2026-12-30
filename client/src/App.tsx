@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { GameScreen } from './games/GameScreen.tsx';
 import { I18nContext, loadTranslator, type Language, type Translator } from './i18n/index.ts';
 import { useLobby } from './lobby.ts';
@@ -33,6 +33,10 @@ export function App({ first }: { first: Translator }) {
 
 function Screen() {
   const { phase, code, view, connected } = useLobby();
+  const waited = useRef(false);
+  useEffect(() => {
+    if (view) waited.current = !view.table;
+  }, [view]);
   switch (phase) {
     case 'start':
       return <Start />;
@@ -43,7 +47,7 @@ function Screen() {
     case 'lobby':
       if (!view) return <Resuming />;
       return view.table ? (
-        <GameScreen key={view.table.game} view={view} table={view.table} connected={connected} />
+        <GameScreen key={view.table.game} view={view} table={view.table} connected={connected} fresh={waited.current} />
       ) : (
         <Lobby view={view} connected={connected} />
       );

@@ -1,0 +1,158 @@
+import type { PokerView, TableView } from 'shared';
+import type { MessageKey } from '../i18n/index.ts';
+import type { Sound } from '../sound.ts';
+
+export interface Say {
+  id: string;
+  key: MessageKey;
+  values?: Record<string, string | number>;
+  /** Person, deren Name als `{name}` eingesetzt wird. */
+  about?: string;
+}
+export interface Feedback {
+  sounds: Sound[];
+  says: Say[];
+  /** Verdeckte Karten, die zu einer Person fliegen. */
+  takes: { id: string; count: number }[];
+}
+
+/** Vergleicht zwei Stände und sagt, was man davon hören und sehen soll. */
+export function feedback(old: TableView | null, next: TableView, you: string): Feedback {
+  const out: Feedback = { sounds: [], says: [], takes: [] };
+  const say = (id: string, key: MessageKey, more: Partial<Say> = {}) => out.says.push({ id, key, ...more });
+  const sound = (...names: Sound[]) => out.sounds.push(...names);
+  const ended = (winner: string | null, players: string[]) => {
+    if (winner && players.includes(you)) sound(winner === you ? 'win' : 'lose');
+  };
+
+  if (next.game === 'lastcard') {
+    const before = old?.game === 'lastcard' ? old.view : null;
+    const v = next.view;
+    if (before?.round !== v.round) out.takes.push(...v.seats.map((s) => ({ id: s.id, count: 3 })));
+    else if (before.step !== v.step) {
+      for (const e of v.events) {
+        if (e.type === 'jump') say(e.id, 'sayJump');
+        else if (e.type === 'both') say(e.id, 'sayBoth');
+        else if (e.type === 'reverse') say(e.id, 'sayReverse');
+        else if (e.type === 'skip') say(e.id, 'satOut');
+        else if (e.type === 'pass') say(e.id, 'skip');
+        else if (e.type === 'rotate') say(e.id, 'sayRotate');
+        else if (e.type === 'swap') say(e.id, 'saySwap', { about: e.with });
+        else if (e.type === 'call') {
+          say(e.id, 'lcCall');
+          sound('call');
+        } else if (e.type === 'draw') {
+          say(e.id, 'sayDraw', { values: { n: e.count } });
+          out.takes.push(e);
+        } else if (e.type === 'caught') {
+          say(e.id, 'sayCaught', { values: { n: e.count } });
+          out.takes.push(e);
+          sound('caught');
+        }
+      }
+      if (v.phase === 'done' && before.phase !== 'done') ended(v.winner, v.seats.map((s) => s.id));
+    }
+  } else if (next.game === 'poker') {
+    const before = old?.game === 'poker' ? old.view : null;
+    const v = next.view;
+    if (before?.hand !== v.hand) {
+      out.takes.push(...v.seats.filter((s) => !s.folded).map((s) => ({ id: s.id, count: 2 })));
+    } else {
+      pokerSays(before, v, say, sound);
+      if (v.phase === 'done' && before.phase !== 'done') {
+        for (const s of v.seats) if (s.won > 0) say(s.id, 'sayWins', { values: { n: s.won } });
+        if (v.seats.some((s) => s.id === you && s.won > 0)) sound('win');
+      }
+    }
+  } else if (old?.game === 'blackjack' && next.game === 'blackjack') {
+    const [before, v] = [old.view, next.view];
+    for (const seat of v.seats) {
+      const was = before.seats.find((s) => s.id === seat.id);
+      if (before.round !== v.round || !was) continue;
+      if (was.bet === null && seat.bet) sound('chip');
+      if (seat.hands.some((h, i) => h.total > 21 && (was.hands[i]?.total ?? 0) <= 21)) say(seat.id, 'outcome.bust');
+      if (seat.hands.some((h, i) => h.outcome === 'blackjack' && !was.hands[i]?.outcome)) say(seat.id, 'outcome.blackjack');
+      const change = seat.hands.reduce((n, h) => n + h.change, 0);
+      if (seat.id === you && v.phase === 'done' && before.phase !== 'done' && change) sound(change > 0 ? 'win' : 'lose');
+    }
+  } else if (
+    (old?.game === 'baccarat' && next.game === 'baccarat') ||
+    (old?.game === 'race' && next.game === 'race')
+  ) {
+    const mine = next.view.seats.find((s) => s.id === you);
+    if (next.view.seats.some((s) => s.total && old.view.seats.find((o) => o.id === s.id)?.total === null)) sound('chip');
+    if (next.view.phase === 'done' && old.view.phase !== 'done' && mine?.change) sound(mine.change > 0 ? 'win' : 'lose');
+  } else if (old?.game === 'mahjong' && next.game === 'mahjong') {
+    const [before, v] = [old.view, next.view];
+    if (before.hand === v.hand) {
+      for (const seat of v.seats) {
+        const was = before.seats.find((s) => s.id === seat.id);
+        const melds = seat.melds.map((m) => m.type);
+        const kongs = (types: string[]) => types.filter((type) => /kong/i.test(type)).length;
+        if (!was) continue;
+        if (kongs(melds) > kongs(was.melds.map((m) => m.type))) say(seat.id, 'kong');
+        else if (melds.length > was.melds.length) say(seat.id, melds.at(-1) === 'chow' ? 'chow' : 'pong');
+        else continue;
+        sound('call');
+      }
+      const winner = v.result?.winner;
+      if (winner && !before.result) {
+        say(winner, 'declareWin');
+        ended(winner, v.seats.map((s) => s.id));
+      }
+    }
+  } else if (old?.game === 'world' && next.game === 'world') {
+    const [before, v] = [old.view, next.view];
+    if (v.battle && JSON.stringify(v.battle) !== JSON.stringify(before.battle)) sound('dice');
+    else if (v.toPlace < before.toPlace && v.turn === before.turn) sound('place');
+    if (v.result && !before.result) ended(v.result.winner, v.seats.map((s) => s.id));
+  } else if (old?.game === 'backgammon' && next.game === 'backgammon') {
+    const [before, v] = [old.view, next.view];
+    if (v.dice.length > 0 && before.phase === 'roll') sound('dice');
+    if (JSON.stringify(v.men) !== JSON.stringify(before.men)) sound('place');
+    if (v.result && !before.result) ended(v.result.winner, [v.white, v.black]);
+  } else if (old?.game === 'chess' && next.game === 'chess') {
+    const [before, v] = [old.view, next.view];
+    if (JSON.stringify(v.board) !== JSON.stringify(before.board)) sound('place');
+    if (v.check && !before.check && before.turn) say(before.turn, 'inCheck');
+    if (v.result && !before.result) ended(v.result.winner, [v.white, v.black]);
+  } else if (old?.game === 'shogi' && next.game === 'shogi') {
+    const [before, v] = [old.view, next.view];
+    if (JSON.stringify(v.board) !== JSON.stringify(before.board)) sound('place');
+    if (v.check && !before.check && before.turn) say(before.turn, 'inCheck');
+    if (v.result && !before.result) ended(v.result.winner, [v.sente, v.gote]);
+  } else if (old?.game === 'go' && next.game === 'go') {
+    const [before, v] = [old.view, next.view];
+    if (JSON.stringify(v.board) !== JSON.stringify(before.board)) sound('place');
+    if (v.passed && !before.passed && before.turn) say(before.turn, 'pass');
+    if (v.result && !before.result) ended(v.result.winner, [v.black, v.white]);
+  }
+
+  const turnOf = (table: TableView | null) => (table && 'turn' in table.view ? table.view.turn : null);
+  const claims = next.game === 'mahjong' && next.view.mayPass && !(old?.game === 'mahjong' && old.view.mayPass);
+  if ((turnOf(next) === you && turnOf(old) !== you) || claims) sound('turn');
+  return out;
+}
+
+/** Der Server schickt nur Stände, keine Aktionen. Die Chips verraten, was jemand getan hat. */
+function pokerSays(
+  before: PokerView,
+  v: PokerView,
+  say: (id: string, key: MessageKey, more?: Partial<Say>) => void,
+  sound: (name: Sound) => void,
+): void {
+  if (!before.turn || v.turn === before.turn) return;
+  const was = before.seats.find((s) => s.id === before.turn);
+  const seat = v.seats.find((s) => s.id === before.turn);
+  if (!was || !seat) return;
+  if (seat.folded) return say(seat.id, 'fold');
+  if (v.phase === 'done') return; // Der Pot ist schon verteilt.
+  const { stack } = seat;
+  const paid = was.stack - stack;
+  if (paid <= 0) return say(seat.id, 'check');
+  sound('chip');
+  const highest = Math.max(...before.seats.map((s) => s.bet));
+  if (stack === 0) say(seat.id, 'allIn');
+  else if (was.bet + paid > highest) say(seat.id, 'raiseTo', { values: { n: was.bet + paid } });
+  else say(seat.id, 'call');
+}

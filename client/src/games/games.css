@@ -14,7 +14,10 @@
   bottom: max(var(--space-2), env(safe-area-inset-bottom));
   z-index: 1;
 }
-.status.mine {
+:root[data-theme='light'] .status {
+  color: var(--muted);
+}
+.game .status.mine {
   color: var(--accent);
   font-weight: 600;
 }
@@ -43,6 +46,7 @@
   padding: calc(var(--w) * 0.08) calc(var(--w) * 0.12);
   border-radius: min(var(--radius-card), calc(var(--w) * 0.18));
   background: var(--piece);
+  box-shadow: inset 0 0 0 1px var(--edge);
   color: var(--ink);
   fill: var(--ink);
   text-align: left;
@@ -67,7 +71,7 @@
   position: absolute;
   inset: calc(var(--w) * 0.1);
   border-radius: calc(var(--w) * 0.1);
-  background: var(--muted);
+  background: var(--back);
   content: '';
 }
 .face.back::after {
@@ -161,8 +165,8 @@
   margin-left: var(--space-2);
   padding: 0 var(--space-2);
   border-radius: var(--radius-tile);
-  background: var(--piece);
-  color: var(--ink);
+  background: var(--strong);
+  color: var(--on-strong);
   font-size: var(--size-s);
   font-weight: 600;
   transform: none;
@@ -185,6 +189,7 @@
   height: 56px;
   border-radius: 50%;
   background: var(--piece);
+  box-shadow: inset 0 0 0 1px var(--edge);
   color: var(--ink);
   font-weight: 600;
 }

@@ -43,7 +43,7 @@ Satzschreibung, keine Versalien.
 - Leichtes Glas nur für Aktionsleiste und Sheets: `background: rgb(255 255 255 / 0.07); backdrop-filter: blur(16px);`. Nie auf Spielstücken, nie Glas auf Glas. Ohne Unterstützung oder bei `prefers-reduced-transparency`: `--surface`.
 - Aufbau im Spiel: oben Mitspieler, Mitte Spielfeld, unten eigene Hand und höchstens 3 Aktionen.
 - Mitspieler: illustrierter Kopf-Avatar, darunter Name und Stand, Dealer als kleine Marke.
-- Avatare: ein einheitlicher Stil aus DiceBear „Personas“ (dicebear.com, CC BY 4.0, Quelle im Info-Screen nennen). Keine Emojis.
+- Avatare: ein einheitlicher Stil aus DiceBear „Jonna“ (dicebear.com, CC0 1.0, Quelle im Info-Screen nennen). Frei zu gestalten: Haare, Gesicht, Augen, Mund, Brille und Schmuck, Kleidung. Keine Emojis.
 - Icons: nur Phosphor (Regular), mit Textlabel.
 
 ## Verboten
@@ -51,7 +51,7 @@ Verläufe, Regenbogenfarben, Lila-Schwarz, reines Weiß als Hintergrund, Schlags
 
 ## Bewegung
 Nur als Antwort auf eine Aktion.
-- Austeilen/Ziehen: 220 ms, ease-out
+- Austeilen, Ziehen, Legen: 320 ms, ease-out. Karten fliegen sichtbar vom Stapel oder von der Person zum Ziel
 - Umdrehen: 280 ms
 - Stein setzen: 120 ms
 - Buttondruck: Scale 0.97
@@ -78,6 +78,19 @@ Keine fremden Kartenbilder, Themes, Avatare oder Logos übernehmen.
 2. Ist in 1 Sekunde klar, wer am Zug ist?
 3. Kann noch ein Element weg? Dann weg.
 4. Verstößt etwas gegen „Verboten“?
+
+## Heller Modus
+Vorgabe ist die Einstellung des Geräts, umschaltbar im Info-Screen und im Spielmenü. Warmes Papier, vorne steht Tinte:
+- Werte unter `:root[data-theme='light']` in `client/src/styles/tokens.css`: Tisch #FAF9F5, Flächen in Hafer, Hauptaktion und „du bist am Zug“ in Tinte statt Grün.
+- Haarlinien statt Glas, keine Schatten. Buttons 10 px, Panels und Sheets 16 px Radius.
+- Lesetext (Regeln, Hinweise in Sheets) in Source Serif 4, Bedienung bleibt serifenlos.
+- Jeder Screen muss in beiden Modi die Abnahme bestehen. Farben nur über Tokens.
+
+## Rückmeldung
+- Was jemand gerade getan hat, steht kurz als Sprechblase an der Person, die eigene über der eigenen Hand. Blasen verschieben nichts, die neueste liegt oben.
+- Töne sind kurz und leise und lassen sich abschalten. Nichts ist nur hörbar.
+- Bei Letzte Karte zeigt die App nicht, welche Karten passen. Eine falsche Karte wackelt, darunter steht der Grund.
+- Animationen: Vorgabe des Geräts, dazu An und Aus.
 
 ## Freigegebene Ausnahmen und Ergänzungen
 - Felder auf Spielbrettern dürfen kleiner als 44 px sein. Go zeigt vor dem Setzen eine Vorschau und fragt nach Bestätigung.

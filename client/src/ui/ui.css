@@ -6,6 +6,13 @@
 .actions {
   --control: var(--table);
 }
+:root[data-theme='light'] :is(.sheet, .actions) {
+  --control: var(--surface);
+}
+.sheet .stack > p,
+.read {
+  font-family: var(--font-read);
+}
 
 /* Buttons */
 .button {
@@ -17,12 +24,13 @@
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-button);
   background: var(--control);
+  box-shadow: inset 0 0 0 1px var(--hairline);
   font-weight: 600;
   line-height: 1.2;
 }
 .button.main {
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
 }
 .button[aria-busy='true'] {
   opacity: 0.6;
@@ -173,11 +181,11 @@
 
 .round.main .disc {
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
 }
 .round[aria-pressed='true'] .disc {
-  background: var(--piece);
-  color: var(--ink);
+  background: var(--strong);
+  color: var(--on-strong);
 }
 
 .options {
@@ -202,8 +210,8 @@
   background: var(--control);
 }
 .options button[aria-pressed='true'] {
-  background: var(--piece);
-  color: var(--ink);
+  background: var(--strong);
+  color: var(--on-strong);
   font-weight: 600;
 }
 .field select {
@@ -223,7 +231,7 @@
   height: 44px;
   padding: 0;
   background: none;
-  accent-color: var(--piece);
+  accent-color: var(--strong);
 }
 
 .actions .round {
@@ -253,13 +261,19 @@
 .sheet {
   animation: rise 220ms ease-out;
 }
-@media (prefers-reduced-motion: reduce) {
-  .button,
-  .quiet,
-  .round {
-    transition: none;
-  }
-  .sheet {
-    animation: none;
-  }
+:root[data-calm] :is(.button, .quiet, .round) {
+  transition: none;
+}
+:root[data-calm] :is(.sheet) {
+  animation: none;
+}
+
+/* Papier ist nicht durchsichtig. */
+:root[data-theme='light'] :is(.sheet, .actions) {
+  background: var(--glass);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-theme='light'] .actions {
+  box-shadow: inset 0 0 0 1px var(--hairline);
 }

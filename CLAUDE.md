@@ -8,6 +8,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Phase 1 (Gerüst, Lobby, Reconnect, Besitzer-Login, sechs Sprachen): live auf https://zhonghua.onrender.com
 - Phasen 2 bis 7 (Blackjack, Poker, Schach, Go, Shogi, Mahjong) und Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte: live.
 - Phase 8 (App-Installation, schnellerer Start, Design-Durchgang): live. Noch offen: Test auf echten Handys, vor allem iPhone.
+- Heller Modus, neue Avatare, Animationen, Sprechblasen, Töne, Spielregeln und Sonderregeln für Letzte Karte: fertig, noch nicht live.
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
 ## Befehle
@@ -26,9 +27,17 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - `client/sw.js` legt beim ersten Besuch alle App-Dateien auf dem Gerät ab, `vite.config.ts` setzt Liste und Version ein. Seiten kommen zuerst vom Server. Antwortet er 2,5 Sekunden nicht oder ohne `X-Zhonghua` (Warteseite von Render), startet die App vom Gerät.
 - Gibt es eine neuere Fassung, lädt die Seite nach dem Verbinden neu, aber nie in einer Lobby.
 - „Lobby eröffnen“ und „Beitreten“ warten bis zu 90 Sekunden auf die Verbindung und senden erst dann.
-- Zum Start gehört nur das Nötigste. Sprache, Avatar-Zeichner und Bewegung (`MotionScope`, nur für Karten- und Ziegelspiele) sind eigene Dateien. `ui/` nutzt CSS statt Motion.
+- Zum Start gehört nur das Nötigste. Sprache, Spielregeln, Avatar-Zeichner und Spiele sind eigene Dateien. `ui/` nutzt CSS statt Motion.
 - Das Logo steht schon in `index.html`, gleiche Lage wie im Startscreen.
 - Der eingebaute Browser der Claude-App kann keine Service Worker, dafür Chromium nehmen.
+
+## Darstellung und Rückmeldung
+- Hell und Dunkel: `theme.ts`. Ein kleines Skript aus `vite.config.ts` (`assets/theme-*.js`) setzt den Modus vor dem ersten Bild. Es ist eine eigene Datei, weil die CSP keine Skripte im HTML erlaubt.
+- `games/feedback.ts` vergleicht alte und neue Sicht und leitet daraus Töne, Sprechblasen und gezogene Karten ab. Nur Letzte Karte schickt dafür eigene Ereignisse (`events`, `step`).
+- `games/Fly.tsx` bewegt Karten, Ziegel und Figuren. Es fragt `calm()` aus `theme.ts`, nie direkt `prefers-reduced-motion`. CSS nutzt `:root[data-calm]`.
+- `sound.ts` erzeugt alle Töne mit WebAudio, ohne Dateien.
+- Avatar: 16 Zeichen, eines pro Merkmal (`ui/avatarDrawing.ts`). Merkmale und Auswahllisten nur hinten ergänzen, sonst ändern sich bestehende Avatare. Ältere, kürzere Codes ergeben ein festes Zufallsbild.
+- Spielregeln: `i18n/rules/`, sechs Sprachen mit gleich vielen Abschnitten. Ändert sich eine Regel, dort mitziehen.
 
 ## Entscheidungen
 - Der Server entscheidet alles. Jede Person bekommt nur ihre eigene Sicht, verdeckte Daten und Tokens verlassen den Server nie.
@@ -58,6 +67,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Weltkarte: 3 bis 6 Personen, 30 Gebiete (`shared/src/worldmap.ts`, Umrisse in `client/src/games/worldShapes.ts`), ohne Chips. Start mit 26, 22, 18 oder 15 Truppen. Angriff mit bis zu 3, Verteidigung mit bis zu 2 Würfeln, Gleichstand hält der Verteidiger. Der Server würfelt für beide. Nach einer Eroberung rücken mindestens so viele Truppen ein, wie zuletzt gewürfelt haben. Verschieben geht einmal über zusammenhängende eigene Gebiete und beendet den Zug. Kartentausch bringt 4, 6, 8, 10, 12, 15, dann je 5 mehr, ab 5 Karten ist er Pflicht. Der Auftrag wird nur im eigenen Zug geprüft. Wer geht, hinterlässt neutrale Gebiete.
 - Wer im Zweierspiel die Lobby verlässt, verliert. Revanche tauscht die Seiten.
 - Brettfelder sind Mischungen aus `--muted`, `--surface` und `--table`, siehe `client/src/games/boards.css`.
+- Sonderregeln für Letzte Karte (Host wählt beim Start, alle aus als Vorgabe): Stapeln (auf +2 passt +2 oder +4, auf +4 nur +4), Zwischenwerfen (genau gleiche Karte jederzeit, danach geht es dort weiter), Doppelt werfen (zwei gleiche, beide wirken), Sieben und Null (7 tauscht mit einer Person, 0 gibt alle Hände weiter), Ziehen bis es passt.
 
 ## Bibliotheken
 - YouTube läuft als reiner Rahmen (`youtube-nocookie.com`) ohne fremdes Skript. YouTube verlangt einen Referer (sonst Fehler 153), darum hat nur der Rahmen `strict-origin-when-cross-origin`. Der Player muss mind. 200 × 200 px groß sein, nichts darf ihn verdecken.
@@ -66,5 +76,5 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - shogiops prüft Doppelbauer, Matt durch Bauerneinsatz und Pflichtumwandlung. Stellungswiederholung, Dauerschach und Impasse bauen wir.
 - @sabaki/go-board kann einfaches Ko und Selbstmordverbot. Superko und Flächenzählung bauen wir.
 - pokersolver wertet Hände aus und hat keine Typen. Side Pots bauen wir.
-- `@dicebear/core` und `@dicebear/styles` statt `@dicebear/personas`, das an Version 9 hängt.
+- `@dicebear/core` und `@dicebear/styles` (Stil Jonna, CC0) statt der alten Einzelpakete, die an Version 9 hängen.
 - `nodeLinker: hoisted`, weil lange Pfade unter Windows sonst die 260-Zeichen-Grenze sprengen.

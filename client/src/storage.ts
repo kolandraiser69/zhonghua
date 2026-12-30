@@ -33,5 +33,28 @@ export const saveToken = (code: string, token: string | null) => write(`zh:seat:
 export const savedAid = () => read('zh:aid') === '1';
 export const saveAid = (on: boolean) => write('zh:aid', on ? '1' : null);
 
+export type Theme = 'auto' | 'light' | 'dark';
+export const savedTheme = (): Theme => {
+  const saved = read('zh:theme');
+  return saved === 'light' || saved === 'dark' ? saved : 'auto';
+};
+export const saveTheme = (theme: Theme) => write('zh:theme', theme === 'auto' ? null : theme);
+
+/** Manche Geräte melden „weniger Bewegung“, obwohl man die Karten fliegen sehen will. */
+export type Motion = 'auto' | 'on' | 'off';
+export const savedMotion = (): Motion => {
+  const saved = read('zh:motion');
+  return saved === 'on' || saved === 'off' ? saved : 'auto';
+};
+export const saveMotion = (motion: Motion) => write('zh:motion', motion === 'auto' ? null : motion);
+
+export const savedSound = () => read('zh:sound') !== '0';
+export const saveSound = (on: boolean) => write('zh:sound', on ? null : '0');
+
+/** Sonderregeln, die der Host zuletzt für Letzte Karte gewählt hat. */
+export const savedRules = (): string[] => (read('zh:lcrules') ?? '').split(',').filter(Boolean);
+export const saveRules = (rules: string[]) => write('zh:lcrules', rules.join() || null);
+
+/** 8 Zeichen: Der Zeichner leitet daraus ein ganzes Gesicht ab. */
 export const randomSeed = (): string =>
   Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join('');

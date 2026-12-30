@@ -90,7 +90,7 @@ export function LastCardBack() {
   return (
     <svg className="lastCard" viewBox="0 0 60 84" aria-hidden>
       <rect width="60" height="84" rx="10" fill="var(--piece)" />
-      <rect x="6" y="6" width="48" height="72" rx="6" fill="var(--muted)" />
+      <rect x="6" y="6" width="48" height="72" rx="6" fill="var(--back)" />
       <rect x="21" y="33" width="18" height="18" rx="4" fill="var(--piece)" transform="rotate(45 30 42)" />
     </svg>
   );

@@ -1,24 +1,20 @@
 import { lazy, type ComponentType } from 'react';
 import type { GameId } from 'shared';
 
-const scope = () => import('./MotionScope.tsx');
-/** Spiele mit bewegten Karten oder Ziegeln brauchen zusätzlich die Bewegungsbibliothek. */
-const moving = <T>(file: Promise<T>): Promise<T> => Promise.all([file, scope()]).then(([f]) => f);
-
 /** Jedes Spiel ist eine eigene Datei und wird erst geladen, wenn die Lobby es ausgewählt hat. */
 const files = {
-  blackjack: () => moving(import('./Blackjack.tsx')),
-  poker: () => moving(import('./Poker.tsx')),
-  baccarat: () => moving(import('./Baccarat.tsx')),
+  blackjack: () => import('./Blackjack.tsx'),
+  poker: () => import('./Poker.tsx'),
+  baccarat: () => import('./Baccarat.tsx'),
   race: () => import('./Race.tsx'),
-  lastcard: () => moving(import('./LastCardGame.tsx')),
+  lastcard: () => import('./LastCardGame.tsx'),
   songs: () => import('./SongBattle.tsx'),
   world: () => import('./WorldGame.tsx'),
   chess: () => import('./ChessGame.tsx'),
   backgammon: () => import('./BackgammonGame.tsx'),
   go: () => import('./GoGame.tsx'),
   shogi: () => import('./ShogiGame.tsx'),
-  mahjong: () => moving(import('./Mahjong.tsx')),
+  mahjong: () => import('./Mahjong.tsx'),
 } satisfies Record<GameId, () => Promise<unknown>>;
 
 /** Lädt schon in der Lobby, damit der Start nicht wartet. Fehler zeigt erst der echte Aufruf. */
@@ -26,7 +22,6 @@ export const preload = (game: GameId): void => void files[game]().catch(() => un
 
 const only = <P>(component: ComponentType<P>) => ({ default: component });
 
-export const MotionScope = lazy(() => scope().then((f) => only(f.MotionScope)));
 export const Blackjack = lazy(() => files.blackjack().then((f) => only(f.Blackjack)));
 export const Poker = lazy(() => files.poker().then((f) => only(f.Poker)));
 export const Baccarat = lazy(() => files.baccarat().then((f) => only(f.Baccarat)));

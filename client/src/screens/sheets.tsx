@@ -5,6 +5,7 @@ import { LANGUAGE_IDS, LANGUAGES, useI18n, type MessageKey } from '../i18n/index
 import { useInstall } from '../install.ts';
 import { lobby, type Problem } from '../lobby.ts';
 import { Button, Sheet } from '../ui/controls.tsx';
+import { Preferences } from './Preferences.tsx';
 
 const SOURCE = 'https://github.com/kolandraiser69/zhonghua';
 
@@ -39,6 +40,7 @@ export function InfoSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title={t('info')} onClose={onClose}>
       <p>{t('about')}</p>
+      <Preferences />
       {install === 'manual' ? (
         <p>{t('installApple')}</p>
       ) : (
@@ -46,10 +48,10 @@ export function InfoSheet({ onClose }: { onClose: () => void }) {
       )}
       <ul className="info small muted">
         <li>
-          <a href="https://personas.draftbit.com/">{t('avatarCredit')}</a>
+          <a href="https://www.dicebear.com/styles/jonna/">{t('avatarCredit')}</a>
         </li>
         <li>
-          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+          <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
         </li>
         <li>
           <a href={SOURCE}>{t('source')}</a>

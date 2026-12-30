@@ -1,5 +1,5 @@
 import { List } from '@phosphor-icons/react';
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import type { LobbyView, TableView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { Quiet } from '../ui/controls.tsx';
@@ -11,12 +11,14 @@ interface GameScreenProps {
   view: LobbyView;
   table: TableView;
   connected: boolean;
+  /** Das Spiel begann, während diese Person schon in der Lobby war. */
+  fresh: boolean;
 }
 
-export function GameScreen({ view, table, connected }: GameScreenProps) {
+export function GameScreen({ view, table, connected, fresh }: GameScreenProps) {
   const { t, number } = useI18n();
   const [menu, setMenu] = useState(false);
-  const state = useTableState(view);
+  const state = useTableState(view, fresh);
   const duel = ['chess', 'go', 'shogi', 'backgammon'].includes(table.game);
   const bets = ['blackjack', 'baccarat', 'race'].includes(table.game);
   const you = view.members.find((m) => m.id === view.youId);
@@ -35,6 +37,7 @@ export function GameScreen({ view, table, connected }: GameScreenProps) {
         </header>
         <Suspense fallback={<p className="status">{t('loadingGame')}</p>}>
           <Game table={table} />
+          <Loaded onLoaded={state.onLoaded} />
         </Suspense>
       </main>
       {menu && <GameMenu view={view} onClose={() => setMenu(false)} />}
@@ -42,20 +45,18 @@ export function GameScreen({ view, table, connected }: GameScreenProps) {
   );
 }
 
+/** Meldet, wann die Spieldatei da ist. */
+function Loaded({ onLoaded }: { onLoaded: () => void }) {
+  useEffect(onLoaded, [onLoaded]);
+  return null;
+}
+
 function Game({ table }: { table: TableView }) {
   switch (table.game) {
     case 'blackjack':
-      return (
-        <Games.MotionScope>
-          <Games.Blackjack view={table.view} />
-        </Games.MotionScope>
-      );
+      return <Games.Blackjack view={table.view} />;
     case 'poker':
-      return (
-        <Games.MotionScope>
-          <Games.Poker view={table.view} />
-        </Games.MotionScope>
-      );
+      return <Games.Poker view={table.view} />;
     case 'chess':
       return <Games.ChessGame view={table.view} />;
     case 'go':
@@ -63,25 +64,13 @@ function Game({ table }: { table: TableView }) {
     case 'shogi':
       return <Games.ShogiGame view={table.view} />;
     case 'mahjong':
-      return (
-        <Games.MotionScope>
-          <Games.Mahjong view={table.view} />
-        </Games.MotionScope>
-      );
+      return <Games.Mahjong view={table.view} />;
     case 'baccarat':
-      return (
-        <Games.MotionScope>
-          <Games.Baccarat view={table.view} />
-        </Games.MotionScope>
-      );
+      return <Games.Baccarat view={table.view} />;
     case 'race':
       return <Games.Race view={table.view} />;
     case 'lastcard':
-      return (
-        <Games.MotionScope>
-          <Games.LastCardGame view={table.view} />
-        </Games.MotionScope>
-      );
+      return <Games.LastCardGame view={table.view} />;
     case 'songs':
       return <Games.SongBattle view={table.view} />;
     case 'world':

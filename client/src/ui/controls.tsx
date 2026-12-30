@@ -87,6 +87,25 @@ export function Choice<T extends string | number>({ label, value, options, onCha
   );
 }
 
+interface ToggleProps {
+  label: string;
+  text: string;
+  on: boolean;
+  onChange: (on: boolean) => void;
+}
+
+/** Schalter mit einem Satz Erklärung. */
+export function Toggle({ label, text, on, onChange }: ToggleProps) {
+  const { t } = useI18n();
+  return (
+    <button type="button" className="toggle" role="switch" aria-checked={on} onClick={() => onChange(!on)}>
+      <strong>{label}</strong>
+      <span className="small muted">{text}</span>
+      <span className="state">{t(on ? 'on' : 'off')}</span>
+    </button>
+  );
+}
+
 interface ConfirmProps {
   title: string;
   text: string;

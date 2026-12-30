@@ -5,6 +5,7 @@ import { useI18n, type MessageKey } from '../i18n/index.ts';
 import { savedAid, saveAid } from '../storage.ts';
 import { Button, Round, Sheet } from '../ui/controls.tsx';
 import { DrawButton, Resign } from './ChessGame.tsx';
+import { Glide } from './Fly.tsx';
 import { Side } from './Seat.tsx';
 import { SHOGI_GLYPHS } from './shogiGlyphs.ts';
 import { Status, useResultText, useTable } from './useTable.tsx';
@@ -172,12 +173,17 @@ export function ShogiGame({ view }: { view: ShogiView }) {
               <button
                 key={square}
                 type="button"
+                data-at={square}
                 className={classes.filter(Boolean).join(' ')}
                 aria-label={piece ? `${square} ${t(piece.color)} ${nameOfPiece(piece.role)}` : square}
                 disabled={busy}
                 onClick={() => tap(square)}
               >
-                {piece && <Piece {...piece} turned={piece.color !== mine} aid={aid} />}
+                {piece && (
+                  <Glide key={`${piece.color}${piece.role}`} from={view.last?.to === square ? (view.last.from ?? view[piece.color]) : null}>
+                    <Piece {...piece} turned={piece.color !== mine} aid={aid} />
+                  </Glide>
+                )}
               </button>
             );
           })}

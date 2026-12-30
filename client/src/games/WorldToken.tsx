@@ -9,7 +9,7 @@ const SEATS = [
   { fill: 'var(--piece)', text: 'var(--ink)', path: 'M-11-11h22v12c0 7-6 10-11 13-5-3-11-6-11-13Z' },
   { fill: 'var(--ink)', text: 'var(--piece)', path: 'M0-15 13-4V11H-13V-4Z' },
 ] as const;
-const NEUTRAL = { fill: 'var(--muted)', text: 'var(--ink)', path: 'M0-10a10 10 0 1 0 .01 0Z' } as const;
+const NEUTRAL = { fill: 'var(--back)', text: 'var(--ink)', path: 'M0-10a10 10 0 1 0 .01 0Z' } as const;
 
 /** Spielstein auf der Karte. `seat` null ist neutral. */
 export function Token({ seat, troops }: { seat: number | null; troops?: number }) {

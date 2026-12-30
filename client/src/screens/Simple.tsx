@@ -1,5 +1,5 @@
-import { ArrowLeft, ArrowsClockwise, Info, Translate } from '@phosphor-icons/react';
-import { useState, type ReactNode, type SubmitEvent } from 'react';
+import { ArrowLeft, ArrowsClockwise, Info, PaintBrush, Translate } from '@phosphor-icons/react';
+import { lazy, Suspense, useState, type ReactNode, type SubmitEvent } from 'react';
 import { cleanName, CODE_LENGTH, NAME_MAX, parseCode, type Profile } from 'shared';
 import { Brand } from '../brand/Brand.tsx';
 import { useI18n } from '../i18n/index.ts';
@@ -8,6 +8,9 @@ import { randomSeed, savedProfile, saveProfile } from '../storage.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Quiet } from '../ui/controls.tsx';
 import { InfoSheet, LanguageSheet } from './sheets.tsx';
+
+/** Kommt mit dem Zeichner, damit der Start klein bleibt. */
+const AvatarEditor = lazy(() => import('../ui/AvatarEditor.tsx').then((f) => ({ default: f.AvatarEditor })));
 
 interface FrameProps {
   nav?: ReactNode;
@@ -146,6 +149,7 @@ function ProfileForm({ title, action, send, onBack }: ProfileFormProps) {
   const [profile, setProfile] = useState(savedProfile);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   const submit = async () => {
     if (busy) return;
@@ -175,12 +179,24 @@ function ProfileForm({ title, action, send, onBack }: ProfileFormProps) {
       {title && <h1>{title}</h1>}
       <div className="picker">
         <Avatar seed={profile.avatar} size={128} />
-        <Quiet
-          icon={ArrowsClockwise}
-          label={t('otherAvatar')}
-          onClick={() => setProfile({ ...profile, avatar: randomSeed() })}
-        />
+        <div className="pickerActions">
+          <Quiet
+            icon={ArrowsClockwise}
+            label={t('otherAvatar')}
+            onClick={() => setProfile({ ...profile, avatar: randomSeed() })}
+          />
+          <Quiet icon={PaintBrush} label={t('avatarEdit')} onClick={() => setEditing(true)} />
+        </div>
       </div>
+      {editing && (
+        <Suspense>
+          <AvatarEditor
+            avatar={profile.avatar}
+            onChange={(avatar) => setProfile((old) => ({ ...old, avatar }))}
+            onClose={() => setEditing(false)}
+          />
+        </Suspense>
+      )}
       <label className="field">
         <span>{t('yourName')}</span>
         <input

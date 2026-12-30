@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Avatar } from '../ui/Avatar.tsx';
-import { useTable } from './useTable.tsx';
+import { Fly } from './Fly.tsx';
+import { LastCardBack } from './LastCardFace.tsx';
+import { Bubble, useTable } from './useTable.tsx';
 
 interface SeatProps {
   id: string;
@@ -17,13 +19,30 @@ export function Seat({ id, active, faded = false, mark, children }: SeatProps) {
   const away = !member?.connected;
   return (
     <li className={`member${faded || away ? ' away' : ''}${active ? ' active' : ''}`}>
-      <span className="seat">
+      <span className="seat" data-at={id}>
         <Avatar seed={member?.avatar ?? 'leer'} size={48} />
         {mark && <span className="mark">{mark}</span>}
+        <Taken id={id} />
+        <Bubble id={id} />
       </span>
       <span className="name">{nameOf(id)}</span>
       {children}
     </li>
+  );
+}
+
+/** Verdeckte Karten, die gerade zu dieser Person fliegen. */
+function Taken({ id }: { id: string }) {
+  const moment = useTable().moments[id];
+  if (!moment?.cards) return null;
+  return (
+    <span key={moment.id} className="taken" aria-hidden>
+      {Array.from({ length: Math.min(4, moment.cards) }, (_, i) => (
+        <Fly key={i} from="pile" delay={i * 0.1} vanish>
+          <LastCardBack />
+        </Fly>
+      ))}
+    </span>
   );
 }
 
@@ -33,7 +52,10 @@ export function Side({ id, active, label, children }: { id: string; active: bool
   const member = memberOf(id);
   return (
     <div className={`side${active ? ' active' : ''}${member?.connected ? '' : ' away'}`}>
-      <Avatar seed={member?.avatar ?? 'leer'} size={40} />
+      <span className="avatarSpot" data-at={id}>
+        <Avatar seed={member?.avatar ?? 'leer'} size={40} />
+        <Bubble id={id} />
+      </span>
       <span className="who">
         <span className="name">{nameOf(id)}</span>
         <span className="small muted">{label}</span>

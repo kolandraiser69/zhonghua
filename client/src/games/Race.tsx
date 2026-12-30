@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { raceProgress, type RaceView } from 'shared';
+import { calm } from '../theme.ts';
 import { useI18n } from '../i18n/index.ts';
 import { serverNow } from '../lobby.ts';
 import { BetControls, BetSeats, useBets } from './Bets.tsx';
@@ -91,13 +92,13 @@ function useTrack({ runs, startsAt, phase }: RaceView) {
   const track = useRef<HTMLElement>(null);
   useEffect(() => {
     const runners = [...(track.current?.querySelectorAll<HTMLElement>('.runner') ?? [])];
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = calm();
     const place = (elapsed: number) =>
       runners.forEach((runner, i) => {
         const run = runs?.[i];
         const at = run ? raceProgress(run, elapsed) : 0;
         const length = runner.parentElement!.clientWidth - runner.clientWidth;
-        const galloping = !calm && run && elapsed > 0 && elapsed < run.finish;
+        const galloping = !still && run && elapsed > 0 && elapsed < run.finish;
         const beat = galloping ? Math.sin(elapsed / 62 + i) : 0;
         runner.style.transform = `translate(${at * length}px, ${-Math.abs(beat) * 3}px) rotate(${beat * 5}deg)`;
       });

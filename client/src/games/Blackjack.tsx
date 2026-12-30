@@ -1,12 +1,11 @@
 import { ArrowsSplit, Coins, HandPalm, Pause, Plus, type Icon } from '@phosphor-icons/react';
-import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import type { BlackjackAction, BlackjackMove, BlackjackView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { Button, Round } from '../ui/controls.tsx';
 import { PlayingCard } from './PlayingCard.tsx';
 import { Seat } from './Seat.tsx';
-import { Status, useTable } from './useTable.tsx';
+import { Bubble, Status, useTable } from './useTable.tsx';
 
 const ICONS: Record<BlackjackAction, Icon> = { hit: Plus, stand: HandPalm, double: Coins, split: ArrowsSplit };
 const CHIPS = [10, 50, 100, 500];
@@ -57,11 +56,9 @@ export function Blackjack({ view }: { view: BlackjackView }) {
         {view.dealer.length > 0 && (
           <>
             <div className="cards">
-              <AnimatePresence initial={false}>
                 {view.dealer.map((card, i) => (
                   <PlayingCard key={`${view.round}-${i}`} card={card} order={Math.max(0, i - 1)} />
                 ))}
-              </AnimatePresence>
             </div>
             <p className="muted tabular">
               {t('dealer')} {view.dealerTotal}
@@ -75,14 +72,13 @@ export function Blackjack({ view }: { view: BlackjackView }) {
       ) : (
         <>
           <section className="hands" aria-label={t('you')}>
+        <Bubble id={you} />
             {mine?.hands.map((hand, h) => (
               <div key={h} className={mine.hands.length > 1 && !hand.active && view.phase === 'play' ? 'hand idle' : 'hand'}>
                 <div className="cards">
-                  <AnimatePresence initial={false}>
                     {hand.cards.map((card, i) => (
                       <PlayingCard key={`${view.round}-${i}`} card={card} order={i < 2 ? i : 0} />
                     ))}
-                  </AnimatePresence>
                 </div>
                 <p className="tabular">
                   <strong>{hand.total}</strong>{' '}

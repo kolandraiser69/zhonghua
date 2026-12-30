@@ -1,5 +1,5 @@
-import * as m from 'motion/react-m';
 import type { HiddenCard } from 'shared';
+import { FLIGHT, Flip, Fly } from './Fly.tsx';
 
 export const SUITS: Record<string, string> = {
   s: 'M0-11C4-6 11-2 11 4 11 9 5 11 1.500 7 2 10 3 12 5 13H-5C-3 12-2 10-1.500 7-5 11-11 9-11 4-11-2-4-6 0-11Z',
@@ -14,33 +14,24 @@ interface PlayingCardProps {
   order?: number;
 }
 
-/** Neue Karten gleiten ein (220 ms), aufgedeckte drehen sich um (280 ms). */
+/** Neue Karten fliegen verdeckt vom Stapel her und drehen sich dann um. */
 export function PlayingCard({ card, order = 0 }: PlayingCardProps) {
+  const delay = order * 0.13;
+  const back = <span className="face back" />;
   return (
-    <m.span
-      className="card"
-      initial={{ y: -32, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.22, ease: 'easeOut', delay: order * 0.12 }}
-    >
+    <Fly className="card" from="pile" delay={delay}>
       {card === null ? (
-        <span className="face back" />
+        back
       ) : (
-        <m.span
-          key={card}
-          className={'hd'.includes(card[1]!) ? 'face red' : 'face'}
-          initial={{ rotateY: 90 }}
-          animate={{ rotateY: 0 }}
-          transition={{ duration: 0.28, ease: 'easeOut', delay: order * 0.12 }}
-          role="img"
-          aria-label={card}
-        >
-          <span className="rank">{card[0] === 'T' ? '10' : card[0]}</span>
-          <svg viewBox="-14 -14 28 28" aria-hidden>
-            <path d={SUITS[card[1]!]} />
-          </svg>
-        </m.span>
+        <Flip key={card} delay={delay + FLIGHT} back={back}>
+          <span className={'hd'.includes(card[1]!) ? 'face red' : 'face'} role="img" aria-label={card}>
+            <span className="rank">{card[0] === 'T' ? '10' : card[0]}</span>
+            <svg viewBox="-14 -14 28 28" aria-hidden>
+              <path d={SUITS[card[1]!]} />
+            </svg>
+          </span>
+        </Flip>
       )}
-    </m.span>
+    </Fly>
   );
 }

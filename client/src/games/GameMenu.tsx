@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { LobbyView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
+import { Preferences } from '../screens/Preferences.tsx';
+import { RulesSheet } from '../screens/RulesSheet.tsx';
 import { LeaveSheet, MemberSheet } from '../screens/sheets.tsx';
 import { useInvite } from '../screens/useInvite.ts';
 import { Avatar } from '../ui/Avatar.tsx';
@@ -10,7 +12,7 @@ import { Button, Confirm, Sheet } from '../ui/controls.tsx';
 /** Alles, was nicht zum nächsten Zug gehört. */
 export function GameMenu({ view, onClose }: { view: LobbyView; onClose: () => void }) {
   const { t, number } = useI18n();
-  const [open, setOpen] = useState<'end' | 'leave' | { member: string } | null>(null);
+  const [open, setOpen] = useState<'end' | 'leave' | 'rules' | { member: string } | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [invite, note] = useInvite(view.code);
   const isHost = view.hostId === view.youId;
@@ -19,6 +21,15 @@ export function GameMenu({ view, onClose }: { view: LobbyView; onClose: () => vo
   const cards = ['blackjack', 'poker', 'baccarat', 'race', 'lastcard', 'songs'].includes(view.table?.game ?? '');
   const finish = (result: Problem | null) => (result ? setProblem(result) : onClose());
 
+  if (open === 'rules' && view.table) {
+    return (
+      <RulesSheet
+        game={view.table.game}
+        extra={view.table.game === 'lastcard' ? view.table.view.rules : undefined}
+        onClose={onClose}
+      />
+    );
+  }
   if (open === 'leave') return <LeaveSheet onClose={onClose} />;
   if (open === 'end') {
     return (
@@ -31,7 +42,7 @@ export function GameMenu({ view, onClose }: { view: LobbyView; onClose: () => vo
       />
     );
   }
-  const member = open && view.members.find((m) => m.id === open.member);
+  const member = typeof open === 'object' && open && view.members.find((m) => m.id === open.member);
   if (member) {
     return (
       <MemberSheet
@@ -45,6 +56,7 @@ export function GameMenu({ view, onClose }: { view: LobbyView; onClose: () => vo
 
   return (
     <Sheet title={`${t('code')} ${view.code}`} onClose={onClose}>
+      <Button onClick={() => setOpen('rules')}>{t('rules')}</Button>
       <Button onClick={() => void invite()}>{t('invite')}</Button>
       {note && <p role="status">{note}</p>}
       <div>
@@ -68,6 +80,7 @@ export function GameMenu({ view, onClose }: { view: LobbyView; onClose: () => vo
           );
         })}
       </div>
+      <Preferences />
       {cards && you && (
         <Button
           onClick={() => void lobby.setRole(you.role === 'player' ? 'spectator' : 'player').then(finish)}
