@@ -142,18 +142,16 @@ export function Bubble({ id }: { id: string }) {
 interface StatusProps {
   turn: string | null;
   note?: string | null | undefined;
-  /** Eigener Hinweis, wenn der Server einen Zug ablehnt. */
-  illegal?: string;
+  /** Eigene Hinweise, wenn der Server einen Zug ablehnt. */
+  hints?: Partial<Record<Problem, string>>;
 }
-export function Status({ turn, note, illegal }: StatusProps) {
+export function Status({ turn, note, hints }: StatusProps) {
   const { t } = useI18n();
   const { you, nameOf, memberOf, problem } = useTable();
   const mine = turn === you;
   const away = turn !== null && !mine && memberOf(turn)?.connected === false;
   const text = problem
-    ? problem === 'illegal' && illegal
-      ? illegal
-      : t(`error.${problem}`)
+    ? (hints?.[problem] ?? t(`error.${problem}`))
     : note
       ? note
       : mine

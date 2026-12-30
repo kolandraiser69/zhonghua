@@ -38,6 +38,8 @@ export interface LastCardState {
 }
 
 export const isWild = (card: LastCard): boolean => card === 'W' || card === 'F';
+/** Gleiche Zahl oder gleiches Symbol. Farbwahlkarten zählen nie dazu. */
+const sameValue = (a: LastCard, b: LastCard): boolean => !isWild(a) && !isWild(b) && a[1] === b[1];
 
 export function newCards(): LastCard[] {
   const colored = COLORS.flatMap((c) => [`${c}0`, ...[...'123456789SRD'].flatMap((v) => [c + v, c + v])]);
@@ -195,11 +197,10 @@ export const lastcard: GameModule<LastCardState, LastCardMove, LastCardRules, La
     }
 
     const { hand } = state.seats[seat]!;
-    // Zwischenwerfen: genau die oberste Karte, von egal welchem Platz. Danach geht es dort weiter.
+    // Zwischenwerfen: gleiche Zahl oder gleiches Symbol, Farbe egal. Danach geht es bei diesem Platz weiter.
+    // Werfen zwei gleichzeitig, gilt der erste. Der zweite Wunsch passt dann nicht mehr zum `key`.
     const jump = move.type === 'play' && rules.jump && seat !== state.turn;
-    if (jump ? isWild(move.card) || move.card !== topOf(state) || !hand.includes(move.card) : seat !== state.turn) {
-      return null;
-    }
+    if (jump ? !sameValue(move.card, topOf(state)) : seat !== state.turn) return null;
     // Wer die nächste Handlung macht, beendet die Frist für Ansage und Erwischen.
     state.exposed = null;
     if (move.type === 'draw') {
@@ -235,7 +236,7 @@ export const lastcard: GameModule<LastCardState, LastCardMove, LastCardRules, La
     if (isWild(card) && !move.color) return null;
     // Doppelt legen: nur die erste muss passen, die anderen brauchen denselben Wert.
     const more = move.more ?? [];
-    if (more.length > 0 && (!rules.double || jump || isWild(card) || more.some((c) => c[1] !== card[1]))) return null;
+    if (more.length > 0 && (!rules.double || jump || more.some((c) => !sameValue(c, card)))) return null;
     const cards = [card, ...more];
     const count = cards.length;
     // Mit der 7 tauscht man die Hand, außer man hat damit gewonnen.

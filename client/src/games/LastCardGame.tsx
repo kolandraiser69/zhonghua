@@ -178,7 +178,7 @@ export function LastCardGame({ view }: { view: LastCardView }) {
         {done && mine && <p className="small muted tabular">{t('lcPoints', { n: number(mine.points) })}</p>}
       </section>
 
-      <Status turn={view.turn} note={note} illegal={t('lcNoFit')} />
+      <Status turn={view.turn} note={note} hints={{ illegal: t('lcNoFit'), stale: t('lcTooLate') }} />
 
       {!done && mine && (view.mayDraw || view.mayPass || view.exposed) && (
         <div className="actions">

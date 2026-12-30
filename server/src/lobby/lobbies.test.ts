@@ -89,7 +89,7 @@ describe('Reconnect und Host', () => {
 });
 
 describe('Spiel in der Lobby', () => {
-  const begin = (game: 'poker' | 'chess', options: unknown) => {
+  const begin = (game: 'poker' | 'chess' | 'lastcard', options: unknown) => {
     lobbies.setGame(lobby, host.id, game);
     return lobbies.startGame(lobby, host.id, options);
   };
@@ -114,6 +114,23 @@ describe('Spiel in der Lobby', () => {
     lobbies.disconnect(lobby, guest.id);
     lobbies.resume(lobby.code, guest.token);
     expect([host.chips, guest.chips]).toEqual([START_CHIPS - 5, START_CHIPS + 5]);
+  });
+
+  it('lässt bei zwei gleichzeitigen Zwischenwürfen nur den ersten gelten', () => {
+    type Table = { seats: { hand: string[] }[]; discard: string[] };
+    const ids = [host, join('Mia'), join('Luca')].map((m) => m.id);
+    expect(begin('lastcard', { jump: true }).ok).toBe(true);
+    const state = lobby.table!.state as Table;
+    state.seats.forEach((s, i) => (s.hand = [['r1', 'r2'], ['g5', 'g1'], ['b5', 'b1']][i]!));
+    Object.assign(state, { discard: ['r5'], color: 'r', turn: 0 });
+    // Beide haben denselben Stand gesehen und werfen im selben Moment.
+    const key = keyOf();
+    const jump = (id: string, card: string) => lobbies.move(lobby, id, key, { type: 'play', card });
+    expect(jump(ids[2]!, 'b5')).toMatchObject({ ok: true });
+    expect(jump(ids[1]!, 'g5')).toEqual({ ok: false, error: 'stale' });
+    const after = lobby.table!.state as Table;
+    expect(after.discard).toEqual(['r5', 'b5']);
+    expect(after.seats[1]!.hand).toEqual(['g5', 'g1']);
   });
 
   it('schickt niemandem fremde Karten, auch nicht den Zuschauern', () => {

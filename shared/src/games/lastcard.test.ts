@@ -108,14 +108,28 @@ describe('Letzte Karte', () => {
     expect(go(game(['rD', 'g1'], 'r5', on('stack')), 'a', { type: 'play', card: 'rD' })!.seats[1]!.hand).toHaveLength(3);
   });
 
-  it('Zwischenwerfen: nur die gleiche Karte, danach geht es dort weiter', () => {
-    const hands = ['r1 r2', 'g1 g2', 'r5 g3 g4'];
-    expect(go(game(hands, 'r5'), 'c', { type: 'play', card: 'r5' })).toBeNull();
+  it('Zwischenwerfen: gleiche Zahl oder gleiches Symbol, Farbe egal, danach geht es dort weiter', () => {
+    const hands = ['r1 r2', 'g5 g2', 'b5 g3 g4', 'y1 y2'];
+    expect(go(game(hands, 'r5'), 'c', { type: 'play', card: 'b5' })).toBeNull();
     const s = game(hands, 'r5', on('jump'));
     expect(go(s, 'c', { type: 'play', card: 'g3' })).toBeNull();
-    expect(go(s, 'b', { type: 'play', card: 'r5' })).toBeNull();
-    expect(go(s, 'c', { type: 'play', card: 'r5' })).toMatchObject({ turn: 0, events: [{ type: 'jump', id: 'c' }] });
+    expect(go(s, 'b', { type: 'play', card: 'b5' })).toBeNull();
+    expect(go(s, 'c', { type: 'play', card: 'b5' })).toMatchObject({ turn: 3, color: 'b', events: [{ type: 'jump', id: 'c' }] });
+    // Gleiche Farbe allein reicht nicht.
+    expect(go(game(['r1 r2', 'r3 g1'], 'r5', on('jump')), 'b', { type: 'play', card: 'r3' })).toBeNull();
+    // Aussetzen auf Aussetzen: Das Symbol zählt, und die Karte wirkt.
+    const skip = game(['r1 r2', 'g1 g2', 'bS g3', 'y1 y2'], 'rS', on('jump'));
+    expect(go(skip, 'c', { type: 'play', card: 'bS' })).toMatchObject({ turn: 0, exposed: 'c' });
+    // Farbwahlkarten kann man nicht zwischenwerfen, und immer nur eine Karte.
     expect(go(game(['r1 r2', 'W g1'], 'W', on('jump')), 'b', { type: 'play', card: 'W', color: 'r' })).toBeNull();
+    const two = game(['r1 r2', 'g5 b5 g1'], 'r5', on('jump', 'double'));
+    expect(go(two, 'b', { type: 'play', card: 'g5', more: ['b5'] })).toBeNull();
+  });
+
+  it('Zwischenwerfen auf gestapelte +2 erhöht die Strafe für den Nächsten', () => {
+    const s = game(['rD r1 r2', 'g1 g2', 'bD g4 g5', 'y1 y2'], 'r5', on('stack', 'jump'));
+    const one = go(s, 'a', { type: 'play', card: 'rD' })!;
+    expect(go(one, 'c', { type: 'play', card: 'bD' })).toMatchObject({ turn: 3, pending: 4 });
   });
 
   it('Doppelt legen: mehrere mit derselben Zahl, auch in verschiedenen Farben', () => {
@@ -176,15 +190,16 @@ describe('Letzte Karte', () => {
       for (let i = 0; state.phase === 'play'; i++) {
         if (i > 5000) throw new Error('kein Ende');
         const top = state.discard.at(-1)!;
-        const jumper = rules.jump && !isWild(top) ? state.seats.find((s) => s.hand.includes(top)) : undefined;
+        const same = (c: string) => !isWild(c) && !isWild(top) && c[1] === top[1];
+        const jumper = rules.jump ? state.seats.find((s, i) => i !== state.turn && s.hand.some(same)) : undefined;
         const seat = jumper ?? state.seats[state.turn]!;
         const { id, hand } = seat;
         const v = lastcard.view(state, id);
-        const cards = jumper ? [top] : playable(state, hand);
+        const cards = jumper ? hand.filter(same) : playable(state, hand);
         const card = cards[random(cards.length || 1)];
-        const same = card && !isWild(card) ? hand.filter((c) => c[1] === card[1] && !isWild(c)) : [];
-        if (card) same.splice(same.indexOf(card), 1);
-        const more = rules.double && !jumper ? same.slice(0, random(3)) : [];
+        const alike = card && !isWild(card) ? hand.filter((c) => c[1] === card[1] && !isWild(c)) : [];
+        if (card) alike.splice(alike.indexOf(card), 1);
+        const more = rules.double && !jumper ? alike.slice(0, random(3)) : [];
         const move: LastCardMove = card
           ? {
               type: 'play',
