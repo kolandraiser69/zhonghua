@@ -96,6 +96,11 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Brettfelder sind Mischungen aus `--muted`, `--surface` und `--table`, siehe `client/src/games/boards.css`.
 - Sonderregeln für Letzte Karte (Host wählt beim Start, alle aus als Vorgabe): Stapeln (auf +2 passt +2 oder +4, auf +4 nur +4), Zwischenwerfen (außerhalb des Zugs eine Karte mit gleicher Zahl oder gleichem Symbol, Farbe egal, danach geht es dort weiter; bei zweien zählt, wer zuerst am Server ist), Doppelt legen (beliebig viele mit gleicher Zahl oder gleichem Symbol, nur die erste muss passen, die letzte bestimmt die Farbe, alle wirken), Sieben und Null (7 tauscht mit einer Person, 0 gibt alle Hände weiter), Ziehen bis es passt.
 
+## Animationen: Hilfsmittel
+- `.claude/skills/`: 17 Skills von Emil Kowalski (github.com/emilkowalski/skills, MIT, Stand 3ee2f06). Bei Widerspruch gilt `DESIGN.md`. `calm()` und `:root[data-calm]` ersetzen `prefers-reduced-motion`.
+- `client/components.json` kennt `@react-bits` (reactbits.dev). Ansehen in `client/`: `npx shadcn@latest view @react-bits/HoldButton-TS-CSS`, immer die Variante `TS-CSS`. Der Alias `@/` gilt nur für dieses Werkzeug, der Code importiert relativ.
+- React Bits steht unter MIT mit Commons Clause, dieses Repo unter GPL-3.0. Darum keinen Code von dort übernehmen, nur Ideen selbst nachbauen, bis das geklärt ist.
+
 ## Bibliotheken
 - YouTube läuft als reiner Rahmen (`youtube-nocookie.com`) ohne fremdes Skript. YouTube verlangt einen Referer (sonst Fehler 153), darum hat nur der Rahmen `strict-origin-when-cross-origin`. Der Player muss mind. 200 × 200 px groß sein, nichts darf ihn verdecken.
 - Songtitel holt der Server über YouTubes oEmbed ohne Schlüssel (`server/src/songs.ts`). Fällt das aus, spielt der Song ohne Titel mit.
