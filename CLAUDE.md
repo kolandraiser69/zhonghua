@@ -6,8 +6,9 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 
 ## Stand
 - Phase 1 (Gerüst, Lobby, Reconnect, Besitzer-Login, sechs Sprachen): live auf https://zhonghua.onrender.com
-- Phasen 2 bis 6 (Blackjack, Poker, Schach, Go, Shogi): gebaut, Regeln getestet, lokal im Browser gespielt.
-- Danach: 7 Mahjong (erst Ablauf, dann Wertung), 8 Feinschliff mit PWA.
+- Phasen 2 bis 6 (Blackjack, Poker, Schach, Go, Shogi): live.
+- Phase 7 (Mahjong): gebaut, Regeln getestet, lokal im Browser gespielt.
+- Danach: 8 Feinschliff mit PWA.
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
 ## Befehle
@@ -31,7 +32,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Abbruch im Spiel: warten, der Host kann den Platz freigeben. Poker mit Timer schiebt oder passt automatisch.
 - Leere Lobbys verfallen nach 30 Minuten. Ein Neustart des Servers löscht alle Lobbys.
 - Sprachen: Deutsch, Schweizerdeutsch, Chinesisch (vereinfacht), Japanisch, Italienisch, Bosnisch. Jeder neue Text braucht alle sechs, TypeScript erzwingt das.
-- Vor Phase 7 nach Mindest-Faan und Auszahlungstabelle fragen und einen Vorschlag machen.
+- Mahjong ab 3 Faan mit den gemeinsamen Chips. Einfach zahlt man 10, 20, 30, 40, 60, 80, 120, 160 bei 3 bis 10 Faan. Abwerfer doppelt, beim Selbstziehen alle doppelt.
 
 ## Spielregeln
 - Schnittstelle: `shared/src/games/module.ts`. `key` weist Züge zu einer alten Stellung ab, `sync` läuft bei jeder Änderung in der Lobby, `wakeAt` und `wake` steuern Uhren.
@@ -40,6 +41,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Schach: dreifache Stellung und 50 Züge enden sofort remis. Die Uhr läuft ab dem ersten Zug von Weiß.
 - Go: Flächenzählung, positionelles Superko, kein Selbstmord. Zwei Mal passen führt zum Markieren toter Steine.
 - Shogi: vierfache Stellung ist remis, Dauerschach verliert, Königseinzug nach 27 Punkten. Sente hat 玉, Gote 王.
+- Mahjong: 144 Ziegel, Wertung in `faan.ts`. Gewinnen vor Pong und Kong vor Chow, bei mehreren Gewinnern nur der Nächste in der Reihe. Der letzte Abwurf gilt nur zum Gewinnen. Der Dealer bleibt bei Sieg oder leerer Mauer. Niemand zahlt mehr, als er hat. Antworten auf eine Ansage ändern `key` nicht und bleiben geheim. Geht jemand, endet die Hand ohne Zahlung.
 - Wer im Zweierspiel die Lobby verlässt, verliert. Revanche tauscht die Seiten.
 - Brettfelder sind Mischungen aus `--muted`, `--surface` und `--table`, siehe `client/src/games/boards.css`.
 

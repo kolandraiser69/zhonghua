@@ -10,21 +10,23 @@ const CLOCKS = [
   { minutes: 10, increment: 5 },
   { minutes: 30, increment: 0 },
 ];
-/** Beschriftung der beiden Seiten. Die erste beginnt. */
+/** Beschriftung der Plätze, wenn genau festliegt, wer spielt. Der erste beginnt. */
 const SIDES = {
   chess: ['white', 'black'],
   go: ['black', 'white'],
   shogi: ['sente', 'gote'],
-} as const satisfies Partial<Record<GameId, readonly [MessageKey, MessageKey]>>;
+  mahjong: ['eastStarts', 'south', 'west', 'north'],
+} as const satisfies Partial<Record<GameId, readonly MessageKey[]>>;
 
-const isDuel = (game: GameId): game is keyof typeof SIDES => game in SIDES;
+const sidesOf = (game: GameId): readonly MessageKey[] => (game in SIDES ? SIDES[game as keyof typeof SIDES] : []);
 
 /** Einstellungen vor dem Start. Nur der Host sieht sie. */
 export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyView; onClose: () => void }) {
   const { t, number } = useI18n();
   const people = [...view.members].sort((a, b) => Number(a.role === 'spectator') - Number(b.role === 'spectator'));
-  const [first, setFirst] = useState(people[0]?.id ?? '');
-  const [second, setSecond] = useState(people[1]?.id ?? '');
+  const sides = sidesOf(game);
+  const [seats, setSeats] = useState(() => people.slice(0, sides.length).map((m) => m.id));
+  const [first, second] = seats;
   const [small, setSmall] = useState(5);
   const [seconds, setSeconds] = useState(0);
   const [clock, setClock] = useState(0);
@@ -32,12 +34,9 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const [komi, setKomi] = useState(7.5);
   const [problem, setProblem] = useState<Problem | null>(null);
 
-  const pick = (side: 'first' | 'second', id: string) => {
-    const [mine, setMine, theirs, setTheirs] =
-      side === 'first' ? [first, setFirst, second, setSecond] as const : [second, setSecond, first, setFirst] as const;
-    if (id === theirs) setTheirs(mine);
-    setMine(id);
-  };
+  // Wer schon auf einem anderen Platz sitzt, tauscht.
+  const pick = (index: number, id: string) =>
+    setSeats(seats.map((old, i) => (i === index ? id : old === id ? seats[index]! : old)));
 
   const options = {
     blackjack: {},
@@ -45,18 +44,17 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     chess: { white: first, black: second, ...CLOCKS[clock] },
     go: { black: first, white: second, size, komi },
     shogi: { sente: first, gote: second },
-    mahjong: {},
+    mahjong: { players: seats },
   }[game];
-  const tooFew = isDuel(game) && people.length < 2;
+  const tooFew = people.length < sides.length;
 
   return (
     <Sheet title={t(`game.${game}`)} onClose={onClose}>
-      {isDuel(game) &&
-        !tooFew &&
-        (['first', 'second'] as const).map((side, i) => (
+      {!tooFew &&
+        sides.map((side, i) => (
           <label key={side} className="field">
-            <span>{t(SIDES[game][i as 0 | 1])}</span>
-            <select value={side === 'first' ? first : second} onChange={(e) => pick(side, e.target.value)}>
+            <span>{t(side)}</span>
+            <select value={seats[i]} onChange={(e) => pick(i, e.target.value)}>
               {people.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name}
@@ -112,7 +110,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
           />
         </>
       )}
-      {(tooFew || problem) && <p role="alert">{tooFew ? t('needTwo') : t(`error.${problem!}`)}</p>}
+      {(tooFew || problem) && <p role="alert">{tooFew ? t(sides.length === 4 ? 'needFour' : 'needTwo') : t(`error.${problem!}`)}</p>}
       {!tooFew && (
         <Button
           main

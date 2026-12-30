@@ -7,6 +7,7 @@ import { Blackjack } from './Blackjack.tsx';
 import { ChessGame } from './ChessGame.tsx';
 import { GameMenu } from './GameMenu.tsx';
 import { GoGame } from './GoGame.tsx';
+import { Mahjong } from './Mahjong.tsx';
 import { Poker } from './Poker.tsx';
 import { ShogiGame } from './ShogiGame.tsx';
 import { TableProvider, useTableState } from './useTable.tsx';
@@ -21,11 +22,11 @@ export function GameScreen({ view, table, connected }: GameScreenProps) {
   const { t, number } = useI18n();
   const [menu, setMenu] = useState(false);
   const state = useTableState(view);
-  const withChips = table.game === 'blackjack' || table.game === 'poker';
+  const duel = table.game === 'chess' || table.game === 'go' || table.game === 'shogi';
   const you = view.members.find((m) => m.id === view.youId);
   return (
     <TableProvider value={state}>
-      <main className={withChips ? 'screen game' : 'screen game duel'}>
+      <main className={duel ? 'screen game duel' : `screen game ${table.game}`}>
         <header>
           <Quiet icon={List} label={t('menu')} onClick={() => setMenu(true)} />
           <p className="muted tabular" role="status">
@@ -55,5 +56,7 @@ function Game({ table }: { table: TableView }) {
       return <GoGame view={table.view} />;
     case 'shogi':
       return <ShogiGame view={table.view} />;
+    case 'mahjong':
+      return <Mahjong view={table.view} />;
   }
 }

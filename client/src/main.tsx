@@ -8,6 +8,7 @@ import './ui/ui.css';
 import './screens/screens.css';
 import './games/games.css';
 import './games/boards.css';
+import './games/mahjong.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('root fehlt');

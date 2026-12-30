@@ -73,11 +73,9 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
         {view.game && <GamePiece game={view.game} />}
         <h1>{view.game ? t(`game.${view.game}`) : t('noGame')}</h1>
         <p className="muted">
-          {view.game === 'mahjong'
-            ? t('notYet')
-            : view.game || isHost
-              ? t('atTable', { n: players.length, max: MAX_PLAYERS })
-              : t('hostChooses', { name: host?.name ?? '' })}
+          {view.game || isHost
+            ? t('atTable', { n: players.length, max: MAX_PLAYERS })
+            : t('hostChooses', { name: host?.name ?? '' })}
         </p>
       </section>
 
@@ -89,7 +87,7 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
         {isHost && view.game && (
           <Round icon={CardsThree} label={t('chooseGame')} onClick={() => setOpen({ sheet: 'game' })} />
         )}
-        {isHost && view.game !== 'mahjong' && (
+        {isHost && (
           <Button main onClick={() => setOpen({ sheet: view.game ? 'start' : 'game' })}>
             {view.game ? t('start') : t('chooseGame')}
           </Button>

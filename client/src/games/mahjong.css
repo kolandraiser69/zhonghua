@@ -1,0 +1,169 @@
+.tile {
+  display: block;
+  width: var(--tile, 24px);
+  flex: none;
+}
+.mahjong .member {
+  --tile: 16px;
+  width: 109px;
+}
+.mahjong .mark {
+  white-space: nowrap;
+}
+.meld {
+  display: inline-flex;
+  gap: 1px;
+}
+.exposed {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+/* Abwürfe liegen gemeinsam in der Mitte, der neueste ist markiert. */
+.pool {
+  --tile: 24px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  text-align: center;
+}
+.discards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  max-width: 660px;
+}
+.latest .tile {
+  border-radius: 4px;
+  outline: 2px solid var(--piece);
+  outline-offset: 2px;
+}
+
+.own {
+  --tile: 20px;
+  display: grid;
+  gap: var(--space-2);
+}
+.ownLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-2);
+  min-height: 27px;
+}
+.ownLine .mark {
+  margin-left: 0;
+}
+/* Zwei Reihen am Handy, eine am PC. Nie scrollen. */
+.rack {
+  --tile: 100%;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 46px));
+  justify-content: center;
+  gap: var(--space-1);
+}
+.rack button {
+  border-radius: var(--radius-tile);
+  transition: transform 120ms ease-out;
+}
+.rack button:disabled {
+  opacity: 1;
+}
+.rack .picked {
+  transform: translateY(-6px);
+  outline: 3px solid var(--accent);
+}
+.rack .drawn:not(.picked) {
+  outline: 2px solid var(--muted);
+  outline-offset: 1px;
+}
+
+.mahjongResult {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+.shown {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.shown .meld {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.mahjongResult dl {
+  width: min(100%, 320px);
+  margin: 0;
+}
+.mahjongResult dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.mahjongResult dd {
+  margin: 0;
+  font-weight: 600;
+}
+.sheet .promotions .meld {
+  --tile: 30px;
+  display: flex;
+  justify-content: center;
+}
+.sheet .promotions .tile {
+  width: var(--tile);
+}
+.sheet .promotions:has(.meld) {
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+}
+
+@media (max-height: 740px) {
+  .pool {
+    --tile: 17px;
+  }
+  .discards {
+    gap: 2px;
+  }
+  .mahjong .member {
+    --tile: 14px;
+  }
+  .mahjong .member .seat {
+    margin-bottom: 6px;
+  }
+  .rack {
+    grid-template-columns: repeat(7, minmax(0, 38px));
+  }
+}
+@media (min-width: 768px) {
+  .mahjong .member {
+    --tile: 22px;
+    width: 260px;
+  }
+  .pool {
+    --tile: 34px;
+  }
+  .own {
+    --tile: 30px;
+  }
+  .rack {
+    display: flex;
+  }
+  .rack button {
+    flex: 0 1 58px;
+  }
+  .rack .drawn {
+    margin-left: var(--space-2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rack button {
+    transition: none;
+  }
+}

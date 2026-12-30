@@ -9,6 +9,7 @@ export type TableView = { key: string } & (
   | { game: 'chess'; view: ChessView }
   | { game: 'go'; view: GoView }
   | { game: 'shogi'; view: ShogiView }
+  | { game: 'mahjong'; view: MahjongView }
 );
 
 export type BlackjackAction = 'hit' | 'stand' | 'double' | 'split';
@@ -174,4 +175,101 @@ export interface ShogiView {
   drawOffer: string | null;
   mayDeclare: boolean;
   result: BoardResult | null;
+}
+
+/**
+ * Ziegel als zwei Zeichen: m1 bis m9 (萬), p1 bis p9 (Kreise), s1 bis s9 (Bambus),
+ * we ws ww wn (Winde), dr dg dw (Drachen), f1 bis f4 (Blumen), g1 bis g4 (Jahreszeiten).
+ */
+export type Tile = string;
+
+export interface Meld {
+  type: 'chow' | 'pong' | 'kong' | 'concealedKong';
+  tiles: Tile[];
+}
+
+export type MahjongMove =
+  | { type: 'discard' | 'kong'; tile: Tile }
+  | { type: 'chow'; tiles: [Tile, Tile] }
+  | { type: 'win' | 'pong' | 'pass' | 'next' };
+
+export type FaanKind =
+  | 'commonHand'
+  | 'allTriplets'
+  | 'mixedSuit'
+  | 'oneSuit'
+  | 'allHonors'
+  | 'smallDragons'
+  | 'greatDragons'
+  | 'smallWinds'
+  | 'greatWinds'
+  | 'thirteenOrphans'
+  | 'nineGates'
+  | 'allKongs'
+  | 'allTerminals'
+  | 'mixedTerminals'
+  | 'concealedTriplets'
+  | 'dragon'
+  | 'seatWind'
+  | 'roundWind'
+  | 'selfDrawn'
+  | 'concealedHand'
+  | 'robbedKong'
+  | 'lastTile'
+  | 'kongReplacement'
+  | 'heavenlyHand'
+  | 'earthlyHand'
+  | 'noFlowers'
+  | 'ownFlower'
+  | 'flowerSet';
+
+export interface FaanItem {
+  kind: FaanKind;
+  faan: number;
+}
+
+export interface MahjongResult {
+  /** `draw`: Mauer leer. `left`: jemand hat den Platz verlassen. */
+  reason: 'win' | 'draw' | 'left';
+  winner: string | null;
+  /** Wer den Gewinnziegel hergab, `null` beim Selbstziehen. */
+  from: string | null;
+  tile: Tile | null;
+  items: FaanItem[];
+  faan: number;
+  changes: Record<string, number>;
+}
+
+export interface MahjongView {
+  phase: 'turn' | 'claim' | 'done';
+  hand: number;
+  /** 0 Ost, 1 Süd, 2 West, 3 Nord. */
+  roundWind: number;
+  wall: number;
+  turn: string | null;
+  /** Alle Abwürfe der Reihe nach. Übernommene fehlen. */
+  pool: Tile[];
+  /** Der Ziegel, um den es bei einer Ansage geht. Er liegt noch nicht im Pool. */
+  offer: { tile: Tile; from: string; robbing: boolean } | null;
+  seats: {
+    id: string;
+    wind: number;
+    count: number;
+    /** Nur die eigene Hand, am Ende auch die des Gewinners. */
+    tiles: Tile[] | null;
+    melds: Meld[];
+    bonus: Tile[];
+  }[];
+  /** Der zuletzt gezogene eigene Ziegel. */
+  drawn: Tile | null;
+  mayDiscard: boolean;
+  mayWin: boolean;
+  mayPong: boolean;
+  mayPass: boolean;
+  kongs: Tile[];
+  chows: [Tile, Tile][];
+  /** Die Hand ist fertig, hat aber zu wenig Faan. */
+  short: number | null;
+  minFaan: number;
+  result: MahjongResult | null;
 }
