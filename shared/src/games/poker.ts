@@ -1,5 +1,6 @@
 /// <reference path="./pokersolver.d.ts" />
 import pokersolver from 'pokersolver';
+import { canPlayHand } from '../seats.ts';
 import type { Card, PokerMove, PokerRank, PokerView } from '../views.ts';
 import { newDeck, shuffle } from './cards.ts';
 import { copy, isRecord, type Ctx, type GameModule, type Step } from './module.ts';
@@ -62,7 +63,7 @@ const RANKS: Record<string, PokerRank> = {
   'Royal Flush': 'straightFlush',
 };
 
-const ready = (ctx: Ctx) => ctx.seats.filter((s) => s.role === 'player' && s.connected && s.chips > 0);
+const ready = (ctx: Ctx) => ctx.seats.filter(canPlayHand);
 
 function pay(seat: Seat, amount: number): void {
   const paid = Math.min(amount, seat.stack);
@@ -288,7 +289,11 @@ export const poker: GameModule<PokerState, PokerMove, PokerOptions, PokerView> =
   },
 
   sync(old, ctx) {
-    if (old.phase === 'done') return { state: old };
+    if (old.phase === 'done') {
+      // Fehlten Leute, als die nächste Hand von selbst starten sollte, geht es weiter, sobald sie zurück sind.
+      const waits = old.options.seconds > 0 && old.deadline === null && ready(ctx).length >= 2;
+      return { state: waits ? { ...old, deadline: ctx.now + SHOW_RESULT_MS } : old };
+    }
     const gone = (s: Seat) => !s.folded && !ctx.seats.some((c) => c.id === s.id && c.role === 'player');
     if (!old.seats.some(gone)) return { state: old };
     const state = copy(old);

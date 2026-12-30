@@ -1,5 +1,6 @@
 import pokersolver from 'pokersolver';
 import { describe, expect, it } from 'vitest';
+import { handNeeds } from '../seats.ts';
 import type { PokerMove } from '../views.ts';
 import { newDeck, shuffle } from './cards.ts';
 import type { Ctx } from './module.ts';
@@ -101,6 +102,47 @@ describe('Ablauf', () => {
     expect(turn(poker.sync(s, left).state)).toBe('b');
     const alone = { ...c, seats: c.seats.filter((x) => x.id === 'c') };
     expect(poker.sync(s, alone).payouts).toEqual({ a: 0, b: -5, c: 5 });
+  });
+});
+
+describe('Nächste Hand', () => {
+  const done = (c: Ctx, seconds = 0) => play(start(c, seconds).state, { type: 'fold' }, c).state;
+  const with_ = (c: Ctx, id: string, more: object): Ctx => ({ ...c, seats: c.seats.map((s) => (s.id === id ? { ...s, ...more } : s)) });
+
+  it('geht nach Passen weiter, auch wenn jemand anderes klickt', () => {
+    const c = ctx({ a: 100, b: 100 });
+    expect(poker.move(done(c), 'b', { type: 'next' }, c)!.state).toMatchObject({ hand: 2, phase: 'play' });
+  });
+
+  it('wartet auf getrennte Personen und geht nach dem Reconnect weiter', () => {
+    const c = ctx({ a: 100, b: 100 });
+    const away = with_(c, 'b', { connected: false });
+    expect(handNeeds(away.seats)).toBe('connection');
+    expect(poker.move(done(c), 'a', { type: 'next' }, away)).toBeNull();
+    expect(handNeeds(c.seats)).toBeNull();
+    expect(poker.move(done(c), 'a', { type: 'next' }, c)!.state.hand).toBe(2);
+  });
+
+  it('meldet nach einem All-in, dass Chips fehlen, und geht mit neuen Chips weiter', () => {
+    const c = ctx({ a: 100, b: 100 });
+    const broke = with_(c, 'b', { chips: 0 });
+    expect(handNeeds(broke.seats)).toBe('chips');
+    expect(poker.move(done(c), 'a', { type: 'next' }, broke)).toBeNull();
+    // Zu dritt spielen die anderen beiden weiter.
+    const three = with_(ctx({ a: 100, b: 100, c: 100 }), 'b', { chips: 0 });
+    expect(handNeeds(three.seats)).toBeNull();
+    expect(poker.move(done(c), 'b', { type: 'next' }, three)!.state.seats.map((s) => s.id)).toEqual(['a', 'c']);
+  });
+
+  it('startet mit Zugzeit von selbst, sobald die fehlende Person zurück ist', () => {
+    const c = ctx({ a: 100, b: 100 });
+    const away = with_(c, 'b', { connected: false });
+    const stuck = poker.wake(done(c, 30), away).state;
+    expect(poker.wakeAt(stuck)).toBeNull();
+    expect(poker.wakeAt(poker.sync(stuck, away).state)).toBeNull();
+    const back = poker.sync(stuck, c).state;
+    expect(poker.wakeAt(back)).toBe(8000);
+    expect(poker.wake(back, c).state.hand).toBe(2);
   });
 });
 

@@ -428,6 +428,8 @@ export const zh: Messages = {
   'lcRule.drawUntil': '摸到能出为止',
   'lcRuleText.drawUntil': '不能或不想出牌的人一直摸，直到摸到能出的牌。',
   lcNoFit: '这张牌不能出',
+  handAway: '{name} 重新连接后继续',
+  handBroke: '只剩一个人有筹码。新的筹码由网站所有者发放',
   'game.blackjack': '二十一点',
   'game.poker': '德州扑克',
   'game.chess': '国际象棋',

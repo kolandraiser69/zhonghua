@@ -428,6 +428,8 @@ export const it: Messages = {
   'lcRule.drawUntil': 'Pesca finché va',
   'lcRuleText.drawUntil': 'Chi non può o non vuole giocare pesca finché trova una carta adatta.',
   lcNoFit: 'Questa carta non va bene',
+  handAway: 'Si continua quando {name} è di nuovo in linea',
+  handBroke: 'Solo una persona ha ancora fiches. Quelle nuove le assegna il proprietario del sito',
   'game.blackjack': 'Blackjack',
   'game.poker': 'Poker',
   'game.chess': 'Scacchi',

@@ -1,6 +1,6 @@
 import { Prohibit, TrendUp } from '@phosphor-icons/react';
 import { useState } from 'react';
-import type { PokerView } from 'shared';
+import { handNeeds, type PokerView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { Button, Confirm, Round, Sheet } from '../ui/controls.tsx';
 import { PlayingCard } from './PlayingCard.tsx';
@@ -9,13 +9,18 @@ import { Bubble, Status, useRemaining, useTable } from './useTable.tsx';
 
 export function Poker({ view }: { view: PokerView }) {
   const { t, number } = useI18n();
-  const { you, nameOf, memberOf, send, busy } = useTable();
+  const { you, members, nameOf, memberOf, send, busy } = useTable();
   const [open, setOpen] = useState<'raise' | 'call' | null>(null);
   const remaining = useRemaining(view.deadline);
   const mine = view.seats.find((s) => s.id === you);
   const others = seatsAfter(view, you);
   const { actions } = view;
   const callsAll = actions !== null && mine !== undefined && actions.call > 0 && actions.call === mine.stack;
+
+  const needs = view.phase === 'done' ? handNeeds(members) : null;
+  const away = members.filter((m) => m.role === 'player' && !m.connected && m.chips > 0);
+  const hint =
+    needs === 'chips' ? t('handBroke') : needs ? t('handAway', { name: away.map((m) => m.name).join(', ') }) : null;
 
   const winners = view.seats.filter((s) => s.won > 0);
   const note =
@@ -93,6 +98,11 @@ export function Poker({ view }: { view: PokerView }) {
       </section>
 
       <Status turn={view.turn} note={note} />
+      {hint && (
+        <p className="status muted small" role="status">
+          {hint}
+        </p>
+      )}
 
       {actions && (
         <div className="actions">
@@ -115,7 +125,7 @@ export function Poker({ view }: { view: PokerView }) {
       )}
       {view.phase === 'done' && memberOf(you)?.role === 'player' && (
         <div className="actions">
-          <Button main busy={busy} onClick={() => send({ type: 'next' })}>
+          <Button main busy={busy || needs !== null} onClick={() => send({ type: 'next' })}>
             {t('nextHand')}
           </Button>
         </div>

@@ -60,14 +60,21 @@ function fromAddress(): Pick<State, 'phase' | 'code'> {
   return { phase: savedToken(code) ? 'resuming' : 'join', code };
 }
 
+/** Offene Fragen. Bricht die Verbindung ab, kommt auf sie keine Antwort mehr. */
+const unanswered = new Set<() => void>();
+
 /** Wartet auf die Antwort des Servers, aber nie endlos. */
 async function ask<T>(send: (ack: (result: Result<T>) => void) => void): Promise<{ data: T } | { problem: Problem }> {
   const result = await new Promise<Result<T> | null>((resolve) => {
-    const timer = setTimeout(() => resolve(null), ANSWER_MS);
-    send((answer) => {
+    const settle = (answer: Result<T> | null) => {
       clearTimeout(timer);
+      unanswered.delete(lost);
       resolve(answer);
-    });
+    };
+    const lost = () => settle(null);
+    const timer = setTimeout(lost, ANSWER_MS);
+    unanswered.add(lost);
+    send(settle);
   });
   if (!result) return { problem: 'offline' };
   return result.ok ? { data: result.data } : { problem: result.error };
@@ -88,6 +95,30 @@ async function online(): Promise<boolean> {
 }
 const offline = { problem: 'offline' } as const;
 
+/** Der Server kennt unseren Platz erst wieder, wenn `resume` fertig ist. Vorher würde er jeden Zug abweisen. */
+let seated = false;
+const seatedAgain = new Set<() => void>();
+function setSeated(next: boolean): void {
+  seated = next;
+  if (seated) seatedAgain.forEach((go) => go());
+}
+/** Fragt aus der Lobby heraus. Nach einem Abbruch wartet die Frage, bis der Platz zurück ist. */
+async function askSeated(send: (ack: (result: Result<null>) => void) => void): Promise<Problem | null> {
+  if (!seated) {
+    await new Promise<void>((resolve) => {
+      const go = () => {
+        clearTimeout(timer);
+        seatedAgain.delete(go);
+        resolve();
+      };
+      const timer = setTimeout(go, ANSWER_MS);
+      seatedAgain.add(go);
+    });
+    if (!seated) return 'offline';
+  }
+  return problemOf(ask<null>(send));
+}
+
 const problemOf = async (answer: Promise<{ data: unknown } | { problem: Problem }>): Promise<Problem | null> => {
   const result = await answer;
   return 'problem' in result ? result.problem : null;
@@ -98,7 +129,8 @@ async function resume(): Promise<void> {
   const token = code && savedToken(code);
   if (!code || !token) return;
   const problem = await problemOf(ask((ack) => socket.emit('lobby:resume', { code, token }, ack)));
-  if (state.code !== code || !problem) return;
+  if (state.code !== code) return;
+  if (!problem) return setSeated(true);
   if (problem === 'lobbyNotFound' || problem === 'seatLost' || problem === 'invalid') {
     saveToken(code, null);
     set({ phase: problem === 'seatLost' ? 'released' : 'gone', view: null });
@@ -112,6 +144,7 @@ async function enter(answer: Promise<{ data: Seat } | { problem: Problem }>): Pr
   if ('problem' in result) return result.problem;
   const { code, token } = result.data;
   saveToken(code, token);
+  setSeated(true);
   if (location.pathname !== `/${code}`) history.pushState(null, '', `/${code}`);
   set({ phase: 'lobby', code });
   return null;
@@ -127,6 +160,8 @@ socket.on('connect', () => {
 socket.on('disconnect', () => {
   clearTimeout(waitingTimer);
   waitingTimer = setTimeout(() => set({ waiting: true }), WAITING_MS);
+  setSeated(false);
+  unanswered.forEach((lost) => lost());
   set({ connected: false });
 });
 socket.on('lobby:state', (view) => {
@@ -180,20 +215,20 @@ export const lobby = {
   },
   leave: async () => {
     const { code } = state;
-    const problem = await problemOf(ask<null>((ack) => socket.emit('lobby:leave', ack)));
+    const problem = await askSeated((ack) => socket.emit('lobby:leave', ack));
     if (problem) return problem;
     if (code) saveToken(code, null);
     lobby.home();
     return null;
   },
-  setRole: (role: Role) => problemOf(ask<null>((ack) => socket.emit('lobby:role', role, ack))),
-  setGame: (game: GameId) => problemOf(ask<null>((ack) => socket.emit('lobby:game', game, ack))),
-  startGame: (options: unknown) => problemOf(ask<null>((ack) => socket.emit('game:start', options, ack))),
-  move: (key: string, move: unknown) => problemOf(ask<null>((ack) => socket.emit('game:move', { key, move }, ack))),
-  endGame: () => problemOf(ask<null>((ack) => socket.emit('game:end', ack))),
-  release: (memberId: string) => problemOf(ask<null>((ack) => socket.emit('lobby:release', memberId, ack))),
+  setRole: (role: Role) => askSeated((ack) => socket.emit('lobby:role', role, ack)),
+  setGame: (game: GameId) => askSeated((ack) => socket.emit('lobby:game', game, ack)),
+  startGame: (options: unknown) => askSeated((ack) => socket.emit('game:start', options, ack)),
+  move: (key: string, move: unknown) => askSeated((ack) => socket.emit('game:move', { key, move }, ack)),
+  endGame: () => askSeated((ack) => socket.emit('game:end', ack)),
+  release: (memberId: string) => askSeated((ack) => socket.emit('lobby:release', memberId, ack)),
   giveChips: (memberId: string, amount: number) =>
-    problemOf(ask<null>((ack) => socket.emit('lobby:chips', { memberId, amount }, ack))),
+    askSeated((ack) => socket.emit('lobby:chips', { memberId, amount }, ack)),
   /** Nach An- oder Abmeldung des Besitzers neu verbinden, damit der Server das Cookie sieht. */
   reconnect: () => socket.disconnect().connect(),
 };

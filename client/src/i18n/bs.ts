@@ -428,6 +428,8 @@ export const bs: Messages = {
   'lcRule.drawUntil': 'Vuci dok ne odgovara',
   'lcRuleText.drawUntil': 'Ko ne može ili ne želi baciti, vuče dok ne dobije kartu koja odgovara.',
   lcNoFit: 'Ova karta ne odgovara',
+  handAway: 'Nastavlja se kad se {name} ponovo poveže',
+  handBroke: 'Samo jedna osoba još ima žetone. Nove dijeli vlasnik stranice',
   'game.blackjack': 'Blackjack',
   'game.poker': 'Poker',
   'game.chess': 'Šah',

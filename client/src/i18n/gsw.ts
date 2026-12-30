@@ -428,6 +428,8 @@ export const gsw: Messages = {
   'lcRule.drawUntil': 'Zieh, bis es passt',
   'lcRuleText.drawUntil': 'Wer nöd cha oder wott lege, zieht so lang, bis e Charte passt.',
   lcNoFit: 'Die Charte passt nöd',
+  handAway: 'Wiiter gahts, sobald {name} wider verbunde isch',
+  handBroke: 'Nur no ei Person het Chips. Neui git de Bsitzer vo de Website',
   'game.blackjack': 'Blackjack',
   'game.poker': 'Poker',
   'game.chess': 'Schach',

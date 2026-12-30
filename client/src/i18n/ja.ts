@@ -428,6 +428,8 @@ export const ja: Messages = {
   'lcRule.drawUntil': '出せるまで引く',
   'lcRuleText.drawUntil': '出せない、または出さない人は、出せるカードが来るまで引き続けます。',
   lcNoFit: 'このカードは出せません',
+  handAway: '{name}が再接続すると続きます',
+  handBroke: 'チップがあるのは1人だけです。追加はサイトの所有者が配ります',
   'game.blackjack': 'ブラックジャック',
   'game.poker': 'ポーカー',
   'game.chess': 'チェス',

@@ -426,6 +426,8 @@ export const de = {
   'lcRule.drawUntil': 'Ziehen, bis es passt',
   'lcRuleText.drawUntil': 'Wer nicht legen kann oder will, zieht so lange, bis eine Karte passt.',
   lcNoFit: 'Diese Karte passt nicht',
+  handAway: 'Weiter geht es, sobald {name} wieder verbunden ist',
+  handBroke: 'Nur noch eine Person hat Chips. Neue vergibt der Besitzer der Website',
   'game.blackjack': 'Blackjack',
   'game.poker': 'Poker',
   'game.chess': 'Schach',
