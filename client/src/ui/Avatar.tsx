@@ -1,24 +1,17 @@
-import { Avatar as Drawing, Style } from '@dicebear/core/lite';
-import personas from '@dicebear/styles/personas.json';
-import { memo } from 'react';
+import { memo, useEffect, useState } from 'react';
 
-const style = new Style(personas);
-
-/** Kleidung und Haare nur in ruhigen Tönen der Palette, damit die Runde einheitlich wirkt. */
-const draw = (seed: string, size: number): string =>
-  new Drawing(style, {
-    seed,
-    size,
-    clothingColor: ['#9aa2aa', '#edeae3', '#15171a'],
-    hairColor: ['#362c47', '#6c4545', '#dee1f5'],
-    facialHairColor: ['#362c47', '#6c4545', '#dee1f5'],
-    facialHairVariant: ['beardMustache', 'goatee', 'pyramid', 'soulPatch', 'walrus'],
-    mouthVariant: ['smile', 'bigSmile', 'smirk', 'lips', 'surprise'],
-  }).toDataUri();
+type Draw = (typeof import('./avatarDrawing.ts'))['draw'];
+let draw: Draw | null = null;
+/** Lädt gleich beim Start, hält aber den ersten Screen nicht auf. */
+const loading = import('./avatarDrawing.ts').then((file) => (draw = file.draw));
 
 export const Avatar = memo(function Avatar({ seed, size }: { seed: string; size: number }) {
-  return <img className="avatar" src={draw(seed, size)} width={size} height={size} alt="" />;
+  const [ready, setReady] = useState(draw !== null);
+  useEffect(() => {
+    if (!ready) void loading.then(() => setReady(true));
+  }, [ready]);
+  // Ohne Quelle zeigt das Bild nur seinen runden Grund.
+  return <img className="avatar" src={draw?.(seed, size) ?? EMPTY} width={size} height={size} alt="" />;
 });
 
-export const randomSeed = (): string =>
-  Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join('');
+const EMPTY = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';

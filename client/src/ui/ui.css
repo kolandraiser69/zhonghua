@@ -233,3 +233,33 @@
   gap: 0;
   padding-inline: var(--space-1);
 }
+
+/* Druck und Einschieben. Nur Antworten auf eine Aktion. */
+.button,
+.quiet,
+.round {
+  transition: scale 80ms ease-out;
+}
+.button:active:enabled,
+.quiet:active:enabled,
+.round:active:enabled {
+  scale: 0.97;
+}
+@keyframes rise {
+  from {
+    translate: 0 24px;
+  }
+}
+.sheet {
+  animation: rise 220ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .quiet,
+  .round {
+    transition: none;
+  }
+  .sheet {
+    animation: none;
+  }
+}

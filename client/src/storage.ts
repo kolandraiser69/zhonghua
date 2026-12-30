@@ -1,5 +1,3 @@
-import { randomSeed } from './ui/Avatar.tsx';
-
 /** Im privaten Modus kann der Speicher fehlen. Die App läuft dann ohne Merken weiter. */
 function read(key: string): string | null {
   try {
@@ -34,3 +32,6 @@ export const saveToken = (code: string, token: string | null) => write(`zh:seat:
 
 export const savedAid = () => read('zh:aid') === '1';
 export const saveAid = (on: boolean) => write('zh:aid', on ? '1' : null);
+
+export const randomSeed = (): string =>
+  Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join('');

@@ -17,6 +17,8 @@ const HEADERS = {
     "default-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
+  // Daran erkennt sw.js unsere Seiten, denn Render zeigt beim Aufwachen eine eigene.
+  'X-Zhonghua': '1',
 };
 
 export function createApp(options: AppOptions): Server {

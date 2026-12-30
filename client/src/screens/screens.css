@@ -38,8 +38,16 @@
   padding-bottom: var(--space-3);
 }
 .simple .bottom .problem {
-  min-height: 24px;
+  align-content: end;
+  min-height: 36px;
+  padding-bottom: var(--space-1);
+  line-height: 1.2;
   text-align: center;
+}
+/* Platz der Knöpfe, solange das Skript lädt. So springt die Marke nicht. */
+.shell .bottom::before {
+  height: 164px;
+  content: '';
 }
 .simple .center .field {
   text-align: start;

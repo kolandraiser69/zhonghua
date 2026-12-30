@@ -1,23 +1,23 @@
-import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { GameScreen } from './games/GameScreen.tsx';
-import { I18nContext, pickLanguage, translator } from './i18n/index.ts';
+import { I18nContext, loadTranslator, type Language, type Translator } from './i18n/index.ts';
 import { useLobby } from './lobby.ts';
 import { Lobby } from './screens/Lobby.tsx';
 import { Ended, Join, Resuming, Start } from './screens/Simple.tsx';
-import { savedLanguage, saveLanguage } from './storage.ts';
+import { saveLanguage } from './storage.ts';
 
-export function App() {
-  const [language, setLanguage] = useState(() => pickLanguage(savedLanguage(), navigator.languages));
+export function App({ first }: { first: Translator }) {
+  const [translator, setTranslator] = useState(first);
+  const { language } = translator;
   const i18n = useMemo(
     () => ({
-      ...translator(language),
-      setLanguage: (next: typeof language) => {
+      ...translator,
+      setLanguage: (next: Language) => {
         saveLanguage(next);
-        setLanguage(next);
+        void loadTranslator(next).then(setTranslator);
       },
     }),
-    [language],
+    [translator],
   );
   // Bestimmt auch, ob Schriftzeichen in chinesischer oder japanischer Form erscheinen.
   useEffect(() => {
@@ -26,11 +26,7 @@ export function App() {
 
   return (
     <I18nContext value={i18n}>
-      <MotionConfig reducedMotion="user">
-        <LazyMotion features={domAnimation} strict>
-          <Screen />
-        </LazyMotion>
-      </MotionConfig>
+      <Screen />
     </I18nContext>
   );
 }

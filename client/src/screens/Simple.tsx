@@ -3,9 +3,9 @@ import { useState, type ReactNode, type SubmitEvent } from 'react';
 import { cleanName, CODE_LENGTH, NAME_MAX, parseCode, type Profile } from 'shared';
 import { Brand } from '../brand/Brand.tsx';
 import { useI18n } from '../i18n/index.ts';
-import { lobby, type Problem } from '../lobby.ts';
-import { savedProfile, saveProfile } from '../storage.ts';
-import { Avatar, randomSeed } from '../ui/Avatar.tsx';
+import { lobby, useLobby, type Problem } from '../lobby.ts';
+import { randomSeed, savedProfile, saveProfile } from '../storage.ts';
+import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Quiet } from '../ui/controls.tsx';
 import { InfoSheet, LanguageSheet } from './sheets.tsx';
 
@@ -39,9 +39,14 @@ function Frame({ nav, children, actions, onSubmit }: FrameProps) {
 
 function ProblemLine({ problem }: { problem: Problem | null }) {
   const { t } = useI18n();
-  return (
+  const { waiting } = useLobby();
+  return problem || !waiting ? (
     <p className="problem" role="alert">
       {problem && t(`error.${problem}`)}
+    </p>
+  ) : (
+    <p className="problem muted small" role="status">
+      {t('waking')}
     </p>
   );
 }
@@ -66,6 +71,7 @@ export function Start() {
         }
         actions={
           <>
+            <ProblemLine problem={null} />
             <Button main onClick={() => setStep('create')}>
               {t('create')}
             </Button>
@@ -203,9 +209,10 @@ export function Join({ code }: { code: string }) {
 
 export function Resuming() {
   const { t } = useI18n();
+  const { waiting } = useLobby();
   return (
     <Frame nav={<Quiet icon={ArrowLeft} label={t('back')} onClick={lobby.home} />}>
-      <p role="status">{t('resuming')}</p>
+      <p role="status">{t(waiting ? 'waking' : 'resuming')}</p>
     </Frame>
   );
 }

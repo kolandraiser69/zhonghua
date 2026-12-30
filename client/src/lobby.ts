@@ -13,6 +13,7 @@ import {
   type Seat,
   type ServerEvents,
 } from 'shared';
+import { watchVersion } from './install.ts';
 import { savedToken, saveToken } from './storage.ts';
 
 export type Problem = ErrorCode | 'offline';
@@ -22,10 +23,15 @@ export interface State {
   phase: Phase;
   code: string | null;
   connected: boolean;
+  /** Schon einige Sekunden ohne Verbindung, meist weil der Server aufwacht. */
+  waiting: boolean;
   view: LobbyView | null;
 }
 
 const ANSWER_MS = 8_000;
+const WAITING_MS = 2_500;
+/** Render weckt einen schlafenden Server in bis zu einer Minute. */
+const WAKE_MS = 90_000;
 const socket: Socket<ServerEvents, ClientEvents> = io({ transports: ['websocket', 'polling'] });
 /** Unterschied zwischen Server- und Gerätezeit, für Uhren und Zugzeiten. */
 let clockOffset = 0;
@@ -33,10 +39,18 @@ export const serverNow = (): number => Date.now() + clockOffset;
 
 const listeners = new Set<() => void>();
 
-let state: State = { ...fromAddress(), connected: false, view: null };
+let state: State = { ...fromAddress(), connected: false, waiting: false, view: null };
+
+let outdated = false;
+const checkVersion = watchVersion(() => {
+  outdated = true;
+  set({});
+});
 
 function set(next: Partial<State>): void {
   state = { ...state, ...next };
+  // Eine neue Fassung nie mitten in einer Lobby laden.
+  if (outdated && state.phase !== 'lobby') return location.reload();
   listeners.forEach((listener) => listener());
 }
 
@@ -58,6 +72,21 @@ async function ask<T>(send: (ack: (result: Result<T>) => void) => void): Promise
   if (!result) return { problem: 'offline' };
   return result.ok ? { data: result.data } : { problem: result.error };
 }
+
+/** Erst senden, wenn die Verbindung steht. Sonst entstünde später eine Lobby, auf die niemand mehr wartet. */
+async function online(): Promise<boolean> {
+  if (socket.connected) return true;
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      socket.off('connect', done);
+      resolve(socket.connected);
+    };
+    const timer = setTimeout(done, WAKE_MS);
+    socket.on('connect', done);
+  });
+}
+const offline = { problem: 'offline' } as const;
 
 const problemOf = async (answer: Promise<{ data: unknown } | { problem: Problem }>): Promise<Problem | null> => {
   const result = await answer;
@@ -88,11 +117,18 @@ async function enter(answer: Promise<{ data: Seat } | { problem: Problem }>): Pr
   return null;
 }
 
+let waitingTimer = setTimeout(() => set({ waiting: true }), WAITING_MS);
 socket.on('connect', () => {
-  set({ connected: true });
+  clearTimeout(waitingTimer);
+  set({ connected: true, waiting: false });
+  checkVersion();
   if (state.phase === 'lobby' || state.phase === 'resuming') void resume();
 });
-socket.on('disconnect', () => set({ connected: false }));
+socket.on('disconnect', () => {
+  clearTimeout(waitingTimer);
+  waitingTimer = setTimeout(() => set({ waiting: true }), WAITING_MS);
+  set({ connected: false });
+});
 socket.on('lobby:state', (view) => {
   clockOffset = view.now - Date.now();
   // Eine Sicht kann vor der Antwort auf "beitreten" eintreffen, daher zählt hier der Code der Sicht.
@@ -120,9 +156,14 @@ export const useLobby = (): State =>
   );
 
 export const lobby = {
-  create: (profile: Profile) => enter(ask<Seat>((ack) => socket.emit('lobby:create', profile, ack))),
-  join: (code: string, profile: Profile) =>
-    enter(ask<Seat>((ack) => socket.emit('lobby:join', { ...profile, code }, ack))),
+  create: async (profile: Profile) =>
+    enter((await online()) ? ask<Seat>((ack) => socket.emit('lobby:create', profile, ack)) : Promise.resolve(offline)),
+  join: async (code: string, profile: Profile) =>
+    enter(
+      (await online())
+        ? ask<Seat>((ack) => socket.emit('lobby:join', { ...profile, code }, ack))
+        : Promise.resolve(offline),
+    ),
   open: (code: string) => {
     history.pushState(null, '', `/${code}`);
     set({ ...fromAddress(), view: null });

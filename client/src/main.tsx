@@ -1,6 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
+import { loadTranslator, pickLanguage } from './i18n/index.ts';
+import { savedLanguage } from './storage.ts';
 import './styles/tokens.css';
 import './styles/fonts.css';
 import './styles/base.css';
@@ -21,8 +23,9 @@ window.addEventListener('vite:preloadError', () => {
   location.reload();
 });
 
+const first = await loadTranslator(pickLanguage(savedLanguage(), navigator.languages));
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <App first={first} />
   </StrictMode>,
 );

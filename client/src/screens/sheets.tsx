@@ -2,6 +2,7 @@ import { useEffect, useState, type SubmitEvent } from 'react';
 import { GAMES, MAX_CHIP_GIFT, type GameId, type MemberView } from 'shared';
 import { GamePiece } from '../brand/GamePiece.tsx';
 import { LANGUAGE_IDS, LANGUAGES, useI18n, type MessageKey } from '../i18n/index.ts';
+import { useInstall } from '../install.ts';
 import { lobby, type Problem } from '../lobby.ts';
 import { Button, Sheet } from '../ui/controls.tsx';
 
@@ -34,9 +35,15 @@ export function LanguageSheet({ onClose }: { onClose: () => void }) {
 
 export function InfoSheet({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
+  const install = useInstall();
   return (
     <Sheet title={t('info')} onClose={onClose}>
       <p>{t('about')}</p>
+      {install === 'manual' ? (
+        <p>{t('installApple')}</p>
+      ) : (
+        install && <Button onClick={install}>{t('install')}</Button>
+      )}
       <ul className="info small muted">
         <li>
           <a href="https://personas.draftbit.com/">{t('avatarCredit')}</a>

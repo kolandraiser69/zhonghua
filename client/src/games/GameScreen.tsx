@@ -45,9 +45,17 @@ export function GameScreen({ view, table, connected }: GameScreenProps) {
 function Game({ table }: { table: TableView }) {
   switch (table.game) {
     case 'blackjack':
-      return <Games.Blackjack view={table.view} />;
+      return (
+        <Games.MotionScope>
+          <Games.Blackjack view={table.view} />
+        </Games.MotionScope>
+      );
     case 'poker':
-      return <Games.Poker view={table.view} />;
+      return (
+        <Games.MotionScope>
+          <Games.Poker view={table.view} />
+        </Games.MotionScope>
+      );
     case 'chess':
       return <Games.ChessGame view={table.view} />;
     case 'go':
@@ -55,13 +63,25 @@ function Game({ table }: { table: TableView }) {
     case 'shogi':
       return <Games.ShogiGame view={table.view} />;
     case 'mahjong':
-      return <Games.Mahjong view={table.view} />;
+      return (
+        <Games.MotionScope>
+          <Games.Mahjong view={table.view} />
+        </Games.MotionScope>
+      );
     case 'baccarat':
-      return <Games.Baccarat view={table.view} />;
+      return (
+        <Games.MotionScope>
+          <Games.Baccarat view={table.view} />
+        </Games.MotionScope>
+      );
     case 'race':
       return <Games.Race view={table.view} />;
     case 'lastcard':
-      return <Games.LastCardGame view={table.view} />;
+      return (
+        <Games.MotionScope>
+          <Games.LastCardGame view={table.view} />
+        </Games.MotionScope>
+      );
     case 'songs':
       return <Games.SongBattle view={table.view} />;
     case 'world':
