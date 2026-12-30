@@ -1,3 +1,5 @@
+import type { ContinentId, LandId } from './worldmap.ts';
+
 /** Was der Client von einem Spiel zu sehen bekommt. Verdeckte Karten sind immer `null`. */
 
 export type Card = string;
@@ -15,6 +17,7 @@ export type TableView = { key: string } & (
   | { game: 'lastcard'; view: LastCardView }
   | { game: 'backgammon'; view: BackgammonView }
   | { game: 'songs'; view: SongsView }
+  | { game: 'world'; view: WorldView }
 );
 
 export type BlackjackAction = 'hit' | 'stand' | 'double' | 'split';
@@ -419,4 +422,37 @@ export interface SongsView {
   } | null;
   /** Erst am Ende: wer was eingereicht hat, bester Song zuerst. */
   ranking: { song: Song; by: string[]; wins: number }[] | null;
+}
+
+export type CardSign = 'circle' | 'square' | 'triangle' | 'star';
+export type Mission =
+  | { type: 'continents'; continents: [ContinentId, ContinentId] }
+  /** So viele Gebiete besitzen, jeweils mit mindestens `troops` Truppen. */
+  | { type: 'lands'; lands: number; troops: number }
+  | { type: 'world' };
+export type WorldMove =
+  | { type: 'trade' | 'endAttack' | 'endTurn' }
+  | { type: 'place'; land: LandId; count: number }
+  /** `all` kämpft bis zur Entscheidung. */
+  | { type: 'attack'; from: LandId; to: LandId; all: boolean }
+  | { type: 'occupy'; count: number }
+  | { type: 'move'; from: LandId; to: LandId; count: number };
+
+export interface WorldView {
+  phase: 'place' | 'attack' | 'occupy' | 'move' | 'done';
+  /** Reihenfolge am Tisch. Der Platz bestimmt Farbe und Form der Spielsteine. */
+  seats: { id: string; lands: number; troops: number; cards: number; out: boolean }[];
+  /** `seat` null heißt neutral. */
+  lands: Record<LandId, { seat: number | null; troops: number }>;
+  turn: string | null;
+  toPlace: number;
+  occupy: { from: LandId; to: LandId; min: number; max: number } | null;
+  battle: { from: LandId; to: LandId; attack: number[]; defend: number[]; conquered: boolean } | null;
+  /** Eigene Karten, für andere nur als Anzahl in `seats`. */
+  cards: CardSign[];
+  /** Truppen für den nächsten Kartentausch, falls er möglich ist. */
+  tradeFor: number | null;
+  mustTrade: boolean;
+  mission: Mission | null;
+  result: { winner: string | null; reason: 'mission' | 'left' | 'last'; mission: Mission | null } | null;
 }

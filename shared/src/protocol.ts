@@ -7,6 +7,7 @@ export const GAMES = [
   'race',
   'lastcard',
   'songs',
+  'world',
   'chess',
   'backgammon',
   'go',
