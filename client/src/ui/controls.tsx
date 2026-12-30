@@ -32,6 +32,9 @@ interface IconButtonProps {
   icon: Icon;
   label: string;
   onClick: () => void;
+  main?: boolean;
+  pressed?: boolean;
+  busy?: boolean;
 }
 
 /** Nebenaktion im Text, zum Beispiel "Zurück". */
@@ -45,14 +48,71 @@ export function Quiet({ icon: Symbol, label, onClick }: IconButtonProps) {
 }
 
 /** Nebenaktion als Kreis in der Aktionsleiste. */
-export function Round({ icon: Symbol, label, onClick }: IconButtonProps) {
+export function Round({ icon: Symbol, label, onClick, main = false, pressed, busy = false }: IconButtonProps) {
   return (
-    <m.button {...press} type="button" className="round" onClick={onClick}>
+    <m.button
+      {...press}
+      type="button"
+      className={main ? 'round main' : 'round'}
+      onClick={onClick}
+      disabled={busy}
+      aria-pressed={pressed}
+    >
       <span className="disc">
         <Symbol size={22} aria-hidden />
       </span>
       {label}
     </m.button>
+  );
+}
+
+interface ChoiceProps<T> {
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (value: T) => void;
+}
+
+/** Auswahl aus wenigen Möglichkeiten, alle sichtbar. */
+export function Choice<T extends string | number>({ label, value, options, onChange }: ChoiceProps<T>) {
+  return (
+    <fieldset className="options">
+      <legend>{label}</legend>
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-pressed={option.value === value}
+          onClick={() => onChange(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
+interface ConfirmProps {
+  title: string;
+  text: string;
+  action: string;
+  onConfirm: () => void;
+  onClose: () => void;
+}
+
+export function Confirm({ title, text, action, onConfirm, onClose }: ConfirmProps) {
+  return (
+    <Sheet title={title} onClose={onClose}>
+      <p>{text}</p>
+      <Button
+        onClick={() => {
+          onConfirm();
+          onClose();
+        }}
+      >
+        {action}
+      </Button>
+    </Sheet>
   );
 }
 

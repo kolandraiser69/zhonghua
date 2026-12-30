@@ -1,5 +1,6 @@
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
+import { GameScreen } from './games/GameScreen.tsx';
 import { I18nContext, pickLanguage, translator } from './i18n/index.ts';
 import { useLobby } from './lobby.ts';
 import { Lobby } from './screens/Lobby.tsx';
@@ -44,7 +45,12 @@ function Screen() {
     case 'resuming':
       return <Resuming />;
     case 'lobby':
-      return view ? <Lobby view={view} connected={connected} /> : <Resuming />;
+      if (!view) return <Resuming />;
+      return view.table ? (
+        <GameScreen key={view.table.game} view={view} table={view.table} connected={connected} />
+      ) : (
+        <Lobby view={view} connected={connected} />
+      );
     case 'gone':
     case 'released':
     case 'elsewhere':

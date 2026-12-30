@@ -5,9 +5,10 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 @DESIGN.md
 
 ## Stand
-- Phase 1 (Gerüst, Lobby, Reconnect, Besitzer-Login, sechs Sprachen): gebaut und lokal geprüft. Deployment auf Render steht aus.
-- Danach: 2 Blackjack, 3 Poker, 4 Schach, 5 Go, 6 Shogi, 7 Mahjong (erst Ablauf, dann Wertung), 8 Feinschliff.
-- Nach jeder Phase anhalten, Testweg erklären, auf OK warten, dann Commit und Push.
+- Phase 1 (Gerüst, Lobby, Reconnect, Besitzer-Login, sechs Sprachen): live auf https://zhonghua.onrender.com
+- Phasen 2 bis 6 (Blackjack, Poker, Schach, Go, Shogi): gebaut, Regeln getestet, lokal im Browser gespielt.
+- Danach: 7 Mahjong (erst Ablauf, dann Wertung), 8 Feinschliff mit PWA.
+- Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
 ## Befehle
 - `pnpm install`
@@ -17,9 +18,9 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Lokale Umgebung: `.env.example` nach `.env` kopieren
 
 ## Aufbau
-- `shared`: Protokoll zwischen Client und Server, später die Spielmodule unter `games/<spiel>`
+- `shared`: Protokoll zwischen Client und Server, dazu die Sichten (`views.ts`) und Spielmodule (`games/`). Der Client importiert nur `shared`, nie `shared/games`
 - `server`: Lobbys im Arbeitsspeicher (`lobby/`), Socket.IO und Eingabeprüfung (`net/`), Besitzer-Login (`owner.ts`)
-- `client`: React. `lobby.ts` hält Verbindung und Zustand, `i18n/` die Texte, `ui/` die Bausteine
+- `client`: React. `lobby.ts` hält Verbindung und Zustand, `i18n/` die Texte, `ui/` die Bausteine, `games/` die Spieloberflächen
 
 ## Entscheidungen
 - Der Server entscheidet alles. Jede Person bekommt nur ihre eigene Sicht, verdeckte Daten und Tokens verlassen den Server nie.
@@ -31,6 +32,16 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Leere Lobbys verfallen nach 30 Minuten. Ein Neustart des Servers löscht alle Lobbys.
 - Sprachen: Deutsch, Schweizerdeutsch, Chinesisch (vereinfacht), Japanisch, Italienisch, Bosnisch. Jeder neue Text braucht alle sechs, TypeScript erzwingt das.
 - Vor Phase 7 nach Mindest-Faan und Auszahlungstabelle fragen und einen Vorschlag machen.
+
+## Spielregeln
+- Schnittstelle: `shared/src/games/module.ts`. `key` weist Züge zu einer alten Stellung ab, `sync` läuft bei jeder Änderung in der Lobby, `wakeAt` und `wake` steuern Uhren.
+- Blackjack: 6 Decks, Einsatz in 10er-Schritten, Teilen bei gleichem Wert bis 4 Hände, geteilte Asse bekommen eine Karte, keine Versicherung.
+- Poker: ungerader Chip geht links vom Button, beim Showdown werden alle verbliebenen Hände gezeigt, mit Zugzeit startet die nächste Hand nach 8 Sekunden von selbst.
+- Schach: dreifache Stellung und 50 Züge enden sofort remis. Die Uhr läuft ab dem ersten Zug von Weiß.
+- Go: Flächenzählung, positionelles Superko, kein Selbstmord. Zwei Mal passen führt zum Markieren toter Steine.
+- Shogi: vierfache Stellung ist remis, Dauerschach verliert, Königseinzug nach 27 Punkten. Sente hat 玉, Gote 王.
+- Wer im Zweierspiel die Lobby verlässt, verliert. Revanche tauscht die Seiten.
+- Brettfelder sind Mischungen aus `--muted`, `--surface` und `--table`, siehe `client/src/games/boards.css`.
 
 ## Bibliotheken
 - shogiops prüft Doppelbauer, Matt durch Bauerneinsatz und Pflichtumwandlung. Stellungswiederholung, Dauerschach und Impasse bauen wir.

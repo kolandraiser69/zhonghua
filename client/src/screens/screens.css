@@ -201,3 +201,12 @@ button.watcher {
   align-items: center;
   min-height: 44px;
 }
+.invite .code {
+  color: var(--text);
+  font-size: var(--size-l);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.choice .grow {
+  flex: 1;
+}

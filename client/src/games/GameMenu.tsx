@@ -1,0 +1,82 @@
+import { useState } from 'react';
+import type { LobbyView } from 'shared';
+import { useI18n } from '../i18n/index.ts';
+import { lobby, type Problem } from '../lobby.ts';
+import { LeaveSheet, MemberSheet } from '../screens/sheets.tsx';
+import { useInvite } from '../screens/useInvite.ts';
+import { Avatar } from '../ui/Avatar.tsx';
+import { Button, Confirm, Sheet } from '../ui/controls.tsx';
+
+/** Alles, was nicht zum nächsten Zug gehört. */
+export function GameMenu({ view, onClose }: { view: LobbyView; onClose: () => void }) {
+  const { t, number } = useI18n();
+  const [open, setOpen] = useState<'end' | 'leave' | { member: string } | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [invite, note] = useInvite(view.code);
+  const isHost = view.hostId === view.youId;
+  const you = view.members.find((m) => m.id === view.youId);
+  const cards = view.table?.game === 'blackjack' || view.table?.game === 'poker';
+  const finish = (result: Problem | null) => (result ? setProblem(result) : onClose());
+
+  if (open === 'leave') return <LeaveSheet onClose={onClose} />;
+  if (open === 'end') {
+    return (
+      <Confirm
+        title={t('endGame')}
+        text={t('endGameText')}
+        action={t('endGame')}
+        onConfirm={() => void lobby.endGame()}
+        onClose={onClose}
+      />
+    );
+  }
+  const member = open && view.members.find((m) => m.id === open.member);
+  if (member) {
+    return (
+      <MemberSheet
+        member={member}
+        canGiveChips={view.canGiveChips}
+        canRelease={isHost && !member.connected}
+        onClose={() => setOpen(null)}
+      />
+    );
+  }
+
+  return (
+    <Sheet title={`${t('code')} ${view.code}`} onClose={onClose}>
+      <Button onClick={() => void invite()}>{t('invite')}</Button>
+      {note && <p role="status">{note}</p>}
+      <div>
+        <h2>{t('members')}</h2>
+        {view.members.map((m) => {
+          const usable = view.canGiveChips || (isHost && !m.connected && m.id !== view.youId);
+          return (
+            <button
+              key={m.id}
+              type="button"
+              className="choice"
+              disabled={!usable}
+              onClick={() => setOpen({ member: m.id })}
+            >
+              <Avatar seed={m.avatar} size={32} />
+              <span className="grow">{m.id === view.youId ? t('you') : m.name}</span>
+              <span className="muted tabular">
+                {!m.connected ? t('offline') : m.role === 'spectator' ? t('spectators') : number(m.chips)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {cards && you && (
+        <Button
+          onClick={() => void lobby.setRole(you.role === 'player' ? 'spectator' : 'player').then(finish)}
+        >
+          {you.role === 'player' ? t('watch') : t('play')}
+        </Button>
+      )}
+      {problem && <p role="alert">{t(`error.${problem}`)}</p>}
+      {isHost && <Button onClick={() => setOpen('end')}>{t('endGame')}</Button>}
+      <Button onClick={() => setOpen('leave')}>{t('leave')}</Button>
+    </Sheet>
+  );
+}

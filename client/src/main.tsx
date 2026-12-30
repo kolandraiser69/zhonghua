@@ -6,6 +6,8 @@ import './styles/fonts.css';
 import './styles/base.css';
 import './ui/ui.css';
 import './screens/screens.css';
+import './games/games.css';
+import './games/boards.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('root fehlt');

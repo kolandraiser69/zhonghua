@@ -27,6 +27,10 @@ export interface State {
 
 const ANSWER_MS = 8_000;
 const socket: Socket<ServerEvents, ClientEvents> = io({ transports: ['websocket', 'polling'] });
+/** Unterschied zwischen Server- und Gerätezeit, für Uhren und Zugzeiten. */
+let clockOffset = 0;
+export const serverNow = (): number => Date.now() + clockOffset;
+
 const listeners = new Set<() => void>();
 
 let state: State = { ...fromAddress(), connected: false, view: null };
@@ -90,6 +94,7 @@ socket.on('connect', () => {
 });
 socket.on('disconnect', () => set({ connected: false }));
 socket.on('lobby:state', (view) => {
+  clockOffset = view.now - Date.now();
   // Eine Sicht kann vor der Antwort auf "beitreten" eintreffen, daher zählt hier der Code der Sicht.
   set({ phase: 'lobby', code: view.code, view });
 });
@@ -142,6 +147,9 @@ export const lobby = {
   },
   setRole: (role: Role) => problemOf(ask<null>((ack) => socket.emit('lobby:role', role, ack))),
   setGame: (game: GameId) => problemOf(ask<null>((ack) => socket.emit('lobby:game', game, ack))),
+  startGame: (options: unknown) => problemOf(ask<null>((ack) => socket.emit('game:start', options, ack))),
+  move: (key: string, move: unknown) => problemOf(ask<null>((ack) => socket.emit('game:move', { key, move }, ack))),
+  endGame: () => problemOf(ask<null>((ack) => socket.emit('game:end', ack))),
   release: (memberId: string) => problemOf(ask<null>((ack) => socket.emit('lobby:release', memberId, ack))),
   giveChips: (memberId: string, amount: number) =>
     problemOf(ask<null>((ack) => socket.emit('lobby:chips', { memberId, amount }, ack))),

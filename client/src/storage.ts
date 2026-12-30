@@ -31,3 +31,6 @@ export const saveProfile = ({ name, avatar }: { name: string; avatar: string }) 
 
 export const savedToken = (code: string) => read(`zh:seat:${code}`);
 export const saveToken = (code: string, token: string | null) => write(`zh:seat:${code}`, token);
+
+export const savedAid = () => read('zh:aid') === '1';
+export const saveAid = (on: boolean) => write('zh:aid', on ? '1' : null);

@@ -1,19 +1,22 @@
-import { Armchair, Eye, SignOut, UserPlus } from '@phosphor-icons/react';
+import { Armchair, CardsThree, Eye, SignOut, UserPlus } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { MAX_PLAYERS, type LobbyView, type MemberView } from 'shared';
 import { GamePiece } from '../brand/GamePiece.tsx';
+import { StartSheet } from '../games/StartSheet.tsx';
 import { useI18n } from '../i18n/index.ts';
 import { lobby } from '../lobby.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Quiet, Round } from '../ui/controls.tsx';
 import { GameSheet, LeaveSheet, MemberSheet } from './sheets.tsx';
+import { useInvite } from './useInvite.ts';
 
-type Open = { sheet: 'game' | 'leave' } | { sheet: 'member'; id: string } | null;
+type Open = { sheet: 'game' | 'start' | 'leave' } | { sheet: 'member'; id: string } | null;
 
 export function Lobby({ view, connected }: { view: LobbyView; connected: boolean }) {
   const { t } = useI18n();
   const [open, setOpen] = useState<Open>(null);
-  const [note, setNote] = useState('');
+  const [problem, setProblem] = useState('');
+  const [invite, invited] = useInvite(view.code);
   const close = () => setOpen(null);
 
   const players = view.members.filter((m) => m.role === 'player');
@@ -33,32 +36,19 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
       : {}),
   });
 
-  const invite = async () => {
-    const url = `${location.origin}/${view.code}`;
-    // Am Handy das Teilen-Menü, am PC die Zwischenablage für Discord.
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-      await navigator.share({ url }).catch(() => undefined);
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      setNote(t('linkCopied'));
-    } catch {
-      setNote(t('copyByHand', { code: view.code }));
-    }
-  };
   const switchRole = async () => {
     const problem = await lobby.setRole(you?.role === 'player' ? 'spectator' : 'player');
-    setNote(problem ? t(`error.${problem}`) : '');
+    setProblem(problem ? t(`error.${problem}`) : '');
   };
 
   return (
     <main className="screen lobby">
       <header>
         <Quiet icon={SignOut} label={t('leave')} onClick={() => setOpen({ sheet: 'leave' })} />
-        <p>
-          <span className="small muted">{t('code')}</span> <span className="code">{view.code}</span>
-        </p>
+        <button type="button" className="quiet invite" onClick={() => void invite()}>
+          <UserPlus size={22} aria-hidden />
+          {t('invite')} <span className="code">{view.code}</span>
+        </button>
       </header>
 
       <section aria-label={t('atTable', { n: players.length, max: MAX_PLAYERS })}>
@@ -83,23 +73,25 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
         {view.game && <GamePiece game={view.game} />}
         <h1>{view.game ? t(`game.${view.game}`) : t('noGame')}</h1>
         <p className="muted">
-          {view.game
-            ? t('notBuilt')
-            : isHost
+          {view.game === 'mahjong'
+            ? t('notYet')
+            : view.game || isHost
               ? t('atTable', { n: players.length, max: MAX_PLAYERS })
               : t('hostChooses', { name: host?.name ?? '' })}
         </p>
       </section>
 
       <p className="status" role="status">
-        {connected ? note : t('reconnecting')}
+        {connected ? problem || invited : t('reconnecting')}
       </p>
 
       <div className="actions">
-        <Round icon={UserPlus} label={t('invite')} onClick={() => void invite()} />
-        {isHost && (
-          <Button main onClick={() => setOpen({ sheet: 'game' })}>
-            {t('chooseGame')}
+        {isHost && view.game && (
+          <Round icon={CardsThree} label={t('chooseGame')} onClick={() => setOpen({ sheet: 'game' })} />
+        )}
+        {isHost && view.game !== 'mahjong' && (
+          <Button main onClick={() => setOpen({ sheet: view.game ? 'start' : 'game' })}>
+            {view.game ? t('start') : t('chooseGame')}
           </Button>
         )}
         <Round
@@ -110,6 +102,7 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
       </div>
 
       {open?.sheet === 'game' && isHost && <GameSheet current={view.game} onClose={close} />}
+      {open?.sheet === 'start' && isHost && view.game && <StartSheet game={view.game} view={view} onClose={close} />}
       {open?.sheet === 'leave' && <LeaveSheet onClose={close} />}
       {selected && (
         <MemberSheet

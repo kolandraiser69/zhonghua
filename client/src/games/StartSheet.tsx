@@ -1,0 +1,126 @@
+import { useState } from 'react';
+import type { GameId, LobbyView } from 'shared';
+import { useI18n, type MessageKey } from '../i18n/index.ts';
+import { lobby, type Problem } from '../lobby.ts';
+import { Button, Choice, Sheet } from '../ui/controls.tsx';
+
+const CLOCKS = [
+  { minutes: 0, increment: 0 },
+  { minutes: 5, increment: 3 },
+  { minutes: 10, increment: 5 },
+  { minutes: 30, increment: 0 },
+];
+/** Beschriftung der beiden Seiten. Die erste beginnt. */
+const SIDES = {
+  chess: ['white', 'black'],
+  go: ['black', 'white'],
+  shogi: ['sente', 'gote'],
+} as const satisfies Partial<Record<GameId, readonly [MessageKey, MessageKey]>>;
+
+const isDuel = (game: GameId): game is keyof typeof SIDES => game in SIDES;
+
+/** Einstellungen vor dem Start. Nur der Host sieht sie. */
+export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyView; onClose: () => void }) {
+  const { t, number } = useI18n();
+  const people = [...view.members].sort((a, b) => Number(a.role === 'spectator') - Number(b.role === 'spectator'));
+  const [first, setFirst] = useState(people[0]?.id ?? '');
+  const [second, setSecond] = useState(people[1]?.id ?? '');
+  const [small, setSmall] = useState(5);
+  const [seconds, setSeconds] = useState(0);
+  const [clock, setClock] = useState(0);
+  const [size, setSize] = useState(9);
+  const [komi, setKomi] = useState(7.5);
+  const [problem, setProblem] = useState<Problem | null>(null);
+
+  const pick = (side: 'first' | 'second', id: string) => {
+    const [mine, setMine, theirs, setTheirs] =
+      side === 'first' ? [first, setFirst, second, setSecond] as const : [second, setSecond, first, setFirst] as const;
+    if (id === theirs) setTheirs(mine);
+    setMine(id);
+  };
+
+  const options = {
+    blackjack: {},
+    poker: { small, seconds },
+    chess: { white: first, black: second, ...CLOCKS[clock] },
+    go: { black: first, white: second, size, komi },
+    shogi: { sente: first, gote: second },
+    mahjong: {},
+  }[game];
+  const tooFew = isDuel(game) && people.length < 2;
+
+  return (
+    <Sheet title={t(`game.${game}`)} onClose={onClose}>
+      {isDuel(game) &&
+        !tooFew &&
+        (['first', 'second'] as const).map((side, i) => (
+          <label key={side} className="field">
+            <span>{t(SIDES[game][i as 0 | 1])}</span>
+            <select value={side === 'first' ? first : second} onChange={(e) => pick(side, e.target.value)}>
+              {people.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      {game === 'poker' && (
+        <>
+          <Choice
+            label={t('blinds')}
+            value={small}
+            onChange={setSmall}
+            options={[5, 10, 25, 50].map((n) => ({ value: n, label: `${n} / ${n * 2}` }))}
+          />
+          <Choice
+            label={t('timer')}
+            value={seconds}
+            onChange={setSeconds}
+            options={[0, 30, 60].map((n) => ({ value: n, label: n ? t('seconds', { n }) : t('off') }))}
+          />
+        </>
+      )}
+      {game === 'chess' && !tooFew && (
+        <Choice
+          label={t('clock')}
+          value={clock}
+          onChange={setClock}
+          options={CLOCKS.map(({ minutes, increment }, i) => ({
+            value: i,
+            label: !minutes
+              ? t('off')
+              : increment
+                ? t('minutesPlus', { n: minutes, s: increment })
+                : t('minutes', { n: minutes }),
+          }))}
+        />
+      )}
+      {game === 'go' && !tooFew && (
+        <>
+          <Choice
+            label={t('size')}
+            value={size}
+            onChange={setSize}
+            options={[9, 13, 19].map((n) => ({ value: n, label: `${n} × ${n}` }))}
+          />
+          <Choice
+            label={t('komi')}
+            value={komi}
+            onChange={setKomi}
+            options={[0, 0.5, 5.5, 6.5, 7, 7.5].map((n) => ({ value: n, label: number(n) }))}
+          />
+        </>
+      )}
+      {(tooFew || problem) && <p role="alert">{tooFew ? t('needTwo') : t(`error.${problem!}`)}</p>}
+      {!tooFew && (
+        <Button
+          main
+          onClick={() => void lobby.startGame(options).then((result) => (result ? setProblem(result) : onClose()))}
+        >
+          {t('startGame')}
+        </Button>
+      )}
+    </Sheet>
+  );
+}

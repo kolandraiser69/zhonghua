@@ -1,0 +1,181 @@
+/* Brettfelder sind Mischungen aus Tokens, damit Figuren das Hellste bleiben. */
+:root {
+  --square-light: color-mix(in srgb, var(--muted) 42%, var(--table));
+  --square-dark: var(--surface);
+}
+
+.chessBoard,
+.shogiBoard {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-tile);
+}
+.chessBoard {
+  grid-template-columns: repeat(8, 1fr);
+}
+.chessBoard button,
+.shogiBoard button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  touch-action: manipulation;
+}
+.chessBoard button {
+  aspect-ratio: 1;
+}
+.chessBoard .light {
+  background: var(--square-light);
+}
+.chessBoard .dark {
+  background: var(--square-dark);
+}
+.chessPiece {
+  display: block;
+  width: 88%;
+}
+.chessBoard button:focus-visible,
+.shogiBoard button:focus-visible {
+  outline-offset: -3px;
+}
+
+.shogiBoard {
+  grid-template-columns: repeat(9, 1fr);
+  gap: 1px;
+  border: 1px solid var(--square-light);
+  background: var(--square-light);
+}
+.shogiBoard button {
+  aspect-ratio: 1 / 1.08;
+  background: var(--surface);
+}
+.shogiPiece {
+  display: block;
+  width: 86%;
+}
+.shogiPiece.turned {
+  transform: rotate(180deg);
+}
+
+/* Letzter Zug, Auswahl und mögliche Ziele */
+.last::before,
+.selected::before {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--piece) 16%, transparent);
+  content: '';
+}
+.selected::before {
+  background: color-mix(in srgb, var(--piece) 36%, transparent);
+}
+.chessBoard svg,
+.shogiBoard svg {
+  position: relative;
+}
+.target::after {
+  width: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--piece);
+  opacity: 0.6;
+  content: '';
+}
+.capture::after {
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--piece);
+  border-radius: 4px;
+  content: '';
+}
+
+.held {
+  position: relative;
+  width: 32px;
+  min-height: 44px;
+  border-radius: var(--radius-tile);
+}
+.held .shogiPiece {
+  position: relative;
+  width: 100%;
+}
+.held .count {
+  position: absolute;
+  right: -2px;
+  bottom: 0;
+  min-width: 16px;
+  border-radius: var(--radius-tile);
+  background: var(--table);
+  font-size: var(--size-s);
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.promotions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+.promotions.two {
+  grid-template-columns: repeat(2, 1fr);
+}
+.promotions button {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-1);
+  border-radius: var(--radius-button);
+  background: var(--control);
+}
+.promotions svg {
+  width: 56px;
+}
+
+.goScroll {
+  overflow: auto;
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+}
+.goBoard {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+}
+.goScroll.zoomed {
+  aspect-ratio: 1;
+}
+.goScroll.zoomed .goBoard {
+  width: 230%;
+}
+.goBoard .lines {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 0.035;
+}
+.goBoard .star {
+  fill: var(--muted);
+}
+.goBoard .stone.white {
+  fill: var(--piece);
+}
+.goBoard .stone.black {
+  fill: var(--ink);
+  stroke: var(--piece);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.goBoard .stone.dead {
+  opacity: 0.35;
+}
+.goBoard .stone.preview {
+  opacity: 0.6;
+}
+.goBoard .lastStone {
+  fill: none;
+  stroke-width: 0.07;
+}
+.goBoard .lastStone.onBlack {
+  stroke: var(--piece);
+}
+.goBoard .lastStone.onWhite {
+  stroke: var(--ink);
+}
