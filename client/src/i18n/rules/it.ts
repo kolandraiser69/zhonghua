@@ -76,4 +76,40 @@ export const it: Rules = {
     ['Vincere', 'Servono almeno 3 faan. Si ottengono con mani speciali, per esempio solo scale 1, solo tris 3, un seme con onori 3, un solo seme 7. Tris di draghi e del tuo vento valgono 1 ciascuno.'],
     ['Pagare', 'Più faan, più fiches. Chi ha scartato la tessera vincente paga il doppio. Se la peschi tu, tutti pagano il doppio.'],
   ],
+  connect: [
+    ['Obiettivo', 'Metti in fila quattro tue pedine: in orizzontale, verticale o diagonale.'],
+    ['Il tuo turno', 'Tocca una colonna. La pedina cade nel posto libero più basso.'],
+    ['Fine', 'Se la griglia si riempie e nessuno ha quattro in fila, è pareggio. Con “Ancora” inizia l’altra persona.'],
+  ],
+  tictactoe: [
+    ['Obiettivo', 'Metti in fila tre tuoi simboli: in orizzontale, verticale o diagonale.'],
+    ['Il tuo turno', 'Tocca una casella libera. Inizia la croce.'],
+    ['Fine', 'Se tutte le caselle sono piene, è pareggio. Con “Ancora” inizia l’altra persona.'],
+  ],
+  checkers: [
+    ['Obiettivo', 'Mangia tutte le pedine avversarie o bloccale finché non possono più muoversi.'],
+    ['Il tuo turno', 'Le pedine avanzano in diagonale di una casella scura libera. Inizia il bianco.'],
+    ['Mangiare', 'Se una pedina avversaria è in diagonale davanti alla tua e la casella dietro è libera, la salti. Mangiare è obbligatorio, anche più volte di fila con la stessa pedina. Se ci sono più possibilità, scegli tu.'],
+    ['Dama', 'Una pedina che arriva all’ultima riga diventa dama e il turno finisce. La dama si muove e mangia a qualsiasi distanza nelle quattro direzioni e si ferma subito dietro la pedina mangiata.'],
+    ['Pareggio', 'Se in tutto si fanno 30 mosse di fila solo con le dame, senza mangiare, è pareggio. Potete anche accordarvi.'],
+  ],
+  ships: [
+    ['Obiettivo', 'Affonda tutte e cinque le navi dell’altra persona prima che affondino le tue.'],
+    ['Schieramento', 'Trascina le navi al loro posto, toccale per girarle. “Mescola” le dispone a caso. Le navi non possono toccarsi, nemmeno in diagonale. Poi tocca “Pronto”.'],
+    ['Il tuo turno', 'Tocca una casella. Un punto è acqua, un punto rosso è un colpo a segno. Dopo un colpo a segno tiri ancora.'],
+    ['Affondata', 'Quando tutte le caselle di una nave sono colpite, la vedi intera. Intorno c’è di sicuro acqua: l’app la segna per te.'],
+  ],
+  code: [
+    ['Obiettivo', 'Trova il codice segreto di colori con meno tentativi possibile. Tutti cercano lo stesso codice nello stesso momento.'],
+    ['Il tentativo', 'Tocca i colori e poi “Controlla”. Un colore può comparire più volte. Tocca una posizione per svuotarla.'],
+    ['Indizi', 'Un punto pieno: un colore è al posto giusto. Un anello: il colore c’è, ma altrove. Gli indizi non dicono di quale colore si tratta.'],
+    ['Fine', 'Ci sono dieci tentativi. Vince chi ne usa meno. In caso di parità vincono tutti i migliori.'],
+  ],
+  fives: [
+    ['Obiettivo', 'Raccogli più punti possibile in 13 giri.'],
+    ['Il tuo turno', 'Lanci fino a tre volte. Tocca i dadi da tenere. Poi segni il risultato in una casella libera, anche se vale 0. Ogni casella si usa una volta sola.'],
+    ['Colonna sinistra', 'Contano solo i dadi con quel numero. Da 63 punti a sinistra ne ricevi altri 35.'],
+    ['Colonna destra', 'Tris e poker: somma di tutti i dadi. Full 25, scala piccola (quattro di fila) 30, scala grande (cinque di fila) 40, cinque uguali 50. Chance: somma di tutti i dadi.'],
+    ['Guardare', 'Tocca un avatar in alto per vedere la scheda di quella persona.'],
+  ],
 };

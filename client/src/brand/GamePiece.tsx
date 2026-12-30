@@ -139,6 +139,69 @@ const PIECES: Record<GameId, ReactElement> = {
       <path transform="translate(28 19) scale(.063 .072)" fill="var(--ink)" d={GLYPHS.fa} />
     </>
   ),
+  connect: (
+    <>
+      <rect x="4" y="14" width="112" height="92" rx="12" fill="var(--back)" />
+      {[22, 47, 73, 98].flatMap((x, i) =>
+        [38, 82].map((y, j) => (
+          <circle key={`${i}${j}`} cx={x} cy={y} r="10.5" fill={[['var(--red)', 'var(--yellow)'], ['var(--table)', 'var(--red)'], ['var(--table)', 'var(--yellow)'], ['var(--yellow)', 'var(--red)']][i]![j]} />
+        )),
+      )}
+    </>
+  ),
+  tictactoe: (
+    <>
+      {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+        <rect key={i} x={6 + (i % 3) * 37} y={6 + Math.floor(i / 3) * 37} width="34" height="34" rx="6" fill={[0, 2, 4, 6].includes(i) ? 'var(--piece)' : 'var(--back)'} />
+      ))}
+      <path d="M16 16 30 30M30 16 16 30M53 53 67 67M67 53 53 67" stroke="var(--ink)" strokeWidth="5" strokeLinecap="round" />
+      <circle cx="97" cy="23" r="8" fill="none" stroke="var(--red)" strokeWidth="5" />
+      <circle cx="23" cy="97" r="8" fill="none" stroke="var(--red)" strokeWidth="5" />
+    </>
+  ),
+  checkers: (
+    <>
+      <path d="M8 60h52v52H8ZM60 8h52v52H60Z" fill="var(--back)" />
+      <circle cx="34" cy="90" r="19" fill="var(--piece)" stroke="var(--ink)" strokeWidth="1.5" />
+      <circle cx="34" cy="83" r="19" fill="var(--piece)" stroke="var(--ink)" strokeWidth="1.5" />
+      <path d="M23 78 28.500 82 34 74 39.500 82 45 78 42.500 91H25.500Z" fill="var(--ink)" />
+      <circle cx="86" cy="34" r="19" fill="var(--ink)" stroke="var(--piece)" strokeWidth="1.5" />
+      <circle cx="86" cy="34" r="12" fill="none" stroke="var(--piece)" strokeOpacity="0.55" />
+    </>
+  ),
+  ships: (
+    <>
+      <path d="M8 34H112M8 60H112M8 86H112M34 8V112M60 8V112M86 8V112" stroke="var(--muted)" strokeWidth="1.5" />
+      <rect x="11" y="37" width="98" height="20" rx="10" fill="var(--piece)" />
+      <rect x="63" y="63" width="20" height="46" rx="10" fill="var(--piece)" />
+      <circle cx="47" cy="47" r="6" fill="var(--red)" />
+      <circle cx="73" cy="47" r="6" fill="var(--red)" />
+      <circle cx="21" cy="99" r="4" fill="var(--muted)" />
+    </>
+  ),
+  code: (
+    <>
+      <rect x="4" y="34" width="112" height="52" rx="12" fill="var(--back)" />
+      <circle cx="24" cy="60" r="11" fill="var(--red)" stroke="var(--piece)" strokeWidth="1.5" />
+      <rect x="38" y="50" width="20" height="20" fill="var(--blue)" stroke="var(--piece)" strokeWidth="1.5" />
+      <path d="M72 47 85 60 72 73 59 60Z" fill="var(--yellow)" stroke="var(--piece)" strokeWidth="1.5" />
+      <path d="M84 60 90 49H102L108 60 102 71H90Z" fill="var(--green)" stroke="var(--piece)" strokeWidth="1.5" />
+    </>
+  ),
+  fives: (
+    <>
+      <g transform="translate(8 44) rotate(-8 30 30)">
+        <rect width="62" height="62" rx="14" fill="var(--piece)" />
+        {[[16, 16], [46, 16], [31, 31], [16, 46], [46, 46]].map(([x, y]) => (
+          <circle key={`${x}${y}`} cx={x} cy={y} r="6" fill="var(--ink)" />
+        ))}
+      </g>
+      <g transform="translate(68 12) rotate(12 22 22)">
+        <rect width="44" height="44" rx="10" fill="var(--piece)" className="cut" strokeWidth="3" />
+        <circle cx="22" cy="22" r="6" fill="var(--red)" />
+      </g>
+    </>
+  ),
 };
 
 export function GamePiece({ game }: { game: GameId }) {

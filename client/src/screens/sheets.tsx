@@ -106,6 +106,15 @@ function OwnerAccount() {
   );
 }
 
+const split = (from: GameId, to?: GameId): readonly GameId[] =>
+  GAMES.slice(GAMES.indexOf(from), to ? GAMES.indexOf(to) : undefined);
+/** `GAMES` ist schon so sortiert. Hier steht nur, wo eine Gruppe beginnt. */
+const GROUPS = [
+  ['group.chips', split('blackjack', 'lastcard')],
+  ['group.party', split('lastcard', 'chess')],
+  ['group.duel', split('chess')],
+] as const;
+
 export function GameSheet({ current, onClose }: { current: GameId | null; onClose: () => void }) {
   const { t } = useI18n();
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -116,20 +125,25 @@ export function GameSheet({ current, onClose }: { current: GameId | null; onClos
   };
   return (
     <Sheet title={t('chooseGame')} onClose={onClose}>
-      <div className="gameList">
-        {GAMES.map((game) => (
-          <button
-            key={game}
-            type="button"
-            className="choice"
-            aria-pressed={game === current}
-            onClick={() => void choose(game)}
-          >
-            <GamePiece game={game} />
-            {t(`game.${game}`)}
-          </button>
-        ))}
-      </div>
+      {GROUPS.map(([group, games]) => (
+        <section key={group} className="gameGroup" aria-label={t(group)}>
+          <h3>{t(group)}</h3>
+          <div className="gameList">
+            {games.map((game) => (
+              <button
+                key={game}
+                type="button"
+                className="choice"
+                aria-pressed={game === current}
+                onClick={() => void choose(game)}
+              >
+                <GamePiece game={game} />
+                {t(`game.${game}`)}
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
       {problem && <p role="alert">{t(`error.${problem}`)}</p>}
     </Sheet>
   );

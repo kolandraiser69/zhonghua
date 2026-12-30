@@ -79,4 +79,40 @@ export const de: Rules = {
     ['Gewinnen', 'Du brauchst mindestens 3 Faan. Faan gibt es für besondere Hände, zum Beispiel nur Folgen 1, nur Drillinge 3, eine Farbe mit Ehrenziegeln 3, reine Farbe 7. Drachendrillinge und dein eigener Wind zählen je 1.'],
     ['Bezahlen', 'Je mehr Faan, desto mehr Chips. Wer den Siegziegel abgeworfen hat, zahlt doppelt. Ziehst du ihn selbst, zahlen alle doppelt.'],
   ],
+  connect: [
+    ['Ziel', 'Bring vier eigene Steine in eine Reihe: waagrecht, senkrecht oder schräg.'],
+    ['Dein Zug', 'Tippe eine Spalte an. Der Stein fällt auf den untersten freien Platz.'],
+    ['Ende', 'Ist das Brett voll, ohne dass jemand vier hat, ist es unentschieden. Bei „Nochmal“ beginnt die andere Person.'],
+  ],
+  tictactoe: [
+    ['Ziel', 'Bring drei eigene Zeichen in eine Reihe: waagrecht, senkrecht oder schräg.'],
+    ['Dein Zug', 'Tippe ein freies Feld an. Kreuz beginnt.'],
+    ['Ende', 'Sind alle Felder voll, ist es unentschieden. Bei „Nochmal“ beginnt die andere Person.'],
+  ],
+  checkers: [
+    ['Ziel', 'Schlag alle gegnerischen Steine oder sperre sie ein, bis kein Zug mehr geht.'],
+    ['Dein Zug', 'Steine ziehen schräg ein Feld vorwärts auf ein freies dunkles Feld. Weiß beginnt.'],
+    ['Schlagen', 'Steht ein gegnerischer Stein schräg vor deinem und das Feld dahinter ist frei, springst du darüber. Schlagen ist Pflicht, auch mehrmals hintereinander mit demselben Stein. Gibt es mehrere Möglichkeiten, suchst du dir eine aus.'],
+    ['Dame', 'Erreicht ein Stein die letzte Reihe, wird er zur Dame und der Zug endet. Sie zieht und schlägt beliebig weit in alle vier Richtungen und landet direkt hinter dem geschlagenen Stein.'],
+    ['Unentschieden', 'Ziehen beide zusammen 30 Mal nur mit Damen, ohne zu schlagen, ist es unentschieden. Ihr könnt euch auch einigen.'],
+  ],
+  ships: [
+    ['Ziel', 'Versenke alle fünf Schiffe der anderen Person, bevor deine untergehen.'],
+    ['Aufstellen', 'Zieh deine Schiffe an ihren Platz, Antippen dreht sie. „Mischen“ stellt sie zufällig auf. Schiffe dürfen sich nicht berühren, auch nicht über Eck. Dann auf „Bereit“.'],
+    ['Dein Zug', 'Tippe ein Feld an. Ein Punkt ist Wasser, ein roter Punkt ein Treffer. Nach einem Treffer schießt du noch einmal.'],
+    ['Versenkt', 'Sind alle Felder eines Schiffs getroffen, siehst du es ganz. Rundherum ist dann sicher Wasser, das markiert die App für dich.'],
+  ],
+  code: [
+    ['Ziel', 'Finde den geheimen Farbcode mit möglichst wenigen Versuchen. Alle raten gleichzeitig denselben Code.'],
+    ['Dein Versuch', 'Tippe Farben an und dann auf „Prüfen“. Eine Farbe darf mehrmals vorkommen. Ein Feld antippen löscht es wieder.'],
+    ['Hinweise', 'Ein voller Punkt heißt: eine Farbe sitzt am richtigen Platz. Ein Ring heißt: die Farbe kommt vor, aber woanders. Die Punkte verraten nicht, welche Farbe gemeint ist.'],
+    ['Ende', 'Es gibt zehn Versuche. Wer am wenigsten braucht, gewinnt. Bei Gleichstand gewinnen alle, die gleich gut waren.'],
+  ],
+  fives: [
+    ['Ziel', 'Sammle in 13 Runden die meisten Punkte.'],
+    ['Dein Zug', 'Du würfelst bis zu dreimal. Tippe an, welche Würfel liegen bleiben. Danach trägst du das Ergebnis in ein freies Feld ein, auch wenn es 0 Punkte bringt. Jedes Feld gilt nur einmal.'],
+    ['Linke Spalte', 'Es zählen nur die Würfel mit dieser Zahl. Ab 63 Punkten links gibt es 35 Punkte dazu.'],
+    ['Rechte Spalte', 'Drilling und Vierling: Summe aller Würfel. Full House 25, kleine Straße (vier in Folge) 30, große Straße (fünf in Folge) 40, fünf Gleiche 50. Chance: Summe aller Würfel.'],
+    ['Ansehen', 'Tippe oben auf einen Avatar, um die Karte dieser Person zu sehen.'],
+  ],
 };

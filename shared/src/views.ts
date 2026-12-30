@@ -1,3 +1,4 @@
+import type { Ship } from './fleet.ts';
 import type { ContinentId, LandId } from './worldmap.ts';
 
 /** Was der Client von einem Spiel zu sehen bekommt. Verdeckte Karten sind immer `null`. */
@@ -18,6 +19,11 @@ export type TableView = { key: string } & (
   | { game: 'backgammon'; view: BackgammonView }
   | { game: 'songs'; view: SongsView }
   | { game: 'world'; view: WorldView }
+  | { game: 'connect' | 'tictactoe'; view: LinesView }
+  | { game: 'checkers'; view: CheckersView }
+  | { game: 'ships'; view: ShipsView }
+  | { game: 'code'; view: CodeView }
+  | { game: 'fives'; view: FivesView }
 );
 
 export type BlackjackAction = 'hit' | 'stand' | 'double' | 'split';
@@ -100,7 +106,12 @@ export type ResultReason =
   | 'agreed'
   | 'perpetual'
   | 'declared'
-  | 'score';
+  | 'score'
+  | 'line'
+  | 'full'
+  | 'captured'
+  | 'quiet'
+  | 'sunk';
 export interface BoardResult {
   winner: string | null;
   reason: ResultReason;
@@ -471,4 +482,114 @@ export interface WorldView {
   mustTrade: boolean;
   mission: Mission | null;
   result: { winner: string | null; reason: 'mission' | 'left' | 'last'; mission: Mission | null } | null;
+}
+
+export type LinesMove = { type: 'place'; at: number } | { type: 'resign' | 'rematch' };
+/** Vier gewinnt und Tic-Tac-Toe. */
+export interface LinesView {
+  first: string;
+  second: string;
+  cols: number;
+  rows: number;
+  /** 0 gehört `first`, 1 gehört `second`. Zeile für Zeile von oben. */
+  cells: (0 | 1 | null)[];
+  turn: string | null;
+  last: number | null;
+  /** Felder der Gewinnreihe. */
+  line: number[] | null;
+  score: Record<string, number>;
+  result: BoardResult | null;
+}
+
+/** Großbuchstaben sind Damen. */
+export type DraughtsMan = 'w' | 'W' | 'b' | 'B';
+export type CheckersMove = { type: 'move'; from: number; to: number } | { type: 'resign' | 'offerDraw' | 'acceptDraw' | 'rematch' };
+export interface CheckersView {
+  white: string;
+  black: string;
+  /** 64 Felder ab oben links. Weiß steht unten. */
+  board: (DraughtsMan | null)[];
+  turn: string | null;
+  /** Nur für die Person am Zug. */
+  legal: Record<number, number[]>;
+  chain: number | null;
+  mustJump: boolean;
+  last: { from: number; to: number } | null;
+  drawOffer: string | null;
+  result: BoardResult | null;
+}
+
+export type ShipsMove =
+  | { type: 'ready'; ships: Ship[] }
+  | { type: 'shoot'; at: number }
+  | { type: 'shuffle' | 'resign' | 'rematch' };
+interface SeaView {
+  id: string;
+  ready: boolean;
+  /** Beschossene Felder, auch das sichere Wasser um versenkte Schiffe. */
+  shots: number[];
+  hits: number[];
+  sunk: Ship[];
+  /** Fremde Schiffe sind bis zum Ende `null`. */
+  ships: Ship[] | null;
+}
+export interface ShipsView {
+  phase: 'place' | 'shoot' | 'done';
+  seas: [SeaView, SeaView];
+  turn: string | null;
+  last: { by: string; at: number; hit: boolean; sunk: number | null } | null;
+  result: BoardResult | null;
+}
+
+export const CODE_COLORS = 6;
+export const CODE_TRIES = 10;
+export type CodeMove = { type: 'guess'; colors: number[] } | { type: 'next' };
+export interface CodeView {
+  phase: 'play' | 'done';
+  round: number;
+  length: number;
+  /** Erst am Ende. */
+  secret: number[] | null;
+  winners: string[];
+  seats: {
+    id: string;
+    tries: number[][] | null;
+    /** Richtig am Platz, richtige Farbe am falschen Platz. */
+    marks: [number, number][];
+    finished: boolean;
+    solved: boolean;
+    wins: number;
+  }[];
+}
+
+export const FIVES = [
+  'ones',
+  'twos',
+  'threes',
+  'fours',
+  'fives',
+  'sixes',
+  'threeKind',
+  'fourKind',
+  'fullHouse',
+  'smallRun',
+  'largeRun',
+  'fiveKind',
+  'chance',
+] as const;
+export type FivesKind = (typeof FIVES)[number];
+export type FivesMove = { type: 'roll'; keep: boolean[] } | { type: 'write'; kind: FivesKind } | { type: 'next' };
+export interface FivesView {
+  phase: 'play' | 'done';
+  round: number;
+  seats: { id: string; card: Partial<Record<FivesKind, number>>; upper: number; bonus: number; total: number }[];
+  turn: string | null;
+  /** Leer, solange in diesem Zug noch nicht gewürfelt wurde. */
+  dice: number[];
+  kept: boolean[];
+  rolls: number;
+  /** Punkte der freien Felder, nur für die Person am Zug. */
+  options: Partial<Record<FivesKind, number>>;
+  last: { id: string; kind: FivesKind; points: number } | null;
+  winners: string[];
 }

@@ -5,14 +5,20 @@ export const GAMES = [
   'poker',
   'baccarat',
   'race',
+  'mahjong',
   'lastcard',
+  'fives',
+  'code',
   'songs',
   'world',
   'chess',
+  'checkers',
+  'connect',
+  'tictactoe',
+  'ships',
   'backgammon',
   'go',
   'shogi',
-  'mahjong',
 ] as const;
 export type GameId = (typeof GAMES)[number];
 

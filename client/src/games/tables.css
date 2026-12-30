@@ -1,0 +1,420 @@
+/* Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel */
+.dropBoard {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: 4px;
+  border-radius: var(--radius-card);
+  background: var(--square-light);
+}
+.connect .arena > .dropBoard {
+  width: min(100%, calc((100dvh - 372px) * 7 / 6));
+}
+.dropBoard button {
+  display: grid;
+  overflow: clip;
+  border-radius: var(--radius-tile);
+}
+.dropBoard .hole {
+  display: block;
+  margin: 3px;
+  border-radius: 50%;
+  background: var(--table);
+  aspect-ratio: 1;
+}
+@media (hover: hover) {
+  .dropBoard button:hover:enabled {
+    background: color-mix(in srgb, var(--strong) 14%, transparent);
+  }
+}
+.linePiece {
+  display: block;
+  width: 100%;
+}
+.latestPiece {
+  border-radius: 50%;
+  outline: 2px solid var(--strong);
+  outline-offset: 1px;
+}
+.won {
+  border-radius: 50%;
+  outline: 4px solid var(--strong);
+  outline-offset: -1px;
+}
+.crossBoard :is(.latestPiece, .won) {
+  border-radius: 15%;
+}
+.crossBoard {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+.tictactoe .arena > .crossBoard {
+  width: min(100%, 360px, calc(100dvh - 372px));
+}
+.crossBoard button {
+  padding: 6px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  aspect-ratio: 1;
+}
+/* Weiter fallen dauert länger, landet aber gleich schnell. */
+.drop {
+  animation: drop 180ms cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+.d1 { --from: -230%; animation-duration: 210ms; }
+.d2 { --from: -345%; animation-duration: 240ms; }
+.d3 { --from: -460%; animation-duration: 270ms; }
+.d4 { --from: -575%; animation-duration: 295ms; }
+.d5 { --from: -690%; animation-duration: 320ms; }
+@keyframes drop {
+  from {
+    translate: 0 var(--from, -115%);
+  }
+}
+.set {
+  animation: set 120ms ease-out;
+}
+@keyframes set {
+  from {
+    scale: 1.25;
+    opacity: 0.4;
+  }
+}
+
+.draughtsMan {
+  display: block;
+  width: 88%;
+}
+.side .draughtsMan {
+  width: 24px;
+}
+.chessBoard span.light {
+  aspect-ratio: 1;
+}
+
+.sea {
+  display: block;
+  touch-action: none;
+}
+.ownSea .sea,
+.arena .sea:has(.open) {
+  touch-action: manipulation;
+}
+.water {
+  fill: var(--surface);
+}
+.water.open {
+  fill: var(--square-light);
+  cursor: pointer;
+}
+:root[data-theme='light'] .water.open {
+  fill: color-mix(in srgb, var(--back) 62%, var(--surface));
+}
+@media (hover: hover) {
+  .water.open:hover {
+    fill: var(--muted);
+  }
+}
+.miss {
+  fill: var(--muted);
+}
+.water.open ~ g .miss {
+  fill: var(--text);
+}
+.hull {
+  fill: var(--piece);
+  stroke: var(--edge);
+  stroke-width: 0.5;
+}
+.hull.wrongPlace {
+  stroke: var(--red);
+  stroke-width: 1.6;
+}
+.aimed {
+  fill: none;
+  stroke: var(--strong);
+  stroke-width: 0.9;
+}
+.movable {
+  cursor: grab;
+}
+.movable:focus-visible {
+  outline: none;
+}
+.movable:focus-visible .hull {
+  stroke: var(--accent);
+  stroke-width: 1.4;
+}
+.ownSea {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-3);
+}
+.ownSea > .side:only-child {
+  grid-column: 1 / -1;
+}
+.ownSea .sea {
+  width: 104px;
+}
+.duel.ships .arena > .sea {
+  width: min(100%, calc(100dvh - 378px));
+  min-width: 0;
+}
+.afloat {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 130px;
+}
+.afloat span {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--strong);
+}
+.afloat .f2 { width: 16px; }
+.afloat .f3 { width: 24px; }
+.afloat .f4 { width: 32px; }
+.afloat .f5 { width: 40px; }
+.afloat .gone {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--muted);
+  opacity: 0.5;
+}
+
+.codeBoard {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+}
+.peg {
+  display: block;
+  width: 100%;
+}
+.secret {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+}
+.secret .peg {
+  width: clamp(28px, 4.6dvh, 40px);
+}
+.tries {
+  --peg: clamp(22px, 3.7dvh, 38px);
+  display: grid;
+  gap: 2px;
+}
+.tries li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-tile);
+}
+.tries li.open {
+  --peg: calc(clamp(22px, 3.7dvh, 38px) + 10px);
+  gap: 0;
+  background: var(--surface);
+}
+.tries li > .small {
+  width: 20px;
+}
+.tries li > :is(button, span:not(.small, .marks)) {
+  width: var(--peg);
+}
+.marks {
+  display: grid;
+  grid-template-columns: repeat(3, 10px);
+  gap: 3px;
+  justify-content: center;
+}
+.tries .marks {
+  margin-left: var(--space-2);
+}
+.marks:not(:has(:nth-child(5))) {
+  grid-template-columns: repeat(2, 10px);
+}
+.marks span {
+  width: 10px;
+  height: 10px;
+  border: 1px solid color-mix(in srgb, var(--muted) 45%, transparent);
+  border-radius: 50%;
+}
+.marks .exact {
+  border-color: var(--strong);
+  background: var(--strong);
+}
+.marks .near {
+  border: 3px solid var(--muted);
+}
+.codeActions {
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+}
+.palette {
+  display: flex;
+  justify-content: center;
+  flex-basis: 100%;
+  gap: var(--space-1);
+}
+.palette button {
+  width: 48px;
+  height: 44px;
+  padding: 4px 6px;
+}
+.palette button:disabled {
+  opacity: 0.4;
+}
+
+.diceRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0 var(--space-3);
+}
+.diceRow button {
+  width: clamp(48px, 8dvh, 64px);
+  border-radius: 24%;
+  aspect-ratio: 1;
+  transition: translate 120ms ease-out;
+}
+.diceRow button.held {
+  outline: 3px solid var(--strong);
+  outline-offset: 2px;
+  translate: 0 6px;
+}
+.diceRow svg,
+.noDie {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.noDie {
+  border-radius: 24%;
+  background: var(--surface);
+}
+.rolled {
+  animation: rolled 320ms ease-out;
+}
+.diceRow button:nth-child(2n) .rolled {
+  animation-name: rolledBack;
+}
+@keyframes rolled {
+  from {
+    translate: -14px -40px;
+    rotate: -200deg;
+  }
+}
+@keyframes rolledBack {
+  from {
+    translate: 12px -52px;
+    rotate: 160deg;
+  }
+}
+.scoreCard {
+  display: grid;
+  grid-template-columns: 6fr 7fr;
+  gap: 0 var(--space-2);
+  width: min(100%, 560px);
+  margin: 0 auto;
+}
+.scoreCard > div {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 3px;
+}
+.scoreCard :is(button, p) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-2) 0 10px;
+  border-radius: var(--radius-tile);
+  text-align: left;
+}
+.scoreCard button {
+  background: var(--surface);
+  color: var(--text);
+}
+.sheet .scoreCard button {
+  background: var(--control);
+}
+.scoreCard button:enabled .tabular {
+  color: var(--muted);
+}
+.scoreCard .written .tabular {
+  font-weight: 600;
+}
+.scoreCard button[aria-pressed='true'] {
+  background: var(--strong);
+  color: var(--on-strong);
+}
+.scoreCard button[aria-pressed='true'] .tabular {
+  color: inherit;
+  font-weight: 600;
+}
+.evenActions {
+  width: min(100%, 420px);
+}
+.evenActions .button {
+  flex: 1;
+  padding-inline: var(--space-2);
+  white-space: nowrap;
+}
+@media (min-height: 720px) {
+  .scoreCard :is(button, p) {
+    min-height: 44px;
+  }
+}
+
+.opens {
+  position: relative;
+  display: block;
+  border-radius: 50%;
+}
+/* Größere Tippfläche als der Avatar */
+.opens::after {
+  position: absolute;
+  inset: -4px -12px -20px;
+  content: '';
+}
+.gameGroup + .gameGroup {
+  margin-top: var(--space-2);
+}
+.gameGroup .gameList {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1);
+}
+.gameGroup .choice {
+  gap: var(--space-2);
+  min-width: 0;
+  padding-inline: var(--space-1);
+  line-height: 1.2;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+.gameGroup .choice .piece {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.gameGroup h3 {
+  margin: 0 0 var(--space-2);
+  color: var(--muted);
+  font-size: var(--size-s);
+  font-weight: 600;
+}
+
+:root[data-calm] :is(.drop, .set, .rolled) {
+  animation: none !important;
+}
+:root[data-calm] .diceRow button {
+  transition: none;
+}

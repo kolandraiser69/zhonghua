@@ -123,6 +123,43 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
     if (v.dice.length > 0 && before.phase === 'roll') sound('dice');
     if (JSON.stringify(v.men) !== JSON.stringify(before.men)) sound('place');
     if (v.result && !before.result) ended(v.result.winner, [v.white, v.black]);
+  } else if (
+    (old?.game === 'connect' && next.game === 'connect') ||
+    (old?.game === 'tictactoe' && next.game === 'tictactoe')
+  ) {
+    const [before, v] = [old.view, next.view];
+    if (v.last !== null && v.last !== before.last) sound('place');
+    if (v.result && !before.result) ended(v.result.winner, [v.first, v.second]);
+  } else if (old?.game === 'checkers' && next.game === 'checkers') {
+    const [before, v] = [old.view, next.view];
+    if (v.last && JSON.stringify(v.board) !== JSON.stringify(before.board)) sound('place');
+    if (v.result && !before.result) ended(v.result.winner, [v.white, v.black]);
+  } else if (old?.game === 'ships' && next.game === 'ships') {
+    const [before, v] = [old.view, next.view];
+    if (v.last && (v.last.at !== before.last?.at || v.last.by !== before.last.by)) {
+      say(v.last.by, v.last.sunk ? 'saySunk' : v.last.hit ? 'sayHit' : 'sayMiss');
+      sound(v.last.sunk ? 'call' : v.last.hit ? 'place' : 'flip');
+    }
+    if (v.result && !before.result) ended(v.result.winner, v.seas.map((s) => s.id));
+  } else if (old?.game === 'code' && next.game === 'code') {
+    const [before, v] = [old.view, next.view];
+    if (before.round === v.round) {
+      for (const seat of v.seats) {
+        const was = before.seats.find((s) => s.id === seat.id);
+        if (seat.id === you && was && seat.marks.length > was.marks.length) sound('place');
+        if (seat.solved && was && !was.solved) say(seat.id, 'cdSolved');
+      }
+      if (v.phase === 'done' && before.phase !== 'done' && v.seats.some((s) => s.id === you)) {
+        sound(v.winners.includes(you) ? 'win' : 'lose');
+      }
+    }
+  } else if (old?.game === 'fives' && next.game === 'fives') {
+    const [before, v] = [old.view, next.view];
+    if (v.rolls > 0 && v.rolls !== before.rolls) sound('dice');
+    if (v.last && !before.last) say(v.last.id, 'lcPoints', { values: { n: v.last.points } });
+    if (v.phase === 'done' && before.phase !== 'done' && v.seats.some((s) => s.id === you)) {
+      sound(v.winners.includes(you) ? 'win' : 'lose');
+    }
   } else if (old?.game === 'chess' && next.game === 'chess') {
     const [before, v] = [old.view, next.view];
     if (JSON.stringify(v.board) !== JSON.stringify(before.board)) sound('place');

@@ -20,12 +20,12 @@ export function GameScreen({ view, table, connected, fresh }: GameScreenProps) {
   const { t, number } = useI18n();
   const [menu, setMenu] = useState(false);
   const state = useTableState(view, fresh);
-  const duel = ['chess', 'go', 'shogi', 'backgammon'].includes(table.game);
+  const duel = ['chess', 'go', 'shogi', 'backgammon', 'checkers', 'connect', 'tictactoe', 'ships'].includes(table.game);
   const bets = ['blackjack', 'baccarat', 'race'].includes(table.game);
   const you = view.members.find((m) => m.id === view.youId);
   return (
     <TableProvider value={state}>
-      <main className={duel ? 'screen game duel' : `screen game ${table.game}`}>
+      <main className={duel ? `screen game duel ${table.game}` : `screen game ${table.game}`}>
         <header>
           <Quiet icon={List} label={t('menu')} onClick={() => setMenu(true)} />
           <p className="muted tabular title" role="status">
@@ -79,5 +79,16 @@ function Game({ table }: { table: TableView }) {
       return <Games.WorldGame view={table.view} />;
     case 'backgammon':
       return <Games.BackgammonGame view={table.view} />;
+    case 'connect':
+    case 'tictactoe':
+      return <Games.LinesGame view={table.view} falls={table.game === 'connect'} />;
+    case 'checkers':
+      return <Games.CheckersGame view={table.view} />;
+    case 'ships':
+      return <Games.ShipsGame view={table.view} />;
+    case 'code':
+      return <Games.CodeGame view={table.view} />;
+    case 'fives':
+      return <Games.FivesGame view={table.view} />;
   }
 }

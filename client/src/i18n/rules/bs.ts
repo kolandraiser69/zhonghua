@@ -76,4 +76,40 @@ export const bs: Rules = {
     ['Pobjeda', 'Treba ti najmanje 3 faana. Dobijaju se za posebne ruke, na primjer samo nizovi 1, samo trojke 3, jedna boja s počasnim 3, čista boja 7. Trojke zmajeva i tvog vjetra vrijede po 1.'],
     ['Plaćanje', 'Više faana, više žetona. Ko je odbacio pobjedničku pločicu, plaća duplo. Ako je sam/a izvučeš, svi plaćaju duplo.'],
   ],
+  connect: [
+    ['Cilj', 'Spoji četiri svoje figure u niz: vodoravno, uspravno ili koso.'],
+    ['Tvoj potez', 'Dodirni kolonu. Figura pada na najniže slobodno mjesto.'],
+    ['Kraj', 'Ako je ploča puna, a niko nema četiri u nizu, neriješeno je. Kod „Ponovo“ počinje druga osoba.'],
+  ],
+  tictactoe: [
+    ['Cilj', 'Spoji tri svoja znaka u niz: vodoravno, uspravno ili koso.'],
+    ['Tvoj potez', 'Dodirni slobodno polje. Iks počinje.'],
+    ['Kraj', 'Ako su sva polja puna, neriješeno je. Kod „Ponovo“ počinje druga osoba.'],
+  ],
+  checkers: [
+    ['Cilj', 'Pojedi sve protivničke figure ili ih zatvori tako da nemaju potez.'],
+    ['Tvoj potez', 'Figure idu koso naprijed za jedno slobodno tamno polje. Bijeli počinje.'],
+    ['Jedenje', 'Ako je protivnička figura koso ispred tvoje, a polje iza nje slobodno, preskačeš je. Jedenje je obavezno, i više puta zaredom istom figurom. Ako ima više mogućnosti, biraš sam.'],
+    ['Dama', 'Figura koja stigne do zadnjeg reda postaje dama i potez se završava. Dama ide i jede koliko god daleko u sva četiri smjera i staje odmah iza pojedene figure.'],
+    ['Neriješeno', 'Ako se ukupno 30 puta zaredom igra samo damama bez jedenja, neriješeno je. Možete se i dogovoriti.'],
+  ],
+  ships: [
+    ['Cilj', 'Potopi svih pet brodova druge osobe prije nego što potonu tvoji.'],
+    ['Postavljanje', 'Povuci brodove na mjesto, dodir ih okreće. „Promiješaj“ ih postavlja nasumično. Brodovi se ne smiju dodirivati, ni ukoso. Zatim dodirni „Spreman“.'],
+    ['Tvoj potez', 'Dodirni polje. Tačka je voda, crvena tačka je pogodak. Nakon pogotka gađaš ponovo.'],
+    ['Potopljen', 'Kad su pogođena sva polja broda, vidiš ga cijelog. Oko njega je sigurno voda, to ti aplikacija označi.'],
+  ],
+  code: [
+    ['Cilj', 'Pronađi tajnu šifru boja sa što manje pokušaja. Svi istovremeno pogađaju istu šifru.'],
+    ['Tvoj pokušaj', 'Dodirni boje, pa „Provjeri“. Ista boja se može ponoviti. Dodir na mjesto ga briše.'],
+    ['Pomoć', 'Puna tačka znači: jedna boja je na pravom mjestu. Prsten znači: boja postoji, ali na drugom mjestu. Ne vidi se o kojoj boji je riječ.'],
+    ['Kraj', 'Ima deset pokušaja. Pobjeđuje ko ih treba najmanje. Kod istog broja pobjeđuju svi najbolji.'],
+  ],
+  fives: [
+    ['Cilj', 'Skupi najviše bodova u 13 krugova.'],
+    ['Tvoj potez', 'Bacaš do tri puta. Dodirni kockice koje ostaju. Onda upisuješ rezultat u slobodno polje, čak i ako donosi 0. Svako polje vrijedi samo jednom.'],
+    ['Lijeva kolona', 'Računaju se samo kockice s tim brojem. Od 63 boda lijevo dobijaš još 35.'],
+    ['Desna kolona', 'Tri i četiri iste: zbir svih kockica. Ful 25, mala skala (četiri zaredom) 30, velika skala (pet zaredom) 40, pet istih 50. Šansa: zbir svih kockica.'],
+    ['Gledanje', 'Dodirni avatar gore da vidiš listić te osobe.'],
+  ],
 };

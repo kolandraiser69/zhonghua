@@ -3,7 +3,7 @@
 Verbindlich für jede Änderung an der Oberfläche. Bei Konflikten gilt diese Datei.
 
 ## Produkt
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel.
 Lobbycode, keine Accounts, kein Echtgeld. Handy (Hochformat) zuerst, dann PC.
 
 ## Leitidee
@@ -105,5 +105,8 @@ Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, 
 - Text auf `--accent` ist `--ink`, weil `--text` dort nur 2,0:1 Kontrast hat.
 - Zusätzliche Spielfarben, nur auf Spielstücken: `--blue` #33658F, `--green` #3B7350, `--yellow` #D8AB45, dazu `--red`. Schrift darauf ist `--piece`, auf Gelb `--ink`. Jede Farbe trägt zusätzlich ein eigenes Zeichen.
 - Weltkarte: Jeder Platz hat Farbe und Form (roter Kreis, blaues Quadrat, gelbe Raute, grünes Sechseck, heller Schild, schwarzes Haus), neutral ist `--muted`. Länder sind Mischungen aus `--muted` und `--table`, was antippbar ist, ist heller.
+- Spielauswahl: drei Gruppen (Um Chips, In der Runde, Zu zweit), zweispaltige Liste.
+- Schiffe versenken: Felder ab 29 px, Zielfeld groß, eigenes Feld klein daneben. Kombiraten: Farben tragen die Formen der Weltkarte, volle Punkte und Ringe als Hinweis, Zeilen ab 35 px. Fünf Würfel: Zeilen auf niedrigen Handys 40 px, darüber 44 px.
+- Vier gewinnt: Stein fällt 180 bis 320 ms je nach Höhe. Würfel rollen 320 ms aus.
 - Marke: „中华“ als zwei Mahjong-Ziegel, 中 in `--red`, 华 in `--ink`.
 - Bedienelemente auf Glas nutzen `--table` als Fläche, auf dem Tisch `--surface`.

@@ -1,4 +1,4 @@
-import type { LastCardEvent, LastCardView, PokerView, TableView } from 'shared';
+import type { FivesView, LastCardEvent, LastCardView, PokerView, ShipsView, TableView } from 'shared';
 import { expect, it } from 'vitest';
 import { feedback } from './feedback.ts';
 
@@ -51,4 +51,29 @@ it('lässt getauschte und weitergegebene Hände von der richtigen Person kommen'
   expect(takes(true, { type: 'rotate', id: 'a' })).toEqual(['c>a', 'a>b', 'b>c']);
   expect(takes(false, { type: 'rotate', id: 'a' })).toEqual(['b>a', 'c>b', 'a>c']);
   expect(takes(true, { type: 'swap', id: 'a', with: 'c' })).toEqual(['c>a', 'a>c']);
+});
+
+it('meldet bei Schiffe versenken jeden Schuss, auch auf dasselbe Feld wie zuvor die andere Person', () => {
+  const shot = (last: ShipsView['last']): TableView => ({
+    game: 'ships',
+    key: '',
+    view: { phase: 'shoot', seas: [{ id: 'a' }, { id: 'b' }], turn: 'a', last, result: null } as unknown as ShipsView,
+  });
+  const miss = { at: 5, hit: false, sunk: null };
+  const first = shot({ by: 'a', ...miss });
+  expect(feedback(shot(null), first, 'a').says).toMatchObject([{ id: 'a', key: 'sayMiss' }]);
+  expect(feedback(first, first, 'a').says).toEqual([]);
+  expect(feedback(first, shot({ by: 'b', at: 5, hit: true, sunk: null }), 'a').says).toMatchObject([{ id: 'b', key: 'sayHit' }]);
+});
+
+it('sagt bei Fünf Würfel die eingetragenen Punkte einmal an', () => {
+  const table = (rolls: number, last: { id: string; points: number } | null): TableView => ({
+    game: 'fives',
+    key: '',
+    view: { phase: 'play', rolls, last, seats: [{ id: 'a' }], winners: [] } as unknown as FivesView,
+  });
+  const written = table(0, { id: 'a', points: 25 });
+  expect(feedback(table(2, null), written, 'b').says).toMatchObject([{ id: 'a', values: { n: 25 } }]);
+  expect(feedback(written, written, 'b').says).toEqual([]);
+  expect(feedback(written, table(1, null), 'b').sounds).toContain('dice');
 });

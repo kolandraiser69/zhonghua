@@ -10,17 +10,25 @@ interface SeatProps {
   faded?: boolean;
   mark?: ReactNode;
   children?: ReactNode;
+  /** Macht den Avatar antippbar, zum Beispiel um die Karte dieser Person anzusehen. */
+  onOpen?: () => void;
 }
 
 /** Mitspieler oben am Tisch: Avatar, Name, darunter Stand und Karten. */
-export function Seat({ id, active, faded = false, mark, children }: SeatProps) {
+export function Seat({ id, active, faded = false, mark, children, onOpen }: SeatProps) {
   const { nameOf, memberOf } = useTable();
   const member = memberOf(id);
   const away = !member?.connected;
   return (
     <li className={`member${faded || away ? ' away' : ''}${active ? ' active' : ''}`}>
       <span className="seat" data-at={id}>
-        <Avatar seed={member?.avatar ?? 'leer'} size={48} />
+        {onOpen ? (
+          <button type="button" className="opens" aria-label={nameOf(id)} onClick={onOpen}>
+            <Avatar seed={member?.avatar ?? 'leer'} size={48} />
+          </button>
+        ) : (
+          <Avatar seed={member?.avatar ?? 'leer'} size={48} />
+        )}
         {mark && <span className="mark"><Tick>{mark}</Tick></span>}
         <Taken id={id} />
         <Bubble id={id} />

@@ -13,6 +13,7 @@ import './games/games.css';
 import './games/boards.css';
 import './games/mahjong.css';
 import './games/more.css';
+import './games/tables.css';
 import './games/feedback.css';
 
 applyTheme();

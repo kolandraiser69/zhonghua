@@ -1,6 +1,6 @@
 # 中华 (zhonghua)
 
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel.
 
 @DESIGN.md
 
@@ -10,6 +10,8 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Phase 8 (App-Installation, schnellerer Start, Design-Durchgang): live. Noch offen: Test auf echten Handys, vor allem iPhone.
 - Zahnrad, neue Kartenbewegungen, Kartengeräusch, Fehler in Poker und Letzte Karte behoben: live.
 - Heller Modus, neue Avatare, Animationen, Sprechblasen, Töne, Spielregeln und Sonderregeln für Letzte Karte: live.
+- Runde 1 der Spielewünsche (Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Auswahl in Gruppen): fertig, noch nicht gepusht.
+- Geplant: Runde 2 Roulette, Slots, Vortex- und Chicken-Road-Prinzip. Runde 3 Codenames-Prinzip, Impostor, Werwölfe. Runde 4 Cards-Against-Humanity-Prinzip mit eigenen Karten. Markennamen bekommen eigene Namen.
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
 ## Befehle
@@ -70,6 +72,12 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Backgammon: ohne Dopplerwürfel und Chips. Möglichst viele Würfel müssen gespielt werden, sonst der höhere. Zurücknehmen geht bis „Fertig“.
 - Songbattle: 1 oder 2 Songs pro Spieler, Zuschauer stimmen mit. K.-o.-System, bei ungerader Zahl ein Freilos. Stimmen bleiben geheim, sichtbar sind nur Summen. Wer was eingereicht hat, zeigt erst die Rangliste. Gleichstand entscheidet das Los. Dasselbe Video tritt nur einmal an. Nur der Host schaltet weiter (`host` in `SeatInfo`).
 - Weltkarte: 3 bis 6 Personen, 30 Gebiete (`shared/src/worldmap.ts`, Umrisse in `client/src/games/worldShapes.ts`), ohne Chips. Start mit 26, 22, 18 oder 15 Truppen. Angriff mit bis zu 3, Verteidigung mit bis zu 2 Würfeln, Gleichstand hält der Verteidiger. Der Server würfelt für beide. Nach einer Eroberung rücken mindestens so viele Truppen ein, wie zuletzt gewürfelt haben. Verschieben geht einmal über zusammenhängende eigene Gebiete und beendet den Zug. Kartentausch bringt 4, 6, 8, 10, 12, 15, dann je 5 mehr, ab 5 Karten ist er Pflicht. Der Auftrag wird nur im eigenen Zug geprüft. Wer geht, hinterlässt neutrale Gebiete.
+- Vier gewinnt und Tic-Tac-Toe teilen sich `lines.ts`. „Nochmal“ tauscht den Anfang, Siege zählen weiter.
+- Dame: Steine ziehen und schlagen nur vorwärts, Schlagpflicht ohne Pflicht zur Mehrheit, Weiterschlagen mit demselben Stein. Die Dame landet direkt hinter dem geschlagenen Stein. Umwandlung beendet den Zug. Remis nach 30 Damenzügen beider zusammen ohne Schlagen.
+- Schiffe versenken: 10×10, Schiffe 5, 4, 3, 3, 2, keine Berührung auch nicht über Eck (`shared/src/fleet.ts`, für Server und Client). Treffer schießt noch einmal. Fremde Schiffe verlassen den Server erst versenkt oder am Ende.
+- Kombiraten (Mastermind): 4 oder 5 Plätze, 6 Farben, 10 Versuche. Alle raten gleichzeitig denselben Code. Hat ihn jemand, dürfen die anderen bis zur gleichen Zahl an Versuchen gleichziehen. Fremde Versuche sind bis zum Ende verdeckt, sichtbar sind nur die Hinweise.
+- Fünf Würfel (Yahtzee): 13 Felder, 35 Bonus ab 63, kein Zusatzbonus und kein Joker für weitere fünf Gleiche.
+- Die Spielauswahl gruppiert nach `GROUPS` in `screens/sheets.tsx`. Neue Spiele dort eintragen.
 - Wer im Zweierspiel die Lobby verlässt, verliert. Revanche tauscht die Seiten.
 - Brettfelder sind Mischungen aus `--muted`, `--surface` und `--table`, siehe `client/src/games/boards.css`.
 - Sonderregeln für Letzte Karte (Host wählt beim Start, alle aus als Vorgabe): Stapeln (auf +2 passt +2 oder +4, auf +4 nur +4), Zwischenwerfen (außerhalb des Zugs eine Karte mit gleicher Zahl oder gleichem Symbol, Farbe egal, danach geht es dort weiter; bei zweien zählt, wer zuerst am Server ist), Doppelt legen (beliebig viele mit gleicher Zahl oder gleichem Symbol, nur die erste muss passen, die letzte bestimmt die Farbe, alle wirken), Sieben und Null (7 tauscht mit einer Person, 0 gibt alle Hände weiter), Ziehen bis es passt.

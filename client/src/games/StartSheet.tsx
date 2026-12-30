@@ -17,6 +17,10 @@ const SIDES = {
   go: ['black', 'white'],
   shogi: ['sente', 'gote'],
   backgammon: ['white', 'black'],
+  checkers: ['white', 'black'],
+  connect: ['color.r', 'color.y'],
+  tictactoe: ['sideX', 'sideO'],
+  ships: ['goesFirst', 'goesSecond'],
   mahjong: ['eastStarts', 'south', 'west', 'north'],
 } as const satisfies Partial<Record<GameId, readonly MessageKey[]>>;
 
@@ -36,6 +40,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const [komi, setKomi] = useState(7.5);
   const [theme, setTheme] = useState('');
   const [perPerson, setPerPerson] = useState(1);
+  const [length, setLength] = useState(4);
   const [missions, setMissions] = useState(1);
   const [rules, setRules] = useState(savedRules);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -57,6 +62,12 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     lastcard: Object.fromEntries(rules.map((rule) => [rule, true])),
     songs: { theme, perPerson },
     world: { missions: missions === 1 },
+    checkers: { white: first, black: second },
+    connect: { first, second },
+    tictactoe: { first, second },
+    ships: { first, second },
+    code: { length },
+    fives: {},
   }[game];
   const players = people.filter((m) => m.role === 'player' && m.connected).length;
   const needed: MessageKey | null =
@@ -166,6 +177,14 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
             />
           ))}
         </div>
+      )}
+      {game === 'code' && (
+        <Choice
+          label={t('cdLength')}
+          value={length}
+          onChange={setLength}
+          options={[4, 5].map((n) => ({ value: n, label: number(n) }))}
+        />
       )}
       {game === 'world' && !tooFew && (
         <Choice

@@ -76,4 +76,40 @@ export const gsw: Rules = {
     ['Gwünne', 'Du bruuchsch mindeschtens 3 Faan. Faan gits für bsunderi Händ, zum Biispiil nur Folge 1, nur Drilling 3, ei Farb mit Ehreziegel 3, reini Farb 7. Drachedrilling und din eigene Wind zelled je 1.'],
     ['Zahle', 'Je meh Faan, desto meh Chips. Wer de Siegziegel abgworfe het, zahlt dopplet. Ziehsch en sälber, zahled alli dopplet.'],
   ],
+  connect: [
+    ['Ziel', 'Bring vier eigeti Stei i e Reihe: waagrächt, sänkrächt oder schräg.'],
+    ['Din Zug', 'Tipp e Spalte aa. De Stei gheit uf de underscht frei Platz.'],
+    ['Ändi', 'Isch s Brätt voll und niemer het vier, isch es unentschide. Bi „Nomal“ faht di ander Person aa.'],
+  ],
+  tictactoe: [
+    ['Ziel', 'Bring drü eigeti Zeiche i e Reihe: waagrächt, sänkrächt oder schräg.'],
+    ['Din Zug', 'Tipp es freis Fäld aa. Chrüüz faht aa.'],
+    ['Ändi', 'Sind alli Fälder voll, isch es unentschide. Bi „Nomal“ faht di ander Person aa.'],
+  ],
+  checkers: [
+    ['Ziel', 'Schlah alli gegnerische Stei oder sperr si ii, bis kein Zug meh gaht.'],
+    ['Din Zug', 'Stei ziehnd schräg es Fäld vorwärts uf es freis dunkels Fäld. Wiiss faht aa.'],
+    ['Schlah', 'Staht en gegnerische Stei schräg vor dim und s Fäld dehinder isch frei, gumpisch drüber. Schlah isch Pflicht, au mehrmals hinderenand mit em gliiche Stei. Gits mehreri Möglichkeite, suechsch dir eini uus.'],
+    ['Dame', 'Chunnt en Stei i di letscht Reihe, wird er zur Dame und de Zug isch fertig. Si zieht und schlaht beliebig wiit i alli vier Richtige und landet diräkt hinder em gschlagene Stei.'],
+    ['Unentschide', 'Ziehnd beidi zäme 30 Mal nur mit Dame, ohni z schlah, isch es unentschide. Ihr chönd eu au einige.'],
+  ],
+  ships: [
+    ['Ziel', 'Versänk alli föif Schiff vo de andere Person, bevor dini undergönd.'],
+    ['Uufstelle', 'Zieh dini Schiff a ihre Platz, Aatippe dreht si. „Mischle“ stellt si zuefällig uuf. Schiff dörfed sich nöd berüehre, au nöd über Egg. Denn uf „Parat“.'],
+    ['Din Zug', 'Tipp es Fäld aa. En Punkt isch Wasser, en rote Punkt en Träffer. Nach eme Träffer schüüssisch nomol.'],
+    ['Versänkt', 'Sind alli Fälder vo eme Schiff troffe, gsehsch es ganz. Drumume isch denn sicher Wasser, das markiert d App für dich.'],
+  ],
+  code: [
+    ['Ziel', 'Find de gheimi Farbcode mit möglichscht wenig Versüech. Alli raated gliichziitig de gliich Code.'],
+    ['Din Versuech', 'Tipp Farbe aa und denn uf „Prüefe“. E Farb darf mehrmals vorcho. Es Fäld aatippe löscht s wider.'],
+    ['Hiiwiis', 'En volle Punkt heisst: e Farb isch am richtige Platz. En Ring heisst: d Farb chunnt vor, aber anderswo. D Punkt verraated nöd, weli Farb gmeint isch.'],
+    ['Ändi', 'Es git zäh Versüech. Wer am wenigschte bruucht, gwünnt. Bi Gliichstand gwünned alli, wo gliich guet gsi sind.'],
+  ],
+  fives: [
+    ['Ziel', 'Sammle i 13 Runde am meischte Pünkt.'],
+    ['Din Zug', 'Du würflisch bis zu drümal. Tipp aa, weli Würfel lige blibed. Nachane treisch s Resultat i es freis Fäld ii, au wenns 0 Pünkt git. Jedes Fäld gilt nur eimal.'],
+    ['Linggi Spalte', 'Es zelled nur d Würfel mit dere Zahl. Ab 63 Pünkt links gits 35 Pünkt dezue.'],
+    ['Rächti Spalte', 'Drilling und Vierling: Summe vo allne Würfel. Full House 25, chliini Strass (vier hinderenand) 30, grossi Strass (föif hinderenand) 40, föif Gliichi 50. Chance: Summe vo allne Würfel.'],
+    ['Aaluege', 'Tipp obe uf en Avatar, zum d Charte vo dere Person gseh.'],
+  ],
 };
