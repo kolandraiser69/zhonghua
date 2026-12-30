@@ -138,8 +138,17 @@
 }
 .lastHand {
   display: grid;
+  align-content: end;
   justify-items: center;
   gap: var(--space-1);
+  /* Platz für zwei Reihen, damit eine gezogene Karte nichts verschiebt. */
+  min-height: 134px;
+}
+/* Ein langer Hinweis braucht zwei Zeilen. */
+.lastcard .statusLine {
+  display: grid;
+  align-items: center;
+  min-height: 48px;
 }
 .fan {
   --w: 46px;
@@ -248,6 +257,9 @@
   }
 }
 @media (min-width: 768px) {
+  .lastHand {
+    min-height: 208px;
+  }
   .fan {
     --w: 72px;
     gap: var(--space-1);

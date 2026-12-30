@@ -242,6 +242,25 @@
   padding-inline: var(--space-1);
 }
 
+.round.off {
+  opacity: 0.4;
+}
+/* Gleich große Plätze, damit beim Zugwechsel nichts springt. */
+.fixedActions {
+  display: grid;
+  grid-auto-columns: minmax(0, 84px);
+  grid-auto-flow: column;
+  justify-content: center;
+  min-height: 120px;
+}
+.fixedActions .round {
+  width: 100%;
+  min-height: 84px;
+}
+.fixedActions > .button {
+  grid-column: span 2;
+}
+
 /* Druck und Einschieben. Nur Antworten auf eine Aktion. */
 .button,
 .quiet,

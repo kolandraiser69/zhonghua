@@ -118,6 +118,7 @@ export function LastCardGame({ view }: { view: LastCardView }) {
       ? swapped.with
       : swapped.id
     : 'pile';
+  const canCatch = view.exposed !== null && view.exposed !== you;
   const drawLabel = view.pending > 0 ? t('lcTake', { n: view.pending }) : t('lcDraw');
 
   return (
@@ -183,38 +184,53 @@ export function LastCardGame({ view }: { view: LastCardView }) {
 
       <Status turn={view.turn} note={note} hints={{ illegal: t('lcNoFit'), stale: t('lcTooLate') }} />
 
-      {!done && mine && (view.mayDraw || view.mayPass || view.exposed) && (
-        <div className="actions">
-          {view.mayDraw && (
-            <Round
-              icon={view.pending > 0 ? ArrowFatLinesDown : Cards}
-              label={drawLabel}
-              busy={busy}
-              onClick={() => void send({ type: 'draw' })}
-            />
-          )}
-          {myTurn && rules.double && (
+      {/* Jeder Knopf hat seinen festen Platz. Was gerade nicht geht, ist nur gesperrt. */}
+      {mine && !done && (
+        <div className="actions fixedActions">
+          <Round
+            icon={view.pending > 0 ? ArrowFatLinesDown : Cards}
+            label={drawLabel}
+            busy={busy}
+            off={!view.mayDraw}
+            onClick={() => void send({ type: 'draw' })}
+          />
+          {rules.double && (
             <Round
               icon={ArrowFatLineUp}
               label={t('lcPlay')}
               main={picked.length > 0}
-              busy={busy || picked.length === 0}
+              busy={busy}
+              off={picked.length === 0}
               onClick={() => advance({ cards: picked.map(cardAt), slot: picked[0]! })}
             />
           )}
-          {view.mayPass && (
-            <Round icon={SkipForward} label={t('skip')} busy={busy} onClick={() => void send({ type: 'pass' })} />
-          )}
-          {view.exposed === you && (
-            <Round icon={Megaphone} label={t('lcCall')} main busy={busy} onClick={() => void send({ type: 'call' })} />
-          )}
-          {view.exposed && view.exposed !== you && (
-            <Round icon={HandPointing} label={t('lcCatch')} main busy={busy} onClick={() => void send({ type: 'catch' })} />
-          )}
+          <Round
+            icon={SkipForward}
+            label={t('skip')}
+            busy={busy}
+            off={!view.mayPass}
+            onClick={() => void send({ type: 'pass' })}
+          />
+          <Round
+            icon={Megaphone}
+            label={t('lcCall')}
+            main={view.exposed === you}
+            busy={busy}
+            off={view.exposed !== you}
+            onClick={() => void send({ type: 'call' })}
+          />
+          <Round
+            icon={HandPointing}
+            label={t('lcCatch')}
+            main={canCatch}
+            busy={busy}
+            off={!canCatch}
+            onClick={() => void send({ type: 'catch' })}
+          />
         </div>
       )}
       {done && player && enough && (
-        <div className="actions">
+        <div className="actions fixedActions">
           <Button main busy={busy} onClick={() => void send({ type: 'next' })}>
             {t('nextRound')}
           </Button>

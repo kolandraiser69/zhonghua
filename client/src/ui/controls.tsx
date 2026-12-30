@@ -31,6 +31,8 @@ interface IconButtonProps {
   main?: boolean;
   pressed?: boolean;
   busy?: boolean;
+  /** Gerade nicht möglich. Der Knopf bleibt blass an seinem Platz. */
+  off?: boolean;
 }
 
 /** Nebenaktion im Text, zum Beispiel "Zurück". */
@@ -44,13 +46,13 @@ export function Quiet({ icon: Symbol, label, onClick }: IconButtonProps) {
 }
 
 /** Nebenaktion als Kreis in der Aktionsleiste. */
-export function Round({ icon: Symbol, label, onClick, main = false, pressed, busy = false }: IconButtonProps) {
+export function Round({ icon: Symbol, label, onClick, main = false, pressed, busy = false, off = false }: IconButtonProps) {
   return (
     <button
       type="button"
-      className={main ? 'round main' : 'round'}
+      className={`round${main ? ' main' : ''}${off ? ' off' : ''}`}
       onClick={onClick}
-      disabled={busy}
+      disabled={busy || off}
       aria-pressed={pressed}
     >
       <span className="disc">
