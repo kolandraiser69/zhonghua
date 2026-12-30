@@ -466,3 +466,6 @@ button.song .title {
 :root[data-theme='light'] .backgammonBoard .spike.odd {
   fill: #cfccc0;
 }
+:root[data-calm] .fan .lastCard {
+  transition: none;
+}

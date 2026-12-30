@@ -38,3 +38,17 @@ it('zeigt bei Letzte Karte Rufe, Strafen und den eigenen Zug', () => {
   const same = table(2, 'a', [{ type: 'call', id: 'b' }]);
   expect(feedback(same, table(2, 'a', [{ type: 'call', id: 'b' }]), 'a')).toEqual({ sounds: [], says: [], takes: [] });
 });
+
+it('lässt getauschte und weitergegebene Hände von der richtigen Person kommen', () => {
+  const seats = ['a', 'b', 'c'].map((id) => ({ id, count: 4, points: 0 }));
+  const table = (step: number, clockwise: boolean, events: LastCardEvent[]): TableView => ({
+    game: 'lastcard',
+    key: '',
+    view: { phase: 'play', round: 1, step, turn: 'b', clockwise, events, seats } as unknown as LastCardView,
+  });
+  const takes = (clockwise: boolean, event: LastCardEvent) =>
+    feedback(table(1, clockwise, []), table(2, clockwise, [event]), 'a').takes.map((t) => `${t.from}>${t.id}`);
+  expect(takes(true, { type: 'rotate', id: 'a' })).toEqual(['c>a', 'a>b', 'b>c']);
+  expect(takes(false, { type: 'rotate', id: 'a' })).toEqual(['b>a', 'c>b', 'a>c']);
+  expect(takes(true, { type: 'swap', id: 'a', with: 'c' })).toEqual(['c>a', 'a>c']);
+});

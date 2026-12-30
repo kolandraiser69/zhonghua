@@ -52,6 +52,9 @@ Verläufe, Regenbogenfarben, Lila-Schwarz, reines Weiß als Hintergrund, Schlags
 ## Bewegung
 Nur als Antwort auf eine Aktion.
 - Austeilen, Ziehen, Legen: 320 ms, ease-out. Karten fliegen sichtbar vom Stapel oder von der Person zum Ziel
+- Karten fliegen in flachem Bogen, landen weich und drehen sich beim Ziehen unterwegs um. Mehrere kommen im Abstand von 120 ms
+- Zwischenwerfen: 240 ms, von oben
+- Hand rückt zusammen: 200 ms. Blatt schließt: 130 ms. Hell und Dunkel blenden in 200 ms über
 - Umdrehen: 280 ms
 - Stein setzen: 120 ms
 - Buttondruck: Scale 0.97
@@ -80,7 +83,7 @@ Keine fremden Kartenbilder, Themes, Avatare oder Logos übernehmen.
 4. Verstößt etwas gegen „Verboten“?
 
 ## Heller Modus
-Vorgabe ist die Einstellung des Geräts, umschaltbar im Info-Screen und im Spielmenü. Warmes Papier, vorne steht Tinte:
+Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, vorne steht Tinte:
 - Werte unter `:root[data-theme='light']` in `client/src/styles/tokens.css`: Tisch #FAF9F5, Flächen in Hafer, Hauptaktion und „du bist am Zug“ in Tinte statt Grün.
 - Haarlinien statt Glas, keine Schatten. Buttons 10 px, Panels und Sheets 16 px Radius.
 - Lesetext (Regeln, Hinweise in Sheets) in Source Serif 4, Bedienung bleibt serifenlos.
@@ -89,11 +92,14 @@ Vorgabe ist die Einstellung des Geräts, umschaltbar im Info-Screen und im Spiel
 ## Rückmeldung
 - Was jemand gerade getan hat, steht kurz als Sprechblase an der Person, die eigene über der eigenen Hand. Blasen verschieben nichts, die neueste liegt oben.
 - Töne sind kurz und leise und lassen sich abschalten. Nichts ist nur hörbar.
-- Bei Letzte Karte zeigt die App nicht, welche Karten passen. Eine falsche Karte wackelt, darunter steht der Grund.
+- Bei Letzte Karte zeigt die App im eigenen Zug nicht, welche Karten passen. Eine falsche Karte wackelt, darunter steht der Grund. Ist jemand anderes dran, sind die Karten grau, hell bleiben nur die zum Zwischenwerfen.
+- Bei Letzte Karte haben alle Knöpfe einen festen Platz und werden nur gesperrt. Beim Zugwechsel springt nichts.
 - Animationen: Vorgabe des Geräts, dazu An und Aus.
 
 ## Freigegebene Ausnahmen und Ergänzungen
 - Felder auf Spielbrettern dürfen kleiner als 44 px sein. Go zeigt vor dem Setzen eine Vorschau und fragt nach Bestätigung.
+- Einstellungen: ein Zahnrad ohne sichtbaren Text oben rechts, auf jedem Screen gleich.
+- Letzte Karte zeigt bis zu 5 feste Aktionen.
 - Blackjack darf bis zu 4, Mahjong bis zu 5 Aktionen zeigen, aber immer nur die gerade möglichen.
 - Die Mahjong-Hand liegt am Handy in zwei Reihen.
 - Text auf `--accent` ist `--ink`, weil `--text` dort nur 2,0:1 Kontrast hat.
