@@ -8,7 +8,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Phase 1 (Gerüst, Lobby, Reconnect, Besitzer-Login, sechs Sprachen): live auf https://zhonghua.onrender.com
 - Phasen 2 bis 7 (Blackjack, Poker, Schach, Go, Shogi, Mahjong) und Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte: live.
 - Phase 8 (App-Installation, schnellerer Start, Design-Durchgang): live. Noch offen: Test auf echten Handys, vor allem iPhone.
-- Zahnrad, neue Kartenbewegungen, Fehler in Poker und Letzte Karte behoben: fertig auf dem Entwicklungsstand. Offen: Wahl des Kartengeräuschs (Hörproben A, B, C).
+- Zahnrad, neue Kartenbewegungen, Fehler in Poker und Letzte Karte behoben: fertig auf dem Entwicklungsstand.
 - Heller Modus, neue Avatare, Animationen, Sprechblasen, Töne, Spielregeln und Sonderregeln für Letzte Karte: live.
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 

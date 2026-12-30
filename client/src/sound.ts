@@ -44,15 +44,37 @@ function tone(ctx: AudioContext, at: number, from: number, to: number, length: n
   source.stop(at + length);
 }
 
-function rustle(ctx: AudioContext, at: number, pitch: number, length: number, volume: number) {
+function hiss(ctx: AudioContext): AudioBufferSourceNode {
   if (!noise) {
     noise = ctx.createBuffer(1, ctx.sampleRate / 2, ctx.sampleRate);
     const data = noise.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   }
   const source = ctx.createBufferSource();
-  const filter = ctx.createBiquadFilter();
   source.buffer = noise;
+  return source;
+}
+
+/** Weiches Gleiten einer Karte: Rauschen, das heller wird, sanft ein- und ausgeblendet. Jede klingt minimal anders. */
+function slide(ctx: AudioContext, at: number) {
+  const source = hiss(ctx);
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  const vary = 0.94 + Math.random() * 0.12;
+  filter.type = 'bandpass';
+  filter.Q.value = 0.7;
+  filter.frequency.setValueAtTime(1700 * vary, at);
+  filter.frequency.exponentialRampToValueAtTime(3400 * vary, at + 0.17);
+  gain.gain.setValueAtTime(0, at);
+  gain.gain.linearRampToValueAtTime(0.085, at + 0.05);
+  gain.gain.setTargetAtTime(0, at + 0.05, 0.03);
+  source.connect(filter).connect(gain).connect(ctx.destination);
+  source.start(at, Math.random() * 0.2, 0.27);
+}
+
+function rustle(ctx: AudioContext, at: number, pitch: number, length: number, volume: number) {
+  const source = hiss(ctx);
+  const filter = ctx.createBiquadFilter();
   filter.type = 'bandpass';
   filter.frequency.value = pitch;
   filter.Q.value = 0.8;
@@ -61,10 +83,7 @@ function rustle(ctx: AudioContext, at: number, pitch: number, length: number, vo
 }
 
 const SOUNDS: Record<Sound, (ctx: AudioContext, at: number) => void> = {
-  card: (c, at) => {
-    rustle(c, at, 2600, 0.07, 0.22);
-    tone(c, at + 0.02, 190, 90, 0.06, 0.1);
-  },
+  card: slide,
   flip: (c, at) => rustle(c, at, 4200, 0.05, 0.16),
   place: (c, at) => {
     rustle(c, at, 1500, 0.03, 0.25);

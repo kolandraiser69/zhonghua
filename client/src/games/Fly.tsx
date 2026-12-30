@@ -90,7 +90,7 @@ export function Fly({ from, children, delay = 0, gap, sound = 'card', className 
     }
     const time = thrown ? 0.24 : FLIGHT;
     const wait = gap === undefined ? delay : queued(gap);
-    play(sound, wait + (calm() ? 0 : time * 0.6));
+    play(sound, wait + (calm() ? 0 : time * (sound === 'card' ? 0.3 : 0.6)));
     if (calm()) {
       if (vanish) element.hidden = true;
       return;
