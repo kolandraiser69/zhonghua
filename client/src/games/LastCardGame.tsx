@@ -55,6 +55,9 @@ export function LastCardGame({ view }: { view: LastCardView }) {
   const cardAt = (slot: string) => view.hand[slots.indexOf(slot)]!;
   const sameValue = (a: LastCard, b: LastCard) => !isWild(a) && !isWild(b) && a[1] === b[1];
 
+  /** Im eigenen Zug muss man selbst schauen, was passt. Sonst geht nur Zwischenwerfen. */
+  const usable = (card: LastCard) => myTurn || (rules.jump && sameValue(card, view.top));
+
   /** Gibt es weitere Karten mit demselben Wert, wählt Antippen aus. Sonst wird sofort gelegt. */
   const tap = (card: LastCard, slot: string) => {
     const first = picked[0];
@@ -158,9 +161,9 @@ export function LastCardGame({ view }: { view: LastCardView }) {
             <button
               key={slots[i]}
               type="button"
-              className={wrong === slots[i] ? 'wrong' : picked.includes(slots[i]!) ? 'picked' : ''}
+              className={`${wrong === slots[i] ? 'wrong' : picked.includes(slots[i]!) ? 'picked' : ''}${done || usable(card) ? '' : ' off'}`}
               aria-pressed={picked.length > 0 ? picked.includes(slots[i]!) : undefined}
-              disabled={done || busy || (!myTurn && !rules.jump)}
+              disabled={done || busy || !usable(card)}
               onClick={(event) => {
                 rememberTap(event.currentTarget);
                 tap(card, slots[i]!);
