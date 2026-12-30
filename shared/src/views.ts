@@ -10,6 +10,10 @@ export type TableView = { key: string } & (
   | { game: 'go'; view: GoView }
   | { game: 'shogi'; view: ShogiView }
   | { game: 'mahjong'; view: MahjongView }
+  | { game: 'baccarat'; view: BaccaratView }
+  | { game: 'race'; view: RaceView }
+  | { game: 'lastcard'; view: LastCardView }
+  | { game: 'backgammon'; view: BackgammonView }
 );
 
 export type BlackjackAction = 'hit' | 'stand' | 'double' | 'split';
@@ -78,6 +82,9 @@ export interface PokerView {
 }
 
 export type ResultReason =
+  | 'borneOff'
+  | 'gammon'
+  | 'backgammon'
   | 'resign'
   | 'left'
   | 'time'
@@ -272,4 +279,99 @@ export interface MahjongView {
   short: number | null;
   minFaan: number;
   result: MahjongResult | null;
+}
+
+/** Gemeinsam für alle Spiele, bei denen man vorab auf Felder setzt. */
+export type BetMove = { type: 'bet'; bets: number[] } | { type: 'next' };
+
+export interface BetView {
+  phase: 'bet' | 'run' | 'done';
+  round: number;
+  seats: {
+    id: string;
+    /** Summe der Einsätze. null: noch nicht entschieden, 0: setzt aus. */
+    total: number | null;
+    /** Einsatz pro Feld, für andere erst sichtbar, wenn alle gesetzt haben. */
+    bets: number[] | null;
+    change: number;
+  }[];
+  mayBet: boolean;
+  lastBets: number[];
+  step: number;
+}
+
+export type BaccaratOutcome = 'player' | 'bank' | 'tie';
+/** Felder in dieser Reihenfolge: Spieler, Bank, Unentschieden. */
+export interface BaccaratView extends BetView {
+  player: Card[];
+  bank: Card[];
+  outcome: BaccaratOutcome | null;
+}
+
+export interface RaceRun {
+  /** Zeit bis ins Ziel in ms. */
+  finish: number;
+  /** Schwankung unterwegs, siehe `raceProgress` in `progress.ts`. */
+  sway: number;
+  phase: number;
+}
+export interface RaceView extends BetView {
+  /** Ein Feld pro Pferd. Die Quote schließt den Einsatz ein. */
+  horses: { name: string; odds: number }[];
+  /** Serverzeit des Starts, sobald niemand mehr setzen kann. */
+  startsAt: number | null;
+  runs: RaceRun[] | null;
+}
+
+export type LastCardColor = 'r' | 'b' | 'g' | 'y';
+/**
+ * Farbe und Wert, zum Beispiel r5. Werte: 0 bis 9, S aussetzen, R Richtungswechsel, D zwei ziehen.
+ * W ist die Farbwahl, F die Farbwahl mit vier ziehen.
+ */
+export type LastCard = string;
+export type LastCardMove =
+  | { type: 'play'; card: LastCard; color?: LastCardColor }
+  | { type: 'draw' | 'pass' | 'call' | 'catch' | 'next' };
+
+export interface LastCardView {
+  phase: 'play' | 'done';
+  round: number;
+  seats: { id: string; count: number; points: number }[];
+  hand: LastCard[];
+  /** Was davon jetzt gespielt werden darf. */
+  playable: LastCard[];
+  top: LastCard;
+  /** Gültige Farbe, auch nach einer Farbwahl. */
+  color: LastCardColor;
+  clockwise: boolean;
+  turn: string | null;
+  mayDraw: boolean;
+  mayPass: boolean;
+  /** Eine Karte übrig, aber noch nicht angesagt. */
+  exposed: string | null;
+  winner: string | null;
+  won: number;
+}
+
+export type BackgammonMove = { type: 'roll' | 'undo' | 'done' | 'resign' | 'rematch' } | { type: 'move'; from: number; die: number };
+
+export interface BackgammonView {
+  white: string;
+  black: string;
+  /**
+   * Steine pro Punkt, jeweils aus eigener Sicht: 24 ist am weitesten weg,
+   * 25 ist die Bar, 0 das Ziel. Punkt p liegt für den Gegner auf 25 - p.
+   */
+  men: { white: number[]; black: number[] };
+  turn: string | null;
+  phase: 'roll' | 'move' | 'done';
+  dice: number[];
+  /** Noch nicht gespielte Würfel. */
+  left: number[];
+  /** Nur für die Person am Zug. */
+  legal: { from: number; to: number; die: number }[];
+  mayUndo: boolean;
+  mayFinish: boolean;
+  last: { from: number; to: number; by: string }[];
+  result: BoardResult | null;
 }

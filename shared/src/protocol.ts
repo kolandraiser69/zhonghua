@@ -1,6 +1,17 @@
 import type { TableView } from './views.ts';
 
-export const GAMES = ['blackjack', 'poker', 'chess', 'go', 'shogi', 'mahjong'] as const;
+export const GAMES = [
+  'blackjack',
+  'poker',
+  'baccarat',
+  'race',
+  'lastcard',
+  'chess',
+  'backgammon',
+  'go',
+  'shogi',
+  'mahjong',
+] as const;
 export type GameId = (typeof GAMES)[number];
 
 export const MAX_PLAYERS = 8;

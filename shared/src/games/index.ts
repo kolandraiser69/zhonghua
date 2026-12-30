@@ -1,10 +1,14 @@
 import type { GameId } from '../protocol.ts';
+import { baccarat } from './baccarat.ts';
+import { backgammon } from './backgammon.ts';
 import { blackjack } from './blackjack.ts';
 import { chess } from './chess.ts';
 import { go } from './go.ts';
+import { lastcard } from './lastcard.ts';
 import { mahjong } from './mahjong.ts';
 import type { GameModule } from './module.ts';
 import { poker } from './poker.ts';
+import { race } from './race.ts';
 import { shogi } from './shogi.ts';
 
 export type { Ctx, GameModule, SeatInfo, Step } from './module.ts';
@@ -13,4 +17,15 @@ export type { Ctx, GameModule, SeatInfo, Step } from './module.ts';
 export type AnyGame = GameModule<unknown, unknown, unknown, unknown>;
 
 // Methodenparameter sind bivariant, daher passt jedes Modul hier ohne Umwandlung.
-export const GAME_MODULES: Record<GameId, AnyGame> = { blackjack, poker, chess, go, shogi, mahjong };
+export const GAME_MODULES: Record<GameId, AnyGame> = {
+  blackjack,
+  poker,
+  baccarat,
+  race,
+  lastcard,
+  chess,
+  backgammon,
+  go,
+  shogi,
+  mahjong,
+};
