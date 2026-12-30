@@ -6,8 +6,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 
 ## Stand
 - Phase 1 (Gerüst, Lobby, Reconnect, Besitzer-Login, sechs Sprachen): live auf https://zhonghua.onrender.com
-- Phasen 2 bis 7 (Blackjack, Poker, Schach, Go, Shogi, Mahjong) und Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle: live.
-- Weltkarte (Risiko-Prinzip): fertig und lokal geprüft, Push steht aus.
+- Phasen 2 bis 7 (Blackjack, Poker, Schach, Go, Shogi, Mahjong) und Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte: live.
 - Danach: Phase 8 Feinschliff mit PWA.
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
