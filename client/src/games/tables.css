@@ -161,6 +161,11 @@
   width: min(100%, calc(100dvh - 378px));
   min-width: 0;
 }
+@media (min-height: 741px) {
+  .duel.ships .arena > .sea {
+    width: min(100%, calc(100dvh - 396px));
+  }
+}
 .afloat {
   display: flex;
   flex-wrap: wrap;
