@@ -4,6 +4,7 @@ import type { BackgammonView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { Button, Round } from '../ui/controls.tsx';
 import { Resign } from './ChessGame.tsx';
+import { Die } from './Die.tsx';
 import { Side } from './Seat.tsx';
 import { Status, useResultText, useTable } from './useTable.tsx';
 
@@ -181,7 +182,7 @@ function Board({ view, mine, selected, sources, targets, onTap }: BoardProps) {
             const at = open.indexOf(die);
             if (at >= 0) open.splice(at, 1);
             const x = 10 * COL - (rolled.length * 30) / 2 + i * 30;
-            return <Die key={i} value={die} x={x} used={at < 0} />;
+            return <Die key={i} value={die} x={x + 2} y={HEIGHT / 2 - 13} used={at < 0} />;
           })}
         </g>
       )}
@@ -225,25 +226,5 @@ function Stack({ count, color, x, bottom, lifted, last }: StackProps) {
         );
       })}
     </>
-  );
-}
-
-const PIPS: Record<number, [number, number][]> = {
-  1: [[0, 0]],
-  2: [[-1, -1], [1, 1]],
-  3: [[-1, -1], [0, 0], [1, 1]],
-  4: [[-1, -1], [1, -1], [-1, 1], [1, 1]],
-  5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
-  6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]],
-};
-
-function Die({ value, x, used }: { value: number; x: number; used: boolean }) {
-  return (
-    <g transform={`translate(${x + 2} ${HEIGHT / 2 - 13})`} opacity={used ? 0.35 : 1}>
-      <rect width="26" height="26" rx="6" fill="var(--piece)" stroke="var(--surface)" />
-      {PIPS[value]!.map(([px, py]) => (
-        <circle key={`${px}${py}`} cx={13 + px * 6.5} cy={13 + py * 6.5} r="2.6" fill="var(--ink)" />
-      ))}
-    </g>
   );
 }

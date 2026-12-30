@@ -3,7 +3,7 @@
 Verbindlich für jede Änderung an der Oberfläche. Bei Konflikten gilt diese Datei.
 
 ## Produkt
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte.
 Lobbycode, keine Accounts, kein Echtgeld. Handy (Hochformat) zuerst, dann PC.
 
 ## Leitidee
@@ -85,5 +85,6 @@ Keine fremden Kartenbilder, Themes, Avatare oder Logos übernehmen.
 - Die Mahjong-Hand liegt am Handy in zwei Reihen.
 - Text auf `--accent` ist `--ink`, weil `--text` dort nur 2,0:1 Kontrast hat.
 - Zusätzliche Spielfarben, nur auf Spielstücken: `--blue` #33658F, `--green` #3B7350, `--yellow` #D8AB45, dazu `--red`. Schrift darauf ist `--piece`, auf Gelb `--ink`. Jede Farbe trägt zusätzlich ein eigenes Zeichen.
+- Weltkarte: Jeder Platz hat Farbe und Form (roter Kreis, blaues Quadrat, gelbe Raute, grünes Sechseck, heller Schild, schwarzes Haus), neutral ist `--muted`. Länder sind Mischungen aus `--muted` und `--table`, was antippbar ist, ist heller.
 - Marke: „中华“ als zwei Mahjong-Ziegel, 中 in `--red`, 华 in `--ink`.
 - Bedienelemente auf Glas nutzen `--table` als Fläche, auf dem Tisch `--surface`.

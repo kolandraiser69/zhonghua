@@ -302,3 +302,116 @@ button.song .title {
   height: 44px;
   color: var(--muted);
 }
+
+/* Weltkarte: oben ausgerichtet, damit sie zwischen den Phasen nicht springt */
+.arena.top {
+  align-content: start;
+  align-items: start;
+  gap: var(--space-2);
+}
+.arena > .worldInfo {
+  width: 100%;
+}
+.arena > .worldMap {
+  --rest: 412px;
+  width: min(100%, calc((100dvh - var(--rest)) * 0.896));
+  min-width: 0;
+}
+/* Niedrige Handys: die Karte macht nur Platz, wenn der Regler da ist. */
+@media (max-height: 740px) {
+  .arena > .worldMap {
+    --rest: 356px;
+  }
+  .game:has(.howMany) .worldMap {
+    --rest: 412px;
+  }
+}
+.worldMap {
+  display: block;
+}
+.worldMap text {
+  font-family: var(--font);
+}
+.continent > text {
+  fill: var(--muted);
+}
+.route {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 2 4;
+  stroke-opacity: 0.6;
+}
+.land {
+  --shade: 30%;
+  fill: color-mix(in srgb, var(--muted) var(--shade), var(--table));
+  stroke: var(--table);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  cursor: pointer;
+}
+.europe .land,
+.southamerica .land {
+  --shade: 46%;
+}
+.asia .land {
+  --shade: 26%;
+}
+.africa .land {
+  --shade: 34%;
+}
+.land.open {
+  --shade: 72%;
+}
+.land.chosen {
+  --shade: 72%;
+  stroke: var(--piece);
+}
+.land:focus {
+  outline: none;
+}
+.land:focus-visible {
+  stroke: var(--piece);
+}
+.fight {
+  fill: none;
+  stroke: var(--piece);
+  stroke-width: 3;
+  pointer-events: none;
+}
+.holds {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+.holds svg {
+  width: 18px;
+}
+.worldInfo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-2);
+  text-align: center;
+}
+.worldInfo span {
+  display: flex;
+  gap: 2px;
+}
+.sign {
+  width: 18px;
+}
+.howMany {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  white-space: nowrap;
+}
+.howMany input {
+  flex: 1;
+  min-width: 0;
+}

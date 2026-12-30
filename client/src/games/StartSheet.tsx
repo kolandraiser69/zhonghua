@@ -35,6 +35,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const [komi, setKomi] = useState(7.5);
   const [theme, setTheme] = useState('');
   const [perPerson, setPerPerson] = useState(1);
+  const [missions, setMissions] = useState(1);
   const [problem, setProblem] = useState<Problem | null>(null);
 
   // Wer schon auf einem anderen Platz sitzt, tauscht.
@@ -53,9 +54,22 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     race: {},
     lastcard: {},
     songs: { theme, perPerson },
+    world: { missions: missions === 1 },
   }[game];
-  const tooFew =
-    people.length < sides.length || ((game === 'lastcard' || game === 'songs') && people.filter((m) => m.role === 'player').length < 2);
+  const players = people.filter((m) => m.role === 'player' && m.connected).length;
+  const needed: MessageKey | null =
+    game === 'world'
+      ? players < 3 || players > 6
+        ? 'needThree'
+        : null
+      : game === 'mahjong'
+        ? people.length < 4
+          ? 'needFour'
+          : null
+        : (sides.length > 0 ? people.length : players) < (sides.length > 0 || game === 'lastcard' || game === 'songs' ? 2 : 0)
+          ? 'needTwo'
+          : null;
+  const tooFew = needed !== null;
 
   return (
     <Sheet title={t(`game.${game}`)} onClose={onClose}>
@@ -133,7 +147,18 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
           />
         </>
       )}
-      {(tooFew || problem) && <p role="alert">{tooFew ? t(sides.length === 4 ? 'needFour' : 'needTwo') : t(`error.${problem!}`)}</p>}
+      {game === 'world' && !tooFew && (
+        <Choice
+          label={t('wmGoal')}
+          value={missions}
+          onChange={setMissions}
+          options={[
+            { value: 1, label: t('wmMissions') },
+            { value: 0, label: t('wmWholeWorld') },
+          ]}
+        />
+      )}
+      {(tooFew || problem) && <p role="alert">{needed ? t(needed) : t(`error.${problem!}`)}</p>}
       {!tooFew && (
         <Button
           main

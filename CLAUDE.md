@@ -1,13 +1,14 @@
 # 中华 (zhonghua)
 
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte.
 
 @DESIGN.md
 
 ## Stand
 - Phase 1 (Gerüst, Lobby, Reconnect, Besitzer-Login, sechs Sprachen): live auf https://zhonghua.onrender.com
 - Phasen 2 bis 7 (Blackjack, Poker, Schach, Go, Shogi, Mahjong) und Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle: live.
-- Danach in dieser Reihenfolge: Risiko-Prinzip (Regeln und Karte vorher absprechen), Phase 8 Feinschliff mit PWA.
+- Weltkarte (Risiko-Prinzip): fertig und lokal geprüft, Push steht aus.
+- Danach: Phase 8 Feinschliff mit PWA.
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
 ## Befehle
@@ -47,6 +48,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Letzte Karte: 108 Karten, 2 bis 8 Personen, kein Stapeln. +4 nur ohne passende Farbe. Nach dem Ziehen darf nur die gezogene Karte gespielt werden. Wer die letzte Karte nicht ansagt, zieht 2, wenn ihn jemand vor dem nächsten Zug erwischt. Der Sieger bekommt die Punkte der übrigen Karten.
 - Backgammon: ohne Dopplerwürfel und Chips. Möglichst viele Würfel müssen gespielt werden, sonst der höhere. Zurücknehmen geht bis „Fertig“.
 - Songbattle: 1 oder 2 Songs pro Spieler, Zuschauer stimmen mit. K.-o.-System, bei ungerader Zahl ein Freilos. Stimmen bleiben geheim, sichtbar sind nur Summen. Wer was eingereicht hat, zeigt erst die Rangliste. Gleichstand entscheidet das Los. Dasselbe Video tritt nur einmal an. Nur der Host schaltet weiter (`host` in `SeatInfo`).
+- Weltkarte: 3 bis 6 Personen, 30 Gebiete (`shared/src/worldmap.ts`, Umrisse in `client/src/games/worldShapes.ts`), ohne Chips. Start mit 26, 22, 18 oder 15 Truppen. Angriff mit bis zu 3, Verteidigung mit bis zu 2 Würfeln, Gleichstand hält der Verteidiger. Der Server würfelt für beide. Nach einer Eroberung rücken mindestens so viele Truppen ein, wie zuletzt gewürfelt haben. Verschieben geht einmal über zusammenhängende eigene Gebiete und beendet den Zug. Kartentausch bringt 4, 6, 8, 10, 12, 15, dann je 5 mehr, ab 5 Karten ist er Pflicht. Der Auftrag wird nur im eigenen Zug geprüft. Wer geht, hinterlässt neutrale Gebiete.
 - Wer im Zweierspiel die Lobby verlässt, verliert. Revanche tauscht die Seiten.
 - Brettfelder sind Mischungen aus `--muted`, `--surface` und `--table`, siehe `client/src/games/boards.css`.
 

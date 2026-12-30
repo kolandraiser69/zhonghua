@@ -84,6 +84,27 @@ const PIECES: Record<GameId, ReactElement> = {
       <circle cx="60" cy="60" r="4" fill="var(--ink)" />
     </>
   ),
+  world: (
+    <>
+      <path
+        d="M30 12 62 4 90 14 100 40 116 44 104 72 90 88 84 112 66 116 58 84 34 70 18 58 16 34Z"
+        fill="var(--muted)"
+        stroke="var(--muted)"
+        strokeWidth="6"
+        strokeLinejoin="round"
+      />
+      <circle cx="46" cy="40" r="20" fill="var(--red)" stroke="var(--piece)" strokeWidth="2" />
+      <rect x="66" y="54" width="36" height="36" fill="var(--blue)" stroke="var(--piece)" strokeWidth="2" />
+      <g fill="var(--piece)" fontSize="24" fontWeight="600" textAnchor="middle">
+        <text x="46" y="49">
+          3
+        </text>
+        <text x="84" y="81">
+          2
+        </text>
+      </g>
+    </>
+  ),
   backgammon: (
     <>
       <path d="M4 8 22 104 40 8ZM80 8 98 104 116 8Z" fill="var(--muted)" />

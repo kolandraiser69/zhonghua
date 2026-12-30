@@ -431,7 +431,7 @@ export type Mission =
   | { type: 'lands'; lands: number; troops: number }
   | { type: 'world' };
 export type WorldMove =
-  | { type: 'trade' | 'endAttack' | 'endTurn' }
+  | { type: 'trade' | 'endAttack' | 'endTurn' | 'rematch' }
   | { type: 'place'; land: LandId; count: number }
   /** `all` kämpft bis zur Entscheidung. */
   | { type: 'attack'; from: LandId; to: LandId; all: boolean }

@@ -91,13 +91,17 @@ describe('Weltkarte', () => {
   });
 
   it('verschiebt einmal über eigene Gebiete und gibt nach Eroberung eine Karte', () => {
-    const s = board({ japan: [0, 5], china: [0, 1], india: [0, 1], andes: [0, 1] }, { phase: 'move', conquered: true });
+    const s = board({ japan: [0, 5], china: [0, 1], india: [0, 1], andes: [0, 1] }, {
+      phase: 'move',
+      conquered: true,
+      battle: { from: 'japan', to: 'china', attack: [6], defend: [1], conquered: true },
+    });
     expect(go(s, { type: 'move', from: 'japan', to: 'andes', count: 1 })).toBeNull();
     expect(go(s, { type: 'move', from: 'japan', to: 'india', count: 5 })).toBeNull();
     const next = go(s, { type: 'move', from: 'japan', to: 'india', count: 4 })!;
     expect(next.lands.india.troops).toBe(5);
     expect(next.seats[0]!.cards).toHaveLength(1);
-    expect(next).toMatchObject({ phase: 'place', turn: 1 });
+    expect(next).toMatchObject({ phase: 'place', turn: 1, battle: null });
     expect(go({ ...s, conquered: false }, { type: 'endTurn' })!.seats[0]!.cards).toHaveLength(0);
   });
 
@@ -142,6 +146,17 @@ describe('Weltkarte', () => {
     const mid = board({ japan: [0, 6], china: [0, 0] }, { phase: 'occupy', occupy: { from: 'japan', to: 'china', min: 3, max: 5 } });
     const left = world.sync(mid, ctxOf(mid.seats[1]!.id + mid.seats[2]!.id)).state;
     expect(left.lands.china).toEqual({ seat: null, troops: 3 });
+  });
+
+  it('startet nach dem Ende neu, mit allen Spielern in der Lobby', () => {
+    const s = start('abc');
+    expect(go(s, { type: 'rematch' })).toBeNull();
+    const done: WorldState = { ...s, step: 7, phase: 'done', result: { winner: 'a', reason: 'mission', mission: null } };
+    const again = go(done, { type: 'rematch' }, ctxOf('abcd'), 'd')!;
+    expect(again).toMatchObject({ step: 8, result: null, phase: 'place', missions: true });
+    expect(again.seats).toHaveLength(4);
+    expect(go(done, { type: 'rematch' }, ctxOf('ab'), 'a')).toBeNull();
+    expect(go(done, { type: 'rematch' }, ctxOf('abc'), 'fremd')).toBeNull();
   });
 
   it('hält Aufträge und Karten geheim', () => {

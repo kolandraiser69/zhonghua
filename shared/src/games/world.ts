@@ -105,6 +105,8 @@ function beginTurn(state: WorldState): void {
   state.toPlace = income(state, state.turn);
   state.conquered = false;
   state.occupy = null;
+  // Der letzte Kampf gehört zum vorigen Zug.
+  state.battle = null;
 }
 
 function nextTurn(state: WorldState): void {
@@ -221,7 +223,7 @@ export const world: GameModule<WorldState, WorldMove, Options, WorldView> = {
   parseMove(input) {
     if (!isRecord(input)) return null;
     const { type, from, to, count, land } = input;
-    if (type === 'trade' || type === 'endAttack' || type === 'endTurn') return { type };
+    if (type === 'trade' || type === 'endAttack' || type === 'endTurn' || type === 'rematch') return { type };
     if (type === 'attack') {
       return isLand(from) && isLand(to) && typeof input.all === 'boolean' ? { type, from, to, all: input.all } : null;
     }
@@ -233,6 +235,11 @@ export const world: GameModule<WorldState, WorldMove, Options, WorldView> = {
   },
 
   move(old, id, move, ctx) {
+    if (move.type === 'rematch') {
+      if (!old.result || !ctx.seats.some((s) => s.id === id && s.role === 'player')) return null;
+      const next = world.start({ missions: old.missions }, ctx);
+      return next && { state: { ...next.state, step: old.step + 1 } };
+    }
     if (old.result || old.seats[old.turn]!.id !== id) return null;
     const state = copy(old);
     const { lands, turn } = state;
@@ -253,7 +260,6 @@ export const world: GameModule<WorldState, WorldMove, Options, WorldView> = {
         if (lands[move.land].seat !== turn || move.count > state.toPlace) return null;
         lands[move.land].troops += move.count;
         state.toPlace -= move.count;
-        state.battle = null;
         if (state.toPlace === 0) state.phase = 'attack';
         break;
       case 'attack':
