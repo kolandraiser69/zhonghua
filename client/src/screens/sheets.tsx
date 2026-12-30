@@ -1,38 +1,12 @@
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { GAMES, MAX_CHIP_GIFT, type GameId, type MemberView } from 'shared';
 import { GamePiece } from '../brand/GamePiece.tsx';
-import { LANGUAGE_IDS, LANGUAGES, useI18n, type MessageKey } from '../i18n/index.ts';
+import { useI18n, type MessageKey } from '../i18n/index.ts';
 import { useInstall } from '../install.ts';
 import { lobby, type Problem } from '../lobby.ts';
 import { Button, Sheet } from '../ui/controls.tsx';
-import { Preferences } from './Preferences.tsx';
 
 const SOURCE = 'https://github.com/kolandraiser69/zhonghua';
-
-export function LanguageSheet({ onClose }: { onClose: () => void }) {
-  const { t, language, setLanguage } = useI18n();
-  return (
-    <Sheet title={t('language')} onClose={onClose}>
-      <div className="languageList">
-        {LANGUAGE_IDS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            className="choice"
-            lang={id}
-            aria-pressed={id === language}
-            onClick={() => {
-              setLanguage(id);
-              onClose();
-            }}
-          >
-            {LANGUAGES[id].name}
-          </button>
-        ))}
-      </div>
-    </Sheet>
-  );
-}
 
 export function InfoSheet({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
@@ -40,7 +14,6 @@ export function InfoSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title={t('info')} onClose={onClose}>
       <p>{t('about')}</p>
-      <Preferences />
       {install === 'manual' ? (
         <p>{t('installApple')}</p>
       ) : (

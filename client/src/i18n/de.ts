@@ -429,6 +429,8 @@ export const de = {
   'lcRuleText.double': 'Mehrere Karten mit derselben Zahl oder demselben Symbol darfst du auf einmal legen, auch in verschiedenen Farben. Die erste muss passen, die letzte bestimmt die Farbe. Alle wirken.',
   lcTooLate: 'Jemand war schneller',
   'lcRuleText.jump': 'Hat die oberste Karte dieselbe Zahl oder dasselbe Symbol wie eine von deinen, darfst du sie auch außerhalb deines Zugs werfen. Die Farbe ist egal, der Schnellste gilt. Danach geht es bei dir weiter.',
+  settings: 'Einstellungen',
+  gearHint: 'Name und Aussehen änderst du jederzeit im Zahnrad oben rechts.',
   'game.blackjack': 'Blackjack',
   'game.poker': 'Poker',
   'game.chess': 'Schach',

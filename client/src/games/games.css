@@ -9,6 +9,12 @@
   align-items: center;
   justify-content: space-between;
 }
+.game > header .title {
+  margin-left: auto;
+}
+.game > header .gear {
+  margin-left: var(--space-1);
+}
 .game > .actions {
   position: sticky;
   bottom: max(var(--space-2), env(safe-area-inset-bottom));

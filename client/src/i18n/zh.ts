@@ -431,6 +431,8 @@ export const zh: Messages = {
   'lcRuleText.double': '数字或符号相同的多张牌可以一次打出，颜色可以不同。第一张必须能出，最后一张决定颜色。效果全部生效。',
   lcTooLate: '别人快了一步',
   'lcRuleText.jump': '如果顶牌的数字或符号和你的某张牌相同，不在你的回合也可以打出。颜色不限，先出的有效。然后从你开始继续。',
+  settings: '设置',
+  gearHint: '名字和头像可以随时在右上角的齿轮里修改。',
   'game.blackjack': '二十一点',
   'game.poker': '德州扑克',
   'game.chess': '国际象棋',

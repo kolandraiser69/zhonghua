@@ -116,6 +116,16 @@ describe('Spiel in der Lobby', () => {
     expect([host.chips, guest.chips]).toEqual([START_CHIPS - 5, START_CHIPS + 5]);
   });
 
+  it('ändert Name und Avatar mitten im Spiel, ohne den Stand zu berühren', () => {
+    const guest = join('Gast');
+    begin('poker', { small: 5, seconds: 0 });
+    const key = keyOf();
+    expect(lobbies.setProfile(lobby, guest.id, { name: 'Mia', avatar: 'neu' }).ok).toBe(true);
+    expect(lobbies.setProfile(lobby, guest.id, { name: '', avatar: 'neu' })).toEqual({ ok: false, error: 'nameNeeded' });
+    expect(lobbies.view(lobby, host.id, false).members[1]).toMatchObject({ name: 'Mia', avatar: 'neu', chips: START_CHIPS });
+    expect(keyOf()).toBe(key);
+  });
+
   it('lässt bei zwei gleichzeitigen Zwischenwürfen nur den ersten gelten', () => {
     type Table = { seats: { hand: string[] }[]; discard: string[] };
     const ids = [host, join('Mia'), join('Luca')].map((m) => m.id);

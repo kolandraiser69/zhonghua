@@ -2,7 +2,6 @@ import { useState } from 'react';
 import type { LobbyView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
-import { Preferences } from '../screens/Preferences.tsx';
 import { RulesSheet } from '../screens/RulesSheet.tsx';
 import { LeaveSheet, MemberSheet } from '../screens/sheets.tsx';
 import { useInvite } from '../screens/useInvite.ts';
@@ -80,7 +79,6 @@ export function GameMenu({ view, onClose }: { view: LobbyView; onClose: () => vo
           );
         })}
       </div>
-      <Preferences />
       {cards && you && (
         <Button
           onClick={() => void lobby.setRole(you.role === 'player' ? 'spectator' : 'player').then(finish)}

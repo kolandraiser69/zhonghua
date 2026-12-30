@@ -431,6 +431,8 @@ export const bs: Messages = {
   'lcRuleText.double': 'Više karata s istim brojem ili simbolom možeš baciti odjednom, i u različitim bojama. Prva mora odgovarati, zadnja određuje boju. Sve djeluju.',
   lcTooLate: 'Neko je bio brži',
   'lcRuleText.jump': 'Ako gornja karta ima isti broj ili simbol kao neka tvoja, možeš je baciti i kad nisi na redu. Boja nije bitna, vrijedi najbrži. Igra se nastavlja od tebe.',
+  settings: 'Postavke',
+  gearHint: 'Ime i izgled možeš uvijek promijeniti u zupčaniku gore desno.',
   'game.blackjack': 'Blackjack',
   'game.poker': 'Poker',
   'game.chess': 'Šah',

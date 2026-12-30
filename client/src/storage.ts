@@ -18,10 +18,7 @@ function write(key: string, value: string | null): void {
 export const savedLanguage = () => read('zh:language');
 export const saveLanguage = (id: string) => write('zh:language', id);
 
-export const savedProfile = () => ({
-  name: read('zh:name') ?? '',
-  avatar: read('zh:avatar') ?? randomSeed(),
-});
+export const savedProfile = () => ({ name: read('zh:name') ?? '', avatar: read('zh:avatar') ?? randomSeed() });
 export const saveProfile = ({ name, avatar }: { name: string; avatar: string }) => {
   write('zh:name', name);
   write('zh:avatar', avatar);

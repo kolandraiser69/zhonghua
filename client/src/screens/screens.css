@@ -65,11 +65,20 @@
   gap: var(--space-2);
 }
 
-.pickerActions {
-  display: flex;
-  flex-wrap: wrap;
+/* Zahnrad, immer ganz rechts. */
+.gear {
   justify-content: center;
-  gap: 0 var(--space-2);
+  width: 44px;
+  margin-inline: auto calc(var(--space-2) * -1);
+  padding: 0;
+}
+.lobby > header .gear {
+  margin-left: 0;
+}
+.profile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 @media (min-height: 700px) and (min-width: 768px) {
   .simple .bottom {
@@ -85,8 +94,21 @@
 .lobby > header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  gap: 0;
+}
+.lobby > header .invite {
+  margin-left: auto;
+}
+@media (max-width: 420px) {
+  .lobby > header .quiet:not(.gear) {
+    gap: var(--space-1);
+    padding-inline: var(--space-1);
+  }
+}
+@media (max-width: 374px) {
+  .lobby > header .invite svg {
+    display: none;
+  }
 }
 .lobby > header .code {
   font-size: var(--size-l);
@@ -203,10 +225,6 @@ button.watcher {
   }
 }
 
-.languageList {
-  display: grid;
-  gap: var(--space-1);
-}
 @media (min-width: 768px) {
   .gameList {
     display: grid;

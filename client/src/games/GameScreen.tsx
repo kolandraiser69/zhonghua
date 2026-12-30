@@ -2,6 +2,7 @@ import { List } from '@phosphor-icons/react';
 import { Suspense, useEffect, useState } from 'react';
 import type { LobbyView, TableView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
+import { SettingsButton } from '../screens/Settings.tsx';
 import { Quiet } from '../ui/controls.tsx';
 import * as Games from './load.ts';
 import { GameMenu } from './GameMenu.tsx';
@@ -27,13 +28,14 @@ export function GameScreen({ view, table, connected, fresh }: GameScreenProps) {
       <main className={duel ? 'screen game duel' : `screen game ${table.game}`}>
         <header>
           <Quiet icon={List} label={t('menu')} onClick={() => setMenu(true)} />
-          <p className="muted tabular" role="status">
+          <p className="muted tabular title" role="status">
             {!connected
               ? t('reconnecting')
               : bets && you?.role === 'player'
                 ? `${number(you.chips)} ${t('chips')}`
                 : t(`game.${table.game}`)}
           </p>
+          <SettingsButton />
         </header>
         <Suspense fallback={<p className="status">{t('loadingGame')}</p>}>
           <Game table={table} />

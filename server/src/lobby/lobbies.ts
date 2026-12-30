@@ -106,6 +106,16 @@ export class Lobbies {
     this.remove(lobby, memberId);
   }
 
+  /** Geht jederzeit, auch mitten im Spiel. Das Spiel selbst merkt davon nichts. */
+  setProfile(lobby: Lobby, memberId: string, { name, avatar }: Profile): Result {
+    const member = lobby.members.find((m) => m.id === memberId);
+    if (!member) return fail('seatLost');
+    if (!name) return fail('nameNeeded');
+    Object.assign(member, { name, avatar });
+    lobby.version++;
+    return done;
+  }
+
   setRole(lobby: Lobby, memberId: string, role: Role): Result {
     const member = lobby.members.find((m) => m.id === memberId);
     if (!member) return fail('seatLost');

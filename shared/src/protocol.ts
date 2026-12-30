@@ -85,6 +85,7 @@ export interface ClientEvents {
   'lobby:join': (input: Profile & { code: string }, ack: Ack<Seat>) => void;
   'lobby:resume': (seat: Seat, ack: Ack) => void;
   'lobby:leave': (ack: Ack) => void;
+  'lobby:profile': (profile: Profile, ack: Ack) => void;
   'lobby:role': (role: Role, ack: Ack) => void;
   'lobby:game': (game: GameId, ack: Ack) => void;
   'game:start': (options: unknown, ack: Ack) => void;

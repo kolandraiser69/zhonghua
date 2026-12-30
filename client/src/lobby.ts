@@ -221,6 +221,11 @@ export const lobby = {
     lobby.home();
     return null;
   },
+  /** Außerhalb einer Lobby reicht das Speichern auf dem Gerät. */
+  setProfile: async (profile: Profile) =>
+    state.phase === 'lobby' && profile.name
+      ? askSeated((ack) => socket.emit('lobby:profile', profile, ack))
+      : null,
   setRole: (role: Role) => askSeated((ack) => socket.emit('lobby:role', role, ack)),
   setGame: (game: GameId) => askSeated((ack) => socket.emit('lobby:game', game, ack)),
   startGame: (options: unknown) => askSeated((ack) => socket.emit('game:start', options, ack)),

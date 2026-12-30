@@ -66,7 +66,7 @@ export function Round({ icon: Symbol, label, onClick, main = false, pressed, bus
 interface ChoiceProps<T> {
   label: string;
   value: T;
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; lang?: string }[];
   onChange: (value: T) => void;
 }
 
@@ -79,6 +79,7 @@ export function Choice<T extends string | number>({ label, value, options, onCha
         <button
           key={option.value}
           type="button"
+          lang={option.lang}
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
         >

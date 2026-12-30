@@ -9,6 +9,7 @@ import { lobby } from '../lobby.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Quiet, Round } from '../ui/controls.tsx';
 import { RulesSheet } from './RulesSheet.tsx';
+import { SettingsButton } from './Settings.tsx';
 import { GameSheet, LeaveSheet, MemberSheet } from './sheets.tsx';
 import { useInvite } from './useInvite.ts';
 
@@ -54,6 +55,7 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
           <UserPlus size={22} aria-hidden />
           {t('invite')} <span className="code">{view.code}</span>
         </button>
+        <SettingsButton />
       </header>
 
       <section aria-label={t('atTable', { n: players.length, max: MAX_PLAYERS })}>

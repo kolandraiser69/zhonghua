@@ -431,6 +431,8 @@ export const gsw: Messages = {
   'lcRuleText.double': 'Mehreri Charte mit de gliiche Zahl oder em gliiche Symbol dörfsch ufs Mal lege, au i verschidene Farbe. Di erscht mues passe, di letscht bestimmt d Farb. Alli würked.',
   lcTooLate: 'Öpper isch schnäller gsi',
   'lcRuleText.jump': 'Het di oberscht Charte di gliich Zahl oder s gliich Symbol wie eini vo dine, dörfsch si au usserhalb vo dim Zug werfe. D Farb isch egal, de Schnällscht gilt. Denn gaht s bi dir wiiter.',
+  settings: 'Iistellige',
+  gearHint: 'Name und Ussehe chasch jederziit im Zahnrad obe rechts ändere.',
   'game.blackjack': 'Blackjack',
   'game.poker': 'Poker',
   'game.chess': 'Schach',

@@ -1,16 +1,14 @@
-import { ArrowLeft, ArrowsClockwise, Info, PaintBrush, Translate } from '@phosphor-icons/react';
-import { lazy, Suspense, useState, type ReactNode, type SubmitEvent } from 'react';
+import { ArrowLeft, Info } from '@phosphor-icons/react';
+import { useState, type ReactNode, type SubmitEvent } from 'react';
 import { cleanName, CODE_LENGTH, NAME_MAX, parseCode, type Profile } from 'shared';
 import { Brand } from '../brand/Brand.tsx';
 import { useI18n } from '../i18n/index.ts';
 import { lobby, useLobby, type Problem } from '../lobby.ts';
-import { randomSeed, savedProfile, saveProfile } from '../storage.ts';
+import { setProfile, useProfile } from '../profile.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Quiet } from '../ui/controls.tsx';
-import { InfoSheet, LanguageSheet } from './sheets.tsx';
-
-/** Kommt mit dem Zeichner, damit der Start klein bleibt. */
-const AvatarEditor = lazy(() => import('../ui/AvatarEditor.tsx').then((f) => ({ default: f.AvatarEditor })));
+import { SettingsButton } from './Settings.tsx';
+import { InfoSheet } from './sheets.tsx';
 
 interface FrameProps {
   nav?: ReactNode;
@@ -26,7 +24,10 @@ function Frame({ nav, children, actions, onSubmit }: FrameProps) {
   };
   const content = (
     <>
-      <nav>{nav}</nav>
+      <nav>
+        {nav}
+        <SettingsButton />
+      </nav>
       <div className="center">{children}</div>
       <div className="bottom">{actions}</div>
     </>
@@ -57,7 +58,18 @@ function ProblemLine({ problem }: { problem: Problem | null }) {
 export function Start() {
   const { t } = useI18n();
   const [step, setStep] = useState<'home' | 'code' | 'create'>('home');
-  const [sheet, setSheet] = useState<'language' | 'info' | null>(null);
+  const [info, setInfo] = useState(false);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [busy, setBusy] = useState(false);
+  const profile = useProfile();
+  // Nach dem Namen wird nur beim ersten Mal gefragt.
+  const create = async () => {
+    if (!profile.name) return setStep('create');
+    setBusy(true);
+    setProblem(null);
+    setProblem(await lobby.create(profile));
+    setBusy(false);
+  };
 
   if (step === 'code') return <EnterCode onBack={() => setStep('home')} />;
   if (step === 'create') {
@@ -66,16 +78,11 @@ export function Start() {
   return (
     <>
       <Frame
-        nav={
-          <>
-            <Quiet icon={Translate} label={t('language')} onClick={() => setSheet('language')} />
-            <Quiet icon={Info} label={t('info')} onClick={() => setSheet('info')} />
-          </>
-        }
+        nav={<Quiet icon={Info} label={t('info')} onClick={() => setInfo(true)} />}
         actions={
           <>
-            <ProblemLine problem={null} />
-            <Button main onClick={() => setStep('create')}>
+            <ProblemLine problem={problem} />
+            <Button main busy={busy} onClick={() => void create()}>
               {t('create')}
             </Button>
             <Button onClick={() => setStep('code')}>{t('enterCode')}</Button>
@@ -89,8 +96,7 @@ export function Start() {
           Zhōnghuá
         </p>
       </Frame>
-      {sheet === 'language' && <LanguageSheet onClose={() => setSheet(null)} />}
-      {sheet === 'info' && <InfoSheet onClose={() => setSheet(null)} />}
+      {info && <InfoSheet onClose={() => setInfo(false)} />}
     </>
   );
 }
@@ -146,16 +152,17 @@ interface ProfileFormProps {
 
 function ProfileForm({ title, action, send, onBack }: ProfileFormProps) {
   const { t } = useI18n();
-  const [profile, setProfile] = useState(savedProfile);
+  const profile = useProfile();
+  const [asks] = useState(!profile.name);
+  const [name, setName] = useState('');
   const [problem, setProblem] = useState<Problem | null>(null);
   const [busy, setBusy] = useState(false);
-  const [editing, setEditing] = useState(false);
 
   const submit = async () => {
     if (busy) return;
-    const clean = { ...profile, name: cleanName(profile.name) };
+    const clean = { ...profile, name: cleanName(name) || profile.name };
     if (!clean.name) return setProblem('nameNeeded');
-    saveProfile(clean);
+    setProfile(clean);
     setBusy(true);
     setProblem(null);
     const result = await send(clean);
@@ -179,34 +186,21 @@ function ProfileForm({ title, action, send, onBack }: ProfileFormProps) {
       {title && <h1>{title}</h1>}
       <div className="picker">
         <Avatar seed={profile.avatar} size={128} />
-        <div className="pickerActions">
-          <Quiet
-            icon={ArrowsClockwise}
-            label={t('otherAvatar')}
-            onClick={() => setProfile({ ...profile, avatar: randomSeed() })}
-          />
-          <Quiet icon={PaintBrush} label={t('avatarEdit')} onClick={() => setEditing(true)} />
-        </div>
+        {!asks && <p>{profile.name}</p>}
       </div>
-      {editing && (
-        <Suspense>
-          <AvatarEditor
-            avatar={profile.avatar}
-            onChange={(avatar) => setProfile((old) => ({ ...old, avatar }))}
-            onClose={() => setEditing(false)}
+      {asks && (
+        <label className="field">
+          <span>{t('yourName')}</span>
+          <input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            maxLength={NAME_MAX * 2}
+            autoComplete="nickname"
+            enterKeyHint="go"
           />
-        </Suspense>
+        </label>
       )}
-      <label className="field">
-        <span>{t('yourName')}</span>
-        <input
-          value={profile.name}
-          onChange={(event) => setProfile({ ...profile, name: event.target.value })}
-          maxLength={NAME_MAX * 2}
-          autoComplete="nickname"
-          enterKeyHint="go"
-        />
-      </label>
+      <p className="muted small">{t('gearHint')}</p>
     </Frame>
   );
 }

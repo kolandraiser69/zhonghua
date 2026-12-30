@@ -431,6 +431,8 @@ export const it: Messages = {
   'lcRuleText.double': 'Puoi giocare insieme più carte con lo stesso numero o simbolo, anche di colori diversi. La prima deve andare bene, l’ultima decide il colore. Valgono tutte.',
   lcTooLate: 'Qualcuno è stato più veloce',
   'lcRuleText.jump': 'Se la carta in cima ha lo stesso numero o simbolo di una delle tue, puoi giocarla anche fuori turno. Il colore non conta, vale il più veloce. Poi si continua da te.',
+  settings: 'Impostazioni',
+  gearHint: 'Nome e aspetto si cambiano quando vuoi dall’ingranaggio in alto a destra.',
   'game.blackjack': 'Blackjack',
   'game.poker': 'Poker',
   'game.chess': 'Scacchi',

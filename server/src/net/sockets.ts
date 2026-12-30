@@ -163,6 +163,11 @@ export function attachSockets(http: HttpServer, lobbies: Lobbies, owner: Owner):
       if (result.ok) broadcast(seat.lobby);
     };
 
+    socket.on('lobby:profile', (input, ack) => {
+      const profile = parse.profile(input);
+      change(ack, (lobby, id) => (profile ? lobbies.setProfile(lobby, id, profile) : reject('invalid')));
+    });
+
     socket.on('lobby:role', (input, ack) => {
       const role = parse.role(input);
       change(ack, (lobby, id) => (role ? lobbies.setRole(lobby, id, role) : reject('invalid')));
