@@ -15,7 +15,8 @@ export function GameMenu({ view, onClose }: { view: LobbyView; onClose: () => vo
   const [invite, note] = useInvite(view.code);
   const isHost = view.hostId === view.youId;
   const you = view.members.find((m) => m.id === view.youId);
-  const cards = view.table?.game === 'blackjack' || view.table?.game === 'poker';
+  // Hier kann man jederzeit ein- und aussteigen. Die anderen Spiele haben feste Plätze.
+  const cards = ['blackjack', 'poker', 'baccarat', 'race', 'lastcard'].includes(view.table?.game ?? '');
   const finish = (result: Problem | null) => (result ? setProblem(result) : onClose());
 
   if (open === 'leave') return <LeaveSheet onClose={onClose} />;

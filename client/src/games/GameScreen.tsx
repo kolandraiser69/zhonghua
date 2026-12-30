@@ -1,15 +1,10 @@
 import { List } from '@phosphor-icons/react';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import type { LobbyView, TableView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { Quiet } from '../ui/controls.tsx';
-import { Blackjack } from './Blackjack.tsx';
-import { ChessGame } from './ChessGame.tsx';
+import * as Games from './load.ts';
 import { GameMenu } from './GameMenu.tsx';
-import { GoGame } from './GoGame.tsx';
-import { Mahjong } from './Mahjong.tsx';
-import { Poker } from './Poker.tsx';
-import { ShogiGame } from './ShogiGame.tsx';
 import { TableProvider, useTableState } from './useTable.tsx';
 
 interface GameScreenProps {
@@ -22,7 +17,8 @@ export function GameScreen({ view, table, connected }: GameScreenProps) {
   const { t, number } = useI18n();
   const [menu, setMenu] = useState(false);
   const state = useTableState(view);
-  const duel = table.game === 'chess' || table.game === 'go' || table.game === 'shogi';
+  const duel = ['chess', 'go', 'shogi', 'backgammon'].includes(table.game);
+  const bets = ['blackjack', 'baccarat', 'race'].includes(table.game);
   const you = view.members.find((m) => m.id === view.youId);
   return (
     <TableProvider value={state}>
@@ -32,12 +28,14 @@ export function GameScreen({ view, table, connected }: GameScreenProps) {
           <p className="muted tabular" role="status">
             {!connected
               ? t('reconnecting')
-              : table.game === 'blackjack' && you?.role === 'player'
+              : bets && you?.role === 'player'
                 ? `${number(you.chips)} ${t('chips')}`
                 : t(`game.${table.game}`)}
           </p>
         </header>
-        <Game table={table} />
+        <Suspense fallback={<p className="status">{t('loadingGame')}</p>}>
+          <Game table={table} />
+        </Suspense>
       </main>
       {menu && <GameMenu view={view} onClose={() => setMenu(false)} />}
     </TableProvider>
@@ -47,16 +45,24 @@ export function GameScreen({ view, table, connected }: GameScreenProps) {
 function Game({ table }: { table: TableView }) {
   switch (table.game) {
     case 'blackjack':
-      return <Blackjack view={table.view} />;
+      return <Games.Blackjack view={table.view} />;
     case 'poker':
-      return <Poker view={table.view} />;
+      return <Games.Poker view={table.view} />;
     case 'chess':
-      return <ChessGame view={table.view} />;
+      return <Games.ChessGame view={table.view} />;
     case 'go':
-      return <GoGame view={table.view} />;
+      return <Games.GoGame view={table.view} />;
     case 'shogi':
-      return <ShogiGame view={table.view} />;
+      return <Games.ShogiGame view={table.view} />;
     case 'mahjong':
-      return <Mahjong view={table.view} />;
+      return <Games.Mahjong view={table.view} />;
+    case 'baccarat':
+      return <Games.Baccarat view={table.view} />;
+    case 'race':
+      return <Games.Race view={table.view} />;
+    case 'lastcard':
+      return <Games.LastCardGame view={table.view} />;
+    case 'backgammon':
+      return <Games.BackgammonGame view={table.view} />;
   }
 }

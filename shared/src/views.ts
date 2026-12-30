@@ -341,6 +341,8 @@ export interface LastCardView {
   /** Was davon jetzt gespielt werden darf. */
   playable: LastCard[];
   top: LastCard;
+  /** Größe des Ablagestapels. Ändert sich, sobald jemand eine Karte legt. */
+  played: number;
   /** Gültige Farbe, auch nach einer Farbwahl. */
   color: LastCardColor;
   clockwise: boolean;

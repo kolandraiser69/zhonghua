@@ -1,14 +1,14 @@
 # 中华 (zhonghua)
 
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon.
 
 @DESIGN.md
 
 ## Stand
 - Phase 1 (Gerüst, Lobby, Reconnect, Besitzer-Login, sechs Sprachen): live auf https://zhonghua.onrender.com
-- Phasen 2 bis 6 (Blackjack, Poker, Schach, Go, Shogi): live.
-- Phase 7 (Mahjong): gebaut, Regeln getestet, lokal im Browser gespielt.
-- Danach: 8 Feinschliff mit PWA.
+- Phasen 2 bis 7 (Blackjack, Poker, Schach, Go, Shogi, Mahjong): live.
+- Baccarat, Pferderennen, Letzte Karte, Backgammon: gebaut, Regeln getestet, lokal im Browser gespielt.
+- Danach in dieser Reihenfolge: Songbattle (YouTube-Links, Abstimmung 1 gegen 1), Risiko-Prinzip (Regeln und Karte vorher absprechen), Phase 8 Feinschliff mit PWA.
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
 ## Befehle
@@ -21,7 +21,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 ## Aufbau
 - `shared`: Protokoll zwischen Client und Server, dazu die Sichten (`views.ts`) und Spielmodule (`games/`). Der Client importiert nur `shared`, nie `shared/games`
 - `server`: Lobbys im Arbeitsspeicher (`lobby/`), Socket.IO und Eingabeprüfung (`net/`), Besitzer-Login (`owner.ts`)
-- `client`: React. `lobby.ts` hält Verbindung und Zustand, `i18n/` die Texte, `ui/` die Bausteine, `games/` die Spieloberflächen
+- `client`: React. `lobby.ts` hält Verbindung und Zustand, `i18n/` die Texte, `ui/` die Bausteine, `games/` die Spieloberflächen. `games/load.ts` lädt jedes Spiel erst, wenn die Lobby es wählt
 
 ## Entscheidungen
 - Der Server entscheidet alles. Jede Person bekommt nur ihre eigene Sicht, verdeckte Daten und Tokens verlassen den Server nie.
@@ -42,6 +42,11 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Go: Flächenzählung, positionelles Superko, kein Selbstmord. Zwei Mal passen führt zum Markieren toter Steine.
 - Shogi: vierfache Stellung ist remis, Dauerschach verliert, Königseinzug nach 27 Punkten. Sente hat 玉, Gote 王.
 - Mahjong: 144 Ziegel, Wertung in `faan.ts`. Gewinnen vor Pong und Kong vor Chow, bei mehreren Gewinnern nur der Nächste in der Reihe. Der letzte Abwurf gilt nur zum Gewinnen. Der Dealer bleibt bei Sieg oder leerer Mauer. Niemand zahlt mehr, als er hat. Antworten auf eine Ansage ändern `key` nicht und bleiben geheim. Geht jemand, endet die Hand ohne Zahlung.
+- Baccarat und Pferderennen teilen sich die Setzrunde in `bets.ts`. Der Zufall entscheidet erst, wenn alle gesetzt haben. Die Auszahlung kommt nach der Anzeige.
+- Baccarat: 8 Decks, Punto Banco. Bank zahlt 1:1 ohne Provision, bei Sieg mit 6 die Hälfte. Unentschieden 8:1, Spieler und Bank bekommen dann ihren Einsatz zurück.
+- Pferderennen: 6 Pferde mit zufälliger Stärke, Quote inklusive Einsatz, 5 % bleiben beim Haus. Ergebnis und Zeiten gehen beim Start an alle, dann kann niemand mehr setzen.
+- Letzte Karte: 108 Karten, 2 bis 8 Personen, kein Stapeln. +4 nur ohne passende Farbe. Nach dem Ziehen darf nur die gezogene Karte gespielt werden. Wer die letzte Karte nicht ansagt, zieht 2, wenn ihn jemand vor dem nächsten Zug erwischt. Der Sieger bekommt die Punkte der übrigen Karten.
+- Backgammon: ohne Dopplerwürfel und Chips. Möglichst viele Würfel müssen gespielt werden, sonst der höhere. Zurücknehmen geht bis „Fertig“.
 - Wer im Zweierspiel die Lobby verlässt, verliert. Revanche tauscht die Seiten.
 - Brettfelder sind Mischungen aus `--muted`, `--surface` und `--table`, siehe `client/src/games/boards.css`.
 

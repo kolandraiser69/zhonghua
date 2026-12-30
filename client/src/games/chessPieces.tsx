@@ -3,7 +3,7 @@ import type { ChessColor, ChessRole } from 'shared';
 const BASE = 'M11 37h23a2 2 0 0 1 2 2v2.500H9V39a2 2 0 0 1 2-2Z';
 
 /** Eigene Zeichnungen auf 45 × 45. `cut` sind Innenlinien in der Gegenfarbe. */
-const SHAPES: Record<ChessRole, { body: string; cut?: string }> = {
+export const SHAPES: Record<ChessRole, { body: string; cut?: string }> = {
   p: { body: 'M22.500 9a6 6 0 0 1 3.800 10.600H29v2.800h-2.800c.4 5.800 2.400 10.200 5.800 14.600H13c3.400-4.400 5.400-8.800 5.800-14.600H16v-2.800h2.700A6 6 0 0 1 22.500 9Z' },
   r: { body: 'M11.500 7.500h5.200v4h3.300v-4h5v4h3.300v-4h5.200v9.500l-4 3.200v12l3.500 4.800h-21l3.500-4.800v-12l-4-3.200Z', cut: 'M16 20.200h13M16 32h13' },
   n: { body: 'M13.500 37c0-7 2-10.500 6.500-14.500-3.500.3-6 1.700-8.300 4L7.500 23.500c1-5.500 4-10 8.500-12.500l.8-5.500 4.700 4C30 11 35 18.500 34 37Z', cut: 'M17.500 15.500h.1M25 13c3.500 3.500 5.300 8 5.300 13.500' },

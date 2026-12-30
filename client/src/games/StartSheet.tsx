@@ -15,6 +15,7 @@ const SIDES = {
   chess: ['white', 'black'],
   go: ['black', 'white'],
   shogi: ['sente', 'gote'],
+  backgammon: ['white', 'black'],
   mahjong: ['eastStarts', 'south', 'west', 'north'],
 } as const satisfies Partial<Record<GameId, readonly MessageKey[]>>;
 
@@ -45,8 +46,13 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     go: { black: first, white: second, size, komi },
     shogi: { sente: first, gote: second },
     mahjong: { players: seats },
+    backgammon: { white: first, black: second },
+    baccarat: {},
+    race: {},
+    lastcard: {},
   }[game];
-  const tooFew = people.length < sides.length;
+  const tooFew =
+    people.length < sides.length || (game === 'lastcard' && people.filter((m) => m.role === 'player').length < 2);
 
   return (
     <Sheet title={t(`game.${game}`)} onClose={onClose}>

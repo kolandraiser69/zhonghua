@@ -233,6 +233,7 @@ export const lastcard: GameModule<LastCardState, LastCardMove, Record<string, ne
       hand: [...(mine?.hand ?? [])].sort((a, b) => order(a) - order(b)),
       playable: myTurn ? playable(state, mine!.hand) : [],
       top: topOf(state),
+      played: state.discard.length,
       color: state.color,
       clockwise: state.direction === 1,
       turn: state.phase === 'play' ? state.seats[state.turn]!.id : null,

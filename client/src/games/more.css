@@ -1,0 +1,230 @@
+/* Viele Mitspieler in einer Reihe, wenn der Platz für das Spiel gebraucht wird. */
+.members.compact {
+  display: grid;
+  grid-auto-columns: minmax(0, 78px);
+  grid-auto-flow: column;
+  gap: var(--space-1);
+}
+.members.compact .member {
+  width: auto;
+  min-width: 0;
+}
+.members.compact .avatar {
+  width: 36px;
+  height: 36px;
+}
+.members.compact .seat {
+  margin-bottom: var(--space-1);
+}
+
+/* Setzspiele */
+.stakes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-3);
+}
+.stakes .chips {
+  gap: var(--space-2);
+}
+.stakes .chip {
+  width: 48px;
+  height: 48px;
+}
+.stakes .quiet:disabled {
+  opacity: 0.35;
+}
+.versus {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.felt .versus .card,
+.felt .versus .slot {
+  --w: min(80px, (100vw - 64px) / 6);
+  width: var(--w);
+}
+.versus .cards {
+  margin-bottom: var(--space-2);
+}
+.idle {
+  opacity: 0.45;
+}
+.spots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  width: min(100%, 560px);
+  margin: 0 auto;
+}
+.spot {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  min-height: 84px;
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  font-size: 13px;
+}
+.spot strong {
+  min-height: 24px;
+  font-size: var(--size-m);
+}
+.spot[aria-pressed='true'],
+.lane[aria-pressed='true'] {
+  outline: 2px solid var(--piece);
+  outline-offset: -2px;
+}
+
+/* Pferderennen */
+.lanes {
+  display: grid;
+  align-content: center;
+  gap: var(--space-1);
+  width: min(100%, 860px);
+  margin: 0 auto;
+}
+.lane {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: clamp(44px, 7dvh, 60px);
+  padding: 0 var(--space-3) 0 52px;
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+  text-align: left;
+}
+.lane.first {
+  outline: 2px solid var(--piece);
+  outline-offset: -2px;
+}
+.lane .horse {
+  flex: 1;
+}
+.lane .odds {
+  min-width: 40px;
+  text-align: right;
+}
+.runner {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  width: 46px;
+  will-change: transform;
+}
+.runner svg {
+  display: block;
+}
+
+/* Letzte Karte */
+.lastCard {
+  display: block;
+  width: 100%;
+}
+.piles {
+  display: flex;
+  gap: var(--space-3);
+}
+.piles > * {
+  width: clamp(64px, 12dvh, 100px);
+}
+.direction {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.lastHand {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+.fan {
+  --w: 46px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+}
+.fan.many {
+  --w: 36px;
+}
+.fan button {
+  width: var(--w);
+}
+
+/* Backgammon */
+.arena > .backgammonBoard {
+  width: min(100%, calc((100dvh - 372px) * 1.2));
+}
+.backgammonBoard {
+  display: block;
+}
+.backgammonBoard .field {
+  fill: var(--surface);
+}
+.backgammonBoard .gap {
+  fill: var(--table);
+}
+.backgammonBoard .spike {
+  fill: var(--square-light);
+}
+.backgammonBoard .spike.odd {
+  fill: color-mix(in srgb, var(--muted) 18%, var(--table));
+}
+.man.white {
+  fill: var(--piece);
+  stroke: var(--ink);
+}
+.man.black {
+  fill: var(--ink);
+  stroke: var(--piece);
+}
+.man.lifted {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.dot.white,
+.count.white {
+  fill: var(--ink);
+}
+.dot.black,
+.count.black {
+  fill: var(--piece);
+}
+.goal {
+  fill: var(--piece);
+}
+.usable {
+  cursor: pointer;
+}
+
+@media (max-height: 740px) {
+  .stakes {
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+  }
+  .stakes .chips {
+    flex-wrap: nowrap;
+    gap: var(--space-1);
+  }
+  .stakes .chip {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (min-width: 768px) {
+  .fan {
+    --w: 72px;
+    gap: var(--space-1);
+  }
+  .fan.many {
+    --w: 52px;
+  }
+  .members.compact .avatar {
+    width: 48px;
+    height: 48px;
+  }
+}

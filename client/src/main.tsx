@@ -9,9 +9,18 @@ import './screens/screens.css';
 import './games/games.css';
 import './games/boards.css';
 import './games/mahjong.css';
+import './games/more.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('root fehlt');
+// Nach einem Update gibt es alte Spieldateien nicht mehr. Neu laden holt die neue Fassung.
+window.addEventListener('vite:preloadError', () => {
+  const last = Number(sessionStorage.getItem('zh:reload'));
+  if (Date.now() - last < 60_000) return; // Hilft Neuladen nicht, sonst endlos.
+  sessionStorage.setItem('zh:reload', String(Date.now()));
+  location.reload();
+});
+
 createRoot(root).render(
   <StrictMode>
     <App />

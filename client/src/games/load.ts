@@ -1,0 +1,32 @@
+import { lazy, type ComponentType } from 'react';
+import type { GameId } from 'shared';
+
+/** Jedes Spiel ist eine eigene Datei und wird erst geladen, wenn die Lobby es ausgewählt hat. */
+const files = {
+  blackjack: () => import('./Blackjack.tsx'),
+  poker: () => import('./Poker.tsx'),
+  baccarat: () => import('./Baccarat.tsx'),
+  race: () => import('./Race.tsx'),
+  lastcard: () => import('./LastCardGame.tsx'),
+  chess: () => import('./ChessGame.tsx'),
+  backgammon: () => import('./BackgammonGame.tsx'),
+  go: () => import('./GoGame.tsx'),
+  shogi: () => import('./ShogiGame.tsx'),
+  mahjong: () => import('./Mahjong.tsx'),
+} satisfies Record<GameId, () => Promise<unknown>>;
+
+/** Lädt schon in der Lobby, damit der Start nicht wartet. Fehler zeigt erst der echte Aufruf. */
+export const preload = (game: GameId): void => void files[game]().catch(() => undefined);
+
+const only = <P>(component: ComponentType<P>) => ({ default: component });
+
+export const Blackjack = lazy(() => files.blackjack().then((f) => only(f.Blackjack)));
+export const Poker = lazy(() => files.poker().then((f) => only(f.Poker)));
+export const Baccarat = lazy(() => files.baccarat().then((f) => only(f.Baccarat)));
+export const Race = lazy(() => files.race().then((f) => only(f.Race)));
+export const LastCardGame = lazy(() => files.lastcard().then((f) => only(f.LastCardGame)));
+export const ChessGame = lazy(() => files.chess().then((f) => only(f.ChessGame)));
+export const BackgammonGame = lazy(() => files.backgammon().then((f) => only(f.BackgammonGame)));
+export const GoGame = lazy(() => files.go().then((f) => only(f.GoGame)));
+export const ShogiGame = lazy(() => files.shogi().then((f) => only(f.ShogiGame)));
+export const Mahjong = lazy(() => files.mahjong().then((f) => only(f.Mahjong)));

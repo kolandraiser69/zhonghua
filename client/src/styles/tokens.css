@@ -7,6 +7,10 @@
   --muted: #9aa2aa;
   --accent: #5db596;
   --red: #b93a32;
+  /* Nur auf Spielstücken, wenn ein Spiel mehrere Farben braucht. Schrift: --piece, auf Gelb --ink. */
+  --blue: #33658f;
+  --green: #3b7350;
+  --yellow: #d8ab45;
 
   --glass: rgb(255 255 255 / 0.07);
   --veil: rgb(30 34 38 / 0.72);

@@ -41,6 +41,48 @@ const PIECES: Record<GameId, ReactElement> = {
       <Card rank="Q" suit={DIAMOND} red transform="translate(48 8) rotate(14)" />
     </>
   ),
+  baccarat: (
+    <>
+      <Card rank="8" suit={DIAMOND} red transform="translate(8 14) rotate(-4)" />
+      <Card rank="9" suit={SPADE} transform="translate(46 10) rotate(6)" />
+    </>
+  ),
+  race: (
+    <>
+      <path d="M6 100H114M6 110H114" stroke="var(--muted)" strokeWidth="1.5" />
+      <path
+        transform="translate(110 4) scale(-2.3 2.3)"
+        d="M13.5 37c0-7 2-10.5 6.5-14.5-3.5.3-6 1.7-8.3 4L7.5 23.5c1-5.5 4-10 8.5-12.5l.8-5.5 4.7 4C30 11 35 18.5 34 37Z"
+        fill="var(--piece)"
+      />
+      <text x="58" y="78" textAnchor="middle" fontSize="30" fontWeight="600" fill="var(--ink)">
+        1
+      </text>
+    </>
+  ),
+  lastcard: (
+    <>
+      <g transform="translate(12 18) rotate(-10)">
+        <rect width="62" height="88" rx="9" fill="var(--piece)" stroke="var(--table)" strokeWidth="3" />
+        <rect x="5" y="5" width="52" height="78" rx="6" fill="var(--blue)" />
+      </g>
+      <g transform="translate(46 12) rotate(8)">
+        <rect width="62" height="88" rx="9" fill="var(--piece)" stroke="var(--table)" strokeWidth="3" />
+        <rect x="5" y="5" width="52" height="78" rx="6" fill="var(--yellow)" />
+        <text x="31" y="60" textAnchor="middle" fontSize="46" fontWeight="600" fill="var(--ink)">
+          1
+        </text>
+      </g>
+    </>
+  ),
+  backgammon: (
+    <>
+      <path d="M4 8 22 104 40 8ZM80 8 98 104 116 8Z" fill="var(--muted)" />
+      <circle cx="60" cy="88" r="20" fill="var(--piece)" />
+      <circle cx="22" cy="28" r="19.5" fill="var(--ink)" stroke="var(--piece)" strokeWidth="1.5" />
+      <circle cx="98" cy="28" r="20" fill="var(--piece)" />
+    </>
+  ),
   chess: (
     <path
       fill="var(--piece)"

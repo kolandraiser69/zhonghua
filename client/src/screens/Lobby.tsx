@@ -1,7 +1,8 @@
 import { Armchair, CardsThree, Eye, SignOut, UserPlus } from '@phosphor-icons/react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { MAX_PLAYERS, type LobbyView, type MemberView } from 'shared';
 import { GamePiece } from '../brand/GamePiece.tsx';
+import { preload } from '../games/load.ts';
 import { StartSheet } from '../games/StartSheet.tsx';
 import { useI18n } from '../i18n/index.ts';
 import { lobby } from '../lobby.ts';
@@ -16,6 +17,9 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
   const { t } = useI18n();
   const [open, setOpen] = useState<Open>(null);
   const [problem, setProblem] = useState('');
+  useEffect(() => {
+    if (view.game) preload(view.game);
+  }, [view.game]);
   const [invite, invited] = useInvite(view.code);
   const close = () => setOpen(null);
 
