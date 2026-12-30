@@ -298,8 +298,8 @@
   }
 }
 /* Wechsel zwischen Hell und Dunkel */
-::view-transition-group(root) {
-  animation-duration: 200ms;
+:root[data-shift] :is(body, body *, dialog::backdrop) {
+  transition: background-color 200ms ease-out, color 200ms ease-out, fill 200ms ease-out;
 }
 :root[data-calm] :is(.button, .quiet, .round) {
   transition: none;

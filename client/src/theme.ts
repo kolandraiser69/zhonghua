@@ -27,9 +27,15 @@ export function setMotion(motion: Motion): void {
   applyMotion();
 }
 
+let shift: ReturnType<typeof setTimeout> | undefined;
 export function setTheme(theme: Theme): void {
   saveTheme(theme);
-  // Weich überblenden, wo der Browser es kann.
-  if (calm() || !document.startViewTransition) applyTheme();
-  else document.startViewTransition(applyTheme);
+  // Nur Farben blenden über. Eine View Transition würde so lange alle Klicks schlucken.
+  const root = document.documentElement;
+  if (!calm()) {
+    root.dataset.shift = '';
+    clearTimeout(shift);
+    shift = setTimeout(() => delete root.dataset.shift, 250);
+  }
+  applyTheme();
 }
