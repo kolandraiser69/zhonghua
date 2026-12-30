@@ -7,7 +7,7 @@ const SUITS = [...'shdc'];
 export const newDeck = (): Card[] => SUITS.flatMap((suit) => RANKS.map((rank) => rank + suit));
 
 /** Fisher-Yates, gleichverteilt, solange `random` es ist. */
-export function shuffle(cards: Card[], random: Ctx['random']): Card[] {
+export function shuffle<T>(cards: T[], random: Ctx['random']): T[] {
   const out = [...cards];
   for (let i = out.length - 1; i > 0; i--) {
     const j = random(i + 1);

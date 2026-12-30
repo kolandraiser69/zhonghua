@@ -237,7 +237,13 @@ export class Lobbies {
   }
 
   private ctx(lobby: Lobby): Ctx {
-    const seats = lobby.members.map(({ id, role, connected, chips }) => ({ id, role, connected, chips }));
+    const seats = lobby.members.map(({ id, role, connected, chips }) => ({
+      id,
+      role,
+      connected,
+      chips,
+      host: id === lobby.hostId,
+    }));
     return { now: this.now(), random, seats };
   }
 

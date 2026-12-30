@@ -6,6 +6,8 @@ export interface SeatInfo {
   role: Role;
   connected: boolean;
   chips: number;
+  /** Leitet die Lobby. Fehlt in Spielen, die das nicht brauchen. */
+  host?: boolean;
 }
 
 /** Alles, was ein Spiel von außen braucht. Zufall und Uhrzeit kommen vom Server. */

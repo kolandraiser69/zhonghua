@@ -6,6 +6,7 @@ export const GAMES = [
   'baccarat',
   'race',
   'lastcard',
+  'songs',
   'chess',
   'backgammon',
   'go',
@@ -108,11 +109,14 @@ export function parseCode(input: unknown): string | null {
 }
 
 /** Bereinigt einen Namen. Leer bedeutet ungültig. */
-export function cleanName(input: string): string {
+export const cleanName = (input: string): string => cleanText(input, NAME_MAX);
+
+/** Entfernt unsichtbare Zeichen und kürzt. */
+export function cleanText(input: string, max: number): string {
   const visible = input
     .normalize('NFC')
     .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '')
     .replace(/\s+/g, ' ')
     .trim();
-  return [...visible].slice(0, NAME_MAX).join('').trim();
+  return [...visible].slice(0, max).join('').trim();
 }

@@ -3,7 +3,7 @@
 Verbindlich für jede Änderung an der Oberfläche. Bei Konflikten gilt diese Datei.
 
 ## Produkt
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle.
 Lobbycode, keine Accounts, kein Echtgeld. Handy (Hochformat) zuerst, dann PC.
 
 ## Leitidee

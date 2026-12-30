@@ -14,6 +14,7 @@ export type TableView = { key: string } & (
   | { game: 'race'; view: RaceView }
   | { game: 'lastcard'; view: LastCardView }
   | { game: 'backgammon'; view: BackgammonView }
+  | { game: 'songs'; view: SongsView }
 );
 
 export type BlackjackAction = 'hit' | 'stand' | 'double' | 'split';
@@ -376,4 +377,46 @@ export interface BackgammonView {
   mayFinish: boolean;
   last: { from: number; to: number; by: string }[];
   result: BoardResult | null;
+}
+
+export interface Song {
+  /** Kennung des Videos bei YouTube. */
+  video: string;
+  title: string;
+}
+export type SongsMove =
+  | { type: 'add'; video: string; title: string }
+  | { type: 'remove'; video: string }
+  | { type: 'vote'; choice: 0 | 1 }
+  | { type: 'next' }
+  | { type: 'again'; theme: string };
+
+export interface SongsView {
+  /** Einreichen, beide Songs hören, abstimmen, Ergebnis des Duells, Ende. */
+  phase: 'submit' | 'play' | 'vote' | 'result' | 'done';
+  round: number;
+  theme: string;
+  perPerson: number;
+  /** Der Host. Nur er schaltet weiter. */
+  leader: string | null;
+  mine: Song[];
+  /** Wie viele Songs jede Person schon eingereicht hat. */
+  counts: { id: string; count: number }[];
+  mayNext: boolean;
+  duel: {
+    songs: [Song, Song];
+    playing: 0 | 1;
+    number: number;
+    of: number;
+    voted: number;
+    voters: number;
+    mine: 0 | 1 | null;
+    /** Erst nach der Abstimmung, und nur als Summe. */
+    votes: [number, number] | null;
+    winner: 0 | 1 | null;
+    /** Gleichstand, das Los hat entschieden. */
+    lot: boolean;
+  } | null;
+  /** Erst am Ende: wer was eingereicht hat, bester Song zuerst. */
+  ranking: { song: Song; by: string[]; wins: number }[] | null;
 }

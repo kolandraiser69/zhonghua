@@ -75,6 +75,15 @@ const PIECES: Record<GameId, ReactElement> = {
       </g>
     </>
   ),
+  songs: (
+    <>
+      <circle cx="60" cy="60" r="50" fill="var(--ink)" stroke="var(--piece)" strokeWidth="2" />
+      <circle cx="60" cy="60" r="40" fill="none" stroke="var(--muted)" strokeOpacity="0.4" />
+      <circle cx="60" cy="60" r="31" fill="none" stroke="var(--muted)" strokeOpacity="0.4" />
+      <circle cx="60" cy="60" r="20" fill="var(--piece)" />
+      <circle cx="60" cy="60" r="4" fill="var(--ink)" />
+    </>
+  ),
   backgammon: (
     <>
       <path d="M4 8 22 104 40 8ZM80 8 98 104 116 8Z" fill="var(--muted)" />

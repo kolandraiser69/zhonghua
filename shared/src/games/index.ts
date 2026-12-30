@@ -10,6 +10,7 @@ import type { GameModule } from './module.ts';
 import { poker } from './poker.ts';
 import { race } from './race.ts';
 import { shogi } from './shogi.ts';
+import { songs } from './songs.ts';
 
 export type { Ctx, GameModule, SeatInfo, Step } from './module.ts';
 
@@ -23,6 +24,7 @@ export const GAME_MODULES: Record<GameId, AnyGame> = {
   baccarat,
   race,
   lastcard,
+  songs,
   chess,
   backgammon,
   go,

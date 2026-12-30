@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { GameId, LobbyView } from 'shared';
+import { cleanText, type GameId, type LobbyView } from 'shared';
 import { useI18n, type MessageKey } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
 import { Button, Choice, Sheet } from '../ui/controls.tsx';
@@ -33,6 +33,8 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const [clock, setClock] = useState(0);
   const [size, setSize] = useState(9);
   const [komi, setKomi] = useState(7.5);
+  const [theme, setTheme] = useState('');
+  const [perPerson, setPerPerson] = useState(1);
   const [problem, setProblem] = useState<Problem | null>(null);
 
   // Wer schon auf einem anderen Platz sitzt, tauscht.
@@ -50,9 +52,10 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     baccarat: {},
     race: {},
     lastcard: {},
+    songs: { theme, perPerson },
   }[game];
   const tooFew =
-    people.length < sides.length || (game === 'lastcard' && people.filter((m) => m.role === 'player').length < 2);
+    people.length < sides.length || ((game === 'lastcard' || game === 'songs') && people.filter((m) => m.role === 'player').length < 2);
 
   return (
     <Sheet title={t(`game.${game}`)} onClose={onClose}>
@@ -116,10 +119,25 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
           />
         </>
       )}
+      {game === 'songs' && !tooFew && (
+        <>
+          <label className="field">
+            <span>{t('songTheme')}</span>
+            <input maxLength={60} value={theme} onChange={(e) => setTheme(e.target.value)} />
+          </label>
+          <Choice
+            label={t('songPerPerson')}
+            value={perPerson}
+            onChange={setPerPerson}
+            options={[1, 2].map((n) => ({ value: n, label: number(n) }))}
+          />
+        </>
+      )}
       {(tooFew || problem) && <p role="alert">{tooFew ? t(sides.length === 4 ? 'needFour' : 'needTwo') : t(`error.${problem!}`)}</p>}
       {!tooFew && (
         <Button
           main
+          busy={game === 'songs' && !cleanText(theme, 60)}
           onClick={() => void lobby.startGame(options).then((result) => (result ? setProblem(result) : onClose()))}
         >
           {t('startGame')}

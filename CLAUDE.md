@@ -1,13 +1,14 @@
 # 中华 (zhonghua)
 
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle.
 
 @DESIGN.md
 
 ## Stand
 - Phase 1 (Gerüst, Lobby, Reconnect, Besitzer-Login, sechs Sprachen): live auf https://zhonghua.onrender.com
 - Phasen 2 bis 7 (Blackjack, Poker, Schach, Go, Shogi, Mahjong) und Baccarat, Pferderennen, Letzte Karte, Backgammon: live.
-- Danach in dieser Reihenfolge: Songbattle (YouTube-Links, Abstimmung 1 gegen 1), Risiko-Prinzip (Regeln und Karte vorher absprechen), Phase 8 Feinschliff mit PWA.
+- Songbattle: gebaut, Regeln getestet, lokal im Browser gespielt.
+- Danach in dieser Reihenfolge: Risiko-Prinzip (Regeln und Karte vorher absprechen), Phase 8 Feinschliff mit PWA.
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
 ## Befehle
@@ -46,10 +47,14 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Pferderennen: 6 Pferde mit zufälliger Stärke, Quote inklusive Einsatz, 5 % bleiben beim Haus. Ergebnis und Zeiten gehen beim Start an alle, dann kann niemand mehr setzen.
 - Letzte Karte: 108 Karten, 2 bis 8 Personen, kein Stapeln. +4 nur ohne passende Farbe. Nach dem Ziehen darf nur die gezogene Karte gespielt werden. Wer die letzte Karte nicht ansagt, zieht 2, wenn ihn jemand vor dem nächsten Zug erwischt. Der Sieger bekommt die Punkte der übrigen Karten.
 - Backgammon: ohne Dopplerwürfel und Chips. Möglichst viele Würfel müssen gespielt werden, sonst der höhere. Zurücknehmen geht bis „Fertig“.
+- Songbattle: 1 oder 2 Songs pro Spieler, Zuschauer stimmen mit. K.-o.-System, bei ungerader Zahl ein Freilos. Stimmen bleiben geheim, sichtbar sind nur Summen. Wer was eingereicht hat, zeigt erst die Rangliste. Gleichstand entscheidet das Los. Dasselbe Video tritt nur einmal an. Nur der Host schaltet weiter (`host` in `SeatInfo`).
 - Wer im Zweierspiel die Lobby verlässt, verliert. Revanche tauscht die Seiten.
 - Brettfelder sind Mischungen aus `--muted`, `--surface` und `--table`, siehe `client/src/games/boards.css`.
 
 ## Bibliotheken
+- YouTube läuft als reiner Rahmen (`youtube-nocookie.com`) ohne fremdes Skript. YouTube verlangt einen Referer (sonst Fehler 153), darum hat nur der Rahmen `strict-origin-when-cross-origin`. Der Player muss mind. 200 × 200 px groß sein, nichts darf ihn verdecken.
+- Songtitel holt der Server über YouTubes oEmbed ohne Schlüssel (`server/src/songs.ts`). Fällt das aus, spielt der Song ohne Titel mit.
+- Auf dem Entwicklungs-PC prüft Avast TLS mit eigenem Zertifikat, darum startet die Vorschau Node mit `--use-system-ca`.
 - shogiops prüft Doppelbauer, Matt durch Bauerneinsatz und Pflichtumwandlung. Stellungswiederholung, Dauerschach und Impasse bauen wir.
 - @sabaki/go-board kann einfaches Ko und Selbstmordverbot. Superko und Flächenzählung bauen wir.
 - pokersolver wertet Hände aus und hat keine Typen. Side Pots bauen wir.

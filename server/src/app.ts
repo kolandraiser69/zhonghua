@@ -4,6 +4,7 @@ import sirv from 'sirv';
 import { Lobbies } from './lobby/lobbies.ts';
 import { attachSockets } from './net/sockets.ts';
 import { Owner } from './owner.ts';
+import { Songs } from './songs.ts';
 
 export interface AppOptions {
   clientDir: string;
@@ -13,12 +14,13 @@ export interface AppOptions {
 
 const HEADERS = {
   'Content-Security-Policy':
-    "default-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "default-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
 };
 
 export function createApp(options: AppOptions): Server {
+  const songs = new Songs();
   const owner = new Owner(options.ownerPassword, options.production);
   // Bei lokaler Entwicklung liefert Vite den Client, dann fehlt der Build.
   const files = existsSync(options.clientDir)
@@ -37,6 +39,10 @@ export function createApp(options: AppOptions): Server {
     const path = (req.url ?? '/').split('?')[0];
     if (path === '/healthz') return void res.end('ok');
     if (path === '/api/owner') return void ownerRoute(req, res, owner, options.production);
+    if (path === '/api/song' && req.method === 'GET') {
+      const id = new URLSearchParams(req.url?.split('?')[1]).get('id');
+      return void songs.info(id).then((info) => json(res, 200, info));
+    }
     if (path?.startsWith('/api/')) return json(res, 404, { error: 'notFound' });
     files(req, res);
   });

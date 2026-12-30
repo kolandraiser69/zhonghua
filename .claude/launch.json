@@ -1,6 +1,15 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "app", "runtimeExecutable": "pnpm", "runtimeArgs": ["start"], "port": 3000 }
+    {
+      "name": "app",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--use-system-ca",
+        "--env-file-if-exists=.env",
+        "server/dist/index.js"
+      ],
+      "port": 3000
+    }
   ]
 }

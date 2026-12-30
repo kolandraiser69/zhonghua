@@ -62,6 +62,8 @@ function Game({ table }: { table: TableView }) {
       return <Games.Race view={table.view} />;
     case 'lastcard':
       return <Games.LastCardGame view={table.view} />;
+    case 'songs':
+      return <Games.SongBattle view={table.view} />;
     case 'backgammon':
       return <Games.BackgammonGame view={table.view} />;
   }
