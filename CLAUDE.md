@@ -11,7 +11,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Zahnrad, neue Kartenbewegungen, Kartengeräusch, Fehler in Poker und Letzte Karte behoben: live.
 - Heller Modus, neue Avatare, Animationen, Sprechblasen, Töne, Spielregeln und Sonderregeln für Letzte Karte: live.
 - Runde 1 der Spielewünsche (Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Auswahl in Gruppen): live.
-- Runde 2 (Roulette, Steinregen, Drei Ringe, Hühnerlauf): fertig, noch nicht gepusht.
+- Runde 2 (Roulette, Steinregen, Drei Ringe, Hühnerlauf): live.
 - Geplant: Runde 3 Codenames-Prinzip, Impostor, Werwölfe. Runde 4 Cards-Against-Humanity-Prinzip mit eigenen Karten. Markennamen bekommen eigene Namen.
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
