@@ -141,7 +141,7 @@ export function GameSheet({ current, onClose }: { current: GameId | null; onClos
   };
   return (
     <Sheet title={t('chooseGame')} onClose={onClose}>
-      <div>
+      <div className="gameList">
         {GAMES.map((game) => (
           <button
             key={game}

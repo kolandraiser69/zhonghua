@@ -199,6 +199,12 @@ button.watcher {
   display: grid;
   gap: var(--space-1);
 }
+@media (min-width: 768px) {
+  .gameList {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
 .info {
   display: flex;
   flex-wrap: wrap;

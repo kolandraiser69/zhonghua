@@ -7,7 +7,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 ## Stand
 - Phase 1 (Gerüst, Lobby, Reconnect, Besitzer-Login, sechs Sprachen): live auf https://zhonghua.onrender.com
 - Phasen 2 bis 7 (Blackjack, Poker, Schach, Go, Shogi, Mahjong) und Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte: live.
-- Danach: Phase 8 Feinschliff mit PWA.
+- Phase 8 (App-Installation, schnellerer Start, Design-Durchgang): fertig und lokal geprüft, Push steht aus.
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
 ## Befehle
@@ -21,6 +21,14 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - `shared`: Protokoll zwischen Client und Server, dazu die Sichten (`views.ts`) und Spielmodule (`games/`). Der Client importiert nur `shared`, nie `shared/games`
 - `server`: Lobbys im Arbeitsspeicher (`lobby/`), Socket.IO und Eingabeprüfung (`net/`), Besitzer-Login (`owner.ts`)
 - `client`: React. `lobby.ts` hält Verbindung und Zustand, `i18n/` die Texte, `ui/` die Bausteine, `games/` die Spieloberflächen. `games/load.ts` lädt jedes Spiel erst, wenn die Lobby es wählt
+
+## Start und Installation
+- `client/sw.js` legt beim ersten Besuch alle App-Dateien auf dem Gerät ab, `vite.config.ts` setzt Liste und Version ein. Seiten kommen zuerst vom Server. Antwortet er 2,5 Sekunden nicht oder ohne `X-Zhonghua` (Warteseite von Render), startet die App vom Gerät.
+- Gibt es eine neuere Fassung, lädt die Seite nach dem Verbinden neu, aber nie in einer Lobby.
+- „Lobby eröffnen“ und „Beitreten“ warten bis zu 90 Sekunden auf die Verbindung und senden erst dann.
+- Zum Start gehört nur das Nötigste. Sprache, Avatar-Zeichner und Bewegung (`MotionScope`, nur für Karten- und Ziegelspiele) sind eigene Dateien. `ui/` nutzt CSS statt Motion.
+- Das Logo steht schon in `index.html`, gleiche Lage wie im Startscreen.
+- Der eingebaute Browser der Claude-App kann keine Service Worker, dafür Chromium nehmen.
 
 ## Entscheidungen
 - Der Server entscheidet alles. Jede Person bekommt nur ihre eigene Sicht, verdeckte Daten und Tokens verlassen den Server nie.
