@@ -32,7 +32,7 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
     else if (before.step !== v.step) {
       for (const e of v.events) {
         if (e.type === 'jump') say(e.id, 'sayJump');
-        else if (e.type === 'both') say(e.id, 'sayBoth');
+        else if (e.type === 'many') say(e.id, e.count === 2 ? 'sayBoth' : 'sayMany', { values: { n: e.count } });
         else if (e.type === 'reverse') say(e.id, 'sayReverse');
         else if (e.type === 'skip') say(e.id, 'satOut');
         else if (e.type === 'pass') say(e.id, 'skip');

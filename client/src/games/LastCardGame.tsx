@@ -2,6 +2,7 @@ import {
   ArrowClockwise,
   ArrowCounterClockwise,
   ArrowFatLinesDown,
+  ArrowFatLineUp,
   Cards,
   HandPointing,
   Megaphone,
@@ -17,11 +18,12 @@ import { ColorSign, LAST_CARD_COLORS, LastCardBack, LastCardFace } from './LastC
 import { Seat } from './Seat.tsx';
 import { Bubble, Status, useTable } from './useTable.tsx';
 
-/** Was vor dem Ausspielen noch gefragt wird: beide gleichen Karten, Farbe, mit wem man tauscht. */
+/** Was vor dem Ausspielen noch gefragt wird: Farbe, mit wem man tauscht. */
 interface Draft {
-  card: LastCard;
+  /** In der Reihenfolge, in der sie auf den Stapel kommen. */
+  cards: LastCard[];
+  /** Platz der ersten Karte. Sie wackelt, wenn sie nicht passt. */
   slot: string;
-  both?: boolean;
   color?: LastCardColor;
   target?: string;
 }
@@ -31,6 +33,8 @@ export function LastCardGame({ view }: { view: LastCardView }) {
   const { t, number } = useI18n();
   const { you, members, memberOf, nameOf, send, busy } = useTable();
   const [draft, setDraft] = useState<Draft | null>(null);
+  /** Zum gemeinsamen Legen ausgewählte Plätze der Hand. */
+  const [picked, setPicked] = useState<string[]>([]);
   const [wrong, setWrong] = useState<string | null>(null);
   const { rules } = view;
   const index = view.seats.findIndex((s) => s.id === you);
@@ -42,27 +46,42 @@ export function LastCardGame({ view }: { view: LastCardView }) {
   const enough = members.filter((p) => p.role === 'player' && p.connected).length >= 2;
 
   // Eine angefangene Auswahl gilt nur für diesen Stand.
-  useEffect(() => setDraft(null), [view.step, view.round]);
+  useEffect(() => {
+    setDraft(null);
+    setPicked([]);
+  }, [view.step, view.round]);
 
   const slots = view.hand.map((card, i) => `${card}-${view.hand.slice(0, i).filter((c) => c === card).length}`);
-  const countOf = (card: LastCard) => view.hand.filter((c) => c === card).length;
+  const cardAt = (slot: string) => view.hand[slots.indexOf(slot)]!;
+  const sameValue = (a: LastCard, b: LastCard) => !isWild(a) && !isWild(b) && a[1] === b[1];
+
+  /** Gibt es weitere Karten mit demselben Wert, wählt Antippen aus. Sonst wird sofort gelegt. */
+  const tap = (card: LastCard, slot: string) => {
+    const first = picked[0];
+    if (picked.includes(slot)) return setPicked(picked.filter((s) => s !== slot));
+    if (first && sameValue(cardAt(first), card)) return setPicked([...picked, slot]);
+    const several = myTurn && rules.double && view.hand.filter((c) => sameValue(c, card)).length > 1;
+    if (several) return setPicked([slot]);
+    setPicked([]);
+    advance({ cards: [card], slot });
+  };
 
   /** Fragt der Reihe nach, was fehlt, und spielt dann. Ob die Karte passt, prüft allein der Server. */
   const advance = (next: Draft) => {
-    const { card, both, color, target } = next;
+    const { cards, color, target } = next;
+    const card = cards[0]!;
     // Bei Karten, die sicher nicht passen, keine Fragen stellen.
     const fits = isWild(card) || card[0] === view.color || card[1] === view.top[1];
     if (fits) {
-      const asksBoth = rules.double && !isWild(card) && countOf(card) > 1 && both === undefined;
-      const swaps = rules.sevenZero && card[1] === '7' && view.hand.length > (both ? 2 : 1);
-      if (swaps && !target && others.length === 1 && !asksBoth) return advance({ ...next, target: others[0]!.id });
-      if (asksBoth || (isWild(card) && !color) || (swaps && !target)) return setDraft(next);
+      const swaps = rules.sevenZero && card[1] === '7' && view.hand.length > cards.length;
+      if (swaps && !target && others.length === 1) return advance({ ...next, target: others[0]!.id });
+      if ((isWild(card) && !color) || (swaps && !target)) return setDraft(next);
     }
     setDraft(null);
     void send({
       type: 'play',
       card,
-      ...(both ? { both: true } : {}),
+      ...(cards.length > 1 ? { more: cards.slice(1) } : {}),
       ...(color ? { color } : {}),
       ...(target ? { target } : {}),
     }).then((problem) => {
@@ -82,12 +101,14 @@ export function LastCardGame({ view }: { view: LastCardView }) {
         ? t('lcCatchAsk', { name: nameOf(view.exposed) })
         : view.pending > 0 && myTurn
           ? t('lcPendingAsk', { n: view.pending })
-          : !mine && player
+          : picked.length > 0
+            ? t('lcPickMore')
+            : !mine && player
             ? t('nextRoundOnly')
             : null;
   const Direction = view.clockwise ? ArrowClockwise : ArrowCounterClockwise;
 
-  const played = view.events.find((e) => e.type === 'play' || e.type === 'jump' || e.type === 'both');
+  const played = view.events.find((e) => e.type === 'play' || e.type === 'jump' || e.type === 'many');
   const swapped = view.events.find((e) => e.type === 'swap');
   const handFrom = swapped && [swapped.id, swapped.with].includes(you)
     ? swapped.id === you
@@ -137,16 +158,20 @@ export function LastCardGame({ view }: { view: LastCardView }) {
             <button
               key={slots[i]}
               type="button"
-              className={wrong === slots[i] ? 'wrong' : ''}
+              className={wrong === slots[i] ? 'wrong' : picked.includes(slots[i]!) ? 'picked' : ''}
+              aria-pressed={picked.length > 0 ? picked.includes(slots[i]!) : undefined}
               disabled={done || busy || (!myTurn && !rules.jump)}
               onClick={(event) => {
                 rememberTap(event.currentTarget);
-                advance({ card, slot: slots[i]! });
+                tap(card, slots[i]!);
               }}
             >
               <Fly from={handFrom} gap={0.09}>
                 <LastCardFace card={card} />
               </Fly>
+              {picked.length > 1 && picked.includes(slots[i]!) && (
+                <span className="order tabular">{picked.indexOf(slots[i]!) + 1}</span>
+              )}
             </button>
           ))}
         </div>
@@ -163,6 +188,15 @@ export function LastCardGame({ view }: { view: LastCardView }) {
               label={drawLabel}
               busy={busy}
               onClick={() => void send({ type: 'draw' })}
+            />
+          )}
+          {myTurn && rules.double && (
+            <Round
+              icon={ArrowFatLineUp}
+              label={t('lcPlay')}
+              main={picked.length > 0}
+              busy={busy || picked.length === 0}
+              onClick={() => advance({ cards: picked.map(cardAt), slot: picked[0]! })}
             />
           )}
           {view.mayPass && (
@@ -190,19 +224,7 @@ export function LastCardGame({ view }: { view: LastCardView }) {
 
   function ask(draft: Draft) {
     const onClose = () => setDraft(null);
-    if (rules.double && countOf(draft.card) > 1 && !isWild(draft.card) && draft.both === undefined) {
-      return (
-        <Question title={t('lcBothAsk')} onClose={onClose}>
-          {[true, false].map((both) => (
-            <button key={String(both)} type="button" onClick={() => advance({ ...draft, both })}>
-              <LastCardFace card={draft.card} />
-              <span className="small">{t(both ? 'lcBoth' : 'lcOne')}</span>
-            </button>
-          ))}
-        </Question>
-      );
-    }
-    if (isWild(draft.card)) {
+    if (isWild(draft.cards[0]!)) {
       return (
         <Question title={t('lcColor')} onClose={onClose}>
           {LAST_CARD_COLORS.map((color) => (

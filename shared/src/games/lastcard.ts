@@ -44,6 +44,8 @@ export function newCards(): LastCard[] {
   return [...colored, ...Array<LastCard>(4).fill('W'), ...Array<LastCard>(4).fill('F')];
 }
 
+const CARD = /^([rbgy][0-9SRD]|W|F)$/;
+
 export const cardPoints = (card: LastCard): number =>
   isWild(card) ? 50 : 'SRD'.includes(card[1]!) ? 20 : Number(card[1]);
 
@@ -147,13 +149,17 @@ export const lastcard: GameModule<LastCardState, LastCardMove, LastCardRules, La
     if (!isRecord(input)) return null;
     if (input.type === 'play') {
       const { card } = input;
-      if (typeof card !== 'string' || !/^([rbgy][0-9SRD]|W|F)$/.test(card)) return null;
+      const isCard = (c: unknown): c is LastCard => typeof c === 'string' && CARD.test(c);
+      if (!isCard(card)) return null;
+      const more: unknown[] = Array.isArray(input.more) ? input.more : [];
+      // Von jedem Wert gibt es höchstens acht Karten.
+      if (more.length > 7 || !more.every(isCard)) return null;
       const color = COLORS.find((c) => c === input.color);
       return {
         type: 'play',
         card,
         ...(color ? { color } : {}),
-        ...(input.both === true ? { both: true } : {}),
+        ...(more.length ? { more } : {}),
         ...(typeof input.target === 'string' ? { target: input.target } : {}),
       };
     }
@@ -227,23 +233,28 @@ export const lastcard: GameModule<LastCardState, LastCardMove, LastCardRules, La
     const { card } = move;
     if (!jump && !playable(state, hand).includes(card)) return null;
     if (isWild(card) && !move.color) return null;
-    const count = move.both ? 2 : 1;
-    if (move.both && (!rules.double || isWild(card) || hand.filter((c) => c === card).length < 2)) return null;
+    // Doppelt legen: nur die erste muss passen, die anderen brauchen denselben Wert.
+    const more = move.more ?? [];
+    if (more.length > 0 && (!rules.double || jump || isWild(card) || more.some((c) => c[1] !== card[1]))) return null;
+    const cards = [card, ...more];
+    const count = cards.length;
     // Mit der 7 tauscht man die Hand, außer man hat damit gewonnen.
     const swap = rules.sevenZero && card[1] === '7' && hand.length > count;
     const target = swap ? state.seats.find((s) => s.id === move.target && s.id !== id) : undefined;
     if (swap && !target) return null;
-    for (let i = 0; i < count; i++) {
-      hand.splice(hand.lastIndexOf(card), 1);
-      state.discard.push(card);
+    for (const c of cards) {
+      const at = hand.lastIndexOf(c);
+      if (at < 0) return null;
+      hand.splice(at, 1);
+      state.discard.push(c);
     }
     if (jump) state.turn = seat;
-    events.push({ type: jump ? 'jump' : move.both ? 'both' : 'play', id });
-    state.color = isWild(card) ? move.color! : (card[0] as LastCardColor);
+    events.push(count > 1 ? { type: 'many', id, count } : { type: jump ? 'jump' : 'play', id });
+    state.color = isWild(card) ? move.color! : (cards.at(-1)![0] as LastCardColor);
     const effect = isWild(card) ? card : card[1]!;
     const two = state.seats.length === 2;
-    if (effect === 'R' && count === 1) state.direction = state.direction === 1 ? -1 : 1;
-    if (effect === 'R' && !two) events.push({ type: 'reverse', id });
+    if (effect === 'R' && count % 2 === 1) state.direction = state.direction === 1 ? -1 : 1;
+    if (effect === 'R' && !two && count % 2 === 1) events.push({ type: 'reverse', id });
     const penalty = effect === 'D' ? 2 * count : effect === 'F' ? 4 : 0;
     // Beim Stapeln wartet die Strafe auf den Nächsten. Mit der letzten Karte gilt sie sofort.
     const wait = rules.stack && penalty > 0 && hand.length > 0;

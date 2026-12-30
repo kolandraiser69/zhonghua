@@ -152,7 +152,30 @@
   --w: 36px;
 }
 .fan button {
+  position: relative;
   width: var(--w);
+}
+/* Ausgewählt zum gemeinsamen Legen, mit Reihenfolge. */
+.fan .picked {
+  translate: 0 -10px;
+}
+.fan .picked .lastCard {
+  border-radius: 8px;
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.fan .order {
+  position: absolute;
+  top: -8px;
+  right: -4px;
+  z-index: 4;
+  min-width: 20px;
+  border-radius: 10px;
+  background: var(--strong);
+  color: var(--on-strong);
+  font-size: var(--size-s);
+  font-weight: 600;
+  line-height: 20px;
 }
 
 /* Backgammon */

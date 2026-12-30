@@ -118,15 +118,31 @@ describe('Letzte Karte', () => {
     expect(go(game(['r1 r2', 'W g1'], 'W', on('jump')), 'b', { type: 'play', card: 'W', color: 'r' })).toBeNull();
   });
 
-  it('Doppelt werfen: zwei gleiche Karten wirken beide', () => {
-    const hands = ['rS rS rD rD r1', 'g1 g2', 'g3 g4', 'b1 b2'];
-    expect(go(game(hands, 'r5'), 'a', { type: 'play', card: 'rS', both: true })).toBeNull();
+  it('Doppelt legen: mehrere mit derselben Zahl, auch in verschiedenen Farben', () => {
+    const hands = ['r7 b7 y7 b3 r1', 'g1 g2', 'g3 g4', 'b1 b2'];
+    const many: LastCardMove = { type: 'play', card: 'r7', more: ['b7', 'y7'] };
+    expect(go(game(hands, 'r5'), 'a', many)).toBeNull();
     const s = game(hands, 'r5', on('double'));
-    expect(go(s, 'a', { type: 'play', card: 'r1', both: true })).toBeNull();
-    const skip = go(s, 'a', { type: 'play', card: 'rS', both: true })!;
-    expect(skip.turn).toBe(3);
-    expect(skip.seats[0]!.hand).toHaveLength(3);
-    expect(go(s, 'a', { type: 'play', card: 'rD', both: true })!.seats[1]!.hand).toHaveLength(6);
+    const three = go(s, 'a', many)!;
+    // Die zuletzt gelegte Karte liegt oben und bestimmt die Farbe.
+    expect(three).toMatchObject({ turn: 1, color: 'y', discard: ['r5', 'r7', 'b7', 'y7'], events: [{ type: 'many', id: 'a', count: 3 }] });
+    expect(three.seats[0]!.hand).toEqual(['b3', 'r1']);
+    // Die erste muss passen, alle brauchen denselben Wert, und man muss sie haben.
+    expect(go(s, 'a', { type: 'play', card: 'b7', more: ['r7'] })).toBeNull();
+    expect(go(s, 'a', { type: 'play', card: 'r7', more: ['b3'] })).toBeNull();
+    expect(go(s, 'a', { type: 'play', card: 'r7', more: ['g7'] })).toBeNull();
+    expect(go(s, 'a', { type: 'play', card: 'r7', more: ['b7', 'b7'] })).toBeNull();
+    expect(go(game(['W W r1', 'g1'], 'r5', on('double')), 'a', { type: 'play', card: 'W', more: ['W'], color: 'b' })).toBeNull();
+    // Mit den letzten Karten gewinnt man.
+    expect(go(game(['r7 b7', 'g1'], 'r5', on('double')), 'a', { type: 'play', card: 'r7', more: ['b7'] })!.winner).toBe('a');
+  });
+
+  it('Doppelt legen: Aktionskarten wirken alle', () => {
+    const s = game(['rS bS rD gD rR yR r1', 'g1 g2', 'g3 g4', 'b1 b2'], 'r5', on('double'));
+    expect(go(s, 'a', { type: 'play', card: 'rS', more: ['bS'] })!.turn).toBe(3);
+    expect(go(s, 'a', { type: 'play', card: 'rD', more: ['gD'] })!.seats[1]!.hand).toHaveLength(6);
+    // Zweimal wenden hebt sich auf.
+    expect(go(s, 'a', { type: 'play', card: 'rR', more: ['yR'] })).toMatchObject({ turn: 1, direction: 1 });
   });
 
   it('Sieben tauscht, Null reicht weiter', () => {
@@ -166,13 +182,15 @@ describe('Letzte Karte', () => {
         const v = lastcard.view(state, id);
         const cards = jumper ? [top] : playable(state, hand);
         const card = cards[random(cards.length || 1)];
-        const both = rules.double && card && !isWild(card) && hand.filter((c) => c === card).length > 1;
+        const same = card && !isWild(card) ? hand.filter((c) => c[1] === card[1] && !isWild(c)) : [];
+        if (card) same.splice(same.indexOf(card), 1);
+        const more = rules.double && !jumper ? same.slice(0, random(3)) : [];
         const move: LastCardMove = card
           ? {
               type: 'play',
               card,
               ...(isWild(card) ? { color: 'rbgy'[random(4)] as 'r' } : {}),
-              ...(both ? { both } : {}),
+              ...(more.length ? { more } : {}),
               target: state.seats.find((s) => s.id !== id)!.id,
             }
           : { type: v.mayDraw ? 'draw' : 'pass' };

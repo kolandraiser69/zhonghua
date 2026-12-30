@@ -334,7 +334,7 @@ export type LastCardColor = 'r' | 'b' | 'g' | 'y';
  */
 export type LastCard = string;
 export type LastCardMove =
-  | { type: 'play'; card: LastCard; color?: LastCardColor; both?: true; target?: string }
+  | { type: 'play'; card: LastCard; color?: LastCardColor; more?: LastCard[]; target?: string }
   | { type: 'draw' | 'pass' | 'call' | 'catch' | 'next' };
 
 /** Sonderregeln, die der Host vor dem Start einschaltet. */
@@ -343,8 +343,8 @@ export type LastCardRules = Record<(typeof LAST_CARD_RULES)[number], boolean>;
 
 /** Was beim letzten Schritt passiert ist, für Sprechblasen, Töne und fliegende Karten. */
 export type LastCardEvent =
-  | { type: 'play' | 'jump' | 'both' | 'call' | 'pass' | 'skip' | 'reverse' | 'rotate'; id: string }
-  | { type: 'draw' | 'caught'; id: string; count: number }
+  | { type: 'play' | 'jump' | 'call' | 'pass' | 'skip' | 'reverse' | 'rotate'; id: string }
+  | { type: 'many' | 'draw' | 'caught'; id: string; count: number }
   | { type: 'swap'; id: string; with: string };
 
 export interface LastCardView {
