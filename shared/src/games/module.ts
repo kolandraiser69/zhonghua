@@ -1,0 +1,64 @@
+import type { BoardResult } from '../views.ts';
+import type { Role } from '../protocol.ts';
+
+export interface SeatInfo {
+  id: string;
+  role: Role;
+  connected: boolean;
+  chips: number;
+}
+
+/** Alles, was ein Spiel von außen braucht. Zufall und Uhrzeit kommen vom Server. */
+export interface Ctx {
+  now: number;
+  /** Ganze Zahl von 0 bis max - 1. */
+  random: (max: number) => number;
+  seats: readonly SeatInfo[];
+}
+
+export interface Step<S> {
+  state: S;
+  /** Veränderung der Chips pro Person, genau einmal pro Abrechnung. */
+  payouts?: Record<string, number>;
+}
+
+/** Ein Spiel als reine Funktionen. `null` heißt: nicht erlaubt. */
+export interface GameModule<S, M, O, V> {
+  parseOptions(input: unknown): O | null;
+  start(options: O, ctx: Ctx): Step<S> | null;
+  parseMove(input: unknown): M | null;
+  move(state: S, playerId: string, move: M, ctx: Ctx): Step<S> | null;
+  /** Nach jeder Änderung an der Runde: beigetreten, getrennt, gegangen. */
+  sync(state: S, ctx: Ctx): Step<S>;
+  /** Ändert sich, sobald ein älterer Zugwunsch nicht mehr passt. */
+  key(state: S): string;
+  /** Zeitpunkt, zu dem der Server `wake` aufrufen soll. */
+  wakeAt(state: S): number | null;
+  wake(state: S, ctx: Ctx): Step<S>;
+  /** Sicht einer Person. Darf nichts enthalten, was sie nicht wissen darf. */
+  view(state: S, viewerId: string): V;
+}
+
+export const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+
+/** Spielzustände sind reine JSON-Daten, damit sie sich einfach kopieren lassen. */
+export const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+
+/** Zwei verschiedene Personen, die in der Lobby sind. */
+export const bothHere = (a: string, b: string, ctx: Ctx): boolean =>
+  a !== b && [a, b].every((id) => ctx.seats.some((s) => s.id === id));
+
+export function parsePair(input: unknown, first: string, second: string): [string, string] | null {
+  if (!isRecord(input)) return null;
+  const a = input[first];
+  const b = input[second];
+  return typeof a === 'string' && typeof b === 'string' ? [a, b] : null;
+}
+
+/** Verlässt eine der beiden Personen die Lobby, gewinnt die andere. */
+export function leaveCheck<S extends { result: BoardResult | null }>(state: S, pair: [string, string], ctx: Ctx): S {
+  if (state.result) return state;
+  const here = pair.filter((id) => ctx.seats.some((s) => s.id === id));
+  if (here.length === 2) return state;
+  return { ...state, result: { winner: here[0] ?? null, reason: 'left' } };
+}

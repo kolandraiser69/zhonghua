@@ -1,3 +1,5 @@
+import type { TableView } from './views.ts';
+
 export const GAMES = ['blackjack', 'poker', 'chess', 'go', 'shogi', 'mahjong'] as const;
 export type GameId = (typeof GAMES)[number];
 
@@ -28,6 +30,10 @@ export interface LobbyView {
   youId: string;
   hostId: string;
   game: GameId | null;
+  /** Laufendes Spiel aus der Sicht dieser Person. */
+  table: TableView | null;
+  /** Uhrzeit des Servers, damit Uhren auf jedem Gerät stimmen. */
+  now: number;
   members: MemberView[];
   /** Nur beim angemeldeten Besitzer der Website wahr. */
   canGiveChips: boolean;
@@ -47,6 +53,9 @@ export type ErrorCode =
   | 'notAllowed'
   | 'noSeatFree'
   | 'stillConnected'
+  | 'cannotStart'
+  | 'illegal'
+  | 'stale'
   | 'tooFast';
 
 export type Result<T = null> = { ok: true; data: T } | { ok: false; error: ErrorCode };
@@ -65,6 +74,9 @@ export interface ClientEvents {
   'lobby:leave': (ack: Ack) => void;
   'lobby:role': (role: Role, ack: Ack) => void;
   'lobby:game': (game: GameId, ack: Ack) => void;
+  'game:start': (options: unknown, ack: Ack) => void;
+  'game:move': (input: { key: string; move: unknown }, ack: Ack) => void;
+  'game:end': (ack: Ack) => void;
   'lobby:release': (memberId: string, ack: Ack) => void;
   'lobby:chips': (input: { memberId: string; amount: number }, ack: Ack) => void;
 }

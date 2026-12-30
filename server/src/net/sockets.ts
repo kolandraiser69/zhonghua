@@ -31,7 +31,24 @@ export function attachSockets(http: HttpServer, lobbies: Lobbies, owner: Owner):
   /** Genau eine Verbindung pro Platz. */
   const seats = new Map<string, Client>();
 
+  /** Höchstens ein Wecker pro Lobby, für Uhren und Zugzeiten. */
+  const alarms = new Map<string, NodeJS.Timeout>();
+
+  const setAlarm = (lobby: Lobby) => {
+    clearTimeout(alarms.get(lobby.code));
+    alarms.delete(lobby.code);
+    const at = lobbies.wakeAt(lobby);
+    if (at === null || lobbies.get(lobby.code) !== lobby) return;
+    const ring = () => {
+      if (lobbies.get(lobby.code) !== lobby) return;
+      lobbies.wake(lobby);
+      broadcast(lobby);
+    };
+    alarms.set(lobby.code, setTimeout(ring, Math.max(0, at - Date.now())));
+  };
+
   const broadcast = (lobby: Lobby) => {
+    setAlarm(lobby);
     for (const member of lobby.members) {
       const socket = seats.get(member.id);
       socket?.emit('lobby:state', lobbies.view(lobby, member.id, socket.data.isOwner));
@@ -156,6 +173,19 @@ export function attachSockets(http: HttpServer, lobbies: Lobbies, owner: Owner):
       change(ack, (lobby, id) => (game ? lobbies.setGame(lobby, id, game) : reject('invalid')));
     });
 
+    socket.on('game:start', (input, ack) => {
+      change(ack, (lobby, id) => lobbies.startGame(lobby, id, input));
+    });
+
+    socket.on('game:move', (input, ack) => {
+      const key = parse.key(input);
+      change(ack, (lobby, id) => (key === null ? reject('invalid') : lobbies.move(lobby, id, key, input.move)));
+    });
+
+    socket.on('game:end', (ack) => {
+      change(ack, (lobby, id) => lobbies.endGame(lobby, id));
+    });
+
     socket.on('lobby:release', (input, ack) => {
       const target = parse.memberId(input);
       change(ack, (lobby, id) => (target ? lobbies.release(lobby, id, target) : reject('invalid')));
@@ -180,6 +210,9 @@ export function attachSockets(http: HttpServer, lobbies: Lobbies, owner: Owner):
   });
 
   const timer = setInterval(() => lobbies.sweep().forEach(broadcast), SWEEP_MS);
-  http.on('close', () => clearInterval(timer));
+  http.on('close', () => {
+    clearInterval(timer);
+    alarms.forEach((alarm) => clearTimeout(alarm));
+  });
   return io;
 }

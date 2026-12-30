@@ -9,8 +9,10 @@ import {
   type Profile,
   type Result,
   type Role,
+  type TableView,
 } from 'shared';
-import { newCode, newId, newToken } from '../random.ts';
+import { GAME_MODULES, type Ctx, type Step } from 'shared/games';
+import { newCode, newId, newToken, random } from '../random.ts';
 
 /** So lange darf der Host kurz weg sein, bevor jemand nachrückt. */
 export const HOST_GRACE_MS = 20_000;
@@ -32,6 +34,8 @@ export interface Lobby {
   version: number;
   hostId: string;
   game: GameId | null;
+  /** Laufendes Spiel. Den Zustand deutet nur das Spielmodul. */
+  table: { game: GameId; state: unknown } | null;
   /** In Beitrittsreihenfolge. */
   members: Member[];
   emptySince: number | null;
@@ -60,6 +64,7 @@ export class Lobbies {
       version: 1,
       hostId: member.id,
       game: null,
+      table: null,
       members: [member],
       emptySince: null,
     };
@@ -112,10 +117,55 @@ export class Lobbies {
   }
 
   setGame(lobby: Lobby, byId: string, game: GameId): Result {
-    if (lobby.hostId !== byId) return fail('notAllowed');
+    if (lobby.hostId !== byId || lobby.table) return fail('notAllowed');
     lobby.game = game;
     this.changed(lobby);
     return done;
+  }
+
+  startGame(lobby: Lobby, byId: string, input: unknown): Result {
+    if (lobby.hostId !== byId || lobby.table || !lobby.game) return fail('notAllowed');
+    const module = GAME_MODULES[lobby.game];
+    const options = module?.parseOptions(input);
+    if (!module || !options) return fail('cannotStart');
+    const step = module.start(options, this.ctx(lobby));
+    if (!step) return fail('cannotStart');
+    lobby.table = { game: lobby.game, state: null };
+    this.apply(lobby, step);
+    lobby.version++;
+    return done;
+  }
+
+  /** `key` stammt aus der Sicht, auf die sich der Zug bezieht. */
+  move(lobby: Lobby, byId: string, key: string, input: unknown): Result {
+    const module = lobby.table && GAME_MODULES[lobby.table.game];
+    if (!lobby.table || !module) return fail('stale');
+    if (module.key(lobby.table.state) !== key) return fail('stale');
+    const move = module.parseMove(input);
+    const step = move === null ? null : module.move(lobby.table.state, byId, move, this.ctx(lobby));
+    if (!step) return fail('illegal');
+    this.apply(lobby, step);
+    lobby.version++;
+    return done;
+  }
+
+  endGame(lobby: Lobby, byId: string): Result {
+    if (lobby.hostId !== byId || !lobby.table) return fail('notAllowed');
+    lobby.table = null;
+    this.changed(lobby);
+    return done;
+  }
+
+  /** Wann das Spiel von selbst weitergeht, zum Beispiel wenn die Zugzeit abläuft. */
+  wakeAt(lobby: Lobby): number | null {
+    return (lobby.table && GAME_MODULES[lobby.table.game]?.wakeAt(lobby.table.state)) ?? null;
+  }
+
+  wake(lobby: Lobby): void {
+    const module = lobby.table && GAME_MODULES[lobby.table.game];
+    if (!lobby.table || !module) return;
+    this.apply(lobby, module.wake(lobby.table.state, this.ctx(lobby)));
+    lobby.version++;
   }
 
   /** Der Host gibt den Platz einer getrennten Person frei. */
@@ -165,6 +215,8 @@ export class Lobbies {
       youId: memberId,
       hostId: lobby.hostId,
       game: lobby.game,
+      table: this.tableView(lobby, memberId),
+      now: this.now(),
       canGiveChips: isOwner,
       members: lobby.members.map(({ id, name, avatar, role, connected, chips }) => ({
         id,
@@ -175,6 +227,27 @@ export class Lobbies {
         chips,
       })),
     };
+  }
+
+  private tableView(lobby: Lobby, memberId: string): TableView | null {
+    const module = lobby.table && GAME_MODULES[lobby.table.game];
+    if (!lobby.table || !module) return null;
+    const { game, state } = lobby.table;
+    return { game, key: module.key(state), view: module.view(state, memberId) } as TableView;
+  }
+
+  private ctx(lobby: Lobby): Ctx {
+    const seats = lobby.members.map(({ id, role, connected, chips }) => ({ id, role, connected, chips }));
+    return { now: this.now(), random, seats };
+  }
+
+  private apply(lobby: Lobby, step: Step<unknown>): void {
+    if (!lobby.table) return;
+    lobby.table.state = step.state;
+    for (const [id, change] of Object.entries(step.payouts ?? {})) {
+      const member = lobby.members.find((m) => m.id === id);
+      if (member) member.chips += change;
+    }
   }
 
   private newMember({ name, avatar }: Profile, role: Role): Member {
@@ -211,6 +284,8 @@ export class Lobbies {
 
   private changed(lobby: Lobby): void {
     lobby.version++;
+    const module = lobby.table && GAME_MODULES[lobby.table.game];
+    if (lobby.table && module) this.apply(lobby, module.sync(lobby.table.state, this.ctx(lobby)));
     if (lobby.members.some((m) => m.connected)) lobby.emptySince = null;
     else lobby.emptySince ??= this.now();
   }

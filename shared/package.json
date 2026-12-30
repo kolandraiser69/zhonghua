@@ -1,1 +1,16 @@
-{ "name": "shared", "private": true, "license": "GPL-3.0-or-later", "type": "module", "exports": "./src/index.ts" }
+{
+  "name": "shared",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./games": "./src/games/index.ts"
+  },
+  "dependencies": {
+    "@sabaki/go-board": "^1.5.0",
+    "chess.js": "^1.4.0",
+    "pokersolver": "^2.1.4",
+    "shogiops": "^0.22.0"
+  }
+}

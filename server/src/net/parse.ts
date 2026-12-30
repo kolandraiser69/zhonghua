@@ -21,6 +21,9 @@ export const game = (v: unknown): GameId | null => GAMES.find((g) => g === v) ??
 export const memberId = (v: unknown): string | null =>
   typeof v === 'string' && v.length <= 32 ? v : null;
 
+export const key = (v: unknown): string | null =>
+  isRecord(v) && typeof v.key === 'string' && v.key.length <= 64 ? v.key : null;
+
 export function gift(v: unknown): { memberId: string; amount: number } | null {
   if (!isRecord(v) || typeof v.amount !== 'number') return null;
   const id = memberId(v.memberId);

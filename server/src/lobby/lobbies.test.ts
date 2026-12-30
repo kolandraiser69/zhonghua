@@ -88,6 +88,80 @@ describe('Reconnect und Host', () => {
   });
 });
 
+describe('Spiel in der Lobby', () => {
+  const begin = (game: 'poker' | 'chess', options: unknown) => {
+    lobbies.setGame(lobby, host.id, game);
+    return lobbies.startGame(lobby, host.id, options);
+  };
+  const keyOf = () => lobbies.view(lobby, host.id, false).table!.key;
+
+  it('startet nur durch den Host und mit gültigen Einstellungen', () => {
+    const guest = join('Gast');
+    expect(begin('poker', { small: 3, seconds: 0 })).toEqual({ ok: false, error: 'cannotStart' });
+    expect(lobbies.startGame(lobby, guest.id, { small: 5, seconds: 0 }).ok).toBe(false);
+    expect(begin('poker', { small: 5, seconds: 0 }).ok).toBe(true);
+    expect(lobbies.setGame(lobby, host.id, 'go').ok).toBe(false);
+    expect(lobbies.endGame(lobby, guest.id).ok).toBe(false);
+    expect(lobbies.endGame(lobby, host.id).ok).toBe(true);
+  });
+
+  it('verbucht Pokergewinne einmal und lehnt veraltete Züge ab', () => {
+    const guest = join('Gast');
+    begin('poker', { small: 5, seconds: 0 });
+    const key = keyOf();
+    expect(lobbies.move(lobby, host.id, key, { type: 'fold' }).ok).toBe(true);
+    expect(lobbies.move(lobby, host.id, key, { type: 'fold' })).toEqual({ ok: false, error: 'stale' });
+    lobbies.disconnect(lobby, guest.id);
+    lobbies.resume(lobby.code, guest.token);
+    expect([host.chips, guest.chips]).toEqual([START_CHIPS - 5, START_CHIPS + 5]);
+  });
+
+  it('schickt niemandem fremde Karten, auch nicht den Zuschauern', () => {
+    const guest = join('Gast');
+    const viewer = join('Zuschauer');
+    lobbies.setRole(lobby, viewer.id, 'spectator');
+    begin('poker', { small: 5, seconds: 0 });
+    for (const id of [host.id, guest.id, viewer.id]) {
+      const table = lobbies.view(lobby, id, true).table!;
+      if (table.game !== 'poker') throw new Error('falsches Spiel');
+      const visible = table.view.seats.filter((s) => s.cards.some((c) => c !== null)).map((s) => s.id);
+      expect(visible).toEqual(id === viewer.id ? [] : [id]);
+      expect(JSON.stringify(table)).not.toContain('deck');
+    }
+  });
+
+  it('beendet eine Schachpartie, wenn jemand geht, und weckt bei Zeitablauf', () => {
+    const guest = join('Gast');
+    const options = { white: host.id, black: guest.id, minutes: 5, increment: 3 };
+    begin('chess', options);
+    expect(lobbies.wakeAt(lobby)).toBeNull();
+    lobbies.move(lobby, host.id, keyOf(), { type: 'move', from: 'e2', to: 'e4' });
+    expect(lobbies.wakeAt(lobby)).toBe(time + 300_000);
+    lobbies.leave(lobby, guest.id);
+    const table = lobbies.view(lobby, host.id, false).table!;
+    expect(table.game === 'chess' && table.view.result).toEqual({ winner: host.id, reason: 'left' });
+  });
+
+  it('übersteht unsinnige Züge und Einstellungen in jedem Spiel', () => {
+    const guest = join('Gast');
+    const junk = [null, 5, 'x', [], {}, { type: 'move' }, { type: 'place', x: -1, y: 1.5 }, { type: 'raise', to: 'a' }];
+    const good = {
+      blackjack: {},
+      poker: { small: 5, seconds: 0 },
+      chess: { white: host.id, black: guest.id, minutes: 0, increment: 0 },
+      go: { black: host.id, white: guest.id, size: 9, komi: 7.5 },
+      shogi: { sente: host.id, gote: guest.id },
+    };
+    for (const [game, options] of Object.entries(good)) {
+      lobbies.setGame(lobby, host.id, game as keyof typeof good);
+      if (game !== 'blackjack') for (const bad of junk) expect(lobbies.startGame(lobby, host.id, bad).ok).toBe(false);
+      expect(lobbies.startGame(lobby, host.id, options).ok, game).toBe(true);
+      for (const bad of junk) expect(lobbies.move(lobby, host.id, keyOf(), bad)).toEqual({ ok: false, error: 'illegal' });
+      lobbies.endGame(lobby, host.id);
+    }
+  });
+});
+
 describe('Rechte', () => {
   it('lässt nur den Host das Spiel wählen', () => {
     const guest = join('Gast');
