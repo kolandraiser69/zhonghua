@@ -1,0 +1,203 @@
+#root,
+.screen {
+  min-height: 100dvh;
+}
+.screen {
+  display: grid;
+  width: 100%;
+  padding: max(var(--space-3), env(safe-area-inset-top)) max(var(--space-3), env(safe-area-inset-right))
+    max(var(--space-3), env(safe-area-inset-bottom)) max(var(--space-3), env(safe-area-inset-left));
+}
+
+/* Start, Code, Profil, Hinweise: oben Navigation, Mitte Inhalt, unten Aktionen */
+.simple {
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+}
+.simple > nav {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+}
+.simple .center {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 320px;
+  padding: var(--space-4) 0;
+  text-align: center;
+}
+.simple .bottom {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 320px;
+  padding-bottom: var(--space-3);
+}
+.simple .bottom .problem {
+  min-height: 24px;
+  text-align: center;
+}
+.simple .center .field {
+  text-align: start;
+}
+.codeInput input {
+  height: 72px;
+  font-size: var(--size-xl);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+.picker {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+@media (min-height: 700px) and (min-width: 768px) {
+  .simple .bottom {
+    padding-bottom: 12dvh;
+  }
+}
+
+/* Lobby */
+.lobby {
+  grid-template-rows: auto auto 1fr auto auto;
+  gap: var(--space-3);
+}
+.lobby > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.lobby > header .code {
+  font-size: var(--size-l);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.members {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3) var(--space-2);
+}
+.member {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  width: 78px;
+  font-size: var(--size-s);
+  line-height: 1.25;
+  text-align: center;
+}
+.member .name {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.member.away .avatar {
+  opacity: 0.4;
+}
+.seat {
+  position: relative;
+  margin-bottom: var(--space-2);
+}
+.mark {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-tile);
+  background: var(--piece);
+  color: var(--ink);
+  font-weight: 600;
+  transform: translateX(-50%);
+}
+.watchers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-3);
+  color: var(--muted);
+  font-size: var(--size-s);
+}
+.watcher {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 32px;
+}
+button.watcher {
+  min-height: 44px;
+}
+.watcher.away {
+  text-decoration: line-through;
+}
+.stage {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+.stage .piece {
+  width: min(44vw, 24dvh, 220px);
+  margin-bottom: var(--space-3);
+}
+.status {
+  min-height: 24px;
+  text-align: center;
+}
+.lobby .actions {
+  position: sticky;
+  bottom: max(var(--space-2), env(safe-area-inset-bottom));
+}
+/* Kurze Handys: kleineres Spielstück, damit alles ohne Scrollen passt. */
+@media (max-height: 740px) {
+  .lobby {
+    gap: var(--space-2);
+  }
+  .members {
+    row-gap: var(--space-2);
+  }
+  .watchers {
+    margin-top: var(--space-1);
+  }
+  .stage .piece {
+    width: 72px;
+    margin-bottom: 0;
+  }
+}
+.lobby .button.main {
+  min-width: 128px;
+}
+@media (min-width: 768px) {
+  .lobby {
+    padding: var(--space-4) var(--space-5);
+  }
+  .members {
+    gap: var(--space-3) var(--space-4);
+  }
+}
+
+.languageList {
+  display: grid;
+  gap: var(--space-1);
+}
+.info {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+}
+.info a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

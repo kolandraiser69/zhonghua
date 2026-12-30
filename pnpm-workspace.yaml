@@ -1,0 +1,8 @@
+packages:
+  - shared
+  - server
+  - client
+allowBuilds:
+  esbuild: true
+# Flach, damit lange Ordnerpfade unter Windows nicht an die 260-Zeichen-Grenze stoßen.
+nodeLinker: hoisted

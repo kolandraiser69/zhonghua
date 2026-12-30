@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: zhonghua
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm build
+    startCommand: node server/dist/index.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: OWNER_PASSWORD
+        sync: false

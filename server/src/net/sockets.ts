@@ -1,0 +1,185 @@
+import type { Server as HttpServer } from 'node:http';
+import { Server, type Socket } from 'socket.io';
+import type { ClientEvents, EndReason, ErrorCode, Result, ServerEvents } from 'shared';
+import type { Lobbies, Lobby, Member } from '../lobby/lobbies.ts';
+import type { Owner } from '../owner.ts';
+import * as parse from './parse.ts';
+
+interface SocketData {
+  isOwner: boolean;
+  code?: string;
+  memberId?: string;
+}
+type Io = Server<ClientEvents, ServerEvents, Record<string, never>, SocketData>;
+type Client = Socket<ClientEvents, ServerEvents, Record<string, never>, SocketData>;
+
+const SWEEP_MS = 2_000;
+const BURST = 20;
+const REFILL_PER_SECOND = 5;
+const LOBBY_GONE: Result = { ok: false, error: 'seatLost' };
+
+export function attachSockets(http: HttpServer, lobbies: Lobbies, owner: Owner): Io {
+  const io: Io = new Server(http, {
+    maxHttpBufferSize: 10_000,
+    serveClient: false,
+    allowRequest: (req, done) => {
+      const { origin, host } = req.headers;
+      done(null, !origin || (URL.canParse(origin) && new URL(origin).host === host));
+    },
+  });
+
+  /** Genau eine Verbindung pro Platz. */
+  const seats = new Map<string, Client>();
+
+  const broadcast = (lobby: Lobby) => {
+    for (const member of lobby.members) {
+      const socket = seats.get(member.id);
+      socket?.emit('lobby:state', lobbies.view(lobby, member.id, socket.data.isOwner));
+    }
+  };
+
+  const unseat = (socket: Client) => {
+    if (socket.data.memberId) seats.delete(socket.data.memberId);
+    delete socket.data.code;
+    delete socket.data.memberId;
+  };
+
+  const end = (memberId: string, reason: EndReason) => {
+    const socket = seats.get(memberId);
+    if (!socket) return;
+    unseat(socket);
+    socket.emit('lobby:ended', reason);
+  };
+
+  const sit = (socket: Client, { lobby, member }: { lobby: Lobby; member: Member }) => {
+    if (seats.get(member.id) !== socket) end(member.id, 'elsewhere');
+    socket.data.code = lobby.code;
+    socket.data.memberId = member.id;
+    seats.set(member.id, socket);
+  };
+
+  io.on('connection', (socket) => {
+    socket.data.isOwner = owner.check(socket.handshake.headers.cookie);
+
+    let budget = BURST;
+    let last = Date.now();
+    socket.use((packet, next) => {
+      const now = Date.now();
+      budget = Math.min(BURST, budget + ((now - last) / 1000) * REFILL_PER_SECOND);
+      last = now;
+      const ack: unknown = packet.at(-1);
+      if (typeof ack !== 'function') return; // Ohne Rückmeldung ist es keine Nachricht unseres Clients.
+      if (budget < 1) {
+        ack({ ok: false, error: 'tooFast' });
+        return;
+      }
+      budget--;
+      next();
+    });
+
+    const current = (): { lobby: Lobby; id: string } | null => {
+      const { code, memberId } = socket.data;
+      const lobby = code ? lobbies.get(code) : undefined;
+      return lobby && memberId ? { lobby, id: memberId } : null;
+    };
+
+    /** Verlässt eine alte Lobby, bevor eine neue beginnt. */
+    const leaveCurrent = () => {
+      const seat = current();
+      unseat(socket);
+      if (!seat) return;
+      lobbies.leave(seat.lobby, seat.id);
+      broadcast(seat.lobby);
+    };
+
+    const reject = (error: ErrorCode) => ({ ok: false as const, error });
+
+    socket.on('lobby:create', (input, ack) => {
+      const profile = parse.profile(input);
+      if (!profile) return ack(reject('invalid'));
+      if (!profile.name) return ack(reject('nameNeeded'));
+      const result = lobbies.create(profile);
+      if (!result.ok) return ack(result);
+      leaveCurrent();
+      sit(socket, result.data);
+      ack({ ok: true, data: { code: result.data.lobby.code, token: result.data.member.token } });
+      broadcast(result.data.lobby);
+    });
+
+    socket.on('lobby:join', (input, ack) => {
+      const profile = parse.profile(input);
+      const code = parse.code(input);
+      if (!profile) return ack(reject('invalid'));
+      if (!code) return ack(reject('lobbyNotFound'));
+      if (!profile.name) return ack(reject('nameNeeded'));
+      if (socket.data.code === code) return ack(reject('invalid'));
+      const result = lobbies.join(code, profile);
+      if (!result.ok) return ack(result);
+      leaveCurrent();
+      sit(socket, result.data);
+      ack({ ok: true, data: { code, token: result.data.member.token } });
+      broadcast(result.data.lobby);
+    });
+
+    socket.on('lobby:resume', (input, ack) => {
+      const code = parse.code(input);
+      const token = parse.token(input);
+      if (!code || !token) return ack(reject('invalid'));
+      const result = lobbies.resume(code, token);
+      if (!result.ok) return ack(result);
+      if (socket.data.memberId && socket.data.memberId !== result.data.member.id) leaveCurrent();
+      sit(socket, result.data);
+      ack({ ok: true, data: null });
+      broadcast(result.data.lobby);
+    });
+
+    socket.on('lobby:leave', (ack) => {
+      leaveCurrent();
+      ack({ ok: true, data: null });
+    });
+
+    const change = (ack: (r: Result) => void, action: (lobby: Lobby, id: string) => Result) => {
+      const seat = current();
+      if (!seat) return ack(LOBBY_GONE);
+      const result = action(seat.lobby, seat.id);
+      ack(result);
+      if (result.ok) broadcast(seat.lobby);
+    };
+
+    socket.on('lobby:role', (input, ack) => {
+      const role = parse.role(input);
+      change(ack, (lobby, id) => (role ? lobbies.setRole(lobby, id, role) : reject('invalid')));
+    });
+
+    socket.on('lobby:game', (input, ack) => {
+      const game = parse.game(input);
+      change(ack, (lobby, id) => (game ? lobbies.setGame(lobby, id, game) : reject('invalid')));
+    });
+
+    socket.on('lobby:release', (input, ack) => {
+      const target = parse.memberId(input);
+      change(ack, (lobby, id) => (target ? lobbies.release(lobby, id, target) : reject('invalid')));
+    });
+
+    socket.on('lobby:chips', (input, ack) => {
+      const gift = parse.gift(input);
+      change(ack, (lobby) =>
+        gift
+          ? lobbies.giveChips(lobby, socket.data.isOwner, gift.memberId, gift.amount)
+          : reject('invalid'),
+      );
+    });
+
+    socket.on('disconnect', () => {
+      const seat = current();
+      if (!seat || seats.get(seat.id) !== socket) return;
+      seats.delete(seat.id);
+      lobbies.disconnect(seat.lobby, seat.id);
+      broadcast(seat.lobby);
+    });
+  });
+
+  const timer = setInterval(() => lobbies.sweep().forEach(broadcast), SWEEP_MS);
+  http.on('close', () => clearInterval(timer));
+  return io;
+}

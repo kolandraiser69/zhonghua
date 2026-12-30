@@ -1,0 +1,11 @@
+import { randomBytes, randomInt } from 'node:crypto';
+import { CODE_ALPHABET, CODE_LENGTH } from 'shared';
+
+export const newId = (): string => randomBytes(8).toString('base64url');
+export const newToken = (): string => randomBytes(32).toString('base64url');
+
+export function newCode(): string {
+  let code = '';
+  for (let i = 0; i < CODE_LENGTH; i++) code += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
+  return code;
+}

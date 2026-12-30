@@ -1,0 +1,90 @@
+import { existsSync } from 'node:fs';
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import sirv from 'sirv';
+import { Lobbies } from './lobby/lobbies.ts';
+import { attachSockets } from './net/sockets.ts';
+import { Owner } from './owner.ts';
+
+export interface AppOptions {
+  clientDir: string;
+  ownerPassword: string | undefined;
+  production: boolean;
+}
+
+const HEADERS = {
+  'Content-Security-Policy':
+    "default-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+};
+
+export function createApp(options: AppOptions): Server {
+  const owner = new Owner(options.ownerPassword, options.production);
+  // Bei lokaler Entwicklung liefert Vite den Client, dann fehlt der Build.
+  const files = existsSync(options.clientDir)
+    ? sirv(options.clientDir, {
+        single: true,
+        dev: !options.production,
+        setHeaders: (res, path) => {
+          const hashed = path.startsWith('/assets/');
+          res.setHeader('Cache-Control', hashed ? 'public, max-age=31536000, immutable' : 'no-cache');
+        },
+      })
+    : (_req: IncomingMessage, res: ServerResponse) => json(res, 404, { error: 'notBuilt' });
+
+  const http = createServer((req, res) => {
+    for (const [name, value] of Object.entries(HEADERS)) res.setHeader(name, value);
+    const path = (req.url ?? '/').split('?')[0];
+    if (path === '/healthz') return void res.end('ok');
+    if (path === '/api/owner') return void ownerRoute(req, res, owner, options.production);
+    if (path?.startsWith('/api/')) return json(res, 404, { error: 'notFound' });
+    files(req, res);
+  });
+  attachSockets(http, new Lobbies(), owner);
+  return http;
+}
+
+/** GET: Status, POST: anmelden, DELETE: abmelden. */
+async function ownerRoute(req: IncomingMessage, res: ServerResponse, owner: Owner, secure: boolean) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'GET') {
+    return json(res, 200, { enabled: owner.enabled, owner: owner.check(req.headers.cookie) });
+  }
+  if (req.method === 'DELETE') {
+    res.setHeader('Set-Cookie', owner.cookie(null, secure));
+    return json(res, 200, { owner: false });
+  }
+  // Der JSON-Typ verhindert Anmeldungen über Formulare fremder Seiten.
+  if (req.method !== 'POST' || !req.headers['content-type']?.startsWith('application/json')) {
+    return json(res, 405, { error: 'invalid' });
+  }
+  const password = await readPassword(req);
+  if (password === null) return json(res, 400, { error: 'invalid' });
+  const result = owner.login(password);
+  if (!result.ok) {
+    return json(res, { off: 503, wrong: 401, wait: 429 }[result.reason], { error: result.reason });
+  }
+  res.setHeader('Set-Cookie', owner.cookie(result.session, secure));
+  json(res, 200, { owner: true });
+}
+
+async function readPassword(req: IncomingMessage): Promise<string | null> {
+  try {
+    let body = '';
+    for await (const chunk of req) {
+      body += String(chunk);
+      if (body.length > 1_000) return null;
+    }
+    const data: unknown = JSON.parse(body);
+    if (typeof data !== 'object' || data === null || !('password' in data)) return null;
+    return typeof data.password === 'string' ? data.password : null;
+  } catch {
+    return null;
+  }
+}
+
+function json(res: ServerResponse, status: number, data: unknown): void {
+  res.statusCode = status;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.end(JSON.stringify(data));
+}

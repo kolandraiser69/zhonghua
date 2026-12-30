@@ -1,0 +1,173 @@
+import { Armchair, Eye, SignOut, UserPlus } from '@phosphor-icons/react';
+import { useState } from 'react';
+import { MAX_PLAYERS, type LobbyView, type MemberView } from 'shared';
+import { GamePiece } from '../brand/GamePiece.tsx';
+import { useI18n } from '../i18n/index.ts';
+import { lobby } from '../lobby.ts';
+import { Avatar } from '../ui/Avatar.tsx';
+import { Button, Quiet, Round } from '../ui/controls.tsx';
+import { GameSheet, LeaveSheet, MemberSheet } from './sheets.tsx';
+
+type Open = { sheet: 'game' | 'leave' } | { sheet: 'member'; id: string } | null;
+
+export function Lobby({ view, connected }: { view: LobbyView; connected: boolean }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState<Open>(null);
+  const [note, setNote] = useState('');
+  const close = () => setOpen(null);
+
+  const players = view.members.filter((m) => m.role === 'player');
+  const spectators = view.members.filter((m) => m.role === 'spectator');
+  const you = view.members.find((m) => m.id === view.youId);
+  const host = view.members.find((m) => m.id === view.hostId);
+  const isHost = view.hostId === view.youId;
+  const selected = open?.sheet === 'member' ? view.members.find((m) => m.id === open.id) : undefined;
+
+  const canRelease = (m: MemberView) => isHost && !m.connected && m.id !== view.youId;
+  const seat = (member: MemberView) => ({
+    member,
+    you: member.id === view.youId,
+    host: member.id === view.hostId,
+    ...(view.canGiveChips || canRelease(member)
+      ? { onOpen: () => setOpen({ sheet: 'member', id: member.id }) }
+      : {}),
+  });
+
+  const invite = async () => {
+    const url = `${location.origin}/${view.code}`;
+    // Am Handy das Teilen-Menü, am PC die Zwischenablage für Discord.
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      await navigator.share({ url }).catch(() => undefined);
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setNote(t('linkCopied'));
+    } catch {
+      setNote(t('copyByHand', { code: view.code }));
+    }
+  };
+  const switchRole = async () => {
+    const problem = await lobby.setRole(you?.role === 'player' ? 'spectator' : 'player');
+    setNote(problem ? t(`error.${problem}`) : '');
+  };
+
+  return (
+    <main className="screen lobby">
+      <header>
+        <Quiet icon={SignOut} label={t('leave')} onClick={() => setOpen({ sheet: 'leave' })} />
+        <p>
+          <span className="small muted">{t('code')}</span> <span className="code">{view.code}</span>
+        </p>
+      </header>
+
+      <section aria-label={t('atTable', { n: players.length, max: MAX_PLAYERS })}>
+        <ul className="members">
+          {players.map((m) => (
+            <li key={m.id}>
+              <Player {...seat(m)} />
+            </li>
+          ))}
+        </ul>
+        {spectators.length > 0 && (
+          <div className="watchers">
+            <span>{t('spectators')}</span>
+            {spectators.map((m) => (
+              <Watcher key={m.id} {...seat(m)} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="stage">
+        {view.game && <GamePiece game={view.game} />}
+        <h1>{view.game ? t(`game.${view.game}`) : t('noGame')}</h1>
+        <p className="muted">
+          {view.game
+            ? t('notBuilt')
+            : isHost
+              ? t('atTable', { n: players.length, max: MAX_PLAYERS })
+              : t('hostChooses', { name: host?.name ?? '' })}
+        </p>
+      </section>
+
+      <p className="status" role="status">
+        {connected ? note : t('reconnecting')}
+      </p>
+
+      <div className="actions">
+        <Round icon={UserPlus} label={t('invite')} onClick={() => void invite()} />
+        {isHost && (
+          <Button main onClick={() => setOpen({ sheet: 'game' })}>
+            {t('chooseGame')}
+          </Button>
+        )}
+        <Round
+          icon={you?.role === 'player' ? Eye : Armchair}
+          label={you?.role === 'player' ? t('watch') : t('play')}
+          onClick={() => void switchRole()}
+        />
+      </div>
+
+      {open?.sheet === 'game' && isHost && <GameSheet current={view.game} onClose={close} />}
+      {open?.sheet === 'leave' && <LeaveSheet onClose={close} />}
+      {selected && (
+        <MemberSheet
+          key={selected.id}
+          member={selected}
+          canGiveChips={view.canGiveChips}
+          canRelease={canRelease(selected)}
+          onClose={close}
+        />
+      )}
+    </main>
+  );
+}
+
+interface SeatProps {
+  member: MemberView;
+  you: boolean;
+  host: boolean;
+  onOpen?: () => void;
+}
+
+function Player({ member, you, host, onOpen }: SeatProps) {
+  const { t, number } = useI18n();
+  const className = member.connected ? 'member' : 'member away';
+  const content = (
+    <>
+      <span className="seat">
+        <Avatar seed={member.avatar} size={56} />
+        {host && <span className="mark">{t('host')}</span>}
+      </span>
+      <span className="name">{you ? t('you') : member.name}</span>
+      <span className="muted tabular">{member.connected ? number(member.chips) : t('offline')}</span>
+    </>
+  );
+  return onOpen ? (
+    <button type="button" className={className} onClick={onOpen}>
+      {content}
+    </button>
+  ) : (
+    <div className={className}>{content}</div>
+  );
+}
+
+function Watcher({ member, you, host, onOpen }: SeatProps) {
+  const { t } = useI18n();
+  const className = member.connected ? 'watcher' : 'watcher away';
+  const content = (
+    <>
+      <Avatar seed={member.avatar} size={24} />
+      {you ? t('you') : member.name}
+      {host && ` (${t('host')})`}
+    </>
+  );
+  return onOpen ? (
+    <button type="button" className={className} onClick={onOpen}>
+      {content}
+    </button>
+  ) : (
+    <span className={className}>{content}</span>
+  );
+}

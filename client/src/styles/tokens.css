@@ -1,0 +1,30 @@
+:root {
+  --table: #1e2226;
+  --surface: #2a2f34;
+  --piece: #edeae3;
+  --ink: #15171a;
+  --text: #e8eaec;
+  --muted: #9aa2aa;
+  --accent: #5db596;
+  --red: #b93a32;
+
+  --glass: rgb(255 255 255 / 0.07);
+  --veil: rgb(30 34 38 / 0.72);
+
+  --font: -apple-system, BlinkMacSystemFont, 'Instrument Sans', system-ui, sans-serif;
+  --size-s: 13px;
+  --size-m: 17px;
+  --size-l: 22px;
+  --size-xl: 34px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+
+  --radius-tile: 8px;
+  --radius-card: 12px;
+  --radius-button: 18px;
+  --radius-panel: 24px;
+}

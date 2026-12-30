@@ -1,0 +1,95 @@
+export const GAMES = ['blackjack', 'poker', 'chess', 'go', 'shogi', 'mahjong'] as const;
+export type GameId = (typeof GAMES)[number];
+
+export const MAX_PLAYERS = 8;
+export const MAX_SPECTATORS = 4;
+export const START_CHIPS = 1000;
+export const MAX_CHIP_GIFT = 1_000_000;
+export const NAME_MAX = 16;
+export const CODE_LENGTH = 5;
+/** Ohne 0/O, 1/I/L, damit man Codes gut vorlesen kann. */
+export const CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+
+export type Role = 'player' | 'spectator';
+
+export interface MemberView {
+  id: string;
+  name: string;
+  avatar: string;
+  role: Role;
+  connected: boolean;
+  chips: number;
+}
+
+/** Sicht einer Person auf die Lobby. Enthält nie Tokens. */
+export interface LobbyView {
+  code: string;
+  version: number;
+  youId: string;
+  hostId: string;
+  game: GameId | null;
+  members: MemberView[];
+  /** Nur beim angemeldeten Besitzer der Website wahr. */
+  canGiveChips: boolean;
+}
+
+export interface Profile {
+  name: string;
+  avatar: string;
+}
+
+export type ErrorCode =
+  | 'invalid'
+  | 'nameNeeded'
+  | 'lobbyNotFound'
+  | 'lobbyFull'
+  | 'seatLost'
+  | 'notAllowed'
+  | 'noSeatFree'
+  | 'stillConnected'
+  | 'tooFast';
+
+export type Result<T = null> = { ok: true; data: T } | { ok: false; error: ErrorCode };
+export type Ack<T = null> = (result: Result<T>) => void;
+
+/** Token gehört nur dem eigenen Browser. */
+export interface Seat {
+  code: string;
+  token: string;
+}
+
+export interface ClientEvents {
+  'lobby:create': (profile: Profile, ack: Ack<Seat>) => void;
+  'lobby:join': (input: Profile & { code: string }, ack: Ack<Seat>) => void;
+  'lobby:resume': (seat: Seat, ack: Ack) => void;
+  'lobby:leave': (ack: Ack) => void;
+  'lobby:role': (role: Role, ack: Ack) => void;
+  'lobby:game': (game: GameId, ack: Ack) => void;
+  'lobby:release': (memberId: string, ack: Ack) => void;
+  'lobby:chips': (input: { memberId: string; amount: number }, ack: Ack) => void;
+}
+
+export type EndReason = 'released' | 'elsewhere';
+
+export interface ServerEvents {
+  'lobby:state': (view: LobbyView) => void;
+  'lobby:ended': (reason: EndReason) => void;
+}
+
+/** Macht aus Eingaben wie "ab 3-xy" einen Lobbycode oder null. */
+export function parseCode(input: unknown): string | null {
+  if (typeof input !== 'string' || input.length > 40) return null;
+  const code = input.toUpperCase().replace(/[\s-]/g, '');
+  if (code.length !== CODE_LENGTH) return null;
+  return [...code].every((c) => CODE_ALPHABET.includes(c)) ? code : null;
+}
+
+/** Bereinigt einen Namen. Leer bedeutet ungültig. */
+export function cleanName(input: string): string {
+  const visible = input
+    .normalize('NFC')
+    .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return [...visible].slice(0, NAME_MAX).join('').trim();
+}

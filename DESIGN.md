@@ -1,0 +1,88 @@
+# DESIGN.md
+
+Verbindlich für jede Änderung an der Oberfläche. Bei Konflikten gilt diese Datei.
+
+## Produkt
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong.
+Lobbycode, keine Accounts, kein Echtgeld. Handy (Hochformat) zuerst, dann PC.
+
+## Leitidee
+Ein ruhiger Tisch, helle Spielstücke. Karten, Steine und Ziegel sind das einzige Helle auf dem Screen. Alles andere tritt zurück.
+
+## Prinzipien (nach Apples Human Interface Guidelines)
+- Zweck: Jeder Screen hat genau eine Hauptaufgabe.
+- Kontrolle: Jede Aktion gibt sofort Rückmeldung. Riskante Züge (All-in, Aufgeben) brauchen Bestätigung.
+- Vertrautheit: Bekannte Gesten und Spielkonventionen, in allen Spielen gleich.
+- Einfachheit: Was nicht für den nächsten Zug nötig ist, ist ausgeblendet.
+- Flexibilität: Tippflächen mind. 44×44 px, Kontrast mind. 4.5:1, `prefers-reduced-motion` beachten.
+- Sorgfalt: Lade-, Leer-, Fehler- und Reconnect-Zustände gestalten.
+
+## Farben (nur diese)
+| Token | Wert | Zweck |
+|---|---|---|
+| `--table` | #1E2226 | Hintergrund |
+| `--surface` | #2A2F34 | Buttons, Sheets |
+| `--piece` | #EDEAE3 | Karten, Ziegel, weiße Steine |
+| `--ink` | #15171A | Schwarz auf Spielstücken, schwarze Steine |
+| `--text` | #E8EAEC | Text |
+| `--muted` | #9AA2AA | Nebeninfos |
+| `--accent` | #5DB596 | Nur: du bist am Zug, Hauptaktion |
+| `--red` | #B93A32 | Nur auf Spielstücken (Herz, Karo, Mahjong, Shogi) |
+
+Schwarze Steine bekommen auf dem Tisch eine 1 px helle Kontur.
+
+## Schrift
+`-apple-system, BlinkMacSystemFont, "Instrument Sans", system-ui, sans-serif`
+Größen: 13, 17, 22, 34. Gewichte: 400 und 600. Zahlen mit `tabular-nums`.
+Satzschreibung, keine Versalien.
+
+## Form und Layout
+- Abstände: 4, 8, 16, 24, 40.
+- Radius (weich und großzügig): Karten 12 px, Ziegel 8 px, Buttons 18 px, Panels und Sheets 24 px; Nebenaktionen und Blackjack-Aktionen als Kreis.
+- Tiefe durch Farbflächen, nicht durch Schatten.
+- Leichtes Glas nur für Aktionsleiste und Sheets: `background: rgb(255 255 255 / 0.07); backdrop-filter: blur(16px);`. Nie auf Spielstücken, nie Glas auf Glas. Ohne Unterstützung oder bei `prefers-reduced-transparency`: `--surface`.
+- Aufbau im Spiel: oben Mitspieler, Mitte Spielfeld, unten eigene Hand und höchstens 3 Aktionen.
+- Mitspieler: illustrierter Kopf-Avatar, darunter Name und Stand, Dealer als kleine Marke.
+- Avatare: ein einheitlicher Stil aus DiceBear „Personas“ (dicebear.com, CC BY 4.0, Quelle im Info-Screen nennen). Keine Emojis.
+- Icons: nur Phosphor (Regular), mit Textlabel.
+
+## Verboten
+Verläufe, Regenbogenfarben, Lila-Schwarz, reines Weiß als Hintergrund, Schlagschatten, starkes Glassmorphism oder Liquid Glass (außer wie oben), Emojis, Lucide-Icons, Inter, Geist, Space Grotesk, Bento-Grids, Drei-Karten-Reihen, farbige Randstreifen, Häkchenlisten, Terminal-Optik, Preisstufen, erfundene Testimonials, Werbefloskeln („nicht X, sondern Y“), Geviertstriche in UI-Texten.
+
+## Bewegung
+Nur als Antwort auf eine Aktion.
+- Austeilen/Ziehen: 220 ms, ease-out
+- Umdrehen: 280 ms
+- Stein setzen: 120 ms
+- Buttondruck: Scale 0.97
+
+Umsetzung mit Motion (motion.dev). Kein Einblenden beim Seitenladen.
+
+## Referenzen
+- mobbin.com, 60fps.design: nur für Abläufe und Timing
+- motion.dev: Animationen
+- reactbits.dev, magicui.design, uiverse.io: höchstens einzelne Mechaniken, immer auf die Tokens oben umbauen
+- github.com/VoltAgent/awesome-design-md: nur als Strukturvorbild
+- developer.apple.com/design/human-interface-guidelines
+
+Keine fremden Kartenbilder, Themes, Avatare oder Logos übernehmen.
+
+## Spielspezifisch
+- Karten: große Rangzahl und Farbe oben links, eigene schlichte Rückseite.
+- Go: 9×9 und 13×13 auf dem Handy; 19×19 mit Zoom. Zug erst antippen, dann bestätigen.
+- Shogi: Kanji mit zuschaltbarer Lesehilfe.
+- Mahjong: eigene Hand horizontal scrollfrei, Ansagen nur zeigen, wenn möglich.
+
+## Abnahme pro Screen
+1. Bei 375 px Breite ohne horizontales Scrollen?
+2. Ist in 1 Sekunde klar, wer am Zug ist?
+3. Kann noch ein Element weg? Dann weg.
+4. Verstößt etwas gegen „Verboten“?
+
+## Freigegebene Ausnahmen und Ergänzungen
+- Felder auf Spielbrettern dürfen kleiner als 44 px sein. Go zeigt vor dem Setzen eine Vorschau und fragt nach Bestätigung.
+- Blackjack darf bis zu 4, Mahjong bis zu 5 Aktionen zeigen, aber immer nur die gerade möglichen.
+- Die Mahjong-Hand liegt am Handy in zwei Reihen.
+- Text auf `--accent` ist `--ink`, weil `--text` dort nur 2,0:1 Kontrast hat.
+- Marke: „中华“ als zwei Mahjong-Ziegel, 中 in `--red`, 华 in `--ink`.
+- Bedienelemente auf Glas nutzen `--table` als Fläche, auf dem Tisch `--surface`.
