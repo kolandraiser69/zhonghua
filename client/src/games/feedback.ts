@@ -177,6 +177,16 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
         sound((v.youAre === 'impostor') === (v.result !== 'found') ? 'win' : 'lose');
       }
     }
+  } else if (old?.game === 'blanks' && next.game === 'blanks') {
+    const [before, v] = [old.view, next.view];
+    const ready = (view: typeof v) => view.seats.filter((s) => s.ready).length;
+    if (v.phase === 'answer' && ready(v) > ready(before)) sound('card');
+    if (v.phase !== before.phase) {
+      const best = v.answers.find((a) => a.won)?.by;
+      if (v.phase === 'judge') sound(v.judge === you ? 'turn' : 'flip');
+      if (v.phase === 'done') ended(v.winner, v.seats.map((s) => s.id));
+      else if (v.phase === 'result') sound(best === you ? 'win' : 'place');
+    }
   } else if (old?.game === 'wolves' && next.game === 'wolves') {
     // Nachts bleibt es still, auch bei der Hexe: Ein Ton würde im selben Raum die Rolle verraten.
     const [before, v] = [old.view, next.view];

@@ -163,4 +163,12 @@ export const bs: Rules = {
     ['Zaljubljeni', 'Ako na kraju ostanu sami vukodlak i još jedna osoba koji su zaljubljeni, pobjeđuju zajedno.'],
     ['Odlazak', 'Ko napusti lobi, umire bez pucnja i ne povlači voljenu osobu. Mrtvi vide sve uloge i ništa ne odaju.'],
   ],
+  blanks: [
+    ['Cilj', 'Karta ima prazninu, popunite je što smješnije. Pobjeđuje ko prvi skupi odabrani broj bodova.'],
+    ['Tok', 'Od 3 osobe. Svako ima sedam odgovora u ruci. U svakoj rundi redom neko bira najbolji odgovor, ostali igraju skriveno.'],
+    ['Dvije praznine', 'Tada igraš dvije karte. Praznine se popunjavaju redom kojim ih odabereš.'],
+    ['Izbor', 'Odgovori su promiješani i bez imena. Ko je odigrao najbolji, dobija bod. Zatim svi dopune ruku.'],
+    ['Vlastite karte', 'Ako ih host uključi, prije početka svako piše do pet pitanja ili odgovora. Pojave se rano i ostaju dok host ne završi igru.'],
+    ['Odlazak', 'Ode li osoba koja bira, svi uzimaju karte nazad i na redu je sljedeća. Ispod tri osobe igra završava.'],
+  ],
 };

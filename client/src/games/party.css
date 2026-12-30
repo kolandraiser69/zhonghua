@@ -401,3 +401,128 @@ button.hintRow {
     gap: var(--space-1);
   }
 }
+
+/* Lückenfüller: dunkle Fragekarte, helle Antworten */
+.blanks {
+  grid-template-columns: minmax(0, 1fr);
+}
+.blankStage {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  width: min(100%, 880px);
+  margin: 0 auto;
+}
+.questionCard {
+  display: block;
+  width: min(100%, 520px);
+  min-height: 112px;
+  margin: 0 auto;
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--back);
+  color: var(--piece);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+.questionCard em {
+  color: var(--piece);
+  font-style: normal;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.questionCard .gap {
+  display: inline-block;
+  width: 88px;
+  border-bottom: 2px solid var(--piece);
+}
+.answerCards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.answerCards .slip {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: var(--space-1);
+  width: 100%;
+  height: 100%;
+  min-height: 56px;
+  padding: var(--space-2);
+  font-size: var(--size-s);
+  line-height: 1.25;
+  text-align: start;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+.answerCards .slip[aria-pressed='true'],
+.answerCards .best {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+.answerCards .slip > span + span:not(.by, .order) {
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--back);
+}
+.answerCards .by {
+  font-weight: 400;
+}
+.answerCards .order {
+  position: absolute;
+  top: -8px;
+  right: -4px;
+  min-width: 22px;
+  border-radius: var(--radius-tile);
+  background: var(--strong);
+  box-shadow: 0 0 0 1px var(--edge);
+  color: var(--on-strong);
+  line-height: 22px;
+  text-align: center;
+}
+@media (min-width: 768px) {
+  .blankStage {
+    align-content: center;
+    gap: var(--space-4);
+  }
+  .questionCard {
+    font-size: var(--size-l);
+  }
+  .answerCards {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .answerCards .slip {
+    min-height: 112px;
+    padding: var(--space-3);
+    font-size: var(--size-m);
+  }
+}
+@media (max-height: 740px) and (max-width: 767px) {
+  .blankStage {
+    gap: var(--space-2);
+  }
+  .questionCard {
+    min-height: 72px;
+    padding: var(--space-2) var(--space-3);
+  }
+  .answerCards .slip {
+    min-height: 52px;
+    padding: 6px var(--space-2);
+    gap: 2px;
+  }
+}
+.blanks .songList {
+  align-content: start;
+}
+.blanks .songList .stack {
+  gap: var(--space-2);
+  text-align: start;
+}
+.blanks .song {
+  min-height: 48px;
+  padding-block: 2px;
+  line-height: 1.25;
+}

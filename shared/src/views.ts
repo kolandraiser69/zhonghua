@@ -30,6 +30,7 @@ export type TableView = { key: string } & (
   | { game: 'clues'; view: CluesView }
   | { game: 'impostor'; view: ImpostorView }
   | { game: 'wolves'; view: WolvesView }
+  | { game: 'blanks'; view: BlanksView }
   | { game: 'roulette'; view: RouletteView }
   | { game: 'gems'; view: SoloView<GemsMine> }
   | { game: 'rings'; view: SoloView<RingsMine> }
@@ -729,4 +730,33 @@ export interface WolvesView {
   news: string[];
   turn: string | null;
   result: 'village' | 'wolves' | 'lovers' | 'nobody' | null;
+}
+
+/** `_` ist eine Lücke. */
+export interface BlanksCard {
+  kind: 'answer' | 'question';
+  text: string;
+}
+export type BlanksMove =
+  | { type: 'write'; kind: BlanksCard['kind']; text: string }
+  | { type: 'erase' | 'choose'; at: number }
+  | { type: 'play'; cards: number[] }
+  | { type: 'begin' | 'next' };
+export interface BlanksView {
+  phase: 'write' | 'answer' | 'judge' | 'result' | 'done';
+  round: number;
+  goal: number;
+  leader: string | null;
+  /** Wählt in dieser Runde die beste Antwort. */
+  judge: string | null;
+  question: string | null;
+  hand: string[];
+  played: string[] | null;
+  /** Nur die eigenen selbst geschriebenen Karten. */
+  written: BlanksCard[];
+  seats: { id: string; points: number; ready: boolean; written: number }[];
+  /** Erst da, wenn alle gelegt haben. `by` bleibt bis zur Wahl leer. */
+  answers: { cards: string[]; by: string | null; won: boolean }[];
+  winner: string | null;
+  mayBegin: boolean;
 }

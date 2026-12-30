@@ -1,6 +1,6 @@
 # 中华 (zhonghua)
 
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller.
 
 @DESIGN.md
 
@@ -13,7 +13,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Runde 1 der Spielewünsche (Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Auswahl in Gruppen): live.
 - Runde 2 (Roulette, Steinregen, Drei Ringe, Hühnerlauf): live.
 - Runde 3 (Wortnetz, Impostor, Werwölfe): live.
-- Geplant: Runde 4 Cards-Against-Humanity-Prinzip mit eigenen Karten. Markennamen bekommen eigene Namen.
+- Runde 4 (Lückenfüller): fertig und lokal geprüft, noch nicht gepusht. Offen: Karten in weiteren Sprachen. Markennamen bekommen eigene Namen.
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
 ## Befehle
@@ -89,6 +89,8 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Wortnetz (Codenames-Prinzip, eigener Name): ab 4 Personen, 25 Wörter, 9, 8, 7 neutrale, 1 Bombe. Den Plan sehen nur die beiden, die Hinweise geben, am Ende alle. Hinweis ist ein Wort, das kein offenes Wort enthält. Ein Versuch mehr als angesagt, mindestens einer. Hat ein Team unter 2 Personen, verliert es.
 - Impostor: ab 3 Personen, zwei Runden Hinweise, geheime Abstimmung, Gleichstand lässt den Impostor entkommen. Erwischt wählt er aus 8 Wörtern derselben Kategorie. Der Server lehnt das geheime Wort als Hinweis nur bei den anderen ab, beim Impostor würde die Ablehnung es verraten.
 - Werwölfe: ab 5 Personen, bis 6 ein Werwolf, ab 7 zwei. Alle handeln nachts gleichzeitig, auch wer nichts zu tun hat, tippt auf „Schlafen“. Danach wacht die Hexe auf. Fremde Sichten und `key` ändern sich nachts nicht, und es gibt keinen Ton, sonst wären Rollen erkennbar. Kleines Mädchen: zwei Namen, einer ist ein Werwolf, 1 von 4 fliegt auf. Tote sehen alles, der Jäger erst nach dem Schuss. Wer geht, stirbt ohne Folgen. Zur nächsten Nacht schaltet der Host.
+- Lückenfüller (Cards-Against-Humanity-Prinzip, eigener Name und eigene Karten): ab 3 Personen, 7 Karten, Sieg bei 3, 5 oder 8 Punkten. Karten in `shared/src/games/blankcards.ts`, nur Deutsch: 58 Fragen (`_` ist eine Lücke), 196 Antworten im Nominativ. Frech, aber nie gegen Gruppen oder echte Personen, keine Marken, keine fremden Karten. Wer gelegt hat, verlässt den Server erst nach der Wahl. Geht die wählende Person, beginnt die Runde neu.
+- Selbst geschriebene Karten (bis 5 pro Person, vom Host zuschaltbar) liegen nur im Spielzustand, kommen früh dran und verschwinden mit dem Spielende.
 - Die Spielauswahl gruppiert nach `GROUPS` in `screens/sheets.tsx`. Neue Spiele dort eintragen.
 - Wer im Zweierspiel die Lobby verlässt, verliert. Revanche tauscht die Seiten.
 - Brettfelder sind Mischungen aus `--muted`, `--surface` und `--table`, siehe `client/src/games/boards.css`.

@@ -81,6 +81,8 @@ function Game({ table }: { table: TableView }) {
       return <Games.ImpostorGame view={table.view} />;
     case 'wolves':
       return <Games.WolvesGame view={table.view} />;
+    case 'blanks':
+      return <Games.BlanksGame view={table.view} />;
     case 'world':
       return <Games.WorldGame view={table.view} />;
     case 'backgammon':

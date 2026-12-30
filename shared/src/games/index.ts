@@ -5,6 +5,7 @@ import { blackjack } from './blackjack.ts';
 import { checkers } from './checkers.ts';
 import { chess } from './chess.ts';
 import { chicken } from './chicken.ts';
+import { blanks } from './blanks.ts';
 import { clues } from './clues.ts';
 import { code } from './code.ts';
 import { fives } from './fives.ts';
@@ -57,4 +58,5 @@ export const GAME_MODULES: Record<GameId, AnyGame> = {
   clues,
   impostor,
   wolves,
+  blanks,
 };

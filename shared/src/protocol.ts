@@ -17,6 +17,7 @@ export const GAMES = [
   'clues',
   'impostor',
   'wolves',
+  'blanks',
   'world',
   'chess',
   'checkers',

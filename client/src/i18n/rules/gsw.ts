@@ -163,4 +163,12 @@ export const gsw: Rules = {
     ['Liebespaar', 'Bliibed en Werwolf und en anderi Person als Verliebti elei übrig, gwünned die zwei zäme.'],
     ['Gah', 'Wer d Lobby verlaht, stirbt ohni Schuss und ohni Liebeschummer. Toti gsehnd alli Rolle und verrated nüüt.'],
   ],
+  blanks: [
+    ['Ziil', 'E Charte hät e Lugge, ihr fülled si so luschtig wie möglich. Wer zerscht di gwählt Punktzahl hät, gwünnt.'],
+    ['Ablauf', 'Ab 3 Lüüt. Jede hät sibe Antworte uf de Hand. I jedere Rundi wählt de Reihe nah öpper di bescht Antwort, alli andere leged verdeckt.'],
+    ['Zwei Lugge', 'Dänn leisch zwei Charte. D Reihefolg vo dinere Wahl füllt d Lugge.'],
+    ['Wahl', 'D Antworte liged gmischt und ohni Näme ufem Tisch. Wer di bescht gleit hät, überchunnt en Punkt. Nachher zieht jede nah.'],
+    ['Eigeni Charte', 'Schaltet de Host si ii, schriibt vor em Start jede bis zu föif Frage oder Antworte. Si chömed früe im Spiel und bliibed, bis de Host s Spiel beändet.'],
+    ['Gah', 'Gaht d Person, wo wählt, nämed alli ihri Charte zrugg und di nächscht isch dra. Under drü Lüüt isch s Spiel fertig.'],
+  ],
 };

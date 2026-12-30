@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { cleanText, LAST_CARD_RULES, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type WordLanguage } from 'shared';
+import { BLANK_GOALS, cleanText, LAST_CARD_RULES, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type WordLanguage } from 'shared';
 import { LANGUAGES, useI18n, type MessageKey } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
 import { savedRoles, savedRules, saveRoles, saveRules } from '../storage.ts';
@@ -27,7 +27,7 @@ const SIDES = {
 const sidesOf = (game: GameId): readonly MessageKey[] => (game in SIDES ? SIDES[game as keyof typeof SIDES] : []);
 
 /** Spiele mit fester Mindestzahl. Zuschauer zählen nicht mit. */
-const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN };
+const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3 };
 
 /** Einstellungen vor dem Start. Nur der Host sieht sie. */
 export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyView; onClose: () => void }) {
@@ -47,6 +47,8 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const [missions, setMissions] = useState(1);
   const [rules, setRules] = useState(savedRules);
   const [words, setWords] = useState<WordLanguage>(language);
+  const [goal, setGoal] = useState<number>(5);
+  const [ownCards, setOwnCards] = useState(true);
   const [roles, setRoles] = useState(savedRoles);
   const extras = WOLF_EXTRAS.filter((role) => roles.includes(role));
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -70,6 +72,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     clues: { language: words },
     impostor: { language: words },
     wolves: { extras },
+    blanks: { goal, own: ownCards },
     world: { missions: missions === 1 },
     checkers: { white: first, black: second },
     connect: { first, second },
@@ -200,6 +203,13 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
           onChange={setWords}
           options={WORD_LANGUAGES.map((id) => ({ value: id, label: LANGUAGES[id].name, lang: id }))}
         />
+      )}
+      {game === 'blanks' && !tooFew && (
+        <>
+          {language !== 'de' && <p>{t('bkGerman')}</p>}
+          <Choice label={t('bkGoal')} value={goal} onChange={setGoal} options={BLANK_GOALS.map((n) => ({ value: n, label: number(n) }))} />
+          <Toggle label={t('bkOwnToggle')} text={t('bkOwnText')} on={ownCards} onChange={setOwnCards} />
+        </>
       )}
       {game === 'wolves' && !tooFew && (
         <div className="stack" role="group" aria-label={t('wwRoles')}>

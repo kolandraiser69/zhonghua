@@ -108,6 +108,19 @@ const PIECES: Record<GameId, ReactElement> = {
       </text>
     </>
   ),
+  blanks: (
+    <>
+      <g transform="translate(6 14) rotate(-8 30 44)">
+        <rect width="62" height="88" rx="8" fill="var(--ink)" stroke="var(--piece)" strokeWidth="1.5" />
+        <path d="M10 20H50M10 34H38" stroke="var(--piece)" strokeWidth="5" strokeLinecap="round" />
+        <path d="M10 56H44" stroke="var(--red)" strokeWidth="5" strokeLinecap="round" />
+      </g>
+      <g transform="translate(52 18) rotate(9 30 44)">
+        <rect width="62" height="88" rx="8" fill="var(--piece)" className="cut" strokeWidth="3" />
+        <path d="M10 20H52M10 34H46M10 48H30" stroke="var(--ink)" strokeWidth="5" strokeLinecap="round" />
+      </g>
+    </>
+  ),
   wolves: (
     <>
       <circle cx="66" cy="54" r="48" fill="var(--yellow)" />

@@ -3,7 +3,7 @@
 Verbindlich für jede Änderung an der Oberfläche. Bei Konflikten gilt diese Datei.
 
 ## Produkt
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller.
 Lobbycode, keine Accounts, kein Echtgeld. Handy (Hochformat) zuerst, dann PC.
 
 ## Leitidee
@@ -113,6 +113,7 @@ Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, 
 - Wortnetz: 5 × 5 Wortkarten, am Handy 13 px Schrift. Team Rot ist rund, Team Blau eckig, neutral hell, die Bombe schwarz mit Zeichen. Aufgedeckte Karten sind im Plan blass. Tippen wählt, „Aufdecken“ bestätigt.
 - Impostor: Wort und Hinweise sind helle Zettel. Statt der Reihe oben stehen alle Personen als Zeilen mit ihren Hinweisen.
 - Werwölfe: Das Dorf steht oben in zwei Reihen zu vier, wer antippbar ist, hat einen Ring. Die eigene Rolle ist eine helle Karte in der Mitte.
+- Lückenfüller: Die Frage ist die einzige dunkle Karte (`--ink`) mit heller Kontur, die Antworten sind hell. Die gewählte Antwort steht sofort in der Lücke. Zu acht darf die Seite bei zwei Lücken auf niedrigen Handys scrollen.
 - Einsatzchips stehen in einer Reihe, der gewählte hat einen Ring.
 - Marke: „中华“ als zwei Mahjong-Ziegel, 中 in `--red`, 华 in `--ink`.
 - Bedienelemente auf Glas nutzen `--table` als Fläche, auf dem Tisch `--surface`.

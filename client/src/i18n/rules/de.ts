@@ -166,4 +166,12 @@ export const de: Rules = {
     ['Liebespaar', 'Bleiben ein Werwolf und eine andere Person als Verliebte allein übrig, gewinnen die beiden zusammen.'],
     ['Gehen', 'Wer die Lobby verlässt, stirbt ohne Schuss und ohne Liebeskummer. Tote sehen alle Rollen und verraten nichts.'],
   ],
+  blanks: [
+    ['Ziel', 'Eine Karte hat eine Lücke, ihr füllt sie so lustig wie möglich. Wer zuerst die gewählte Punktzahl hat, gewinnt.'],
+    ['Ablauf', 'Ab 3 Personen. Jede hat sieben Antworten auf der Hand. In jeder Runde wählt reihum jemand die beste Antwort, alle anderen legen verdeckt.'],
+    ['Zwei Lücken', 'Dann legst du zwei Karten. Die Reihenfolge deiner Wahl füllt die Lücken.'],
+    ['Wahl', 'Die Antworten liegen gemischt und ohne Namen auf dem Tisch. Wer die beste gelegt hat, bekommt einen Punkt. Danach zieht jeder nach.'],
+    ['Eigene Karten', 'Schaltet der Host sie ein, schreibt vor dem Start jede Person bis zu fünf Fragen oder Antworten. Sie kommen früh im Spiel und bleiben, bis der Host das Spiel beendet.'],
+    ['Gehen', 'Geht die Person, die wählt, nehmen alle ihre Karten zurück und die nächste ist dran. Unter drei Personen endet das Spiel.'],
+  ],
 };

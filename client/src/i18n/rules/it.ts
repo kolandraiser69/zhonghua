@@ -163,4 +163,12 @@ export const it: Rules = {
     ['Innamorati', 'Se restano soli un lupo e un’altra persona innamorati tra loro, vincono insieme.'],
     ['Uscire', 'Chi lascia la lobby muore senza sparare e senza trascinare chi ama. I morti vedono tutti i ruoli e non rivelano nulla.'],
   ],
+  blanks: [
+    ['Obiettivo', 'Una carta ha uno spazio vuoto: riempitelo nel modo più divertente. Vince chi raggiunge per primo i punti scelti.'],
+    ['Svolgimento', 'Da 3 persone. Ognuno ha sette risposte in mano. A ogni giro una persona a turno sceglie la migliore, le altre giocano coperto.'],
+    ['Due spazi', 'Giochi due carte. Gli spazi si riempiono nell’ordine in cui le scegli.'],
+    ['Scelta', 'Le risposte sono mescolate e senza nome. Chi ha giocato la migliore riceve un punto. Poi tutti pescano.'],
+    ['Carte vostre', 'Se l’host le attiva, prima di iniziare ognuno scrive fino a cinque domande o risposte. Escono presto e restano finché l’host non termina il gioco.'],
+    ['Uscire', 'Se esce chi sceglie, tutti riprendono le carte e tocca alla persona dopo. Sotto le tre persone il gioco finisce.'],
+  ],
 };
