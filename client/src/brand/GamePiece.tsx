@@ -202,6 +202,56 @@ const PIECES: Record<GameId, ReactElement> = {
       </g>
     </>
   ),
+  roulette: (
+    <>
+      <circle cx="60" cy="60" r="54" fill="var(--back)" />
+      {Array.from({ length: 12 }, (_, i) => (
+        <path
+          key={i}
+          transform={`rotate(${i * 30} 60 60)`}
+          d="M48.100 15.600A46 46 0 0 1 71.900 15.600L66.500 35.900A25 25 0 0 0 53.500 35.900Z"
+          fill={i === 0 ? 'var(--green)' : i % 2 ? 'var(--red)' : 'var(--ink)'}
+          stroke="var(--piece)"
+        />
+      ))}
+      <circle cx="60" cy="60" r="11" fill="var(--piece)" />
+      <circle cx="83" cy="22" r="6" fill="var(--piece)" stroke="var(--ink)" />
+    </>
+  ),
+  gems: (
+    <>
+      <path d="M22 8H42L56 22V42L42 56H22L8 42V22Z" fill="var(--red)" />
+      <path d="M24 22H40L45 27V37L40 42H24L19 37V27Z" fill="var(--piece)" opacity="0.3" />
+      <path d="M88 6 114 33 88 60 62 33Z" fill="var(--yellow)" />
+      <path d="M88 20 101 33 88 46 75 33Z" fill="var(--ink)" opacity="0.25" />
+      <path d="M44 64H76L88 76V104L76 116H44L32 104V76Z" fill="var(--blue)" />
+      <path d="M49 77H71V103H49Z" fill="var(--piece)" opacity="0.3" />
+    </>
+  ),
+  rings: (
+    <>
+      <circle cx="60" cy="60" r="50" fill="none" stroke="var(--back)" strokeWidth="11" />
+      <circle cx="60" cy="60" r="34" fill="none" stroke="var(--back)" strokeWidth="11" />
+      <path d="M60 10A50 50 0 0 1 103.300 85" fill="none" stroke="var(--red)" strokeWidth="11" />
+      <path d="M60 26A34 34 0 1 1 26 60" fill="none" stroke="var(--green)" strokeWidth="11" />
+      <circle cx="60" cy="60" r="18" fill="none" stroke="var(--blue)" strokeWidth="11" />
+    </>
+  ),
+  chicken: (
+    <g transform="translate(4 2) scale(1.9)">
+      <path d="M24 52V44M34 52V44M20 53H27M30 53H37" stroke="var(--yellow)" strokeWidth="3" strokeLinecap="round" />
+      <path d="M36 11C35 5 41 4 42 8 46 5 49 10 45 14Z" fill="var(--red)" />
+      <path
+        d="M8 20C12 24 18 26 25 24 30 22 31 10 41 10 49 10 51 18 48 25 47 38 41 46 28 46 14 46 6 36 8 20Z"
+        fill="var(--piece)"
+        stroke="var(--ink)"
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
+      <path d="M49 17 57 20 49 23Z" fill="var(--yellow)" />
+      <circle cx="43" cy="17" r="2" fill="var(--ink)" />
+    </g>
+  ),
 };
 
 export function GamePiece({ game }: { game: GameId }) {

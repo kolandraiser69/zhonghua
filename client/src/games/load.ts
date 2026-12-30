@@ -21,6 +21,10 @@ const files = {
   ships: () => import('./ShipsGame.tsx'),
   code: () => import('./CodeGame.tsx'),
   fives: () => import('./FivesGame.tsx'),
+  roulette: () => import('./RouletteGame.tsx'),
+  gems: () => import('./GemsGame.tsx'),
+  rings: () => import('./RingsGame.tsx'),
+  chicken: () => import('./ChickenGame.tsx'),
 } satisfies Record<GameId, () => Promise<unknown>>;
 
 /** Lädt schon in der Lobby, damit der Start nicht wartet. Fehler zeigt erst der echte Aufruf. */
@@ -45,3 +49,7 @@ export const CheckersGame = lazy(() => files.checkers().then((f) => only(f.Check
 export const ShipsGame = lazy(() => files.ships().then((f) => only(f.ShipsGame)));
 export const CodeGame = lazy(() => files.code().then((f) => only(f.CodeGame)));
 export const FivesGame = lazy(() => files.fives().then((f) => only(f.FivesGame)));
+export const RouletteGame = lazy(() => files.roulette().then((f) => only(f.RouletteGame)));
+export const GemsGame = lazy(() => files.gems().then((f) => only(f.GemsGame)));
+export const RingsGame = lazy(() => files.rings().then((f) => only(f.RingsGame)));
+export const ChickenGame = lazy(() => files.chicken().then((f) => only(f.ChickenGame)));

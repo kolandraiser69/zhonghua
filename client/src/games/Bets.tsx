@@ -25,6 +25,8 @@ export function useBets(view: BetView) {
     select: (spot: number) => setDraft({ ...current, spot }),
     add: (amount: number) =>
       setDraft({ ...current, bets: current.bets.map((b, i) => (i === current.spot ? b + amount : b)) }),
+    put: (spot: number, amount: number) =>
+      setDraft({ ...current, spot, bets: current.bets.map((b, i) => (i === spot ? b + amount : b)) }),
     clear: () => setDraft({ ...current, bets: current.bets.map(() => 0) }),
     rest: chips - sumOf(current.bets),
     change: mine?.change ?? 0,
@@ -59,8 +61,17 @@ export function BetSeats({ view }: { view: BetView }) {
 
 const signed = (n: number, number: (n: number) => string): string => (n > 0 ? `+${number(n)}` : number(n));
 
+interface BetControlsProps {
+  view: BetView;
+  bets: Bets;
+  note: string | null;
+  /** Mit `onChip` wählt man erst den Chip und tippt dann Felder an. */
+  chip?: number;
+  onChip?: (value: number) => void;
+}
+
 /** Chips, Hinweiszeile und Aktionen unter dem Tisch. */
-export function BetControls({ view, bets, note }: { view: BetView; bets: Bets; note: string | null }) {
+export function BetControls({ view, bets, note, chip, onChip }: BetControlsProps) {
   const { t, number } = useI18n();
   const { you, memberOf, send, busy } = useTable();
   const me = memberOf(you);
@@ -93,7 +104,8 @@ export function BetControls({ view, bets, note }: { view: BetView; bets: Bets; n
                 className="chip tabular"
                 disabled={value > bets.rest}
                 aria-label={`+${number(value)}`}
-                onClick={() => bets.add(value)}
+                aria-pressed={onChip && value === chip}
+                onClick={() => (onChip ? onChip(value) : bets.add(value))}
               >
                 {value}
               </button>

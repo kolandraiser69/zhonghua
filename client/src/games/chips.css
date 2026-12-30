@@ -1,0 +1,419 @@
+/* Roulette, Steinregen, Drei Ringe, Hühnerlauf */
+.stakeBar {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.stakeBar .chip {
+  width: 48px;
+  height: 48px;
+}
+.chip[aria-pressed='true'] {
+  outline: 3px solid var(--strong);
+  outline-offset: 2px;
+}
+.chip[aria-pressed='true']:disabled {
+  opacity: 0.6;
+}
+.soloStage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* Roulette: am Handy erst das Tuch, dann das Rad. Auf breiten Bildschirmen beides. */
+.wheelAndCloth {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  align-content: center;
+}
+.wheelAndCloth.bet .wheel,
+.wheelAndCloth:not(.bet) .cloth {
+  display: none;
+}
+.wheel {
+  width: min(100%, 420px, calc(100dvh - 352px));
+}
+.wheel text {
+  fill: var(--piece);
+}
+.wheel :is(path, circle).red {
+  fill: var(--red);
+}
+.wheel :is(path, circle).black {
+  fill: var(--ink);
+}
+.wheel :is(path, circle).zero {
+  fill: var(--green);
+}
+.wheel path {
+  stroke: var(--piece);
+  stroke-width: 0.6;
+}
+.spins .disc {
+  animation: wheel 6s cubic-bezier(0.12, 0.6, 0.2, 1);
+}
+.spins .ball {
+  animation: ball 6s cubic-bezier(0.2, 0.55, 0.25, 1);
+}
+@keyframes wheel {
+  from {
+    transform: rotate(-1080deg);
+  }
+}
+@keyframes ball {
+  from {
+    transform: rotate(2160deg);
+  }
+}
+.cloth {
+  --cell: clamp(29px, 4.4dvh, 48px);
+  display: grid;
+  gap: 3px;
+  width: min(100%, 520px);
+}
+.numbers,
+.chances {
+  display: grid;
+  grid-auto-rows: var(--cell);
+  gap: 3px;
+}
+.numbers {
+  grid-template-columns: 56px repeat(6, minmax(0, 1fr));
+}
+.chances {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cloth button {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+  font-size: var(--size-s);
+  font-variant-numeric: tabular-nums;
+}
+.cloth :is(.n, .red, .black) {
+  color: var(--piece);
+  font-weight: 600;
+}
+.cloth .red {
+  background: var(--red);
+}
+.cloth .black {
+  background: var(--ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--piece) 35%, transparent);
+}
+.cloth .zero {
+  grid-column: 2 / -1;
+  grid-row: 1;
+  background: var(--green);
+}
+.cloth .dozen1 {
+  grid-column: 1;
+  grid-row: 2 / span 2;
+}
+.cloth .dozen2 {
+  grid-column: 1;
+  grid-row: 4 / span 2;
+}
+.cloth .dozen3 {
+  grid-column: 1;
+  grid-row: 6 / span 2;
+}
+.cloth .stack {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  z-index: 1;
+  min-width: 22px;
+  padding: 1px 4px;
+  border: 1px solid var(--ink);
+  border-radius: 11px;
+  background: var(--piece);
+  color: var(--ink);
+  font-size: var(--size-s);
+  font-weight: 600;
+}
+.cloth .hit {
+  outline: 3px solid var(--strong);
+  outline-offset: 1px;
+}
+.history {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-height: 740px) {
+  .bet + .history {
+    display: none;
+  }
+}
+.history li {
+  width: 28px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--piece);
+  font-size: var(--size-s);
+  line-height: 24px;
+  text-align: center;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--piece) 35%, transparent);
+}
+.history .red {
+  background: var(--red);
+}
+.history .zero {
+  background: var(--green);
+}
+@media (min-width: 900px) {
+  .wheelAndCloth {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+    width: min(100%, 1040px);
+    margin: 0 auto;
+  }
+  .wheelAndCloth.bet .wheel {
+    display: block;
+  }
+  .wheelAndCloth:not(.bet) .cloth {
+    display: grid;
+  }
+}
+
+/* Drei Ringe */
+.ringWheel {
+  width: min(100%, 460px, calc(100dvh - 340px));
+}
+.segment,
+.value {
+  transition: fill 200ms ease-out 250ms;
+}
+.full .segment {
+  animation: ringFull 700ms ease-out 250ms;
+}
+@keyframes ringFull {
+  30% {
+    fill: var(--strong);
+  }
+}
+.drawn {
+  animation: drawn 320ms ease-out;
+}
+@keyframes drawn {
+  from {
+    transform: rotate(-200deg) scale(0.4);
+  }
+}
+
+/* Hühnerlauf */
+.road {
+  --w: 84px;
+  width: min(100%, 760px);
+  height: clamp(190px, 100dvh - 440px, 320px);
+  overflow: clip;
+  border-radius: var(--radius-card);
+  background: var(--square-light);
+}
+:root[data-theme='light'] .road {
+  background: var(--square-dark);
+}
+.strip {
+  position: relative;
+  display: flex;
+  height: 100%;
+  transform: translateX(calc(max(0, var(--lane) - 1) * -1 * var(--w)));
+  transition: transform 320ms ease-out;
+}
+.kerb {
+  flex: none;
+  width: var(--w);
+  background: var(--surface);
+}
+.kerb.far {
+  width: 760px;
+}
+.road .lane {
+  display: grid;
+  flex: none;
+  align-items: start;
+  justify-items: center;
+  position: relative;
+  width: var(--w);
+  height: 100%;
+  padding: var(--space-3) 0 0;
+  border-radius: 0;
+  background: none;
+}
+.road .lane + .lane {
+  border-left: 2px dashed color-mix(in srgb, var(--piece) 55%, transparent);
+}
+.factor {
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: var(--table);
+  font-size: var(--size-s);
+  white-space: nowrap;
+}
+.passed .factor {
+  background: var(--piece);
+  color: var(--ink);
+}
+.barrier {
+  position: absolute;
+  top: calc(50% - 44px);
+  width: 60px;
+}
+.bird {
+  position: absolute;
+  top: calc(50% - 6px);
+  left: calc(var(--lane) * var(--w) + 10px);
+  width: 64px;
+  transition: left 320ms ease-out;
+}
+.bird svg {
+  display: block;
+  animation: hop 320ms ease-out;
+}
+.bird.flat {
+  transform: rotate(82deg) scaleY(0.7);
+  transition:
+    left 320ms ease-out,
+    transform 120ms ease-out 480ms;
+}
+@keyframes hop {
+  50% {
+    translate: 0 -22px;
+  }
+}
+.car {
+  position: absolute;
+  top: calc(100% - 110px);
+  z-index: 1;
+  width: 56px;
+  animation: drive 420ms ease-in 160ms backwards;
+}
+@keyframes drive {
+  from {
+    transform: translateY(-420px);
+  }
+}
+.soloStage .options {
+  flex-wrap: nowrap;
+  justify-content: center;
+  width: min(100%, 420px);
+}
+.soloStage .options legend {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+.soloStage .options button {
+  flex: 1;
+  min-width: 0;
+  padding-inline: var(--space-1);
+  background: var(--surface);
+}
+.soloStage .options button[aria-pressed='true'] {
+  background: var(--strong);
+}
+.options:disabled button:not([aria-pressed='true']) {
+  opacity: 0.45;
+}
+
+/* Steinregen */
+@media (min-height: 741px) {
+  .soloStage > .gemInfo,
+  .soloStage > .gemBoard {
+    width: min(100%, 520px, calc(100dvh - 416px));
+  }
+}
+.gemInfo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 520px, calc(100dvh - 386px));
+  min-height: 24px;
+}
+.gemBoard {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  overflow: clip;
+  width: min(100%, 520px, calc(100dvh - 386px));
+  padding: var(--space-1);
+  border-radius: var(--radius-card);
+  background: var(--square-light);
+}
+.gemBoard > span {
+  display: block;
+  padding: 7%;
+}
+.gemBoard svg,
+.paytable svg {
+  display: block;
+  width: 100%;
+}
+.moving .falls {
+  animation: gemFall 420ms cubic-bezier(0.4, 0, 0.7, 1) calc(var(--col) * 20ms) backwards;
+}
+@keyframes gemFall {
+  from {
+    transform: translateY(calc(var(--fell) * -100%));
+  }
+}
+.moving .leaves svg {
+  animation: gemLeave 560ms ease-in 450ms forwards;
+}
+@keyframes gemLeave {
+  30%,
+  60% {
+    scale: 1.16;
+  }
+  100% {
+    scale: 0;
+  }
+}
+.gemActions > * {
+  flex: none;
+}
+.gemActions .button {
+  min-width: 170px;
+}
+.paytable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--size-s);
+  text-align: right;
+}
+.paytable :is(th, td) {
+  padding: var(--space-1);
+  font-weight: 400;
+}
+.paytable thead th {
+  color: var(--muted);
+}
+.paytable svg {
+  width: 28px;
+}
+
+:root[data-calm] :is(.spins .disc, .spins .ball, .full .segment, .drawn, .bird svg, .car, .moving .falls, .moving .leaves svg) {
+  animation: none;
+}
+:root[data-calm] .spins .ball {
+  opacity: 0;
+}
+:root[data-calm] :is(.strip, .bird, .segment, .value) {
+  transition: none;
+}
+:root[data-calm] .moving .leaves svg {
+  outline: 2px solid var(--strong);
+  border-radius: 20%;
+}

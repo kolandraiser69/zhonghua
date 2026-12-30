@@ -1,4 +1,4 @@
-import type { FivesView, LastCardEvent, LastCardView, PokerView, ShipsView, TableView } from 'shared';
+import type { FivesView, GemsMine, LastCardEvent, LastCardView, PokerView, ShipsView, SoloView, TableView } from 'shared';
 import { expect, it } from 'vitest';
 import { feedback } from './feedback.ts';
 
@@ -64,6 +64,19 @@ it('meldet bei Schiffe versenken jeden Schuss, auch auf dasselbe Feld wie zuvor 
   expect(feedback(shot(null), first, 'a').says).toMatchObject([{ id: 'a', key: 'sayMiss' }]);
   expect(feedback(first, first, 'a').says).toEqual([]);
   expect(feedback(first, shot({ by: 'b', at: 5, hit: true, sunk: null }), 'a').says).toMatchObject([{ id: 'b', key: 'sayHit' }]);
+});
+
+it('zeigt Gewinne der anderen beim Spielen für sich, die eigenen nur als Ton', () => {
+  const table = (count: number, paid: number): TableView => ({
+    game: 'gems',
+    key: '',
+    view: { seats: [{ id: 'a', stake: 10, paid, count }], mine: null } as unknown as SoloView<GemsMine>,
+  });
+  expect(feedback(table(0, 0), table(1, 50), 'b').says).toMatchObject([{ id: 'a', values: { n: 50 } }]);
+  expect(feedback(table(1, 50), table(1, 50), 'b').says).toEqual([]);
+  expect(feedback(table(1, 50), table(2, 0), 'b').says).toEqual([]);
+  expect(feedback(table(0, 0), table(1, 50), 'a')).toMatchObject({ says: [], sounds: ['win'] });
+  expect(feedback(table(0, 0), table(1, 5), 'a').sounds).toEqual(['chip']);
 });
 
 it('sagt bei Fünf Würfel die eingetragenen Punkte einmal an', () => {

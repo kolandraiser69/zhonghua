@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { LobbyView } from 'shared';
+import type { GameId, LobbyView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
 import { RulesSheet } from '../screens/RulesSheet.tsx';
@@ -7,6 +7,10 @@ import { LeaveSheet, MemberSheet } from '../screens/sheets.tsx';
 import { useInvite } from '../screens/useInvite.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Confirm, Sheet } from '../ui/controls.tsx';
+
+const OPEN: GameId[] = [
+  'blackjack', 'poker', 'baccarat', 'race', 'roulette', 'gems', 'rings', 'chicken', 'lastcard', 'songs', 'code', 'fives',
+];
 
 /** Alles, was nicht zum nächsten Zug gehört. */
 export function GameMenu({ view, onClose }: { view: LobbyView; onClose: () => void }) {
@@ -17,7 +21,7 @@ export function GameMenu({ view, onClose }: { view: LobbyView; onClose: () => vo
   const isHost = view.hostId === view.youId;
   const you = view.members.find((m) => m.id === view.youId);
   // Hier kann man jederzeit ein- und aussteigen. Die anderen Spiele haben feste Plätze.
-  const cards = ['blackjack', 'poker', 'baccarat', 'race', 'lastcard', 'songs', 'code', 'fives'].includes(view.table?.game ?? '');
+  const cards = !!view.table && OPEN.includes(view.table.game);
   const finish = (result: Problem | null) => (result ? setProblem(result) : onClose());
 
   if (open === 'rules' && view.table) {

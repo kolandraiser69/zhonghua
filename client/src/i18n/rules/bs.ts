@@ -112,4 +112,30 @@ export const bs: Rules = {
     ['Desna kolona', 'Tri i četiri iste: zbir svih kockica. Ful 25, mala skala (četiri zaredom) 30, velika skala (pet zaredom) 40, pet istih 50. Šansa: zbir svih kockica.'],
     ['Gledanje', 'Dodirni avatar gore da vidiš listić te osobe.'],
   ],
+  roulette: [
+    ['Cilj', 'Pogodi na kojem će se broju od 0 do 36 zaustaviti kuglica.'],
+    ['Ulaganje', 'Dolje izaberi žeton pa dodirni polja, koliko god želiš. Točak se okreće kad svi ulože.'],
+    ['Dobici', 'Jedan broj plaća 35:1. Tuce (1–12, 13–24, 25–36) plaća 2:1. Crveno, crno, par, nepar, 1–18 i 19–36 plaćaju 1:1.'],
+    ['Nula', 'Kod 0 dobija samo ko je uložio na 0. To je prednost banke.'],
+  ],
+  gems: [
+    ['Cilj', 'Spoji najmanje pet istih dragulja u grupu, vodoravno ili uspravno. Svi igraju istovremeno, svako za sebe.'],
+    ['Okretanje', 'Izaberi ulog i zavrti. Dobitni dragulji nestaju, novi padaju. To traje dok ima dobitaka.'],
+    ['Faktor', 'Svako padanje povećava faktor za jedan. Vrijedi za sve dobitke u tom koraku.'],
+    ['Besplatna okretanja', 'Od tri bonus pločice (中) dobijaš 6 besplatnih okretanja. Tu faktor raste kroz sva okretanja. Još tri pločice donose 3 više, najviše 15.'],
+    ['Povrat', 'Kroz jako mnogo okretanja vraća se oko 97 % uloga. Jedno okretanje donosi najviše 1.000 puta ulog.'],
+  ],
+  rings: [
+    ['Cilj', 'Popuni tri prstena i isplati dobitak prije nego što ga lobanja pojede. Svi igraju istovremeno, svako za sebe.'],
+    ['Okretanje', 'Svako okretanje košta ulog. Voda puni polje u unutrašnjem prstenu, zemlja u srednjem, vatra u vanjskom. Vjetar ne radi ništa.'],
+    ['Lobanja', 'Svaki prsten gubi jedno polje.'],
+    ['Isplata', 'Od svakog prstena računa se zadnje puno polje, puta ulog. Možeš isplatiti sve u svakom trenutku, onda su prsteni prazni. Pun prsten isplaćuje sam.'],
+    ['Ulog', 'Ostaje isti dok ima nečega u prstenima. Ko uvijek stane u najboljem trenutku, dobije oko 97 % nazad.'],
+  ],
+  chicken: [
+    ['Cilj', 'Prevedi kokoš što dalje preko ceste i isplati prije nego što naiđe auto. Svi igraju istovremeno, svako za sebe.'],
+    ['Tvoj put', 'Sa „Kreni“ plaćaš ulog i ideš na prvu traku. Svaka sljedeća traka povećava dobitak i više ne košta ništa.'],
+    ['Isplata', 'Možeš isplatiti poslije svake trake. Ako te udari auto, ulog je izgubljen. Na zadnjoj traci isplata ide sama.'],
+    ['Težina', 'Po traci prolaziš živ sa 96 % na Lako, 88 % na Srednje, 80 % na Teško i 60 % na Ludo. Povrat je svuda isti: najviše 97 %, gdje god da staneš.'],
+  ],
 };

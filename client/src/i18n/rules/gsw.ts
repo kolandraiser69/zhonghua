@@ -112,4 +112,30 @@ export const gsw: Rules = {
     ['Rächti Spalte', 'Drilling und Vierling: Summe vo allne Würfel. Full House 25, chliini Strass (vier hinderenand) 30, grossi Strass (föif hinderenand) 40, föif Gliichi 50. Chance: Summe vo allne Würfel.'],
     ['Aaluege', 'Tipp obe uf en Avatar, zum d Charte vo dere Person gseh.'],
   ],
+  roulette: [
+    ['Ziel', 'Errat, uf welere Zahl vo 0 bis 36 d Chugle lige blibt.'],
+    ['Setze', 'Wähl une en Chip und tipp denn Fälder aa, sovill wie d wottsch. S Rad dräit sich, sobald alli gsetzt händ.'],
+    ['Gwünn', 'E Zahl zahlt 35:1. Es Dotze (1–12, 13–24, 25–36) zahlt 2:1. Rot, Schwarz, Graad, Ungraad, 1–18 und 19–36 zahled 1:1.'],
+    ['D Null', 'Bi 0 gwünnt nur, wer uf 0 gsetzt het. Das isch de Vorteil vo de Bank.'],
+  ],
+  gems: [
+    ['Ziel', 'Bring mindeschtens föif gliichi Stei i e Gruppe, waagrächt oder sänkrächt verbunde. Alli spiled gliichziitig, jede für sich.'],
+    ['Dräie', 'Wähl de Iisatz und dräi. Stei, wo gwünned, verschwinded, neui gheied nache. Das gaht wiiter, bis nüt meh gwünnt.'],
+    ['Faktor', 'Jedes Nachegheie erhöcht de Faktor um eis. Er gilt für alli Gwünn i dem Schritt.'],
+    ['Freispiel', 'Ab drü Bonus-Ziegel (中) gits 6 Freispiel. Det wachst de Faktor über alli Dräiige wiiter. Drü wiiteri Ziegel bringed 3 meh, höchschtens sinds 15.'],
+    ['Quote', 'Über sehr vill Dräiige chömed öppe 97 % vo de Iisätz zrugg. E Dräiig bringt höchschtens s 1.000-Fachi.'],
+  ],
+  rings: [
+    ['Ziel', 'Füll drü Ring und nimm de Gwünn mit, bevor de Totechopf en frisst. Alli spiled gliichziitig, jede für sich.'],
+    ['Dräie', 'Jedi Dräiig choschtet de Iisatz. Wasser füllt es Fäld im innere Ring, Erde im mittlere, Füür im üssere. Wind macht nüt.'],
+    ['Totechopf', 'Jede Ring verlüürt es Fäld.'],
+    ['Uuszahle', 'Vo jedem Ring zellt s letschte volle Fäld, mal Iisatz. Du chasch jederziit alles uuszahle, denn sind d Ring läär. En volle Ring zahlt vo sälber.'],
+    ['Iisatz', 'Er blibt gliich, solang öppis i de Ring liit. Wer immer im beschte Moment ufhört, bechunnt öppe 97 % zrugg.'],
+  ],
+  chicken: [
+    ['Ziel', 'Bring s Huen möglichscht wiit über d Strass und zahl uus, bevor es Auto chunnt. Alli spiled gliichziitig, jede für sich.'],
+    ['Din Lauf', 'Mit „Los“ zahlsch de Iisatz und gahsch uf di erscht Spur. Jedi wiiteri Spur erhöcht de Gwünn, choschtet aber nüt meh.'],
+    ['Uuszahle', 'Du chasch nach jedere Spur uuszahle. Verwütscht dich es Auto, isch de Iisatz wäg. Uf de letschte Spur wird vo sälber uuszahlt.'],
+    ['Schwierigkeit', 'Pro Spur chunnsch bi Liecht mit 96 % heil aa, bi Mittel mit 88 %, bi Schwer mit 80 % und bi Wild mit 60 %. D Quote isch überall gliich: höchschtens 97 %, egal wänn d ufhörsch.'],
+  ],
 };

@@ -69,12 +69,14 @@ interface ChoiceProps<T> {
   value: T;
   options: { value: T; label: string; lang?: string }[];
   onChange: (value: T) => void;
+  /** Gerade nicht wählbar. */
+  off?: boolean;
 }
 
 /** Auswahl aus wenigen Möglichkeiten, alle sichtbar. */
-export function Choice<T extends string | number>({ label, value, options, onChange }: ChoiceProps<T>) {
+export function Choice<T extends string | number>({ label, value, options, onChange, off = false }: ChoiceProps<T>) {
   return (
-    <fieldset className="options">
+    <fieldset className="options" disabled={off}>
       <legend>{label}</legend>
       {options.map((option) => (
         <button

@@ -112,4 +112,30 @@ export const it: Rules = {
     ['Colonna destra', 'Tris e poker: somma di tutti i dadi. Full 25, scala piccola (quattro di fila) 30, scala grande (cinque di fila) 40, cinque uguali 50. Chance: somma di tutti i dadi.'],
     ['Guardare', 'Tocca un avatar in alto per vedere la scheda di quella persona.'],
   ],
+  roulette: [
+    ['Obiettivo', 'Indovina su quale numero da 0 a 36 si ferma la pallina.'],
+    ['Puntare', 'Scegli una fiche in basso e tocca quante caselle vuoi. La ruota gira quando tutti hanno puntato.'],
+    ['Vincite', 'Un numero paga 35:1. Una dozzina (1–12, 13–24, 25–36) paga 2:1. Rosso, nero, pari, dispari, 1–18 e 19–36 pagano 1:1.'],
+    ['Lo zero', 'Con lo 0 vince solo chi ha puntato sullo 0. È il vantaggio del banco.'],
+  ],
+  gems: [
+    ['Obiettivo', 'Forma un gruppo di almeno cinque gemme uguali, unite in orizzontale o verticale. Si gioca tutti insieme, ognuno per sé.'],
+    ['Girare', 'Scegli la puntata e gira. Le gemme vincenti spariscono e ne cadono di nuove, finché non si vince più.'],
+    ['Fattore', 'Ogni caduta aumenta il fattore di uno. Vale per tutte le vincite di quel passaggio.'],
+    ['Giri gratis', 'Con tre o più tessere bonus (中) ricevi 6 giri gratis. Lì il fattore continua a crescere da un giro all’altro. Altre tre tessere ne aggiungono 3, fino a un massimo di 15.'],
+    ['Ritorno', 'Su moltissimi giri torna circa il 97% delle puntate. Un giro paga al massimo 1.000 volte la puntata.'],
+  ],
+  rings: [
+    ['Obiettivo', 'Riempi i tre anelli e incassa prima che il teschio si mangi la vincita. Si gioca tutti insieme, ognuno per sé.'],
+    ['Girare', 'Ogni giro costa la puntata. L’acqua riempie un settore dell’anello interno, la terra di quello centrale, il fuoco di quello esterno. Il vento non fa nulla.'],
+    ['Teschio', 'Ogni anello perde un settore.'],
+    ['Incassare', 'Di ogni anello conta l’ultimo settore pieno, per la puntata. Puoi incassare tutto quando vuoi, poi gli anelli sono vuoti. Un anello pieno paga da solo.'],
+    ['Puntata', 'Resta uguale finché c’è qualcosa negli anelli. Chi si ferma sempre al momento migliore riceve circa il 97%.'],
+  ],
+  chicken: [
+    ['Obiettivo', 'Porta la gallina il più lontano possibile e incassa prima che arrivi un’auto. Si gioca tutti insieme, ognuno per sé.'],
+    ['La corsa', 'Con “Via” paghi la puntata e vai sulla prima corsia. Ogni altra corsia aumenta la vincita e non costa più nulla.'],
+    ['Incassare', 'Puoi incassare dopo ogni corsia. Se un’auto ti prende, la puntata è persa. Sull’ultima corsia si incassa da soli.'],
+    ['Difficoltà', 'Per ogni corsia arrivi sano e salvo con il 96% su Facile, l’88% su Medio, l’80% su Difficile e il 60% su Folle. Il ritorno è sempre lo stesso: al massimo il 97%, ovunque ti fermi.'],
+  ],
 };

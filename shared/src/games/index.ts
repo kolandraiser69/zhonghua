@@ -4,8 +4,10 @@ import { backgammon } from './backgammon.ts';
 import { blackjack } from './blackjack.ts';
 import { checkers } from './checkers.ts';
 import { chess } from './chess.ts';
+import { chicken } from './chicken.ts';
 import { code } from './code.ts';
 import { fives } from './fives.ts';
+import { gems } from './gems.ts';
 import { go } from './go.ts';
 import { lastcard } from './lastcard.ts';
 import { connect, tictactoe } from './lines.ts';
@@ -13,6 +15,8 @@ import { mahjong } from './mahjong.ts';
 import type { GameModule } from './module.ts';
 import { poker } from './poker.ts';
 import { race } from './race.ts';
+import { rings } from './rings.ts';
+import { roulette } from './roulette.ts';
 import { ships } from './ships.ts';
 import { shogi } from './shogi.ts';
 import { songs } from './songs.ts';
@@ -43,4 +47,8 @@ export const GAME_MODULES: Record<GameId, AnyGame> = {
   ships,
   code,
   fives,
+  roulette,
+  gems,
+  rings,
+  chicken,
 };

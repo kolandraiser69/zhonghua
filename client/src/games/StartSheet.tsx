@@ -68,6 +68,10 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     ships: { first, second },
     code: { length },
     fives: {},
+    roulette: {},
+    gems: {},
+    rings: {},
+    chicken: {},
   }[game];
   const players = people.filter((m) => m.role === 'player' && m.connected).length;
   const needed: MessageKey | null =

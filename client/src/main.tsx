@@ -14,6 +14,7 @@ import './games/boards.css';
 import './games/mahjong.css';
 import './games/more.css';
 import './games/tables.css';
+import './games/chips.css';
 import './games/feedback.css';
 
 applyTheme();

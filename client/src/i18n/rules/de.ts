@@ -115,4 +115,30 @@ export const de: Rules = {
     ['Rechte Spalte', 'Drilling und Vierling: Summe aller Würfel. Full House 25, kleine Straße (vier in Folge) 30, große Straße (fünf in Folge) 40, fünf Gleiche 50. Chance: Summe aller Würfel.'],
     ['Ansehen', 'Tippe oben auf einen Avatar, um die Karte dieser Person zu sehen.'],
   ],
+  roulette: [
+    ['Ziel', 'Errate, auf welcher Zahl von 0 bis 36 die Kugel liegen bleibt.'],
+    ['Setzen', 'Wähle unten einen Chip und tippe dann Felder an, so viele du willst. Das Rad dreht sich, sobald alle gesetzt haben.'],
+    ['Gewinne', 'Eine Zahl zahlt 35:1. Ein Dutzend (1–12, 13–24, 25–36) zahlt 2:1. Rot, Schwarz, Gerade, Ungerade, 1–18 und 19–36 zahlen 1:1.'],
+    ['Die Null', 'Bei 0 gewinnt nur, wer auf 0 gesetzt hat. Das ist der Vorteil der Bank.'],
+  ],
+  gems: [
+    ['Ziel', 'Bring mindestens fünf gleiche Steine in eine Gruppe, waagrecht oder senkrecht verbunden. Alle spielen gleichzeitig, jede Person für sich.'],
+    ['Drehen', 'Wähle den Einsatz und dreh. Gewinnende Steine verschwinden, neue fallen nach. Das geht weiter, bis nichts mehr gewinnt.'],
+    ['Faktor', 'Jedes Nachfallen erhöht den Faktor um eins. Er gilt für alle Gewinne in diesem Schritt.'],
+    ['Freispiele', 'Ab drei Bonus-Ziegeln (中) gibt es 6 Freispiele. Dort wächst der Faktor über alle Drehungen weiter. Drei weitere Ziegel bringen 3 mehr, höchstens sind es 15.'],
+    ['Quote', 'Über sehr viele Drehungen kommen etwa 97 % der Einsätze zurück. Eine Drehung bringt höchstens das 1.000-Fache.'],
+  ],
+  rings: [
+    ['Ziel', 'Fülle drei Ringe und nimm den Gewinn mit, bevor der Totenkopf ihn auffrisst. Alle spielen gleichzeitig, jede Person für sich.'],
+    ['Drehen', 'Jede Drehung kostet den Einsatz. Wasser füllt ein Feld im inneren Ring, Erde im mittleren, Feuer im äußeren. Wind tut nichts.'],
+    ['Totenkopf', 'Jeder Ring verliert ein Feld.'],
+    ['Auszahlen', 'Von jedem Ring zählt das letzte volle Feld, mal Einsatz. Du kannst jederzeit alles auszahlen, dann sind die Ringe leer. Ein voller Ring zahlt von selbst.'],
+    ['Einsatz', 'Er bleibt gleich, solange etwas in den Ringen liegt. Wer immer im besten Moment aufhört, bekommt etwa 97 % zurück.'],
+  ],
+  chicken: [
+    ['Ziel', 'Bring das Huhn möglichst weit über die Straße und zahl aus, bevor ein Auto kommt. Alle spielen gleichzeitig, jede Person für sich.'],
+    ['Dein Lauf', 'Mit „Los“ zahlst du den Einsatz und gehst auf die erste Spur. Jede weitere Spur erhöht den Gewinn, kostet aber nichts mehr.'],
+    ['Auszahlen', 'Du kannst nach jeder Spur auszahlen. Erwischt dich ein Auto, ist der Einsatz weg. Auf der letzten Spur wird von selbst ausgezahlt.'],
+    ['Schwierigkeit', 'Pro Spur kommst du bei Leicht mit 96 % heil an, bei Mittel mit 88 %, bei Schwer mit 80 % und bei Wild mit 60 %. Die Quote ist überall gleich: höchstens 97 %, egal wann du aufhörst.'],
+  ],
 };

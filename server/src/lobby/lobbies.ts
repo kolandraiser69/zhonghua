@@ -161,6 +161,9 @@ export class Lobbies {
 
   endGame(lobby: Lobby, byId: string): Result {
     if (lobby.hostId !== byId || !lobby.table) return fail('notAllowed');
+    const { game, state } = lobby.table;
+    const payouts = GAME_MODULES[game]?.close?.(state);
+    if (payouts) this.apply(lobby, { state, payouts });
     lobby.table = null;
     this.changed(lobby);
     return done;

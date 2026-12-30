@@ -1,6 +1,6 @@
 # 中华 (zhonghua)
 
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf.
 
 @DESIGN.md
 
@@ -11,7 +11,8 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Zahnrad, neue Kartenbewegungen, Kartengeräusch, Fehler in Poker und Letzte Karte behoben: live.
 - Heller Modus, neue Avatare, Animationen, Sprechblasen, Töne, Spielregeln und Sonderregeln für Letzte Karte: live.
 - Runde 1 der Spielewünsche (Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Auswahl in Gruppen): live.
-- Geplant: Runde 2 Roulette, Slots, Vortex- und Chicken-Road-Prinzip. Runde 3 Codenames-Prinzip, Impostor, Werwölfe. Runde 4 Cards-Against-Humanity-Prinzip mit eigenen Karten. Markennamen bekommen eigene Namen.
+- Runde 2 (Roulette, Steinregen, Drei Ringe, Hühnerlauf): fertig, noch nicht gepusht.
+- Geplant: Runde 3 Codenames-Prinzip, Impostor, Werwölfe. Runde 4 Cards-Against-Humanity-Prinzip mit eigenen Karten. Markennamen bekommen eigene Namen.
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
 ## Befehle
@@ -77,6 +78,12 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Schiffe versenken: 10×10, Schiffe 5, 4, 3, 3, 2, keine Berührung auch nicht über Eck (`shared/src/fleet.ts`, für Server und Client). Treffer schießt noch einmal. Fremde Schiffe verlassen den Server erst versenkt oder am Ende.
 - Kombiraten (Mastermind): 4 oder 5 Plätze, 6 Farben, 10 Versuche. Alle raten gleichzeitig denselben Code. Hat ihn jemand, dürfen die anderen bis zur gleichen Zahl an Versuchen gleichziehen. Fremde Versuche sind bis zum Ende verdeckt, sichtbar sind nur die Hinweise.
 - Fünf Würfel (Yahtzee): 13 Felder, 35 Bonus ab 63, kein Zusatzbonus und kein Joker für weitere fünf Gleiche.
+- Quoten stehen in `shared/src/odds.ts` und `slots.ts`. Das Haus behält überall etwa 3 %, Tests rechnen das nach. Wer Quoten oder Häufigkeiten ändert, muss `solo.test.ts` und die Spielregeln mitziehen.
+- Roulette: eine Null, Setzrunde aus `bets.ts`. Setzbar sind Zahlen, Dutzende und einfache Chancen, keine Kolonnen und keine Felder zwischen Zahlen. Die Zahl geht erst raus, wenn niemand mehr setzen kann.
+- Steinregen, Drei Ringe und Hühnerlauf nutzen `solo.ts`: Alle spielen gleichzeitig für sich, `key` bleibt gleich, die Zugnummer `n` pro Person verhindert doppelte Züge. Beendet der Host, zahlt `close` aus, was offen ist. Kein Autoplay.
+- Steinregen (Slots): 7×7, Gruppen ab 5. Der Server würfelt die ganze Runde auf einmal, `slotFrames` legt für beide Seiten die Dauer fest, das Geld kommt danach oder bei „Überspringen“. Der Faktor wächst pro Nachfallen, in Freispielen (ab 3 Bonus-Ziegeln, 6 bis 15) durchgehend. Höchstens 1.000-facher Einsatz.
+- Drei Ringe (Vortex-Prinzip, eigene Werte): Jede Drehung kostet den Einsatz, der fest bleibt, solange etwas in den Ringen liegt. Der Totenkopf nimmt jedem Ring ein Feld, volle Ringe zahlen von selbst. Kein Bonusspiel.
+- Hühnerlauf (Chicken-Road-Prinzip, eigene Werte): vier Stufen, der Schritt entscheidet sich erst beim Gehen. Die letzte Spur zahlt von selbst aus.
 - Die Spielauswahl gruppiert nach `GROUPS` in `screens/sheets.tsx`. Neue Spiele dort eintragen.
 - Wer im Zweierspiel die Lobby verlässt, verliert. Revanche tauscht die Seiten.
 - Brettfelder sind Mischungen aus `--muted`, `--surface` und `--table`, siehe `client/src/games/boards.css`.

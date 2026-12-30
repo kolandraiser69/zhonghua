@@ -89,11 +89,29 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
     }
   } else if (
     (old?.game === 'baccarat' && next.game === 'baccarat') ||
-    (old?.game === 'race' && next.game === 'race')
+    (old?.game === 'race' && next.game === 'race') ||
+    (old?.game === 'roulette' && next.game === 'roulette')
   ) {
     const mine = next.view.seats.find((s) => s.id === you);
     if (next.view.seats.some((s) => s.total && old.view.seats.find((o) => o.id === s.id)?.total === null)) sound('chip');
     if (next.view.phase === 'done' && old.view.phase !== 'done' && mine?.change) sound(mine.change > 0 ? 'win' : 'lose');
+  } else if (
+    (old?.game === 'gems' && next.game === 'gems') ||
+    (old?.game === 'rings' && next.game === 'rings') ||
+    (old?.game === 'chicken' && next.game === 'chicken')
+  ) {
+    for (const seat of next.view.seats) {
+      const was = old.view.seats.find((s) => s.id === seat.id);
+      if (!was || seat.count === was.count) continue;
+      if (seat.id === you) {
+        if (seat.paid > 0) sound(seat.paid >= seat.stake ? 'win' : 'chip');
+      } else if (seat.paid > 0) say(seat.id, 'soWon', { values: { n: seat.paid } });
+    }
+    const mine = next.view.mine;
+    if (mine && old.view.mine && mine.n !== old.view.mine.n) {
+      if ('phase' in mine) sound(mine.phase === 'hit' ? 'lose' : 'place');
+      else if ('sign' in mine) sound(mine.sign === 'skull' ? 'no' : 'place');
+    }
   } else if (old?.game === 'mahjong' && next.game === 'mahjong') {
     const [before, v] = [old.view, next.view];
     if (before.hand === v.hand) {

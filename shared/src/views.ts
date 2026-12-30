@@ -1,3 +1,5 @@
+import type { RingSign, RoadLevel } from './odds.ts';
+import type { SlotRound } from './slots.ts';
 import type { Ship } from './fleet.ts';
 import type { ContinentId, LandId } from './worldmap.ts';
 
@@ -24,6 +26,10 @@ export type TableView = { key: string } & (
   | { game: 'ships'; view: ShipsView }
   | { game: 'code'; view: CodeView }
   | { game: 'fives'; view: FivesView }
+  | { game: 'roulette'; view: RouletteView }
+  | { game: 'gems'; view: SoloView<GemsMine> }
+  | { game: 'rings'; view: SoloView<RingsMine> }
+  | { game: 'chicken'; view: SoloView<ChickenMine> }
 );
 
 export type BlackjackAction = 'hit' | 'stand' | 'double' | 'split';
@@ -592,4 +598,43 @@ export interface FivesView {
   options: Partial<Record<FivesKind, number>>;
   last: { id: string; kind: FivesKind; points: number } | null;
   winners: string[];
+}
+
+export interface RouletteView extends BetView {
+  /** Erst da, wenn niemand mehr setzen kann. */
+  number: number | null;
+  /** Die letzten Zahlen, die neueste zuerst. */
+  history: number[];
+}
+
+/** Alle spielen gleichzeitig für sich. Von anderen sieht man Einsatz und Gewinn. */
+export interface SoloView<V> {
+  seats: {
+    id: string;
+    stake: number;
+    /** Die Drehung läuft noch, der Gewinn ist noch geheim. */
+    busy: boolean;
+    /** Was die Person gerade mitnehmen könnte. */
+    worth: number;
+    /** Letzte Auszahlung. `count` wächst mit jeder, auch mit einer leeren. */
+    paid: number;
+    count: number;
+  }[];
+  mine: ({ n: number; stake: number; busy: boolean; /** Der Einsatz lässt sich gerade nicht ändern. */ fixed: boolean } & V) | null;
+  step: number;
+}
+export interface GemsMine {
+  round: SlotRound | null;
+}
+export interface RingsMine {
+  /** Volle Felder je Ring, von innen nach außen. */
+  filled: number[];
+  sign: RingSign | null;
+  /** Dieser Ring wurde gerade voll und hat gezahlt. */
+  full: number | null;
+}
+export interface ChickenMine {
+  level: RoadLevel;
+  lane: number;
+  phase: 'ready' | 'run' | 'hit' | 'home';
 }
