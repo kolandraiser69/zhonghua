@@ -10,7 +10,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Phase 8 (App-Installation, schnellerer Start, Design-Durchgang): live. Noch offen: Test auf echten Handys, vor allem iPhone.
 - Zahnrad, neue Kartenbewegungen, Kartengeräusch, Fehler in Poker und Letzte Karte behoben: live.
 - Heller Modus, neue Avatare, Animationen, Sprechblasen, Töne, Spielregeln und Sonderregeln für Letzte Karte: live.
-- Runde 1 der Spielewünsche (Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Auswahl in Gruppen): fertig, noch nicht gepusht.
+- Runde 1 der Spielewünsche (Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Auswahl in Gruppen): live.
 - Geplant: Runde 2 Roulette, Slots, Vortex- und Chicken-Road-Prinzip. Runde 3 Codenames-Prinzip, Impostor, Werwölfe. Runde 4 Cards-Against-Humanity-Prinzip mit eigenen Karten. Markennamen bekommen eigene Namen.
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
