@@ -15,7 +15,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Runde 3 (Wortnetz, Impostor, Werwölfe): live.
 - Runde 4 (Lückenfüller): live. Offen: Karten in weiteren Sprachen.
 - Runde 5 (Schach mit Tempo-Auswahl und Chess960, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie): live.
-- Runde 6 (Lügenquiz, Memeschmiede): fertig, noch nicht gepusht. Offen: Quizfragen in weiteren Sprachen.
+- Runde 6 (Lügenquiz, Memeschmiede): live. Offen: Quizfragen in weiteren Sprachen.
 - Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede).
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
