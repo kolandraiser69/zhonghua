@@ -29,6 +29,11 @@ const files = {
   gems: () => import('./GemsGame.tsx'),
   rings: () => import('./RingsGame.tsx'),
   chicken: () => import('./ChickenGame.tsx'),
+  mill: () => import('./MillGame.tsx'),
+  xiangqi: () => import('./XiangqiGame.tsx'),
+  halma: () => import('./HalmaGame.tsx'),
+  ludo: () => import('./LudoGame.tsx'),
+  pairs: () => import('./PairsGame.tsx'),
 } satisfies Record<GameId, () => Promise<unknown>>;
 
 /** Lädt schon in der Lobby, damit der Start nicht wartet. Fehler zeigt erst der echte Aufruf. */
@@ -61,3 +66,8 @@ export const CluesGame = lazy(() => files.clues().then((f) => only(f.CluesGame))
 export const ImpostorGame = lazy(() => files.impostor().then((f) => only(f.ImpostorGame)));
 export const WolvesGame = lazy(() => files.wolves().then((f) => only(f.WolvesGame)));
 export const BlanksGame = lazy(() => files.blanks().then((f) => only(f.BlanksGame)));
+export const MillGame = lazy(() => files.mill().then((f) => only(f.MillGame)));
+export const XiangqiGame = lazy(() => files.xiangqi().then((f) => only(f.XiangqiGame)));
+export const HalmaGame = lazy(() => files.halma().then((f) => only(f.HalmaGame)));
+export const LudoGame = lazy(() => files.ludo().then((f) => only(f.LudoGame)));
+export const PairsGame = lazy(() => files.pairs().then((f) => only(f.PairsGame)));

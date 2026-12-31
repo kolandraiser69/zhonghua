@@ -11,7 +11,7 @@ import { Press } from '../ui/Press.tsx';
 
 const OPEN: GameId[] = [
   'blackjack', 'poker', 'baccarat', 'race', 'roulette', 'gems', 'rings', 'chicken', 'lastcard', 'songs', 'clues', 'impostor', 'wolves', 'blanks',
-  'code', 'fives',
+  'code', 'fives', 'halma', 'ludo', 'pairs',
 ];
 
 /** Alles, was nicht zum nächsten Zug gehört. */

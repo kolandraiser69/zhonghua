@@ -11,11 +11,15 @@ import { code } from './code.ts';
 import { fives } from './fives.ts';
 import { gems } from './gems.ts';
 import { go } from './go.ts';
+import { halma } from './halma.ts';
 import { impostor } from './impostor.ts';
 import { lastcard } from './lastcard.ts';
 import { connect, tictactoe } from './lines.ts';
+import { ludo } from './ludo.ts';
 import { mahjong } from './mahjong.ts';
+import { mill } from './mill.ts';
 import type { GameModule } from './module.ts';
+import { pairs } from './pairs.ts';
 import { poker } from './poker.ts';
 import { race } from './race.ts';
 import { rings } from './rings.ts';
@@ -25,6 +29,7 @@ import { shogi } from './shogi.ts';
 import { songs } from './songs.ts';
 import { wolves } from './wolves.ts';
 import { world } from './world.ts';
+import { xiangqi } from './xiangqi.ts';
 
 export type { Ctx, GameModule, SeatInfo, Step } from './module.ts';
 
@@ -59,4 +64,9 @@ export const GAME_MODULES: Record<GameId, AnyGame> = {
   impostor,
   wolves,
   blanks,
+  mill,
+  xiangqi,
+  halma,
+  ludo,
+  pairs,
 };

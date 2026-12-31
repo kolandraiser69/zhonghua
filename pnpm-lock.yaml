@@ -271,9 +271,9 @@ importers:
       '@sabaki/go-board':
         specifier: ^1.5.0
         version: 1.5.0
-      chess.js:
-        specifier: ^1.4.0
-        version: 1.4.0
+      chessops:
+        specifier: ^0.15.2
+        version: 0.15.2
       pokersolver:
         specifier: ^2.1.4
         version: 2.1.4
@@ -783,8 +783,8 @@ packages:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
 
-  chess.js@1.4.0:
-    resolution: {integrity: sha512-BBJgrrtKQOzFLonR0l+k64A98NLemPwNsCskwb+29bRwobUa4iTm51E1kwGPbWXAcfdDa18nad6vpPPKPWarqw==}
+  chessops@0.15.2:
+    resolution: {integrity: sha512-hmszjYaj+ANrWja8NZdo9qEHP/CDMcfsrR6WDHaZ9qYdI+YIeE9HIydt9T/qMS9Sug1QZ3bpGleb+RB7lR8usA==}
 
   cookie@0.7.2:
     resolution: {integrity: sha512-yki5XnKuf750l50uGTllt6kKILY4nQ1eNIQatoXEByZ5dWgnKqbnqmTrBE5B4N7lrMJKQ2ytWMiTO2o0v6Ew/w==}
@@ -1479,7 +1479,9 @@ snapshots:
 
   chai@6.3.0: {}
 
-  chess.js@1.4.0: {}
+  chessops@0.15.2:
+    dependencies:
+      '@badrap/result': 0.3.1
 
   cookie@0.7.2: {}
 

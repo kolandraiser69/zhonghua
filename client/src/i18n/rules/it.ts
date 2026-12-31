@@ -49,6 +49,7 @@ export const it: Rules = {
     ['Il tuo turno', 'Tocca un pezzo, poi una casella segnata. Un pedone che arriva in fondo viene promosso.'],
     ['Patta', 'Finisce pari con lo stallo, tre volte la stessa posizione, 50 mosse senza catture né pedoni, pochi pezzi o di comune accordo.'],
     ['Orologio', 'Parte con la prima mossa del bianco. Chi finisce il tempo perde.'],
+    ['Chess960', 'Si sceglie all’inizio. Per arroccare tocca il re e poi la tua torre. Dopo stanno come nell’arrocco normale.'],
   ],
   backgammon: [
     ['Obiettivo', 'Porta tutte le 15 pedine nella tua casa e poi falle uscire.'],
@@ -170,5 +171,37 @@ export const it: Rules = {
     ['Scelta', 'Le risposte sono mescolate e senza nome. Chi ha giocato la migliore riceve un punto. Poi tutti pescano.'],
     ['Carte vostre', 'Se l’host le attiva, prima di iniziare ognuno scrive fino a cinque domande o risposte. Escono presto e restano finché l’host non termina il gioco.'],
     ['Uscire', 'Se esce chi sceglie, tutti riprendono le carte e tocca alla persona dopo. Sotto le tre persone il gioco finisce.'],
+  ],
+  mill: [
+    ['Obiettivo', 'Metti tre tue pedine in fila. È un mulino e togli una pedina avversaria. Perde chi resta con due pedine o non può più muovere.'],
+    ['Piazzare', 'Prima piazzate a turno nove pedine ciascuno sui punti liberi.'],
+    ['Muovere', 'Poi si muove lungo le linee fino al punto libero vicino. Con sole tre pedine puoi saltare su qualsiasi punto libero.'],
+    ['Togliere', 'Le pedine in un mulino sono protette finché ce ne sono altre. Anche con due mulini insieme togli una sola pedina.'],
+    ['Patta', 'Tre volte la stessa posizione o 60 mosse senza un nuovo mulino danno la patta.'],
+  ],
+  xiangqi: [
+    ['Obiettivo', 'Dai scacco matto al generale avversario. Perde anche chi non ha più mosse. Inizia il rosso.'],
+    ['Generale e consigliere', 'Restano nel palazzo, l’area con la croce. Il generale fa un passo dritto, il consigliere uno in diagonale. I generali non possono mai vedersi su una linea libera.'],
+    ['Elefante e cavallo', 'L’elefante fa esattamente due passi in diagonale e non passa il fiume. Il cavallo va prima dritto e poi in diagonale. Entrambi sono bloccati se il primo passo è occupato.'],
+    ['Carro, cannone, soldato', 'Il carro va dritto quanto vuole. Anche il cannone, ma per catturare gli serve esattamente un pezzo in mezzo. Il soldato avanza di un passo, oltre il fiume anche di lato.'],
+    ['Fine', 'Tre volte la stessa posizione è patta. Chi ha dato sempre scacco perde. Patta anche dopo 120 mosse senza catture.'],
+  ],
+  halma: [
+    ['Obiettivo', 'Porta per primo le tue dieci pedine nella punta di fronte. Sul tabellone è più chiara.'],
+    ['Il tuo turno', 'Sposta una pedina su una casella vicina o salta una pedina adiacente, di chiunque sia. Più salti di fila sono una sola mossa: tocca subito l’ultima casella.'],
+    ['All’arrivo', 'Le pedine non si catturano. Chi è nella punta ci resta, ma può ancora muoversi al suo interno. Se nella tua punta ci sono pedine altrui, contano come posti pieni appena ce n’è una tua.'],
+    ['Persone', 'Da 2 a 6. Chi esce porta via le sue pedine.'],
+  ],
+  ludo: [
+    ['Obiettivo', 'Porta per primo tutte e quattro le pedine al traguardo dopo un giro completo.'],
+    ['Uscire', 'Solo con un 6 una pedina entra in gioco, e allora è obbligatorio. Se solo un 6 può aiutarti, hai tre lanci.'],
+    ['Il tuo turno', 'Lancia e muovi una pedina di tutto il numero. Dopo un 6 tocca ancora a te. Libera la casella di partenza appena puoi, finché altre pedine aspettano.'],
+    ['Mandare a casa', 'Se finisci su una pedina altrui, torna a casa. Non è obbligatorio.'],
+    ['Al traguardo', 'Il numero deve essere esatto e al traguardo non si salta. Da 2 a 4 persone.'],
+  ],
+  pairs: [
+    ['Obiettivo', 'Trova più coppie di tutti.'],
+    ['Il tuo turno', 'Gira due carte. Se sono uguali le tieni e giochi ancora. Altrimenti dopo poco si richiudono e tocca al prossimo.'],
+    ['Fine', 'Quando sono tutte trovate, vince chi ne ha di più.'],
   ],
 };

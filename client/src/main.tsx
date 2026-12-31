@@ -17,6 +17,7 @@ import './games/more.css';
 import './games/tables.css';
 import './games/chips.css';
 import './games/party.css';
+import './games/points.css';
 import './games/feedback.css';
 
 applyTheme();

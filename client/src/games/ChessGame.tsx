@@ -1,6 +1,6 @@
 import { Flag, Handshake } from '@phosphor-icons/react';
-import { useState } from 'react';
-import type { ChessRole, ChessView } from 'shared';
+import { useState, type ReactNode } from 'react';
+import type { ChessRole, ChessView, DuelView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { Button, Confirm, Round, Sheet } from '../ui/controls.tsx';
 import { ChessPiece } from './chessPieces.tsx';
@@ -15,12 +15,9 @@ const squareName = (index: number): string => `${'abcdefgh'[index % 8]}${8 - Mat
 export function ChessGame({ view }: { view: ChessView }) {
   const { t } = useI18n();
   const { you, nameOf, send, busy } = useTable();
-  const resultText = useResultText();
   const [selected, setSelected] = useState<string | null>(null);
   const [promotion, setPromotion] = useState<{ from: string; to: string } | null>(null);
-  const [resigning, setResigning] = useState(false);
 
-  const plays = you === view.white || you === view.black;
   const flipped = you === view.black;
   const myColor = flipped ? 'b' : 'w';
   // Eine Auswahl aus einer alten Stellung hat keine erlaubten Züge mehr und verfällt damit.
@@ -40,15 +37,10 @@ export function ChessGame({ view }: { view: ChessView }) {
     }
   };
 
-  const note = view.result
-    ? resultText(view.result)
-    : view.drawOffer
-      ? view.drawOffer === you
-        ? t('drawSent')
-        : t('drawOffered', { name: nameOf(view.drawOffer) })
-      : view.check
-        ? `${t('inCheck')}. ${view.turn === you ? t('yourTurn') : t('turnOf', { name: nameOf(view.turn ?? '') })}`
-        : null;
+  const duelNote = useDuelNote(view);
+  const check = view.check
+    ? `${t('inCheck')}. ${view.turn === you ? t('yourTurn') : t('turnOf', { name: nameOf(view.turn ?? '') })}`
+    : null;
 
   const order = Array.from({ length: 64 }, (_, i) => (flipped ? 63 - i : i));
   const [top, bottom] = flipped ? (['white', 'black'] as const) : (['black', 'white'] as const);
@@ -96,21 +88,8 @@ export function ChessGame({ view }: { view: ChessView }) {
         </div>
       </div>
       {side(bottom)}
-      <Status turn={view.turn} note={note} />
-      {plays && (
-        <div className="actions">
-          {view.result ? (
-            <Button main busy={busy} onClick={() => send({ type: 'rematch' })}>
-              {t('again')}
-            </Button>
-          ) : (
-            <>
-              <DrawButton offer={view.drawOffer} />
-              <Round icon={Flag} label={t('resign')} onClick={() => setResigning(true)} />
-            </>
-          )}
-        </div>
-      )}
+      <Status turn={view.turn} note={duelNote ?? check} />
+      <DuelActions view={view} />
       {promotion && (
         <Sheet title={t('promoteTo')} onClose={() => setPromotion(null)}>
           <div className="promotions">
@@ -131,12 +110,49 @@ export function ChessGame({ view }: { view: ChessView }) {
           </div>
         </Sheet>
       )}
-      {resigning && <Resign onClose={() => setResigning(false)} />}
     </>
   );
 }
 
 const indexOf = (square: string): number => (8 - Number(square[1])) * 8 + 'abcdefgh'.indexOf(square[0]!);
+
+type Duel = Pick<DuelView, 'white' | 'black' | 'drawOffer' | 'result'>;
+
+/** Ergebnis oder offenes Remisangebot. */
+export function useDuelNote(view: Duel): string | null {
+  const { t } = useI18n();
+  const { you, nameOf } = useTable();
+  const resultText = useResultText();
+  if (view.result) return resultText(view.result);
+  if (!view.drawOffer) return null;
+  return view.drawOffer === you ? t('drawSent') : t('drawOffered', { name: nameOf(view.drawOffer) });
+}
+
+/** Leiste jedes Zweierspiels am Brett: Remis, Aufgeben, danach Revanche. `children` stehen davor. */
+export function DuelActions({ view, children }: { view: Duel; children?: ReactNode }) {
+  const { t } = useI18n();
+  const { you, send, busy } = useTable();
+  const [resigning, setResigning] = useState(false);
+  const plays = you === view.white || you === view.black;
+  if (!plays && !children) return null;
+  return (
+    <div className="actions">
+      {children}
+      {plays && view.result && (
+        <Button main busy={busy} onClick={() => void send({ type: 'rematch' })}>
+          {t('again')}
+        </Button>
+      )}
+      {plays && !view.result && (
+        <>
+          <DrawButton offer={view.drawOffer} />
+          <Round icon={Flag} label={t('resign')} onClick={() => setResigning(true)} />
+        </>
+      )}
+      {resigning && <Resign onClose={() => setResigning(false)} />}
+    </div>
+  );
+}
 
 /** Bietet Remis an oder nimmt ein Angebot an. */
 export function DrawButton({ offer }: { offer: string | null }) {

@@ -8,7 +8,7 @@ const ctx = (now = 0, ids = ['w', 'b']): Ctx => ({
   seats: ids.map((id) => ({ id, role: 'player', connected: true, chips: 0 })),
 });
 const start = (o: Partial<ChessOptions> = {}) =>
-  chess.start({ white: 'w', black: 'b', minutes: 0, increment: 0, ...o }, ctx())!.state;
+  chess.start({ white: 'w', black: 'b', minutes: 0, increment: 0, shuffled: false, ...o }, ctx())!.state;
 const side = (s: ChessState) => (s.fen.split(' ')[1] === 'w' ? 'w' : 'b');
 const go = (s: ChessState, line: string, now = 0): ChessState =>
   line.split(' ').reduce((state, m) => {

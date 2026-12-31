@@ -1,16 +1,17 @@
 import { useState } from 'react';
-import { BLANK_GOALS, cleanText, LAST_CARD_RULES, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type WordLanguage } from 'shared';
+import { BLANK_GOALS, cleanText, HALMA_MAX, LAST_CARD_RULES, LUDO_MAX, PAIR_COUNTS, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type WordLanguage } from 'shared';
 import { LANGUAGES, useI18n, wordsOf, type MessageKey } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
 import { savedRoles, savedRules, saveRoles, saveRules } from '../storage.ts';
 import { Button, Choice, Sheet, Toggle } from '../ui/controls.tsx';
 
-const CLOCKS = [
-  { minutes: 0, increment: 0 },
-  { minutes: 5, increment: 3 },
-  { minutes: 10, increment: 5 },
-  { minutes: 30, increment: 0 },
-];
+const TEMPOS = {
+  none: { minutes: 0, increment: 0 },
+  bullet: { minutes: 1, increment: 0 },
+  blitz: { minutes: 3, increment: 2 },
+  rapid: { minutes: 10, increment: 5 },
+} as const;
+type Tempo = keyof typeof TEMPOS | 'own';
 /** Beschriftung der Plätze, wenn genau festliegt, wer spielt. Der erste beginnt. */
 const SIDES = {
   chess: ['white', 'black'],
@@ -18,6 +19,8 @@ const SIDES = {
   shogi: ['sente', 'gote'],
   backgammon: ['white', 'black'],
   checkers: ['white', 'black'],
+  mill: ['white', 'black'],
+  xiangqi: ['color.r', 'black'],
   connect: ['color.r', 'color.y'],
   tictactoe: ['sideX', 'sideO'],
   ships: ['goesFirst', 'goesSecond'],
@@ -27,7 +30,8 @@ const SIDES = {
 const sidesOf = (game: GameId): readonly MessageKey[] => (game in SIDES ? SIDES[game as keyof typeof SIDES] : []);
 
 /** Spiele mit fester Mindestzahl. Zuschauer zählen nicht mit. */
-const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3 };
+const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3, halma: 2, ludo: 2, pairs: 2 };
+const MAXIMUM: Partial<Record<GameId, number>> = { halma: HALMA_MAX, ludo: LUDO_MAX };
 
 /** Einstellungen vor dem Start. Nur der Host sieht sie. */
 export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyView; onClose: () => void }) {
@@ -38,7 +42,10 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const [first, second] = seats;
   const [small, setSmall] = useState(5);
   const [seconds, setSeconds] = useState(0);
-  const [clock, setClock] = useState(0);
+  const [tempo, setTempo] = useState<Tempo>('none');
+  const [ownClock, setOwnClock] = useState({ minutes: 5, increment: 0 });
+  const [shuffled, setShuffled] = useState(false);
+  const [pairCount, setPairCount] = useState<number>(12);
   const [size, setSize] = useState(9);
   const [komi, setKomi] = useState(7.5);
   const [theme, setTheme] = useState('');
@@ -60,7 +67,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const options = {
     blackjack: {},
     poker: { small, seconds },
-    chess: { white: first, black: second, ...CLOCKS[clock] },
+    chess: { white: first, black: second, ...(tempo === 'own' ? ownClock : TEMPOS[tempo]), shuffled },
     go: { black: first, white: second, size, komi },
     shogi: { sente: first, gote: second },
     mahjong: { players: seats },
@@ -84,6 +91,11 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     gems: {},
     rings: {},
     chicken: {},
+    mill: { white: first, black: second },
+    xiangqi: { white: first, black: second },
+    halma: {},
+    ludo: {},
+    pairs: { count: pairCount },
   }[game];
   const players = people.filter((m) => m.role === 'player' && m.connected).length;
   const needed: MessageKey | null =
@@ -99,7 +111,9 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
           ? 'needTwo'
           : null;
   const minimum = MINIMUM[game] ?? 0;
-  const tooFew = needed !== null || players < minimum;
+  const maximum = MAXIMUM[game] ?? Infinity;
+  const tooMany = players > maximum;
+  const tooFew = needed !== null || players < minimum || tooMany;
   const crowded = game === 'wolves' && wolvesFor(players) + extras.length > players;
 
   return (
@@ -134,19 +148,37 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
         </>
       )}
       {game === 'chess' && !tooFew && (
-        <Choice
-          label={t('clock')}
-          value={clock}
-          onChange={setClock}
-          options={CLOCKS.map(({ minutes, increment }, i) => ({
-            value: i,
-            label: !minutes
-              ? t('off')
-              : increment
-                ? t('minutesPlus', { n: minutes, s: increment })
-                : t('minutes', { n: minutes }),
-          }))}
-        />
+        <>
+          <Choice
+            label={t('clock')}
+            value={tempo}
+            onChange={setTempo}
+            options={[
+              { value: 'none', label: t('off') },
+              { value: 'bullet', label: 'Bullet 1+0' },
+              { value: 'blitz', label: 'Blitz 3+2' },
+              { value: 'rapid', label: 'Rapid 10+5' },
+              { value: 'own', label: t('chOwn') },
+            ]}
+          />
+          {tempo === 'own' && (
+            <>
+              <Choice
+                label={t('chMinutes')}
+                value={ownClock.minutes}
+                onChange={(minutes) => setOwnClock({ ...ownClock, minutes })}
+                options={[1, 2, 3, 5, 10, 15, 30, 60].map((n) => ({ value: n, label: number(n) }))}
+              />
+              <Choice
+                label={t('chIncrement')}
+                value={ownClock.increment}
+                onChange={(increment) => setOwnClock({ ...ownClock, increment })}
+                options={[0, 1, 2, 3, 5, 10, 15, 30].map((n) => ({ value: n, label: number(n) }))}
+              />
+            </>
+          )}
+          <Toggle label="Chess960" text={t('ch960')} on={shuffled} onChange={setShuffled} />
+        </>
       )}
       {game === 'go' && !tooFew && (
         <>
@@ -230,6 +262,14 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
           {crowded && <p role="alert">{t('wwTooMany', { n: players })}</p>}
         </div>
       )}
+      {game === 'pairs' && !tooFew && (
+        <Choice
+          label={t('prCount')}
+          value={pairCount}
+          onChange={setPairCount}
+          options={PAIR_COUNTS.map((n) => ({ value: n, label: number(n) }))}
+        />
+      )}
       {game === 'code' && (
         <Choice
           label={t('cdLength')}
@@ -249,7 +289,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
           ]}
         />
       )}
-      {(tooFew || problem) && <p role="alert">{needed ? t(needed) : tooFew ? t('needPlayers', { n: minimum }) : t(`error.${problem!}`)}</p>}
+      {(tooFew || problem) && <p role="alert">{needed ? t(needed) : tooMany ? t('needFewer', { n: maximum }) : tooFew ? t('needPlayers', { n: minimum }) : t(`error.${problem!}`)}</p>}
       {!tooFew && (
         <Button
           main

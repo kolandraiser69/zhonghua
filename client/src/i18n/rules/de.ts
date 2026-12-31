@@ -52,6 +52,7 @@ export const de: Rules = {
     ['Dein Zug', 'Tippe eine Figur an, dann ein markiertes Feld. Erreicht ein Bauer die letzte Reihe, wird er umgewandelt.'],
     ['Remis', 'Ohne Sieger endet es bei Patt, dreimal gleicher Stellung, 50 Zügen ohne Schlagen oder Bauernzug, zu wenig Figuren oder wenn ihr euch einigt.'],
     ['Uhr', 'Die Uhr läuft ab dem ersten Zug von Weiß. Wer keine Zeit mehr hat, verliert.'],
+    ['Chess960', 'Wählbar beim Start. Rochiert wird, indem du den König antippst und dann den eigenen Turm. Danach stehen beide wie bei der normalen Rochade.'],
   ],
   backgammon: [
     ['Ziel', 'Bring alle 15 Steine in dein Heimfeld und würfle sie dann hinaus.'],
@@ -173,5 +174,37 @@ export const de: Rules = {
     ['Wahl', 'Die Antworten liegen gemischt und ohne Namen auf dem Tisch. Wer die beste gelegt hat, bekommt einen Punkt. Danach zieht jeder nach.'],
     ['Eigene Karten', 'Schaltet der Host sie ein, schreibt vor dem Start jede Person bis zu fünf Fragen oder Antworten. Sie kommen früh im Spiel und bleiben, bis der Host das Spiel beendet.'],
     ['Gehen', 'Geht die Person, die wählt, nehmen alle ihre Karten zurück und die nächste ist dran. Unter drei Personen endet das Spiel.'],
+  ],
+  mill: [
+    ['Ziel', 'Bring drei eigene Steine in eine Reihe. Das ist eine Mühle, dann nimmst du einen gegnerischen Stein weg. Wer nur noch zwei Steine hat oder nicht mehr ziehen kann, verliert.'],
+    ['Setzen', 'Zuerst setzt ihr abwechselnd je neun Steine auf freie Punkte.'],
+    ['Ziehen', 'Danach zieht ihr entlang der Linien auf den nächsten freien Punkt. Mit nur noch drei Steinen darfst du auf jeden freien Punkt springen.'],
+    ['Wegnehmen', 'Steine in einer Mühle sind geschützt, solange es andere gibt. Schließt du zwei Mühlen auf einmal, nimmst du trotzdem nur einen Stein.'],
+    ['Unentschieden', 'Dreimal dieselbe Stellung oder 60 Züge ohne neue Mühle sind unentschieden.'],
+  ],
+  xiangqi: [
+    ['Ziel', 'Setze den gegnerischen General matt. Wer keinen erlaubten Zug mehr hat, verliert ebenfalls. Rot beginnt.'],
+    ['General und Berater', 'Beide bleiben im Palast, dem Feld mit dem Kreuz. Der General zieht einen Schritt gerade, der Berater einen schräg. Die Generäle dürfen sich nie auf freier Linie ansehen.'],
+    ['Elefant und Pferd', 'Der Elefant zieht genau zwei schräg und nie über den Fluss. Das Pferd zieht erst gerade, dann schräg. Beide werden blockiert, wenn der erste Schritt besetzt ist.'],
+    ['Wagen, Kanone, Soldat', 'Der Wagen zieht beliebig weit gerade. Die Kanone auch, zum Schlagen braucht sie aber genau eine Figur dazwischen. Der Soldat geht einen Schritt vor, hinter dem Fluss auch seitwärts.'],
+    ['Ende', 'Dreimal dieselbe Stellung ist remis. Wer dabei jedes Mal Schach gibt, verliert. Remis sind auch 120 Züge ohne Schlagen.'],
+  ],
+  halma: [
+    ['Ziel', 'Bring deine zehn Steine als Erster in die Zacke gegenüber. Sie ist auf dem Brett heller.'],
+    ['Dein Zug', 'Zieh einen Stein auf ein Nachbarfeld oder spring über einen direkt benachbarten Stein, egal wem er gehört. Mehrere Sprünge hintereinander sind ein Zug: Tippe gleich das letzte Feld an.'],
+    ['Im Ziel', 'Steine werden nie geschlagen. Wer im Ziel ist, bleibt dort, darf sich darin aber noch bewegen. Stehen fremde Steine in deinem Ziel, zählen sie als gefüllt, sobald ein eigener dabei ist.'],
+    ['Personen', '2 bis 6. Wer geht, nimmt seine Steine mit.'],
+  ],
+  ludo: [
+    ['Ziel', 'Bring als Erster alle vier Figuren einmal rundherum in dein Ziel.'],
+    ['Rauskommen', 'Nur mit einer 6 kommt eine Figur aufs Startfeld, und dann musst du es tun. Kann nur eine 6 helfen, hast du drei Würfe.'],
+    ['Dein Zug', 'Würfle und zieh eine Figur um die ganze Zahl. Nach einer 6 bist du noch einmal dran. Dein Startfeld musst du so bald wie möglich räumen, solange Figuren warten.'],
+    ['Rauswerfen', 'Landest du auf einer fremden Figur, muss sie nach Hause. Es gibt keine Pflicht dazu.'],
+    ['Im Ziel', 'Die Zahl muss genau passen, und im Ziel wird nicht übersprungen. 2 bis 4 Personen spielen.'],
+  ],
+  pairs: [
+    ['Ziel', 'Finde die meisten Paare.'],
+    ['Dein Zug', 'Dreh zwei Karten um. Passen sie zusammen, gehören sie dir und du bist noch einmal dran. Sonst drehen sie sich nach kurzer Zeit wieder um und die nächste Person ist an der Reihe.'],
+    ['Ende', 'Sind alle Paare gefunden, gewinnt, wer die meisten hat.'],
   ],
 };

@@ -35,6 +35,11 @@ export type TableView = { key: string } & (
   | { game: 'gems'; view: SoloView<GemsMine> }
   | { game: 'rings'; view: SoloView<RingsMine> }
   | { game: 'chicken'; view: SoloView<ChickenMine> }
+  | { game: 'mill'; view: MillView }
+  | { game: 'xiangqi'; view: XiangqiView }
+  | { game: 'halma'; view: HalmaView }
+  | { game: 'ludo'; view: LudoView }
+  | { game: 'pairs'; view: PairsView }
 );
 
 export type BlackjackAction = 'hit' | 'stand' | 'double' | 'split';
@@ -122,7 +127,8 @@ export type ResultReason =
   | 'full'
   | 'captured'
   | 'quiet'
-  | 'sunk';
+  | 'sunk'
+  | 'few';
 export interface BoardResult {
   winner: string | null;
   reason: ResultReason;
@@ -147,6 +153,8 @@ export interface ChessView {
   result: BoardResult | null;
   /** Restzeit in ms zum Zeitpunkt `since` (Serverzeit). */
   clock: { white: number; black: number; running: 'white' | 'black' | null; since: number } | null;
+  /** Chess960. Rochade heißt dann: König auf den eigenen Turm. */
+  shuffled: boolean;
 }
 
 export type GoMove =
@@ -759,4 +767,85 @@ export interface BlanksView {
   answers: { cards: string[]; by: string | null; won: boolean }[];
   winner: string | null;
   mayBegin: boolean;
+}
+
+/** Züge, die jedes Zweierspiel am Brett kennt. */
+export type DuelTalk = { type: 'resign' | 'offerDraw' | 'acceptDraw' | 'rematch' };
+export type DuelColor = 'white' | 'black';
+export interface DuelView {
+  white: string;
+  black: string;
+  turn: string | null;
+  drawOffer: string | null;
+  result: BoardResult | null;
+}
+
+export type MillMove = DuelTalk | { type: 'place'; at: number } | { type: 'take'; at: number } | { type: 'move'; from: number; to: number };
+export interface MillView extends DuelView {
+  /** Feld 0 bis 23, siehe `millSpot`. */
+  cells: (DuelColor | null)[];
+  /** Steine, die noch nicht auf dem Brett sind. */
+  hand: Record<DuelColor, number>;
+  phase: 'place' | 'move' | 'take';
+  /** Felder zum Setzen oder Wegnehmen, nur für die Person am Zug. */
+  spots: number[];
+  legal: Record<number, number[]>;
+  last: { from: number | null; to: number } | null;
+}
+
+/** General, Berater, Elefant, Pferd, Wagen, Kanone, Soldat. */
+export type XiangqiRole = 'k' | 'a' | 'e' | 'h' | 'r' | 'c' | 's';
+export type XiangqiMove = DuelTalk | { type: 'move'; from: number; to: number };
+/** Rot (`white`) beginnt und steht unten. */
+export interface XiangqiView extends DuelView {
+  /** 9 × 10 Punkte, zeilenweise von oben. */
+  board: ({ color: DuelColor; role: XiangqiRole } | null)[];
+  legal: Record<number, number[]>;
+  last: { from: number; to: number } | null;
+  check: boolean;
+}
+
+export type HalmaMove = { type: 'move'; from: number; to: number } | { type: 'next' };
+export interface HalmaView {
+  phase: 'play' | 'done';
+  round: number;
+  /** `corner` 0 ist oben, dann im Uhrzeigersinn. `home` zählt Steine im Ziel. */
+  seats: { id: string; corner: number; home: number }[];
+  /** Platznummer pro Feld, siehe `HALMA_CELLS`. */
+  cells: (number | null)[];
+  turn: string | null;
+  legal: Record<number, number[]>;
+  /** Alle Felder des letzten Zugs in Reihenfolge. */
+  path: number[];
+  winner: string | null;
+}
+
+export type LudoMove = { type: 'roll' } | { type: 'next' } | { type: 'move'; piece: number };
+export interface LudoView {
+  phase: 'play' | 'done';
+  round: number;
+  /** Figuren: -1 zu Hause, 0 bis 39 ab dem eigenen Startfeld, 40 bis 43 im Ziel. */
+  seats: { id: string; corner: number; pieces: number[] }[];
+  turn: string | null;
+  /** Gewürfelt, noch nicht gezogen. */
+  die: number | null;
+  options: number[];
+  /** Zählt jeden Wurf, damit gleiche Zahlen neu ausrollen. */
+  rolls: number;
+  last: { id: string; die: number; hit: string | null; stuck: boolean } | null;
+  winner: string | null;
+}
+
+export type PairsMove = { type: 'flip'; at: number } | { type: 'next' };
+export interface PairsView {
+  phase: 'play' | 'done';
+  round: number;
+  /** Motiv nur bei offenen und gefundenen Karten. */
+  cards: { motif: number | null; owner: string | null }[];
+  /** Gerade aufgedeckt, noch nicht entschieden oder kein Paar. */
+  open: number[];
+  seats: { id: string; pairs: number }[];
+  turn: string | null;
+  found: { id: string; count: number } | null;
+  winners: string[];
 }

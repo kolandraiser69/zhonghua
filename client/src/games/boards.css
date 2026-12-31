@@ -70,8 +70,8 @@
 }
 
 /* Letzter Zug, Auswahl und mögliche Ziele */
-.last::before,
-.selected::before {
+[data-press].last::before,
+[data-press].selected::before {
   position: absolute;
   inset: 0;
   z-index: auto;
@@ -83,7 +83,7 @@
 [data-press]:is(.last, .selected)::before {
   opacity: 1 !important;
 }
-.selected::before {
+[data-press].selected::before {
   background: color-mix(in srgb, var(--strong) 36%, transparent);
 }
 .chessBoard svg,

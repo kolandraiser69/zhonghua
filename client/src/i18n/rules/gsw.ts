@@ -49,6 +49,7 @@ export const gsw: Rules = {
     ['Din Zug', 'Tipp e Figur aa, denn es markierts Fäld. Chunnt en Buur i di letscht Reihe, wird er umgwandlet.'],
     ['Remis', 'Ohni Sieger isch fertig bi Patt, drümal gliicher Stellig, 50 Züg ohni Schlah oder Buurezug, z wenig Figure oder wenn ihr eu einiged.'],
     ['Uhr', 'D Uhr lauft ab em erschte Zug vo Wiiss. Wer kei Ziit meh het, verlüürt.'],
+    ['Chess960', 'Wählbar bim Start. Rochiert wird, wänn de König aatippsch und denn de eiget Turm. Nachher stönd beidi wie bi de normale Rochade.'],
   ],
   backgammon: [
     ['Ziil', 'Bring alli 15 Stei i dis Heimfäld und würfle si denn use.'],
@@ -170,5 +171,37 @@ export const gsw: Rules = {
     ['Wahl', 'D Antworte liged gmischt und ohni Näme ufem Tisch. Wer di bescht gleit hät, überchunnt en Punkt. Nachher zieht jede nah.'],
     ['Eigeni Charte', 'Schaltet de Host si ii, schriibt vor em Start jede bis zu föif Frage oder Antworte. Si chömed früe im Spiel und bliibed, bis de Host s Spiel beändet.'],
     ['Gah', 'Gaht d Person, wo wählt, nämed alli ihri Charte zrugg und di nächscht isch dra. Under drü Lüüt isch s Spiel fertig.'],
+  ],
+  mill: [
+    ['Ziil', 'Bring drü eigeti Stei in e Reihe. Das isch e Müli, denn nimmsch en gägnerische Stei wäg. Wer nume no zwei Stei hät oder nüme cha zie, verlüürt.'],
+    ['Setze', 'Zerscht setzed ihr abwächsligswiis je nüün Stei uf freii Pünkt.'],
+    ['Zie', 'Nachher züched ihr de Linie naa uf de nöchscht frei Punkt. Mit nume no drü Stei dörfsch uf jede freie Punkt gumpe.'],
+    ['Wägnäh', 'Stei inere Müli sind gschützt, solang s anderi git. Schlüssisch zwei Müline ufs Mal, nimmsch glich nume eine.'],
+    ['Unentschide', 'Drümal di gliich Stellig oder 60 Züg ohni nöii Müli sind unentschide.'],
+  ],
+  xiangqi: [
+    ['Ziil', 'Setz de gägnerisch General matt. Wer kei erlaubte Zug me hät, verlüürt au. Rot fangt aa.'],
+    ['General und Berater', 'Beidi bliibed im Palascht, em Fäld mit em Chrüüz. De General gaht en Schritt graad, de Berater eine schräg. D Generäl dörfed sich nie uf freier Linie aaluege.'],
+    ['Elefant und Ross', 'De Elefant gaht gnau zwei schräg und nie über de Fluss. S Ross gaht zerscht graad, denn schräg. Beidi sind blockiert, wänn de erscht Schritt bsetzt isch.'],
+    ['Wage, Kanone, Soldat', 'De Wage gaht beliebig wiit graad. D Kanone au, zum Schlaa bruucht si aber gnau ei Figur dezwüsche. De Soldat gaht en Schritt füre, überem Fluss au siitwärts.'],
+    ['Schluss', 'Drümal di gliich Stellig isch remis. Wer debi jedes Mal Schach git, verlüürt. Remis sind au 120 Züg ohni Schlaa.'],
+  ],
+  halma: [
+    ['Ziil', 'Bring dini zäh Stei als Erschts i de Zacke gägenüber. Er isch uf em Brätt heller.'],
+    ['Din Zug', 'Züch en Stei ufs Nachberfäld oder gump über en Stei grad dernäbe, egal wem er ghört. Mehreri Sprüng hinderenand sind ei Zug: Tipp grad s letschte Fäld aa.'],
+    ['Im Ziil', 'Stei wärded nie gschlage. Was im Ziil isch, bliibt det, dörf sich drin aber no bewege. Stönd fremdi Stei i dim Ziil, zelled si als gfüllt, sobald en eigete debi isch.'],
+    ['Persone', '2 bis 6. Wer gaht, nimmt sini Stei mit.'],
+  ],
+  ludo: [
+    ['Ziil', 'Bring als Erschts all vier Figure einisch ringsume i dis Ziil.'],
+    ['Usecho', 'Nume mit ere 6 chunnt e Figur ufs Startfäld, und denn muesch es mache. Hilft nume e 6, häsch drü Würf.'],
+    ['Din Zug', 'Würfle und züch e Figur um di ganz Zahl. Noch ere 6 bisch nomal dra. Dis Startfäld muesch so bald wie möglich ruume, solang Figure warted.'],
+    ['Useschmeisse', 'Landisch uf ere fremde Figur, muess si hei. E Pflicht git s nöd.'],
+    ['Im Ziil', 'D Zahl muess gnau passe, und im Ziil wird nöd übergumpet. 2 bis 4 Persone spiled.'],
+  ],
+  pairs: [
+    ['Ziil', 'Find di meischte Päärli.'],
+    ['Din Zug', 'Dräh zwei Charte um. Passed si zäme, ghöred si dir und du bisch nomal dra. Suscht dräied si sich noch churzer Ziit wider um und di nöchscht Person isch dra.'],
+    ['Schluss', 'Sind all Päärli gfunde, gwünnt, wer di meischte hät.'],
   ],
 };

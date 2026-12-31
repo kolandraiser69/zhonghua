@@ -49,6 +49,7 @@ export const bs: Rules = {
     ['Tvoj potez', 'Dodirni figuru, pa označeno polje. Kad pješak stigne do zadnjeg reda, pretvara se.'],
     ['Remi', 'Bez pobjednika je kod pata, tri puta iste pozicije, 50 poteza bez uzimanja ili pješaka, premalo figura ili po dogovoru.'],
     ['Sat', 'Sat teče od prvog poteza bijelog. Ko ostane bez vremena, gubi.'],
+    ['Chess960', 'Bira se na početku. Rokada: dodirni kralja, pa svog topa. Poslije stoje kao kod obične rokade.'],
   ],
   backgammon: [
     ['Cilj', 'Dovedi svih 15 kamenčića u svoje polje i zatim ih iznesi.'],
@@ -170,5 +171,37 @@ export const bs: Rules = {
     ['Izbor', 'Odgovori su promiješani i bez imena. Ko je odigrao najbolji, dobija bod. Zatim svi dopune ruku.'],
     ['Vlastite karte', 'Ako ih host uključi, prije početka svako piše do pet pitanja ili odgovora. Pojave se rano i ostaju dok host ne završi igru.'],
     ['Odlazak', 'Ode li osoba koja bira, svi uzimaju karte nazad i na redu je sljedeća. Ispod tri osobe igra završava.'],
+  ],
+  mill: [
+    ['Cilj', 'Poredaj tri svoje figure u red. To je mica i tada uzimaš jednu protivničku figuru. Gubi ko ostane s dvije figure ili ne može vući.'],
+    ['Postavljanje', 'Prvo naizmjenično postavljate po devet figura na slobodna polja.'],
+    ['Pomjeranje', 'Zatim se vuče po linijama na susjedno slobodno polje. Sa samo tri figure smiješ skočiti na bilo koje slobodno polje.'],
+    ['Uzimanje', 'Figure u mici su zaštićene dok ima drugih. I ako zatvoriš dvije mice odjednom, uzimaš samo jednu figuru.'],
+    ['Neriješeno', 'Tri puta ista pozicija ili 60 poteza bez nove mice znači neriješeno.'],
+  ],
+  xiangqi: [
+    ['Cilj', 'Matiraj protivničkog generala. Gubi i onaj ko više nema dozvoljenog poteza. Crveni počinje.'],
+    ['General i savjetnik', 'Oba ostaju u palati, polju s krstom. General ide jedan korak pravo, savjetnik jedan ukoso. Generali se nikad ne smiju gledati na slobodnoj liniji.'],
+    ['Slon i konj', 'Slon ide tačno dva polja ukoso i nikad preko rijeke. Konj ide prvo pravo, pa ukoso. Oba su blokirana ako je prvi korak zauzet.'],
+    ['Kola, top, vojnik', 'Kola idu pravo koliko žele. Top također, ali za uzimanje treba tačno jednu figuru između. Vojnik ide korak naprijed, preko rijeke i u stranu.'],
+    ['Kraj', 'Tri puta ista pozicija je remi. Ko pritom stalno daje šah, gubi. Remi je i 120 poteza bez uzimanja.'],
+  ],
+  halma: [
+    ['Cilj', 'Prvi dovedi svojih deset figura u suprotni krak. Na ploči je svjetliji.'],
+    ['Tvoj potez', 'Pomjeri figuru na susjedno polje ili preskoči figuru odmah do nje, bilo čiju. Više skokova zaredom je jedan potez: odmah dodirni zadnje polje.'],
+    ['U cilju', 'Figure se ne uzimaju. Ko je u cilju, tu i ostaje, ali se unutra smije kretati. Ako su u tvom cilju tuđe figure, računaju se kao popunjene čim je tu i jedna tvoja.'],
+    ['Osobe', '2 do 6. Ko ode, nosi svoje figure.'],
+  ],
+  ludo: [
+    ['Cilj', 'Prvi dovedi sve četiri figure jedan krug okolo u svoj cilj.'],
+    ['Izlazak', 'Samo sa 6 figura izlazi na start i tada to moraš uraditi. Ako pomaže samo 6, imaš tri bacanja.'],
+    ['Tvoj potez', 'Baci kocku i pomjeri figuru za cijeli broj. Nakon 6 igraš opet. Startno polje moraš osloboditi čim možeš dok figure čekaju.'],
+    ['Izbacivanje', 'Ako staneš na tuđu figuru, ona ide kući. Nije obavezno.'],
+    ['U cilju', 'Broj mora biti tačan, a u cilju se ne preskače. Igra 2 do 4 osobe.'],
+  ],
+  pairs: [
+    ['Cilj', 'Nađi najviše parova.'],
+    ['Tvoj potez', 'Okreni dvije karte. Ako su iste, tvoje su i igraš opet. Inače se uskoro zatvore i na redu je sljedeća osoba.'],
+    ['Kraj', 'Kad su svi parovi nađeni, pobjeđuje ko ih ima najviše.'],
   ],
 };

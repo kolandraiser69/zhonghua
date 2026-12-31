@@ -2,6 +2,8 @@ import type { GameId } from 'shared';
 import type { ReactElement } from 'react';
 import { GLYPHS } from './glyphs.ts';
 
+const STAR = 'M60 4 77 32H109L93 60 109 88H77L60 116 43 88H11L27 60 11 32H43Z';
+
 const SPADE = 'M0-11C4-6 11-2 11 4 11 9 5 11 1.5 7 2 10 3 12 5 13H-5C-3 12-2 10-1.5 7-5 11-11 9-11 4-11-2-4-6 0-11Z';
 const HEART = 'M0 12C-5 7-12 2-12-4-12-11-3-12 0-6 3-12 12-11 12-4 12 2 5 7 0 12Z';
 const DIAMOND = 'M0-13 10 0 0 13-10 0Z';
@@ -301,6 +303,52 @@ const PIECES: Record<GameId, ReactElement> = {
       <path d="M49 17 57 20 49 23Z" fill="var(--yellow)" />
       <circle cx="43" cy="17" r="2" fill="var(--ink)" />
     </g>
+  ),
+  mill: (
+    <>
+      <path d="M12 12H108V108H12ZM34 34H86V86H34ZM60 12V34M60 86V108M12 60H34M86 60H108" fill="none" stroke="var(--muted)" strokeWidth="2.5" />
+      {[12, 60, 108].map((x) => (
+        <circle key={x} cx={x} cy="12" r="11.500" fill="var(--piece)" />
+      ))}
+      <circle cx="86" cy="86" r="11" fill="var(--ink)" stroke="var(--piece)" strokeWidth="1.500" />
+      <circle cx="34" cy="60" r="11" fill="var(--ink)" stroke="var(--piece)" strokeWidth="1.500" />
+    </>
+  ),
+  xiangqi: (
+    <>
+      <path d="M6 30H114M6 90H114M30 6V114M90 6V114" stroke="var(--muted)" strokeWidth="1.500" />
+      <circle cx="60" cy="60" r="46" fill="var(--piece)" />
+      <circle cx="60" cy="60" r="39" fill="none" stroke="var(--red)" strokeWidth="3" />
+      <path transform="translate(31 32) scale(.058)" fill="var(--red)" d={GLYPHS.shuai} />
+    </>
+  ),
+  halma: (
+    <>
+      <path d={STAR} fill="var(--back)" />
+      {[[60, 18, 'red'], [51, 33, 'red'], [69, 33, 'red'], [60, 102, 'blue'], [51, 87, 'blue'], [69, 87, 'blue'], [60, 60, 'yellow']].map(([x, y, c]) => (
+        <circle key={`${x}${y}`} cx={x} cy={y} r="8" fill={`var(--${c})`} stroke="var(--piece)" strokeWidth="1.500" />
+      ))}
+    </>
+  ),
+  ludo: (
+    <>
+      <path d="M42 6H78V42H114V78H78V114H42V78H6V42H42Z" fill="var(--back)" />
+      {[[24, 60, 'blue'], [60, 24, 'yellow'], [96, 60, 'green'], [60, 96, 'red']].map(([x, y, c]) => (
+        <circle key={`${x}${y}`} cx={x} cy={y} r="13" fill={`var(--${c})`} stroke="var(--piece)" strokeWidth="1.500" />
+      ))}
+      <rect x="46" y="46" width="28" height="28" rx="6" fill="var(--piece)" />
+      <circle cx="60" cy="60" r="4" fill="var(--ink)" />
+    </>
+  ),
+  pairs: (
+    <>
+      {[[8, 10, -6], [48, 18, 6]].map(([x, y, turn]) => (
+        <g key={x} transform={`translate(${x} ${y}) rotate(${turn} 32 45)`}>
+          <rect width="64" height="90" rx="9" fill="var(--piece)" className="cut" strokeWidth="3" />
+          <path d="M32 24 50 45 32 66 14 45Z" fill="var(--green)" />
+        </g>
+      ))}
+    </>
   ),
 };
 

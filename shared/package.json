@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@sabaki/go-board": "^1.5.0",
-    "chess.js": "^1.4.0",
+    "chessops": "^0.15.2",
     "pokersolver": "^2.1.4",
     "shogiops": "^0.22.0"
   }

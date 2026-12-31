@@ -1,12 +1,10 @@
-import { Flag } from '@phosphor-icons/react';
 import { useState } from 'react';
 import type { CheckersView, DraughtsMan } from 'shared';
 import { useI18n } from '../i18n/index.ts';
-import { Button, Round } from '../ui/controls.tsx';
-import { DrawButton, Resign } from './ChessGame.tsx';
+import { DuelActions, useDuelNote } from './ChessGame.tsx';
 import { Glide } from './Fly.tsx';
 import { Side } from './Seat.tsx';
-import { Status, useResultText, useTable } from './useTable.tsx';
+import { Status, useTable } from './useTable.tsx';
 import { Press } from '../ui/Press.tsx';
 
 const isWhite = (man: DraughtsMan) => man === 'w' || man === 'W';
@@ -14,12 +12,9 @@ const isKing = (man: DraughtsMan) => man === 'W' || man === 'B';
 
 export function CheckersGame({ view }: { view: CheckersView }) {
   const { t, number } = useI18n();
-  const { you, nameOf, send, busy } = useTable();
-  const resultText = useResultText();
+  const { you, send, busy } = useTable();
   const [selected, setSelected] = useState<number | null>(null);
-  const [resigning, setResigning] = useState(false);
   const flipped = you === view.black;
-  const plays = flipped || you === view.white;
   // Beim Weiterschlagen ist der Stein schon gewählt.
   const chosen = selected !== null && view.legal[selected] ? selected : view.turn === you ? view.chain : null;
   const targets = (chosen !== null && view.legal[chosen]) || [];
@@ -31,17 +26,8 @@ export function CheckersGame({ view }: { view: CheckersView }) {
     } else setSelected(view.legal[cell] && cell !== selected ? cell : null);
   };
 
-  const note = view.result
-    ? resultText(view.result)
-    : view.drawOffer
-      ? view.drawOffer === you
-        ? t('drawSent')
-        : t('drawOffered', { name: nameOf(view.drawOffer) })
-      : view.turn === you && view.chain !== null
-        ? t('dmChain')
-        : view.mustJump
-          ? t('dmMust')
-          : null;
+  const duelNote = useDuelNote(view);
+  const note = duelNote ?? (view.turn === you && view.chain !== null ? t('dmChain') : view.mustJump ? t('dmMust') : null);
   const [top, bottom] = flipped ? (['white', 'black'] as const) : (['black', 'white'] as const);
   const side = (color: 'white' | 'black') => {
     const left = view.board.filter((man) => man && isWhite(man) === (color === 'white')).length;
@@ -92,21 +78,7 @@ export function CheckersGame({ view }: { view: CheckersView }) {
       </div>
       {side(bottom)}
       <Status turn={view.turn} note={note} />
-      {plays && (
-        <div className="actions">
-          {view.result ? (
-            <Button main busy={busy} onClick={() => void send({ type: 'rematch' })}>
-              {t('again')}
-            </Button>
-          ) : (
-            <>
-              <DrawButton offer={view.drawOffer} />
-              <Round icon={Flag} label={t('resign')} onClick={() => setResigning(true)} />
-            </>
-          )}
-        </div>
-      )}
-      {resigning && <Resign onClose={() => setResigning(false)} />}
+      <DuelActions view={view} />
     </>
   );
 }

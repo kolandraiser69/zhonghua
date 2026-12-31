@@ -1,4 +1,5 @@
 export * from './protocol.ts';
+export * from './boards.ts';
 export * from './fleet.ts';
 export * from './odds.ts';
 export * from './progress.ts';
