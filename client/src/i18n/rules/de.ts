@@ -132,7 +132,7 @@ export const de: Rules = {
     ['Ziel', 'Fülle drei Ringe und nimm den Gewinn mit, bevor der Totenkopf ihn auffrisst. Alle spielen gleichzeitig, jede Person für sich.'],
     ['Drehen', 'Jede Drehung kostet den Einsatz. Wasser füllt ein Feld im inneren Ring, Erde im mittleren, Feuer im äußeren. Wind tut nichts.'],
     ['Totenkopf', 'Jeder Ring verliert ein Feld.'],
-    ['Auszahlen', 'Von jedem Ring zählt das letzte volle Feld, mal Einsatz. Du kannst jederzeit alles auszahlen, dann sind die Ringe leer. Ein voller Ring zahlt von selbst.'],
+    ['Auszahlen', 'Von jedem Ring zählt das letzte volle Feld, mal Einsatz. Du kannst jederzeit alles auszahlen, dann sind die Ringe leer. Ein voller Ring zahlt sein letztes Feld von selbst und geht nur ein Feld zurück.'],
     ['Einsatz', 'Er bleibt gleich, solange etwas in den Ringen liegt. Wer immer im besten Moment aufhört, bekommt etwa 97 % zurück.'],
   ],
   chicken: [

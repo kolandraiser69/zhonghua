@@ -131,9 +131,10 @@ export function BetControls({ view, bets, note, chip, onChip }: BetControlsProps
           </Button>
         </div>
       )}
-      {view.phase === 'done' && me?.role === 'player' && (
+      {/* Bleibt auch beim Warten stehen, damit das Spielfeld am Ende nicht springt. */}
+      {!view.mayBet && me?.role === 'player' && (
         <div className="actions">
-          <Button main busy={busy} onClick={() => send({ type: 'next' })}>
+          <Button main busy={busy || view.phase !== 'done'} onClick={() => send({ type: 'next' })}>
             {t('nextRound')}
           </Button>
         </div>

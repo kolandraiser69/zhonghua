@@ -54,22 +54,6 @@
   stroke: var(--piece);
   stroke-width: 0.6;
 }
-.spins .disc {
-  animation: wheel 6s cubic-bezier(0.12, 0.6, 0.2, 1);
-}
-.spins .ball {
-  animation: ball 6s cubic-bezier(0.2, 0.55, 0.25, 1);
-}
-@keyframes wheel {
-  from {
-    transform: rotate(-1080deg);
-  }
-}
-@keyframes ball {
-  from {
-    transform: rotate(2160deg);
-  }
-}
 .cloth {
   --cell: clamp(29px, 4.4dvh, 48px);
   display: grid;
@@ -195,15 +179,25 @@
 .value {
   transition: fill 200ms ease-out 250ms;
 }
-.full .segment {
-  animation: ringFull 700ms ease-out 250ms;
+.back .segment {
+  animation: ringBack 1100ms ease-out 250ms;
 }
-@keyframes ringFull {
-  30% {
-    fill: var(--strong);
+.back .value {
+  animation: ringBackValue 1100ms ease-out 250ms;
+}
+@keyframes ringBack {
+  15%,
+  70% {
+    fill: var(--fill);
   }
 }
-.drawn {
+@keyframes ringBackValue {
+  15%,
+  70% {
+    fill: var(--piece);
+  }
+}
+.ringWheel .drawn {
   animation: drawn 320ms ease-out;
 }
 @keyframes drawn {
@@ -279,6 +273,8 @@
 }
 .bird svg {
   display: block;
+}
+.bird .hops {
   animation: hop 320ms ease-out;
 }
 .bird.flat {
@@ -297,6 +293,8 @@
   top: calc(100% - 110px);
   z-index: 1;
   width: 56px;
+}
+.car.drives {
   animation: drive 420ms ease-in 160ms backwards;
 }
 @keyframes drive {
@@ -401,11 +399,8 @@
   width: 28px;
 }
 
-:root[data-calm] :is(.spins .disc, .spins .ball, .full .segment, .drawn, .bird svg, .car, .moving .falls, .moving .leaves svg) {
+:root[data-calm] :is(.back .segment, .back .value, .ringWheel .drawn, .bird .hops, .car.drives, .moving .falls, .moving .leaves svg) {
   animation: none;
-}
-:root[data-calm] .spins .ball {
-  opacity: 0;
 }
 :root[data-calm] :is(.strip, .bird, .segment, .value) {
   transition: none;

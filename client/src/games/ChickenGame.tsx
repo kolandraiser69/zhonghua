@@ -19,6 +19,9 @@ export function ChickenGame({ view }: { view: SoloView<ChickenMine> }) {
   const { lanes } = ROADS[level];
   const hit = phase === 'hit' && !old;
   const home = phase === 'home' && !old;
+  // Nur ein neuer Schritt bewegt etwas, nicht das Laden der Seite, das Auszahlen oder ein Blick auf andere Stufen.
+  const [first] = useState(mine?.n);
+  const steps = mine !== null && mine !== undefined && mine.n !== first && wish === null && (phase !== 'home' || lane === lanes);
 
   const note = solo.broke
     ? t('noChips')
@@ -44,13 +47,13 @@ export function ChickenGame({ view }: { view: SoloView<ChickenMine> }) {
                 <div key={`${level}${n}`} className={`lane${passed ? ' passed' : ''}`}>
                   <span className="factor tabular">× {number(roadFactor(level, n))}</span>
                   {passed && <Barrier />}
-                  {hit && n === lane && <Car key={mine!.n} />}
+                  {hit && n === lane && <Car key={mine!.n} drives={steps} />}
                 </div>
               );
             })}
             <div className="kerb far" />
             <div className={`bird${hit ? ' flat' : ''}`}>
-              <Chicken key={mine?.n} />
+              <Chicken key={mine?.n} hops={steps} />
             </div>
           </div>
         </div>
@@ -91,9 +94,9 @@ export function ChickenGame({ view }: { view: SoloView<ChickenMine> }) {
   );
 }
 
-function Chicken() {
+function Chicken({ hops }: { hops: boolean }) {
   return (
-    <svg viewBox="0 0 60 60" aria-hidden>
+    <svg className={hops ? 'hops' : ''} viewBox="0 0 60 60" aria-hidden>
       <path d="M24 52V44M34 52V44M20 53H27M30 53H37" stroke="var(--yellow)" strokeWidth="3" strokeLinecap="round" />
       <path d="M36 11C35 5 41 4 42 8 46 5 49 10 45 14Z" fill="var(--red)" />
       <path
@@ -120,9 +123,9 @@ function Barrier() {
   );
 }
 
-function Car() {
+function Car({ drives }: { drives: boolean }) {
   return (
-    <svg className="car" viewBox="0 0 56 96" aria-hidden>
+    <svg className={`car${drives ? ' drives' : ''}`} viewBox="0 0 56 96" aria-hidden>
       <rect x="4" y="2" width="48" height="92" rx="14" fill="var(--blue)" stroke="var(--piece)" strokeWidth="1.5" />
       <path d="M11 62 15 74H41L45 62ZM13 20 16 12H40L43 20Z" fill="var(--ink)" />
       <rect x="13" y="26" width="30" height="31" rx="6" fill="none" stroke="var(--piece)" strokeOpacity="0.5" />

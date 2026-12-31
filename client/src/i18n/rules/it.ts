@@ -129,7 +129,7 @@ export const it: Rules = {
     ['Obiettivo', 'Riempi i tre anelli e incassa prima che il teschio si mangi la vincita. Si gioca tutti insieme, ognuno per sé.'],
     ['Girare', 'Ogni giro costa la puntata. L’acqua riempie un settore dell’anello interno, la terra di quello centrale, il fuoco di quello esterno. Il vento non fa nulla.'],
     ['Teschio', 'Ogni anello perde un settore.'],
-    ['Incassare', 'Di ogni anello conta l’ultimo settore pieno, per la puntata. Puoi incassare tutto quando vuoi, poi gli anelli sono vuoti. Un anello pieno paga da solo.'],
+    ['Incassare', 'Di ogni anello conta l’ultimo settore pieno, per la puntata. Puoi incassare tutto quando vuoi, poi gli anelli sono vuoti. Un anello pieno paga da solo il suo ultimo settore e torna indietro di uno solo.'],
     ['Puntata', 'Resta uguale finché c’è qualcosa negli anelli. Chi si ferma sempre al momento migliore riceve circa il 97%.'],
   ],
   chicken: [

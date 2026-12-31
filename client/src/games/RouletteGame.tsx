@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   isRed,
   ROULETTE_NUMBERS,
@@ -9,8 +9,8 @@ import {
 } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { BetControls, BetSeats, useBets } from './Bets.tsx';
-import { useTable } from './useTable.tsx';
 import { Press } from '../ui/Press.tsx';
+import { calm } from '../theme.ts';
 
 /** Zahlen und Dutzende oben, die einfachen Chancen darunter. */
 const NUMBERS = Array.from({ length: ROULETTE_NUMBERS + 3 }, (_, spot) => spot);
@@ -63,7 +63,7 @@ export function RouletteGame({ view }: { view: RouletteView }) {
     <>
       <BetSeats view={view} />
       <div className={`wheelAndCloth ${phase}`}>
-        <Wheel key={view.round} view={view} />
+        <Wheel view={view} />
         <div className="cloth" role="group" aria-label={t('betAmount')}>
           <div className="numbers">{NUMBERS.map(field)}</div>
           <div className="chances">{CHANCES.map(field)}</div>
@@ -99,19 +99,66 @@ const at = (angle: number, r: number) => {
   return `${(r * Math.cos(rad)).toFixed(2)} ${(r * Math.sin(rad)).toFixed(2)}`;
 };
 
-/** Das Rad dreht sich so aus, dass die Zahl oben steht. Dort bleibt auch die Kugel liegen. */
+/** Etwas kürzer als `SPIN_MS` auf dem Server, damit das Rad steht, bevor die Zahl erscheint. */
+const SPIN = 6600;
+/** Ab hier liegt die Kugel im Fach und fährt mit dem Rad aus. */
+const CAUGHT = 0.77;
+const RIM = 136;
+const POCKET = 84;
+const between = (p: number, from: number, to: number) => Math.min(1, Math.max(0, (p - from) / (to - from)));
+
+/** Kurz anschieben, dann gleichmäßig auslaufen. */
+const roll = (p: number) => (p < 0.08 ? p ** 2 / 0.08 : 1 - (1 - p) ** 2 / 0.92);
+
+/** Aus dem alten Fach an den Rand, später hinunter und zweimal aufspringen. */
+function height(p: number): number {
+  if (p < 0.06) return POCKET + (RIM - POCKET) * between(p, 0, 0.06);
+  if (p < 0.7) return RIM - (RIM - POCKET) * between(p, 0.54, 0.7) ** 2;
+  const hop = (from: number, to: number, up: number) => 4 * up * between(p, from, to) * (1 - between(p, from, to));
+  return POCKET + hop(0.7, CAUGHT, 14) + hop(CAUGHT, 0.81, 5);
+}
+
+/** Wo Rad und Kugel im Lauf stehen. Beide beginnen, wo sie zuletzt lagen, und enden mit der Zahl oben. */
+function spin(from: number, to: number) {
+  const way = 1080 + ((((to - from) % 360) + 360) % 360);
+  const laps = 1800 + (way % 360);
+  const steps = Array.from({ length: 181 }, (_, i) => i / 180);
+  return {
+    disc: steps.map((p) => ({ transform: `rotate(${to - way * (1 - roll(p))}deg)` })),
+    ball: steps.map((p) => {
+      const angle = laps * (1 - between(p, 0, CAUGHT)) ** 2 - way * (1 - roll(p));
+      return { transform: `rotate(${angle}deg) translateY(${-height(p)}px)` };
+    }),
+  };
+}
+
+const angleOf = (n: number) => -ROULETTE_WHEEL.indexOf(n as (typeof ROULETTE_WHEEL)[number]) * STEP;
+
 function Wheel({ view }: { view: RouletteView }) {
-  const { lively } = useTable();
   const { t } = useI18n();
-  const [fresh] = useState(lively);
   const { number, phase, history } = view;
-  const shown = number ?? history[0] ?? 0;
-  const turn = -ROULETTE_WHEEL.indexOf(shown as (typeof ROULETTE_WHEEL)[number]) * STEP;
-  const spins = phase === 'run' && fresh;
+  const disc = useRef<SVGGElement>(null);
+  const ball = useRef<SVGGElement>(null);
+  const [seen, setSeen] = useState({ phase, spins: false });
+  if (seen.phase !== phase) setSeen({ phase, spins: phase === 'run' && seen.phase === 'bet' && !calm() });
+  const { spins } = seen;
+  const last = history[0];
+  // Wer mitten im Lauf lädt oder keine Animationen will, sieht die Zahl erst am Ende.
+  const shown = phase === 'done' || spins ? number : last;
+  const turn = angleOf(shown ?? 0);
+
+  useLayoutEffect(() => {
+    if (!spins) return;
+    const way = spin(angleOf(last ?? 0), turn);
+    const runs = [disc.current!.animate(way.disc, SPIN), ball.current!.animate(way.ball, SPIN)];
+    return () => runs.forEach((run) => run.cancel());
+    // Nur der Beginn des Laufs zählt, Zahl und Verlauf stehen dann schon fest.
+  }, [spins]);
+
   return (
-    <svg className={`wheel ${spins ? 'spins' : ''}`} viewBox="-150 -150 300 300" role="img" aria-label={t('game.roulette')}>
+    <svg className="wheel" viewBox="-150 -150 300 300" role="img" aria-label={t('game.roulette')}>
       <circle r="148" fill="var(--surface)" />
-      <g className="disc" style={{ rotate: `${turn}deg` }}>
+      <g ref={disc} style={{ transform: `rotate(${turn}deg)` }}>
         {ROULETTE_WHEEL.map((n, i) => (
           <g key={n} transform={`rotate(${i * STEP})`}>
             <path
@@ -135,9 +182,9 @@ function Wheel({ view }: { view: RouletteView }) {
           </text>
         </>
       )}
-      {phase !== 'bet' && (
-        <g className="ball">
-          <circle cy="-136" r="8" fill="var(--piece)" stroke="var(--ink)" />
+      {shown !== undefined && shown !== null && (
+        <g ref={ball} className="ball" style={{ transform: `translateY(${-POCKET}px)` }}>
+          <circle r="8" fill="var(--piece)" stroke="var(--ink)" />
         </g>
       )}
     </svg>

@@ -5,7 +5,7 @@ import { soloGame } from './solo.ts';
 const SIGNS = Object.entries(RING_CHANCES) as [RingSign, number][];
 const ORDER: RingSign[] = ['water', 'earth', 'fire'];
 
-/** Volle Ringe zahlen von selbst aus. Der Totenkopf nimmt jedem Ring ein Feld. */
+/** Volle Ringe zahlen von selbst aus und gehen dann nur ein Feld zurück. Der Totenkopf nimmt jedem Ring ein Feld. */
 export const rings = soloGame<RingsMine, 'spin' | 'cash', RingsMine>({
   fresh: () => ({ filled: [0, 0, 0], sign: null, full: null }),
   parse: ({ type }) => (type === 'spin' || type === 'cash' ? type : null),
@@ -25,7 +25,7 @@ export const rings = soloGame<RingsMine, 'spin' | 'cash', RingsMine>({
     const ring = ORDER.indexOf(sign);
     if (ring < 0) return { bet: true };
     if (++table.filled[ring]! < RINGS[ring]!.length) return { bet: true };
-    table.filled[ring] = 0;
+    table.filled[ring]!--;
     table.full = ring;
     return { bet: true, pay: pay(stake, RINGS[ring]!.at(-1)!) };
   },

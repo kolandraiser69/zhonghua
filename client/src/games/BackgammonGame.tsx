@@ -1,6 +1,7 @@
 import { ArrowUDownLeft, Flag } from '@phosphor-icons/react';
-import { useEffect, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import type { BackgammonView } from 'shared';
+import { calm } from '../theme.ts';
 import { useI18n } from '../i18n/index.ts';
 import { Button, Round } from '../ui/controls.tsx';
 import { Resign } from './ChessGame.tsx';
@@ -128,11 +129,13 @@ function Board({ view, mine, selected, sources, targets, onTap }: BoardProps) {
       />
     );
   };
+  const board = useRef<SVGSVGElement>(null);
+  useTravel(board, view, mine);
   const rolled = [...view.dice];
   const open = [...view.left];
 
   return (
-    <svg className="backgammonBoard" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="group" aria-label={t('game.backgammon')}>
+    <svg ref={board} className="backgammonBoard" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="group" aria-label={t('game.backgammon')}>
       <rect width={WIDTH} height={HEIGHT} rx="8" className="field" />
       <rect x={6 * COL} width={COL} height={HEIGHT} className="gap" />
       <rect x={13 * COL} width="6" height={HEIGHT} className="gap" />
@@ -186,8 +189,38 @@ function Board({ view, mine, selected, sources, targets, onTap }: BoardProps) {
           })}
         </g>
       )}
+      <circle r={R - 0.5} className="traveler" opacity="0" pointerEvents="none" />
     </svg>
   );
+}
+
+/** Ein gezogener Stein gleitet von seinem alten Punkt herüber. So lange ist er am Ziel unsichtbar. */
+function useTravel(board: RefObject<SVGSVGElement | null>, view: BackgammonView, mine: Color): void {
+  const { lively } = useTable();
+  const seen = useRef(view.last.length);
+  useLayoutEffect(() => {
+    const before = seen.current;
+    seen.current = view.last.length;
+    const move = view.last.at(-1);
+    // Ein neuer Zug beginnt wieder bei null. Zurücknehmen macht die Liste kürzer und bewegt nichts.
+    if (!move || view.last.length <= before || !lively() || calm()) return;
+    const color: Color = move.by === view.white ? 'white' : 'black';
+    const men = view.men[color];
+    const spot = (point: number, i: number) => {
+      const bottom = point === BAR || point === 0 ? color === mine : isBottom(color === mine ? point : 25 - point);
+      const column = point === BAR ? 6 : point === 0 ? 13 : columnOf(color === mine ? point : 25 - point);
+      return `translate(${column * COL + COL / 2}px, ${bottom ? HEIGHT - slot(i) : slot(i)}px)`;
+    };
+    const from = spot(move.from, Math.min(men[move.from]!, 4));
+    const to = spot(move.to, move.to === 0 ? 0 : Math.min(men[move.to]!, 5) - 1);
+    const stone = board.current!.querySelector('.traveler')!;
+    stone.setAttribute('class', `traveler man ${color}`);
+    const time = { duration: 200, easing: 'ease-out' };
+    const runs = [stone.animate([{ transform: from, opacity: 1 }, { transform: to, opacity: 1 }], time)];
+    const landed = board.current!.querySelector('[data-landed]');
+    if (landed) runs.push(landed.animate({ opacity: [0, 0] }, time));
+    return () => runs.forEach((run) => run.cancel());
+  }, [view.last.length, view.turn]);
 }
 
 interface StackProps {
@@ -209,7 +242,7 @@ function Stack({ count, color, x, bottom, lifted, last }: StackProps) {
         const top = i === shown - 1;
         const cy = bottom ? HEIGHT - y : y;
         return (
-          <g key={i}>
+          <g key={i} data-landed={(top && last) || undefined}>
             <circle
               cx={x + COL / 2}
               cy={cy}

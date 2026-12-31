@@ -62,7 +62,7 @@ describe('Jede Person für sich', () => {
   it('zahlt beim Spielende aus, was noch offen ist', () => {
     let state = rings.start({}, ctx)!.state;
     state = rings.move(state, 'a', { n: 0, stake: 50, move: 'spin' }, ctx)!.state;
-    expect(rings.close!(state)).toEqual({ a: 40, b: 0 });
+    expect(rings.close!(state)).toEqual({ a: 65, b: 0 });
     const spun = gems.move(gems.start({}, ctx)!.state, 'a', { n: 0, stake: 10, move: 'spin' }, table({ a: 100 }, rng(3)))!.state;
     expect(gems.close!(spun).a).toBe(spun.seats[0]!.table.round!.total);
   });
@@ -80,22 +80,25 @@ describe('Drei Ringe', () => {
 
   it('füllt Ringe, der Totenkopf nimmt je ein Feld, Wind tut nichts', () => {
     let state = start();
-    for (const random of [0, 24, 24, 45, 63]) state = play(state, random).state;
+    for (const random of [0, 21, 21, 39, 54]) state = play(state, random).state;
     expect(state.seats[0]!.table).toMatchObject({ filled: [1, 2, 1], sign: 'wind' });
-    state = play(state, 75).state;
+    state = play(state, 62).state;
     expect(state.seats[0]!.table).toMatchObject({ filled: [0, 1, 0], sign: 'skull' });
   });
 
   it('zahlt volle Ringe und auf Wunsch den Rest, mit festem Einsatz', () => {
     let state = start();
     expect(rings.move(state, 'a', { n: 0, stake: 10, move: 'cash' }, table({ a: 10 }))).toBeNull();
-    state = play(state, 24, 'spin', 100).state;
+    state = play(state, 21, 'spin', 100).state;
     state = play(play(state, 0).state, 0).state;
     const full = play(state, 0);
-    expect(full.payouts).toEqual({ a: 480 - 100 });
-    expect(full.state.seats[0]!.table).toMatchObject({ filled: [0, 1, 0], full: 0 });
-    const cash = play(full.state, 0, 'cash', 10);
-    expect(cash.payouts).toEqual({ a: 100 });
+    expect(full.payouts).toEqual({ a: 700 - 100 });
+    expect(full.state.seats[0]!.table).toMatchObject({ filled: [2, 1, 0], full: 0 });
+    const again = play(full.state, 0);
+    expect(again.payouts).toEqual({ a: 700 - 100 });
+    expect(again.state.seats[0]!.table.filled).toEqual([2, 1, 0]);
+    const cash = play(again.state, 0, 'cash', 10);
+    expect(cash.payouts).toEqual({ a: 300 + 160 });
     expect(cash.state.seats[0]!.table.filled).toEqual([0, 0, 0]);
   });
 
@@ -114,7 +117,7 @@ describe('Drei Ringe', () => {
         const next = sign === 'skull' ? f.map((v) => Math.max(0, v - 1)) : [...f];
         let win = 0;
         if (r < 3 && ++next[r]! === sizes[r]) {
-          next[r] = 0;
+          next[r]!--;
           win = RINGS[r]!.at(-1)!;
         }
         return [RING_CHANCES[sign] / 100, at(next), win] as const;

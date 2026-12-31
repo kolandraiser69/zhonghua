@@ -129,7 +129,7 @@ export const bs: Rules = {
     ['Cilj', 'Popuni tri prstena i isplati dobitak prije nego što ga lobanja pojede. Svi igraju istovremeno, svako za sebe.'],
     ['Okretanje', 'Svako okretanje košta ulog. Voda puni polje u unutrašnjem prstenu, zemlja u srednjem, vatra u vanjskom. Vjetar ne radi ništa.'],
     ['Lobanja', 'Svaki prsten gubi jedno polje.'],
-    ['Isplata', 'Od svakog prstena računa se zadnje puno polje, puta ulog. Možeš isplatiti sve u svakom trenutku, onda su prsteni prazni. Pun prsten isplaćuje sam.'],
+    ['Isplata', 'Od svakog prstena računa se zadnje puno polje, puta ulog. Možeš isplatiti sve u svakom trenutku, onda su prsteni prazni. Pun prsten sam isplaćuje svoje zadnje polje i vraća se samo za jedno polje.'],
     ['Ulog', 'Ostaje isti dok ima nečega u prstenima. Ko uvijek stane u najboljem trenutku, dobije oko 97 % nazad.'],
   ],
   chicken: [

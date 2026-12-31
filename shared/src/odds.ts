@@ -2,13 +2,13 @@
 
 /** Drei Ringe: Wert je Feld als Vielfaches des Einsatzes, von innen nach außen. */
 export const RINGS = [
-  [0.8, 2, 4.8],
-  [1, 2.8, 6.5, 13, 26],
-  [1.2, 4, 10, 21, 44, 90, 180],
+  [1.3, 3, 7],
+  [1.6, 4.5, 12, 35, 100],
+  [1.9, 4.2, 9.5, 20, 45, 100, 200],
 ] as const;
 export type RingSign = 'water' | 'earth' | 'fire' | 'wind' | 'skull';
 /** Von 100 Drehungen. */
-export const RING_CHANCES: Record<RingSign, number> = { water: 24, earth: 21, fire: 18, wind: 12, skull: 25 };
+export const RING_CHANCES: Record<RingSign, number> = { water: 21, earth: 18, fire: 15, wind: 8, skull: 38 };
 
 /** Hühnerlauf: Spuren und Chance pro Spur, in Prozent heil anzukommen. */
 export const ROADS = {

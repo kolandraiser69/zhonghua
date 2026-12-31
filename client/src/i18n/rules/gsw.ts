@@ -129,7 +129,7 @@ export const gsw: Rules = {
     ['Ziel', 'Füll drü Ring und nimm de Gwünn mit, bevor de Totechopf en frisst. Alli spiled gliichziitig, jede für sich.'],
     ['Dräie', 'Jedi Dräiig choschtet de Iisatz. Wasser füllt es Fäld im innere Ring, Erde im mittlere, Füür im üssere. Wind macht nüt.'],
     ['Totechopf', 'Jede Ring verlüürt es Fäld.'],
-    ['Uuszahle', 'Vo jedem Ring zellt s letschte volle Fäld, mal Iisatz. Du chasch jederziit alles uuszahle, denn sind d Ring läär. En volle Ring zahlt vo sälber.'],
+    ['Uuszahle', 'Vo jedem Ring zellt s letschte volle Fäld, mal Iisatz. Du chasch jederziit alles uuszahle, denn sind d Ring läär. En volle Ring zahlt sis letschte Fäld vo sälber und gaht nume eis Fäld zrugg.'],
     ['Iisatz', 'Er blibt gliich, solang öppis i de Ring liit. Wer immer im beschte Moment ufhört, bechunnt öppe 97 % zrugg.'],
   ],
   chicken: [
