@@ -244,4 +244,16 @@ export const weeb: Rules = {
     ['Geldnot', 'Häuser verkaufst du zum halben Preis, Felder kannst du beleihen. Beliehene Felder bringen keine Miete. Reicht es nicht, bist du pleite.'],
     ['Gefängnis und Handel', 'Heraus kommst du mit einem Pasch oder für 50. Klappt auch der dritte Versuch nicht, zahlst du. Handeln kann man immer mit der Person am Zug. 2 bis 6 Personen spielen.'],
   ],
+  bluff: [
+    ['Dein Ziel, Senpai', 'Erkenne die richtige Antwort und leg deine Nakama mit deiner eigenen herein.'],
+    ['Lügen', 'Alle sehen dieselbe Frage und erfinden eine falsche Antwort. Schreibst du die richtige, sagt es dir das Spiel und du denkst dir eine andere aus.'],
+    ['Raten', 'Dann stehen alle Antworten gemischt auf dem Tisch. Deine eigene kannst du nicht wählen. Fehlen welche, ergänzt das Spiel eigene Lügen.'],
+    ['Punkte', '2 für die richtige Antwort, dazu 1 für jede Person, die auf deine Lüge hereinfällt.'],
+  ],
+  memes: [
+    ['Dein Ziel, Senpai', 'Schreib die lustigsten Sprüche zu euren eigenen Bildern.'],
+    ['Bilder', 'Zuerst lädt jede Person bis zu 5 Bilder hoch, zusammen mindestens so viele wie Personen und nie weniger als 3. Nur diese Lobby sieht sie. Beendet der Host das Spiel, löscht der Server sie.'],
+    ['Sprüche', 'Jede Person bekommt ein anderes Bild, möglichst ein fremdes, und schreibt etwas dazu.'],
+    ['Bewerten', 'Die Memes erscheinen nacheinander und ohne Namen. Alle anderen bewerten sie. Der Durchschnitt ergibt 0 bis 100 Punkte.'],
+  ],
 };

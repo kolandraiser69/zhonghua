@@ -31,8 +31,8 @@ const SIDES = {
 const sidesOf = (game: GameId): readonly MessageKey[] => (game in SIDES ? SIDES[game as keyof typeof SIDES] : []);
 
 /** Spiele mit fester Mindestzahl. Zuschauer zählen nicht mit. */
-const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3, halma: 2, ludo: 2, pairs: 2, sketch: 2, city: 2, whoami: 2, beans: 2, streets: 2 };
-const isParty = (game: GameId): game is PartyGame => game === 'sketch' || game === 'city' || game === 'fortune';
+const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3, halma: 2, ludo: 2, pairs: 2, sketch: 2, city: 2, whoami: 2, bluff: 3, memes: 3, beans: 2, streets: 2 };
+const isParty = (game: GameId): game is PartyGame => game === 'sketch' || game === 'city' || game === 'fortune' || game === 'bluff' || game === 'memes';
 const MAXIMUM: Partial<Record<GameId, number>> = { halma: HALMA_MAX, ludo: LUDO_MAX, streets: STREETS_MAX };
 
 /** Einstellungen vor dem Start. Nur der Host sieht sie. */
@@ -105,6 +105,8 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     city: party,
     fortune: party,
     whoami: {},
+    bluff: party,
+    memes: party,
     beans: { length: beanLength },
     streets: { rounds: streetRounds },
   }[game];

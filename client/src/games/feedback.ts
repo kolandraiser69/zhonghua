@@ -271,6 +271,21 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
     }
     if (v.phase === 'check' && before.phase === 'write') sound('flip');
     if (v.phase === 'done' && before.phase !== 'done' && v.seats.some((s) => s.id === you)) sound(v.winners.includes(you) ? 'win' : 'lose');
+  } else if (old?.game === 'bluff' && next.game === 'bluff') {
+    const [before, v] = [old.view, next.view];
+    if (v.phase !== before.phase) {
+      if (v.phase === 'write') sound('turn');
+      else if (v.phase === 'pick') sound('flip');
+      else if (v.phase === 'reveal') sound(v.seats.some((s) => s.id === you && s.gained > 0) ? 'call' : 'place');
+      else if (v.seats.some((s) => s.id === you)) sound(v.winners.includes(you) ? 'win' : 'lose');
+    }
+  } else if (old?.game === 'memes' && next.game === 'memes') {
+    const [before, v] = [old.view, next.view];
+    if (v.phase === 'collect' && v.total > before.total) sound('place');
+    if (v.phase === 'write' && before.phase !== 'write') sound('turn');
+    if (v.phase === 'vote' && (before.phase !== 'vote' || v.at !== before.at)) sound('flip');
+    if (v.phase === 'show' && before.phase === 'vote') sound('call');
+    if (v.phase === 'done' && before.phase !== 'done' && v.seats.some((s) => s.id === you)) sound(v.winners.includes(you) ? 'win' : 'lose');
   } else if (old?.game === 'whoami' && next.game === 'whoami') {
     const [before, v] = [old.view, next.view];
     if (v.phase === 'play' && before.phase === 'write') sound('flip');

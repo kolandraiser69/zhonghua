@@ -243,4 +243,16 @@ export const gsw: Rules = {
     ['Gäldnot', 'Hüüser verchaufsch zum halbe Priis, Fälder chasch belehne. Belehnti Fälder bringed kei Mieti. Langet s nöd, bisch pleite.'],
     ['Gfängnis und Handel', 'Use chunnsch mitemene Pasch oder für 50. Klappt au de dritt Versuech nöd, zahlsch. Handle cha me immer mit de Person am Zug. 2 bis 6 Persone spiled.'],
   ],
+  bluff: [
+    ['Ziil', 'Erkänn di richtig Antwort und leg di andere mit dinere eigete ine.'],
+    ['Lüüge', 'Alli gsehnd di gliich Frag und erfinded e falschi Antwort. Schriibsch di richtig, seit s dir s Spiil und du dänksch dir en anderi us.'],
+    ['Rate', 'Denn ligged alli Antworte gmischt uf em Tisch. Dini eiget chasch nöd wähle. Fähled weli, ergänzt s Spiil eigeti Lugine.'],
+    ['Pünkt', '2 für di richtig Antwort, dezue 1 für jedi Person, wo uf dini Lugi inegheit.'],
+  ],
+  memes: [
+    ['Ziil', 'Schriib di luschtigschte Sprüch zu eune eigete Bilder.'],
+    ['Bilder', 'Zerscht ladt jedi Person bis zu 5 Bilder ufe, zäme mindeschtens so vill wie Persone und nie weniger als 3. Nume die Lobby gseht si. Beändet de Host s Spiil, löscht de Server si.'],
+    ['Sprüch', 'Jedi Person überchunnt es anders Bild, mögligscht es frömds, und schriibt öppis dezue.'],
+    ['Bewärte', 'D Memes chömed nachenand und ohni Name. Alli andere bewärted si. De Durchschnitt git 0 bis 100 Pünkt.'],
+  ],
 };

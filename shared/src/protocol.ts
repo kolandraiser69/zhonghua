@@ -24,6 +24,8 @@ export const GAMES = [
   'sketch',
   'city',
   'whoami',
+  'bluff',
+  'memes',
   'fortune',
   'beans',
   'streets',

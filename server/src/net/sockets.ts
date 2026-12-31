@@ -18,7 +18,7 @@ const BURST = 20;
 const REFILL_PER_SECOND = 5;
 const LOBBY_GONE: Result = { ok: false, error: 'seatLost' };
 
-export function attachSockets(http: HttpServer, lobbies: Lobbies, owner: Owner): Io {
+export function attachSockets(http: HttpServer, lobbies: Lobbies, owner: Owner): { broadcast: (lobby: Lobby) => void } {
   const io: Io = new Server(http, {
     maxHttpBufferSize: 10_000,
     serveClient: false,
@@ -227,5 +227,5 @@ export function attachSockets(http: HttpServer, lobbies: Lobbies, owner: Owner):
     clearInterval(timer);
     alarms.forEach((alarm) => clearTimeout(alarm));
   });
-  return io;
+  return { broadcast };
 }

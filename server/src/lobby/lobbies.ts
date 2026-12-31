@@ -2,6 +2,7 @@ import {
   MAX_CHIP_GIFT,
   MAX_PLAYERS,
   MAX_SPECTATORS,
+  PHOTO_EACH,
   START_CHIPS,
   type ErrorCode,
   type GameId,
@@ -12,13 +13,15 @@ import {
   type TableView,
 } from 'shared';
 import { GAME_MODULES, type Ctx, type Step } from 'shared/games';
-import { newCode, newId, newToken, random } from '../random.ts';
+import { newCode, newId, newPhotoId, newToken, random } from '../random.ts';
 
 /** So lange darf der Host kurz weg sein, bevor jemand nachrückt. */
 export const HOST_GRACE_MS = 20_000;
 /** So lange bleibt eine Lobby ohne verbundene Person bestehen. */
 export const EMPTY_LOBBY_MS = 30 * 60_000;
 export const MAX_LOBBIES = 200;
+/** Alle Bilder aller Lobbys zusammen. Der Server hat 512 MB. */
+export const MAX_PHOTO_BYTES = 96_000_000;
 
 export interface Member extends Profile {
   id: string;
@@ -39,6 +42,8 @@ export interface Lobby {
   /** In Beitrittsreihenfolge. */
   members: Member[];
   emptySince: number | null;
+  /** Bilder zum laufenden Spiel, nur im Arbeitsspeicher. */
+  photos: Map<string, { by: string; data: Buffer }>;
 }
 
 const fail = (error: ErrorCode): { ok: false; error: ErrorCode } => ({ ok: false, error });
@@ -67,6 +72,7 @@ export class Lobbies {
       table: null,
       members: [member],
       emptySince: null,
+      photos: new Map(),
     };
     this.byCode.set(code, lobby);
     return { ok: true, data: { lobby, member } };
@@ -167,8 +173,48 @@ export class Lobbies {
     const payouts = GAME_MODULES[game]?.close?.(state);
     if (payouts) this.apply(lobby, { state, payouts });
     lobby.table = null;
+    lobby.photos.clear();
     this.changed(lobby);
     return done;
+  }
+
+  /** Wer gerade Bilder hochladen oder löschen darf, weist sich mit dem Token des Platzes aus. */
+  private photographer(code: string, token: string): { lobby: Lobby; member: Member } | null {
+    const lobby = this.byCode.get(code);
+    const member = lobby?.members.find((m) => m.token === token);
+    const module = lobby?.table && GAME_MODULES[lobby.table.game];
+    if (!lobby?.table || member?.role !== 'player' || !module?.takesPhotos?.(lobby.table.state)) return null;
+    return { lobby, member };
+  }
+
+  addPhoto(code: string, token: string, data: Buffer): Lobby | null {
+    const found = this.photographer(code, token);
+    if (!found) return null;
+    const { lobby, member } = found;
+    if ([...lobby.photos.values()].filter((p) => p.by === member.id).length >= PHOTO_EACH) return null;
+    let bytes = data.length;
+    for (const other of this.byCode.values()) for (const p of other.photos.values()) bytes += p.data.length;
+    if (bytes > MAX_PHOTO_BYTES) return null;
+    lobby.photos.set(newPhotoId(), { by: member.id, data });
+    this.changed(lobby);
+    return lobby;
+  }
+
+  dropPhoto(code: string, token: string, id: string): Lobby | null {
+    const found = this.photographer(code, token);
+    if (!found || found.lobby.photos.get(id)?.by !== found.member.id) return null;
+    found.lobby.photos.delete(id);
+    this.changed(found.lobby);
+    return found.lobby;
+  }
+
+  /** Die Kennung ist geheim und steht nur in den Sichten dieser Lobby. */
+  photo(id: string): Buffer | null {
+    for (const lobby of this.byCode.values()) {
+      const photo = lobby.photos.get(id);
+      if (photo) return photo.data;
+    }
+    return null;
   }
 
   /** Wann das Spiel von selbst weitergeht, zum Beispiel wenn die Zugzeit abläuft. */
@@ -259,7 +305,8 @@ export class Lobbies {
       chips,
       host: id === lobby.hostId,
     }));
-    return { now: this.now(), random, seats };
+    const photos = [...lobby.photos].map(([id, { by }]) => ({ id, by }));
+    return { now: this.now(), random, seats, photos };
   }
 
   private apply(lobby: Lobby, step: Step<unknown>): void {

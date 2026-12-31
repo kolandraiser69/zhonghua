@@ -37,6 +37,8 @@ const files = {
   sketch: () => import('./SketchGame.tsx'),
   city: () => import('./CityGame.tsx'),
   whoami: () => import('./WhoamiGame.tsx'),
+  bluff: () => import('./BluffGame.tsx'),
+  memes: () => import('./MemesGame.tsx'),
   fortune: () => import('./FortuneGame.tsx'),
   beans: () => import('./BeansGame.tsx'),
   streets: () => import('./StreetsGame.tsx'),
@@ -79,6 +81,8 @@ export const LudoGame = lazy(() => files.ludo().then((f) => only(f.LudoGame)));
 export const PairsGame = lazy(() => files.pairs().then((f) => only(f.PairsGame)));
 export const SketchGame = lazy(() => files.sketch().then((f) => only(f.SketchGame)));
 export const CityGame = lazy(() => files.city().then((f) => only(f.CityGame)));
+export const BluffGame = lazy(() => files.bluff().then((f) => only(f.BluffGame)));
+export const MemesGame = lazy(() => files.memes().then((f) => only(f.MemesGame)));
 export const WhoamiGame = lazy(() => files.whoami().then((f) => only(f.WhoamiGame)));
 export const FortuneGame = lazy(() => files.fortune().then((f) => only(f.FortuneGame)));
 export const BeansGame = lazy(() => files.beans().then((f) => only(f.BeansGame)));

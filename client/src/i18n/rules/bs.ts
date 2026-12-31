@@ -243,4 +243,16 @@ export const bs: Rules = {
     ['Bez novca', 'Kuće prodaješ u pola cijene, polja možeš založiti. Založena ne donose kiriju. Ako ne stigne, bankrotiraš.'],
     ['Zatvor i trgovina', 'Izlaziš s duplim ili za 50. Kod trećeg neuspjelog pokušaja plaćaš u svakom slučaju. Trgovati se uvijek može s osobom na potezu. Igra 2 do 6 osoba.'],
   ],
+  bluff: [
+    ['Cilj', 'Prepoznaj tačan odgovor i prevari ostale svojim.'],
+    ['Laži', 'Svi vide isto pitanje i izmišljaju lažan odgovor. Ako napišeš tačan, igra ti to kaže i smišljaš drugi.'],
+    ['Pogađanje', 'Zatim su svi odgovori izmiješani na stolu. Svoj ne možeš izabrati. Ako ih fali, igra dodaje svoje laži.'],
+    ['Bodovi', '2 za tačan odgovor i 1 za svaku osobu koja povjeruje tvojoj laži.'],
+  ],
+  memes: [
+    ['Cilj', 'Napiši najsmješnije tekstove za vaše slike.'],
+    ['Slike', 'Prvo svako učita do 5 slika, ukupno najmanje koliko ima osoba i nikad manje od 3. Vidi ih samo ovaj lobi. Kad host završi igru, server ih briše.'],
+    ['Tekstovi', 'Svako dobija drugu sliku, po mogućnosti tuđu, i piše nešto uz nju.'],
+    ['Ocjene', 'Memovi se prikazuju redom i bez imena. Svi ostali ih ocjenjuju. Prosjek daje 0 do 100 bodova.'],
+  ],
 };

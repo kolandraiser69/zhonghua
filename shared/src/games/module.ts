@@ -16,6 +16,8 @@ export interface Ctx {
   /** Ganze Zahl von 0 bis max - 1. */
   random: (max: number) => number;
   seats: readonly SeatInfo[];
+  /** Hochgeladene Bilder, ohne Inhalt. */
+  photos?: readonly { id: string; by: string }[];
 }
 
 export interface Step<S> {
@@ -39,6 +41,8 @@ export interface GameModule<S, M, O, V> {
   wake(state: S, ctx: Ctx): Step<S>;
   /** Züge, die alle anderen nur als kleinen Nachtrag bekommen statt als ganzen Stand. */
   relay?(move: M): unknown;
+  /** Darf gerade jemand Bilder hochladen oder löschen? */
+  takesPhotos?(state: S): boolean;
   /** Der Host beendet das Spiel. Liefert Chips, die noch ausstehen. */
   close?(state: S): Record<string, number>;
   /** Sicht einer Person. Darf nichts enthalten, was sie nicht wissen darf. */

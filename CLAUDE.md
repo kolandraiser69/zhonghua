@@ -1,6 +1,6 @@
 # 中华 (zhonghua)
 
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede.
 
 @DESIGN.md
 
@@ -14,8 +14,9 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Runde 2 (Roulette, Steinregen, Drei Ringe, Hühnerlauf): live.
 - Runde 3 (Wortnetz, Impostor, Werwölfe): live.
 - Runde 4 (Lückenfüller): live. Offen: Karten in weiteren Sprachen.
-- Runde 5 (Schach mit Tempo-Auswahl und Chess960, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie): live. Offen: „Truth or Bluff“ und „Make it Meme“, beide brauchen erst eine Entscheidung.
-- Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie).
+- Runde 5 (Schach mit Tempo-Auswahl und Chess960, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie): live.
+- Runde 6 (Lügenquiz, Memeschmiede): fertig, noch nicht gepusht. Offen: Quizfragen in weiteren Sprachen.
+- Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede).
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
 ## Befehle
@@ -110,6 +111,9 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Kritzeln: Striche gehen mit `game:relay` als kleiner Nachtrag an die anderen, nicht als ganzer Stand (`relay` in `module.ts`). Das Wort kennt nur, wer zeichnet oder es erraten hat. Vorlagen und Grenzen für Glücksrad, Stadt Land Fluss und Kritzeln: `shared/src/party.ts`, Startoptionen: `PartyOptions.tsx`.
 - Bohnenhandel (Bohnanza-Prinzip): `shared/src/beans.ts`, 104 Karten und 8 Sorten bis 5 Personen, ab 6 Personen 150 Karten und 10 Sorten. Handeln nur mit der Person am Zug, ein Angebot ohne Gegenwunsch ist ein Geschenk. Zu zweit (eigene Vereinfachung) erntet man nur im eigenen Zug oder um Platz für erhaltene Bohnen zu schaffen.
 - Mietshaie (Monopoly-Prinzip, eigenes Brett und eigene Werte): `shared/src/streets.ts`, 32 Felder mit Städten aus sechs Ländern, 2 bis 6 Personen, eigenes Geld statt der Chips. Wer nicht kauft, löst ein geheimes Gebot aus. Ende nach 15 oder 25 Runden oder wenn nur noch eine Person übrig ist.
+- Lügenquiz (`bluff.ts`): ab 3 Personen, 5, 8 oder 12 Fragen. Fragen in `quizfacts.ts`, nur Deutsch: Frage, Antwort, Stichwörter, zwei Ersatzlügen. Schreibt jemand die richtige Antwort, sagt es das Spiel nur dieser Person. Gleiche Lügen werden eine, unter 4 Antworten füllt das Spiel auf. Richtig 2 Punkte, pro hereingelegter Person 1. Was stimmt und von wem etwas ist, verlässt den Server erst bei der Auflösung.
+- Memeschmiede (`memes.ts`): ab 3 Personen, eigene Bilder statt fremder Vorlagen, bis 5 pro Person, mindestens so viele wie Personen. Bewertung 0 bis 2, Punkte sind der Durchschnitt mal 50.
+- Bilder laufen über `/api/photo` (`server/src/photos.ts`), nicht über den Socket. Der Client verkleinert auf 900 px und JPEG (`photos.ts`), dabei fallen Ort und Kameradaten weg. Der Server prüft Format, Maße und 300 KB, weist mit dem Token des Platzes aus und hält sie nur im Arbeitsspeicher, zusammen höchstens 96 MB. Der Spielzustand kennt nur Kennungen (`ctx.photos`, `takesPhotos`). Endet das Spiel oder verfällt die Lobby, sind sie weg.
 - Selbst geschriebene Karten (bis 5 pro Person, vom Host zuschaltbar) liegen nur im Spielzustand, kommen früh dran und verschwinden mit dem Spielende.
 - Die Spielauswahl gruppiert nach `GROUPS` in `screens/sheets.tsx`. Neue Spiele dort eintragen.
 - Wer im Zweierspiel die Lobby verlässt, verliert. Revanche tauscht die Seiten.

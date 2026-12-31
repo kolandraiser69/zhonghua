@@ -359,6 +359,23 @@ const PIECES: Record<GameId, ReactElement> = {
       ))}
     </>
   ),
+  bluff: (
+    <>
+      <path d="M14 26H76V66H40L28 80V66H14Z" fill="var(--piece)" className="cut" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M106 50H48V88H80L92 102V88H106Z" fill="var(--red)" className="cut" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M26 46 36 56 56 36" fill="none" stroke="var(--ink)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M68 60 86 78M86 60 68 78" stroke="var(--piece)" strokeWidth="6" strokeLinecap="round" />
+    </>
+  ),
+  memes: (
+    <>
+      <rect x="18" y="12" width="84" height="96" rx="9" fill="var(--piece)" className="cut" strokeWidth="3" />
+      <path d="M30 24H90M42 34H78" stroke="var(--ink)" strokeWidth="5" strokeLinecap="round" />
+      <rect x="28" y="44" width="64" height="54" rx="4" fill="var(--blue)" />
+      <circle cx="76" cy="58" r="6" fill="var(--yellow)" />
+      <path d="M28 98V86L48 64 64 82 74 74 92 90V98Z" fill="var(--green)" />
+    </>
+  ),
   whoami: (
     <>
       <circle cx="60" cy="72" r="42" fill="var(--back)" />

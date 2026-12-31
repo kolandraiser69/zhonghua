@@ -5,6 +5,7 @@ import { CODE_ALPHABET, CODE_LENGTH } from 'shared';
 export const random = (max: number): number => randomInt(max);
 
 export const newId = (): string => randomBytes(8).toString('base64url');
+export const newPhotoId = (): string => randomBytes(18).toString('base64url');
 export const newToken = (): string => randomBytes(32).toString('base64url');
 
 export function newCode(): string {

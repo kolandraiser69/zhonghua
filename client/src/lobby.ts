@@ -197,6 +197,17 @@ export const useLobby = (): State =>
     () => state,
   );
 
+async function photo(method: string, path: string, body: Blob | null = null): Promise<boolean> {
+  const { code } = state;
+  const token = code && savedToken(code);
+  if (!code || !token) return false;
+  try {
+    return (await fetch(`/api/photo${path}`, { method, body, headers: { 'x-lobby': code, 'x-seat': token } })).ok;
+  } catch {
+    return false;
+  }
+}
+
 export const lobby = {
   create: async (profile: Profile) =>
     enter((await online()) ? ask<Seat>((ack) => socket.emit('lobby:create', profile, ack)) : Promise.resolve(offline)),
@@ -241,6 +252,9 @@ export const lobby = {
   release: (memberId: string) => askSeated((ack) => socket.emit('lobby:release', memberId, ack)),
   giveChips: (memberId: string, amount: number) =>
     askSeated((ack) => socket.emit('lobby:chips', { memberId, amount }, ack)),
+  /** Bilder gehen nicht über den Socket, damit sie das Spiel nicht aufhalten. */
+  addPhoto: async (image: Blob) => photo('POST', '', image),
+  dropPhoto: async (id: string) => photo('DELETE', `/${id}`),
   /** Nach An- oder Abmeldung des Besitzers neu verbinden, damit der Server das Cookie sieht. */
   reconnect: () => socket.disconnect().connect(),
 };

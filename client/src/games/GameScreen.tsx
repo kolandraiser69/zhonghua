@@ -114,6 +114,10 @@ function Game({ table }: { table: TableView }) {
       return <Games.SketchGame view={table.view} />;
     case 'city':
       return <Games.CityGame view={table.view} />;
+    case 'bluff':
+      return <Games.BluffGame view={table.view} />;
+    case 'memes':
+      return <Games.MemesGame view={table.view} />;
     case 'whoami':
       return <Games.WhoamiGame view={table.view} />;
     case 'fortune':

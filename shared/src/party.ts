@@ -23,3 +23,15 @@ export const SKETCH_WIDTHS = [8, 18, 44] as const;
 /** So viele Zahlen darf ein einzelner Nachtrag und das ganze Bild haben. */
 export const SKETCH_CHUNK = 400;
 export const SKETCH_LIMIT = 16_000;
+
+export const QUIZ_ROUNDS = [5, 8, 12] as const;
+export const QUIZ_SECONDS = [45, 75, 120] as const;
+export const QUIZ_LIE = 48;
+
+export const MEME_ROUNDS = [1, 2, 3] as const;
+export const MEME_SECONDS = [60, 90, 150] as const;
+export const MEME_TEXT = 100;
+/** Bilder pro Person. Mindestens so viele wie Personen müssen zusammenkommen. */
+export const PHOTO_EACH = 5;
+export const PHOTO_BYTES = 300_000;
+export const PHOTO_SIDE = 900;

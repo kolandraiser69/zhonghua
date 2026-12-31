@@ -46,6 +46,8 @@ export type TableView = { key: string } & (
   | { game: 'fortune'; view: FortuneView }
   | { game: 'beans'; view: BeansView }
   | { game: 'streets'; view: StreetsView }
+  | { game: 'bluff'; view: BluffView }
+  | { game: 'memes'; view: MemesView }
 );
 
 export type BlackjackAction = 'hit' | 'stand' | 'double' | 'split';
@@ -905,6 +907,46 @@ export interface CityView {
   seats: { id: string; points: number; ready: boolean }[];
   /** Erst beim Vergleichen da, in der Reihenfolge der Plätze. */
   sheets: { id: string; answers: { text: string; points: number; doubts: number; mine: boolean }[] }[];
+  winners: string[];
+}
+
+export type BluffMove = { type: 'lie'; text: string } | { type: 'pick'; choice: number } | { type: 'next' };
+export interface BluffView {
+  phase: 'write' | 'pick' | 'reveal' | 'done';
+  round: number;
+  rounds: number;
+  question: string;
+  until: number | null;
+  leader: string | null;
+  lie: string | null;
+  /** Die eigene Eingabe war die richtige Antwort. */
+  knew: boolean;
+  pick: number | null;
+  seats: { id: string; points: number; gained: number; ready: boolean }[];
+  /** Was stimmt und von wem etwas kommt, steht erst bei der Auflösung darin. */
+  choices: { text: string; own: boolean; truth: boolean | null; by: string[]; picked: string[] }[];
+  winners: string[];
+}
+
+export type MemesMove = { type: 'caption'; text: string } | { type: 'vote'; value: 0 | 1 | 2 } | { type: 'next' };
+export interface MemesView {
+  phase: 'collect' | 'write' | 'vote' | 'show' | 'scores' | 'done';
+  round: number;
+  rounds: number;
+  until: number | null;
+  leader: string | null;
+  /** Die eigenen hochgeladenen Bilder. */
+  photos: string[];
+  total: number;
+  needed: number;
+  task: { photo: string; text: string | null } | null;
+  /** Von wem es ist, steht erst nach der Bewertung darin. */
+  meme: { photo: string; text: string; own: boolean; by: string | null; score: number | null } | null;
+  at: number;
+  of: number;
+  vote: number | null;
+  best: { by: string; photo: string; text: string; score: number } | null;
+  seats: { id: string; points: number; gained: number; photos: number; ready: boolean }[];
   winners: string[];
 }
 

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import {
-  CITY_CATEGORY, CITY_MAX, CITY_MIN, CITY_ROUNDS, CITY_SECONDS, cleanText, FORTUNE_MAX, FORTUNE_TEXT, SKETCH_ROUNDS, SKETCH_SECONDS, WORD_LANGUAGES, type WordLanguage,
+  CITY_CATEGORY, CITY_MAX, CITY_MIN, CITY_ROUNDS, CITY_SECONDS, cleanText, FORTUNE_MAX, FORTUNE_TEXT, MEME_ROUNDS, MEME_SECONDS, QUIZ_ROUNDS, QUIZ_SECONDS, SKETCH_ROUNDS, SKETCH_SECONDS, WORD_LANGUAGES, type WordLanguage,
 } from 'shared';
 import { LANGUAGES, useI18n, wordsOf, type MessageKey } from '../i18n/index.ts';
 import { savedEntries, saveEntries } from '../storage.ts';
 import { Choice } from '../ui/controls.tsx';
 import { Option } from '../ui/Press.tsx';
 
-export type PartyGame = 'sketch' | 'city' | 'fortune';
+export type PartyGame = 'sketch' | 'city' | 'fortune' | 'bluff' | 'memes';
 interface Props {
   names: string[];
   /** `null`, solange die Angaben nicht reichen. */
@@ -16,6 +16,7 @@ interface Props {
 
 /** Einstellungen der Partyspiele vor dem Start. */
 export function PartyOptions({ game, ...props }: Props & { game: PartyGame }) {
+  if (game === 'bluff' || game === 'memes') return <TalkOptions key={game} quiz={game === 'bluff'} {...props} />;
   return game === 'sketch' ? <SketchOptions {...props} /> : game === 'city' ? <CityOptions {...props} /> : <FortuneOptions {...props} />;
 }
 
@@ -35,6 +36,21 @@ function SketchOptions({ onChange }: Props) {
       <Choice label={t('wordLanguage')} value={words} onChange={setWords} options={WORD_LANGUAGES.map((id) => ({ value: id, label: LANGUAGES[id].name, lang: id }))} />
       <Choice label={t('rounds')} value={rounds} onChange={setRounds} options={SKETCH_ROUNDS.map((n) => ({ value: n, label: number(n) }))} />
       <Choice label={t('timer')} value={seconds} onChange={setSeconds} options={SKETCH_SECONDS.map((n) => ({ value: n, label: t('seconds', { n }) }))} />
+    </>
+  );
+}
+
+function TalkOptions({ quiz, onChange }: Props & { quiz: boolean }) {
+  const { t, number, language } = useI18n();
+  const [allRounds, allSeconds] = quiz ? [QUIZ_ROUNDS, QUIZ_SECONDS] : [MEME_ROUNDS, MEME_SECONDS];
+  const [rounds, setRounds] = useState<number>(allRounds[1]);
+  const [seconds, setSeconds] = useState<number>(allSeconds[1]);
+  useReport({ rounds, seconds }, onChange);
+  return (
+    <>
+      {quiz && wordsOf(language) !== 'de' && <p>{t('blGerman')}</p>}
+      <Choice label={t('rounds')} value={rounds} onChange={setRounds} options={allRounds.map((n) => ({ value: n, label: number(n) }))} />
+      <Choice label={t('timer')} value={seconds} onChange={setSeconds} options={allSeconds.map((n) => ({ value: n, label: t('seconds', { n }) }))} />
     </>
   );
 }

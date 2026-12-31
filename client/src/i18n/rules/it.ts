@@ -243,4 +243,16 @@ export const it: Rules = {
     ['Senza soldi', 'Le case si vendono a metà prezzo, le caselle si ipotecano. Quelle ipotecate non rendono affitto. Se non basta, sei in bancarotta.'],
     ['Prigione e scambi', 'Esci con un doppio o pagando 50. Al terzo tentativo fallito paghi comunque. Si può sempre commerciare con chi è di turno. Da 2 a 6 persone.'],
   ],
+  bluff: [
+    ['Obiettivo', 'Riconosci la risposta giusta e inganna gli altri con la tua.'],
+    ['Bugie', 'Tutti vedono la stessa domanda e inventano una risposta falsa. Se scrivi quella giusta, il gioco te lo dice e ne inventi un’altra.'],
+    ['Indovinare', 'Poi tutte le risposte appaiono mescolate. Non puoi scegliere la tua. Se ne mancano, il gioco aggiunge bugie sue.'],
+    ['Punti', '2 per la risposta giusta, più 1 per ogni persona che crede alla tua bugia.'],
+  ],
+  memes: [
+    ['Obiettivo', 'Scrivi le battute più divertenti per le vostre immagini.'],
+    ['Immagini', 'Prima ognuno carica fino a 5 immagini, in totale almeno quante le persone e mai meno di 3. Le vede solo questa lobby. Quando l’host chiude il gioco, il server le elimina.'],
+    ['Battute', 'Ognuno riceve un’immagine diversa, se possibile di altri, e ci scrive qualcosa.'],
+    ['Voti', 'I meme appaiono uno alla volta e senza nome. Votano tutti gli altri. La media vale da 0 a 100 punti.'],
+  ],
 };

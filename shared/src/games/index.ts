@@ -7,6 +7,7 @@ import { chess } from './chess.ts';
 import { chicken } from './chicken.ts';
 import { beans } from './beans.ts';
 import { blanks } from './blanks.ts';
+import { bluff } from './bluff.ts';
 import { city } from './city.ts';
 import { clues } from './clues.ts';
 import { code } from './code.ts';
@@ -31,6 +32,7 @@ import { ships } from './ships.ts';
 import { shogi } from './shogi.ts';
 import { sketch } from './sketch.ts';
 import { songs } from './songs.ts';
+import { memes } from './memes.ts';
 import { whoami } from './whoami.ts';
 import { streets } from './streets.ts';
 import { wolves } from './wolves.ts';
@@ -78,6 +80,8 @@ export const GAME_MODULES: Record<GameId, AnyGame> = {
   sketch,
   city,
   whoami,
+  bluff,
+  memes,
   fortune,
   beans,
   streets,

@@ -4,6 +4,7 @@ import sirv from 'sirv';
 import { Lobbies } from './lobby/lobbies.ts';
 import { attachSockets } from './net/sockets.ts';
 import { Owner } from './owner.ts';
+import { photoRoute } from './photos.ts';
 import { Songs } from './songs.ts';
 
 export interface AppOptions {
@@ -36,6 +37,7 @@ export function createApp(options: AppOptions): Server {
       })
     : (_req: IncomingMessage, res: ServerResponse) => json(res, 404, { error: 'notBuilt' });
 
+  const lobbies = new Lobbies();
   const http = createServer((req, res) => {
     for (const [name, value] of Object.entries(HEADERS)) res.setHeader(name, value);
     const path = (req.url ?? '/').split('?')[0];
@@ -45,10 +47,12 @@ export function createApp(options: AppOptions): Server {
       const id = new URLSearchParams(req.url?.split('?')[1]).get('id');
       return void songs.info(id).then((info) => json(res, 200, info));
     }
+    const photo = path?.match(/^\/api\/photo(?:\/([\w-]{1,40}))?$/);
+    if (photo) return void photoRoute(req, res, photo[1] ?? '', lobbies, sockets.broadcast);
     if (path?.startsWith('/api/')) return json(res, 404, { error: 'notFound' });
     files(req, res);
   });
-  attachSockets(http, new Lobbies(), owner);
+  const sockets = attachSockets(http, lobbies, owner);
   return http;
 }
 
