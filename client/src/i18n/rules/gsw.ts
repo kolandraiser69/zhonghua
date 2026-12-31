@@ -255,4 +255,11 @@ export const gsw: Rules = {
     ['Sprüch', 'Jedi Person überchunnt es anders Bild, mögligscht es frömds, und schriibt öppis dezue.'],
     ['Bewärte', 'D Memes chömed nachenand und ohni Name. Alli andere bewärted si. De Durchschnitt git 0 bis 100 Pünkt.'],
   ],
+  lantern: [
+    ['Ziel', 'Schlag di gägnerischi Laterne oder bring dini eigeni i di letscht Reihe uf de andere Siite. Hell fangt aa.'],
+    ['Bote', 'D Pünkt säged, wie vil Fälder en Bot gnau mues gah, grad oder mit einere Abbüügig um d Egge. Schräg gaht er nie. Underwägs mues alles frei sii.'],
+    ['Laterne', 'Si gaht immer gnau ein Schritt grad, egal weli Zahl ires Fäld hät.'],
+    ['S Brätt dräit mit', 'Verlaat e Figur es Fäld, zellt s wiiter: us 1 wird 2, us 2 wird 3, us 3 wird 1. D Zahle liged i jedere Partie anders, für beidi Siite gliich.'],
+    ['Schlaa und Ändi', 'Ändet din Zug uf ere främde Figur, isch si gschlage. Wer nüme cha zieh, verlüürt. Drümal di gliich Stellig oder 60 Züg ohni Schlaa sind unentschide.'],
+  ],
 };

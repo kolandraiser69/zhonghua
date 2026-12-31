@@ -255,4 +255,11 @@ export const bs: Rules = {
     ['Tekstovi', 'Svako dobija drugu sliku, po mogućnosti tuđu, i piše nešto uz nju.'],
     ['Ocjene', 'Memovi se prikazuju redom i bez imena. Svi ostali ih ocjenjuju. Prosjek daje 0 do 100 bodova.'],
   ],
+  lantern: [
+    ['Cilj', 'Uzmi protivnički lampion ili dovedi svoj u posljednji red na drugoj strani. Bijeli počinje.'],
+    ['Glasnici', 'Tačke kažu koliko tačno polja glasnik mora preći, pravo ili s jednim skretanjem pod pravim uglom. Nikad ukoso, a put mora biti slobodan.'],
+    ['Lampion', 'Uvijek ide tačno jedan korak pravo, bez obzira na broj polja.'],
+    ['Ploča se mijenja', 'Kad figura napusti polje, broj se mijenja: 1 postaje 2, 2 postaje 3, 3 postaje 1. Brojevi su u svakoj partiji drugačiji, ali jednaki za obje strane.'],
+    ['Uzimanje i kraj', 'Ako potez završi na protivničkoj figuri, ona je uzeta. Ko više ne može vući, gubi. Tri puta ista pozicija ili 60 poteza bez uzimanja je neriješeno.'],
+  ],
 };

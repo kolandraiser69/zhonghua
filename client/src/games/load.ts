@@ -31,6 +31,7 @@ const files = {
   chicken: () => import('./ChickenGame.tsx'),
   mill: () => import('./MillGame.tsx'),
   xiangqi: () => import('./XiangqiGame.tsx'),
+  lantern: () => import('./LanternGame.tsx'),
   halma: () => import('./HalmaGame.tsx'),
   ludo: () => import('./LudoGame.tsx'),
   pairs: () => import('./PairsGame.tsx'),
@@ -76,6 +77,7 @@ export const WolvesGame = lazy(() => files.wolves().then((f) => only(f.WolvesGam
 export const BlanksGame = lazy(() => files.blanks().then((f) => only(f.BlanksGame)));
 export const MillGame = lazy(() => files.mill().then((f) => only(f.MillGame)));
 export const XiangqiGame = lazy(() => files.xiangqi().then((f) => only(f.XiangqiGame)));
+export const LanternGame = lazy(() => files.lantern().then((f) => only(f.LanternGame)));
 export const HalmaGame = lazy(() => files.halma().then((f) => only(f.HalmaGame)));
 export const LudoGame = lazy(() => files.ludo().then((f) => only(f.LudoGame)));
 export const PairsGame = lazy(() => files.pairs().then((f) => only(f.PairsGame)));

@@ -258,4 +258,11 @@ export const de: Rules = {
     ['Sprüche', 'Jede Person bekommt ein anderes Bild, möglichst ein fremdes, und schreibt etwas dazu.'],
     ['Bewerten', 'Die Memes erscheinen nacheinander und ohne Namen. Alle anderen bewerten sie. Der Durchschnitt ergibt 0 bis 100 Punkte.'],
   ],
+  lantern: [
+    ['Ziel', 'Schlag die gegnerische Laterne oder bring deine eigene in die letzte Reihe auf der anderen Seite. Hell beginnt.'],
+    ['Boten', 'Die Punkte sagen, wie viele Felder ein Bote genau gehen muss, gerade oder mit einer Abbiegung um die Ecke. Schräg geht er nie. Unterwegs muss alles frei sein.'],
+    ['Laterne', 'Sie geht immer genau einen Schritt gerade, egal welche Zahl ihr Feld hat.'],
+    ['Das Brett dreht mit', 'Verlässt eine Figur ein Feld, zählt es weiter: aus 1 wird 2, aus 2 wird 3, aus 3 wird 1. Die Zahlen liegen in jeder Partie anders, für beide Seiten gleich.'],
+    ['Schlagen und Ende', 'Endet dein Zug auf einer fremden Figur, ist sie geschlagen. Wer nicht mehr ziehen kann, verliert. Dreimal dieselbe Stellung oder 60 Züge ohne Schlagen sind unentschieden.'],
+  ],
 };

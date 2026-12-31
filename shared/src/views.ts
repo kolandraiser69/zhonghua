@@ -37,6 +37,7 @@ export type TableView = { key: string } & (
   | { game: 'chicken'; view: SoloView<ChickenMine> }
   | { game: 'mill'; view: MillView }
   | { game: 'xiangqi'; view: XiangqiView }
+  | { game: 'lantern'; view: LanternView }
   | { game: 'halma'; view: HalmaView }
   | { game: 'ludo'; view: LudoView }
   | { game: 'pairs'; view: PairsView }
@@ -136,7 +137,9 @@ export type ResultReason =
   | 'captured'
   | 'quiet'
   | 'sunk'
-  | 'few';
+  | 'few'
+  | 'snuffed'
+  | 'arrived';
 export interface BoardResult {
   winner: string | null;
   reason: ResultReason;
@@ -811,6 +814,20 @@ export interface XiangqiView extends DuelView {
   legal: Record<number, number[]>;
   last: { from: number; to: number } | null;
   check: boolean;
+}
+
+export const LANTERN_SIZE = 7;
+export type LanternMove = DuelTalk | { type: 'move'; from: number; to: number };
+/** Laternenlauf. Hell (`white`) beginnt und steht unten. */
+export interface LanternView extends DuelView {
+  /** 7 × 7 Felder, zeilenweise von oben. */
+  board: ({ color: DuelColor; lantern: boolean } | null)[];
+  /** Zahl jedes Feldes, 1 bis 3. So weit geht ein Bote, der darauf steht. */
+  steps: number[];
+  legal: Record<number, number[]>;
+  last: { from: number; to: number } | null;
+  /** Die Laterne der Person am Zug kann gleich geschlagen werden. */
+  danger: boolean;
 }
 
 export type HalmaMove = { type: 'move'; from: number; to: number } | { type: 'next' };

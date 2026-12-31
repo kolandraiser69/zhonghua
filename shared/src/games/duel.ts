@@ -1,5 +1,5 @@
 import type { BoardResult, DuelColor, DuelTalk, DuelView } from '../views.ts';
-import { bothHere, copy, isRecord, leaveCheck, parsePair, type GameModule } from './module.ts';
+import { bothHere, copy, isRecord, leaveCheck, parsePair, type Ctx, type GameModule } from './module.ts';
 
 interface Options {
   white: string;
@@ -14,7 +14,7 @@ export type DuelState<B> = Options & {
 } & B;
 
 interface DuelRules<B, M, V> {
-  board(): B;
+  board(random: Ctx['random']): B;
   parse(input: Record<string, unknown>): M | null;
   /** Ändert den kopierten Zustand. `false`: verboten. `true`: noch einmal dieselbe Person. */
   play(state: DuelState<B>, move: M, me: DuelColor): false | true | 'next' | BoardResult;
@@ -30,8 +30,8 @@ export function duel<B extends object, M extends { type: string }, V extends obj
   rules: DuelRules<B, M, V>,
 ): GameModule<DuelState<B>, M | DuelTalk, Options, V & DuelView> {
   type State = DuelState<B>;
-  const begin = ({ white, black }: Options, game: number): State => ({
-    ...rules.board(),
+  const begin = ({ white, black }: Options, game: number, ctx: Ctx): State => ({
+    ...rules.board(ctx.random),
     white,
     black,
     game,
@@ -47,7 +47,7 @@ export function duel<B extends object, M extends { type: string }, V extends obj
       const pair = parsePair(input, 'white', 'black');
       return pair && { white: pair[0], black: pair[1] };
     },
-    start: (options, ctx) => (bothHere(options.white, options.black, ctx) ? { state: begin(options, 1) } : null),
+    start: (options, ctx) => (bothHere(options.white, options.black, ctx) ? { state: begin(options, 1, ctx) } : null),
     parseMove(input) {
       if (!isRecord(input)) return null;
       const talk = TALK.find((type) => type === input.type);
@@ -58,7 +58,7 @@ export function duel<B extends object, M extends { type: string }, V extends obj
       if (!me) return null;
       if (move.type === 'rematch') {
         if (!old.result || !bothHere(old.white, old.black, ctx)) return null;
-        return { state: begin({ white: old.black, black: old.white }, old.game + 1) };
+        return { state: begin({ white: old.black, black: old.white }, old.game + 1, ctx) };
       }
       if (old.result) return null;
       const state = copy(old);

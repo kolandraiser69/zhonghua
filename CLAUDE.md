@@ -1,6 +1,6 @@
 # 中华 (zhonghua)
 
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede, Laternenlauf.
 
 @DESIGN.md
 
@@ -16,8 +16,9 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Runde 4 (Lückenfüller): live. Offen: Karten in weiteren Sprachen.
 - Runde 5 (Schach mit Tempo-Auswahl und Chess960, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie): live.
 - Runde 6 (Lügenquiz, Memeschmiede): live. Offen: Quizfragen in weiteren Sprachen.
+- Laternenlauf (eigenes Zweierspiel, Wunsch „Shogun“ in klein): fertig, noch nicht gepusht.
 - Spielen an einem Gerät (30 Spiele, auch ohne Internet) und Pixelschachtel als Ladeanimation: live.
-- Als Nächstes gewünscht: ein Spiel nach Art von Shogun, danach ein Rollenspiel nach Art von Dungeons & Dragons. Beide brauchen vorher Entscheidungen.
+- Als Nächstes gewünscht: ein Rollenspiel nach Art von Dungeons & Dragons, eigener Name und eigene Inhalte. Vorschlag: Eine Person leitet, die App übernimmt Figuren, Würfel, Karte und Kämpfe.
 - Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede).
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
@@ -114,6 +115,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - `duel.ts` trägt Mühle und Xiangqi (zwei Seiten, Remis anbieten, Revanche). Bretter und Wege von Mühle, Halma und Ludo stehen in `shared/src/boards.ts`, gezeichnet mit `PointBoard.tsx`. `TurnGame.tsx` ist der Rahmen für Spiele reihum.
 - Mühle: ab drei Steinen springen, zwei Mühlen auf einmal nehmen nur einen Stein, 60 Züge ohne neue Mühle sind remis.
 - Xiangqi: wer keinen Zug hat, verliert. Dreimal dieselbe Stellung ist remis, wer dabei immer Schach gibt, verliert. 120 Züge ohne Schlagen sind remis.
+- Laternenlauf (`lantern.ts`, eigene Regeln, kein Nachbau): 7×7, sechs Boten und eine Laterne. Ein Bote geht genau so weit wie die Zahl seines Feldes (1 bis 3), höchstens eine Abbiegung, nie über Figuren. Die Laterne geht immer einen Schritt. Das verlassene Feld zählt weiter (1, 2, 3, 1). Sieg durch Schlagen der Laterne oder Ankunft in der letzten Reihe. Zahlen gemischt und punktsymmetrisch. In 150 Computerpartien gewannen beide Seiten gleich oft (69 zu 70), meist 45 bis 50 Züge.
 - Halma: 2 bis 6 Personen, zehn Steine, Sprungketten sind ein Zug. Fremde Steine im Ziel zählen als gefüllt, sobald ein eigener dabei ist.
 - Ludo: 2 bis 4 Personen, Rauskommen mit 6 ist Pflicht, sonst drei Würfe, keine Schlagpflicht.
 - Paare finden: ab 2 Personen, verdeckte Karten verlassen den Server nie.

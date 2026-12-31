@@ -1099,3 +1099,30 @@
   border-radius: 50%;
   background: var(--table);
 }
+
+/* Laternenlauf: Jedes Feld zeigt seine Zahl als Punkte, ein Bote trägt sie auf sich. */
+.lanternBoard {
+  grid-template-columns: repeat(7, 1fr);
+}
+.lanternBoard .courier {
+  display: block;
+  width: 100%;
+}
+.lanternBoard button > :not(svg) {
+  width: 84%;
+}
+.lanternBoard .fieldSteps {
+  width: 62%;
+  color: color-mix(in srgb, var(--muted) 40%, var(--text));
+}
+/* Der Zielpunkt würde die Zahl verdecken, darum hier ein Ring. */
+.lanternBoard .target::after {
+  position: absolute;
+  inset: 10%;
+  width: auto;
+  border: 3px solid var(--strong);
+  background: none;
+}
+.reserve > .courier {
+  width: 22px;
+}

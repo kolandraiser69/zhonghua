@@ -224,6 +224,11 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
     if ('phase' in before && before.phase === 'take' && (v.turn !== before.turn || v.result)) sound('flip');
     if ('check' in v && v.check && !v.result && before.turn && before.turn !== v.turn) say(before.turn, 'inCheck');
     if (v.result && !before.result) ended(v.result.winner, [v.white, v.black]);
+  } else if (old?.game === 'lantern' && next.game === 'lantern') {
+    const [before, v] = [old.view, next.view];
+    const men = (view: typeof v) => view.board.filter(Boolean).length;
+    if (v.last && JSON.stringify(v.last) !== JSON.stringify(before.last)) sound(men(v) < men(before) ? 'caught' : 'place');
+    if (v.result && !before.result) ended(v.result.winner, [v.white, v.black]);
   } else if (old?.game === 'halma' && next.game === 'halma') {
     const [before, v] = [old.view, next.view];
     if (v.path.length > 0 && v.path.join() !== before.path.join()) sound('place');

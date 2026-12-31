@@ -3,7 +3,7 @@
 Verbindlich für jede Änderung an der Oberfläche. Bei Konflikten gilt diese Datei.
 
 ## Produkt
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede, Laternenlauf.
 Lobbycode, keine Accounts, kein Echtgeld. Handy (Hochformat) zuerst, dann PC.
 
 ## Leitidee
@@ -120,6 +120,7 @@ Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, 
 - Werwölfe: Das Dorf steht oben in zwei Reihen zu vier, wer antippbar ist, hat einen Ring. Die eigene Rolle ist eine helle Karte in der Mitte.
 - Lückenfüller: Die Frage ist die einzige dunkle Karte (`--ink`) mit heller Kontur, die Antworten sind hell. Die gewählte Antwort steht sofort in der Lücke. Zu acht darf die Seite bei zwei Lücken auf niedrigen Handys scrollen.
 - Mühle, Halma, Ludo und Xiangqi: Punkte und Felder dürfen kleiner als 44 px sein. Kritzeln: Stifte ab 40 px.
+- Laternenlauf: Felder ab 43 px. Jedes Feld zeigt seine Zahl als Punkte, ein Bote trägt sie auf sich. Mögliche Ziele sind Ringe, damit die Punkte lesbar bleiben.
 - Stadt Land Fluss: Der Vergleich der Antworten darf scrollen.
 - Bohnenhandel: Jede Bohnensorte hat Farbe und Muster. Die Hand scrollt seitlich in ihrer eigenen Reihe. Ab sechs Personen darf die Seite auf niedrigen Handys scrollen.
 - Mietshaie: 32 Felder rund um das Brett, am Handy rund 36 px, mit Kürzel wie am Flughafen. Tippen zeigt den vollen Namen und die Miete. Jedes Land hat eine eigene Farbkante, der Besitz trägt die Zeichen der Weltkarte.

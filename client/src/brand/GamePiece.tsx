@@ -322,6 +322,15 @@ const PIECES: Record<GameId, ReactElement> = {
       <path transform="translate(31 32) scale(.058)" fill="var(--red)" d={GLYPHS.shuai} />
     </>
   ),
+  lantern: (
+    <>
+      <path d="M60 4V20M60 94V116" stroke="var(--red)" strokeWidth="5" />
+      <rect x="14" y="26" width="92" height="62" rx="28" fill="var(--piece)" />
+      <path d="M40 27Q26 57 40 87M80 27Q94 57 80 87" fill="none" stroke="var(--back)" strokeWidth="3" />
+      <path d="M60 36Q78 57 60 78 42 57 60 36Z" fill="var(--yellow)" />
+      <path d="M40 22H80M40 92H80" stroke="var(--red)" strokeWidth="9" strokeLinecap="round" />
+    </>
+  ),
   halma: (
     <>
       <path d={STAR} fill="var(--back)" />

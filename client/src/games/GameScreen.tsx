@@ -25,7 +25,7 @@ export function GameScreen({ view, table, connected, fresh, device }: GameScreen
   const { t, number } = useI18n();
   const [menu, setMenu] = useState(false);
   const state = useTableState(view, fresh, device?.flat);
-  const duel = ['chess', 'go', 'shogi', 'backgammon', 'checkers', 'connect', 'tictactoe', 'ships', 'mill', 'xiangqi'].includes(table.game);
+  const duel = ['chess', 'go', 'shogi', 'backgammon', 'checkers', 'connect', 'tictactoe', 'ships', 'mill', 'xiangqi', 'lantern'].includes(table.game);
   const bets = ['blackjack', 'baccarat', 'race', 'roulette', 'gems', 'rings', 'chicken'].includes(table.game);
   const you = view.members.find((m) => m.id === view.youId);
   return (
@@ -139,6 +139,8 @@ function Game({ table }: { table: TableView }) {
       return <Games.MillGame view={table.view} />;
     case 'xiangqi':
       return <Games.XiangqiGame view={table.view} />;
+    case 'lantern':
+      return <Games.LanternGame view={table.view} />;
     case 'halma':
       return <Games.HalmaGame view={table.view} />;
     case 'ludo':

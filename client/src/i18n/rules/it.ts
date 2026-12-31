@@ -255,4 +255,11 @@ export const it: Rules = {
     ['Battute', 'Ognuno riceve un’immagine diversa, se possibile di altri, e ci scrive qualcosa.'],
     ['Voti', 'I meme appaiono uno alla volta e senza nome. Votano tutti gli altri. La media vale da 0 a 100 punti.'],
   ],
+  lantern: [
+    ['Obiettivo', 'Prendi la lanterna avversaria o porta la tua nell\'ultima fila dall\'altra parte. Comincia il bianco.'],
+    ['Messi', 'I punti dicono di quante caselle esatte va un messo, dritto o con una sola svolta ad angolo. Mai in diagonale, e il percorso deve essere libero.'],
+    ['Lanterna', 'Va sempre di un solo passo dritto, qualunque numero abbia la sua casella.'],
+    ['Il tabellone cambia', 'Quando una pedina lascia una casella, il numero avanza: 1 diventa 2, 2 diventa 3, 3 diventa 1. I numeri cambiano a ogni partita, uguali per entrambi.'],
+    ['Presa e fine', 'Se finisci la mossa su una pedina avversaria, la prendi. Chi non può più muovere perde. Tre volte la stessa posizione o 60 mosse senza prese sono patta.'],
+  ],
 };

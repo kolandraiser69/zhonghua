@@ -19,6 +19,7 @@ import { halma } from './halma.ts';
 import { impostor } from './impostor.ts';
 import { lastcard } from './lastcard.ts';
 import { connect, tictactoe } from './lines.ts';
+import { lantern } from './lantern.ts';
 import { ludo } from './ludo.ts';
 import { mahjong } from './mahjong.ts';
 import { mill } from './mill.ts';
@@ -75,6 +76,7 @@ export const GAME_MODULES: Record<GameId, AnyGame> = {
   blanks,
   mill,
   xiangqi,
+  lantern,
   halma,
   ludo,
   pairs,
