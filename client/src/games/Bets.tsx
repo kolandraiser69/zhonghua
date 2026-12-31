@@ -5,6 +5,7 @@ import { useI18n } from '../i18n/index.ts';
 import { Button, Round } from '../ui/controls.tsx';
 import { Seat } from './Seat.tsx';
 import { Status, useTable } from './useTable.tsx';
+import { Press } from '../ui/Press.tsx';
 
 const CHIPS = [10, 50, 100, 500];
 
@@ -98,9 +99,9 @@ export function BetControls({ view, bets, note, chip, onChip }: BetControlsProps
         <div className="stakes">
           <div className="chips">
             {CHIPS.map((value) => (
-              <button
+              <Press
+                kind="chip"
                 key={value}
-                type="button"
                 className="chip tabular"
                 disabled={value > bets.rest}
                 aria-label={`+${number(value)}`}
@@ -108,12 +109,12 @@ export function BetControls({ view, bets, note, chip, onChip }: BetControlsProps
                 onClick={() => (onChip ? onChip(value) : bets.add(value))}
               >
                 {value}
-              </button>
+              </Press>
             ))}
           </div>
-          <button type="button" className="quiet" disabled={total === 0} onClick={bets.clear}>
+          <Press kind="side" className="quiet" disabled={total === 0} onClick={bets.clear}>
             {t('clear')}
-          </button>
+          </Press>
         </div>
       )}
       <Status turn={null} note={line ?? (view.mayBet ? `${t('betAmount')}: ${number(total)}` : null)} />

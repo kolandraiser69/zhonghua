@@ -70,13 +70,12 @@
 }
 .rack button {
   border-radius: var(--radius-tile);
-  transition: transform 120ms ease-out;
 }
 .rack button:disabled {
   opacity: 1;
 }
 .rack .picked {
-  transform: translateY(-6px);
+  translate: 0 -6px;
   outline: 3px solid var(--accent);
 }
 .rack .drawn:not(.picked) {
@@ -161,7 +160,4 @@
   .rack .drawn {
     margin-left: var(--space-2);
   }
-}
-:root[data-calm] :is(.rack button) {
-  transition: none;
 }

@@ -5,6 +5,7 @@ import { Button, Sheet } from '../ui/controls.tsx';
 import { Die } from './Die.tsx';
 import { Seat } from './Seat.tsx';
 import { Bubble, Status, useTable } from './useTable.tsx';
+import { Press } from '../ui/Press.tsx';
 
 const UPPER = FIVES.slice(0, 6);
 const LOWER = FIVES.slice(6);
@@ -60,9 +61,9 @@ export function FivesGame({ view }: { view: FivesView }) {
           const value = view.dice[i];
           const held = myTurn ? keep[i]! : view.kept[i]!;
           return (
-            <button
+            <Press
+              kind="chip"
               key={i}
-              type="button"
               className={held ? 'held' : ''}
               aria-pressed={held}
               aria-label={value ? String(value) : undefined}
@@ -70,7 +71,7 @@ export function FivesGame({ view }: { view: FivesView }) {
               onClick={() => setKeep(keep.map((k, j) => (i === j ? !k : k)))}
             >
               {value ? <Rolled key={view.kept[i] ? 'held' : `${view.turn}-${view.rolls}`} value={value} /> : <span className="noDie" />}
-            </button>
+            </Press>
           );
         })}
       </div>
@@ -137,9 +138,9 @@ function Card({ seat, options, picked, onPick }: CardProps) {
     const upper = UPPER.indexOf(kind) + 1;
     const label = upper ? t('fvUpper', { n: upper }) : t(`fv.${kind}` as MessageKey);
     return (
-      <button
+      <Press
+        kind="play"
         key={kind}
-        type="button"
         className={written !== undefined ? 'written' : ''}
         aria-pressed={kind === picked}
         disabled={option === undefined}
@@ -147,7 +148,7 @@ function Card({ seat, options, picked, onPick }: CardProps) {
       >
         <span>{label}</span>
         <span className="tabular">{written !== undefined ? number(written) : option !== undefined ? number(option) : ''}</span>
-      </button>
+      </Press>
     );
   };
   return (

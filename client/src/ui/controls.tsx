@@ -2,6 +2,7 @@ import { X, type Icon } from '@phosphor-icons/react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { calm } from '../theme.ts';
 import { useI18n } from '../i18n/index.ts';
+import { Option, Press } from './Press.tsx';
 
 interface ButtonProps {
   children: ReactNode;
@@ -13,7 +14,8 @@ interface ButtonProps {
 
 export function Button({ children, onClick, main = false, busy = false, submit = false }: ButtonProps) {
   return (
-    <button
+    <Press
+      kind="main"
       type={submit ? 'submit' : 'button'}
       className={main ? 'button main' : 'button'}
       onClick={onClick}
@@ -21,7 +23,7 @@ export function Button({ children, onClick, main = false, busy = false, submit =
       aria-busy={busy}
     >
       {children}
-    </button>
+    </Press>
   );
 }
 
@@ -39,18 +41,18 @@ interface IconButtonProps {
 /** Nebenaktion im Text, zum Beispiel "Zurück". */
 export function Quiet({ icon: Symbol, label, onClick }: IconButtonProps) {
   return (
-    <button type="button" className="quiet" onClick={onClick}>
+    <Press kind="side" className="quiet" onClick={onClick}>
       <Symbol size={22} aria-hidden />
       {label}
-    </button>
+    </Press>
   );
 }
 
 /** Nebenaktion als Kreis in der Aktionsleiste. */
 export function Round({ icon: Symbol, label, onClick, main = false, pressed, busy = false, off = false }: IconButtonProps) {
   return (
-    <button
-      type="button"
+    <Press
+      kind="round"
       className={`round${main ? ' main' : ''}${off ? ' off' : ''}`}
       onClick={onClick}
       disabled={busy || off}
@@ -60,7 +62,7 @@ export function Round({ icon: Symbol, label, onClick, main = false, pressed, bus
         <Symbol size={22} aria-hidden />
       </span>
       {label}
-    </button>
+    </Press>
   );
 }
 
@@ -79,15 +81,9 @@ export function Choice<T extends string | number>({ label, value, options, onCha
     <fieldset className="options" disabled={off}>
       <legend>{label}</legend>
       {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          lang={option.lang}
-          aria-pressed={option.value === value}
-          onClick={() => onChange(option.value)}
-        >
+        <Option key={option.value} lang={option.lang} on={option.value === value} onClick={() => onChange(option.value)}>
           {option.label}
-        </button>
+        </Option>
       ))}
     </fieldset>
   );
@@ -104,11 +100,11 @@ interface ToggleProps {
 export function Toggle({ label, text, on, onChange }: ToggleProps) {
   const { t } = useI18n();
   return (
-    <button type="button" className="toggle" role="switch" aria-checked={on} onClick={() => onChange(!on)}>
+    <Press kind="side" className="toggle" role="switch" aria-checked={on} onClick={() => onChange(!on)}>
       <strong>{label}</strong>
       <span className="small muted">{text}</span>
       <span className="state">{t(on ? 'on' : 'off')}</span>
-    </button>
+    </Press>
   );
 }
 

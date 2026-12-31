@@ -5,6 +5,7 @@ import { useI18n } from '../i18n/index.ts';
 import { serverNow } from '../lobby.ts';
 import { BetControls, BetSeats, useBets } from './Bets.tsx';
 import { SHAPES } from './chessPieces.tsx';
+import { Press } from '../ui/Press.tsx';
 
 /** Farbe und Schriftfarbe pro Startnummer. */
 const COLORS = [
@@ -49,9 +50,9 @@ export function Race({ view }: { view: RaceView }) {
       <BetSeats view={view} />
       <section className="lanes" ref={track} aria-label={t('game.race')}>
         {horses.map((horse, i) => (
-          <button
+          <Press
+            kind="play"
             key={i}
-            type="button"
             className={`lane${done && places?.[0] === i ? ' first' : ''}`}
             aria-pressed={bets.spot === i}
             disabled={!view.mayBet}
@@ -66,7 +67,7 @@ export function Race({ view }: { view: RaceView }) {
             </span>
             {bets.bets[i]! > 0 && <strong className="wager tabular">{number(bets.bets[i]!)}</strong>}
             <span className="odds muted tabular">× {number(horse.odds)}</span>
-          </button>
+          </Press>
         ))}
       </section>
       <BetControls

@@ -8,6 +8,7 @@ import { randomSeed, savedMotion, savedTheme, type Motion, type Theme } from '..
 import { setMotion, setTheme } from '../theme.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Choice, Quiet, Sheet } from '../ui/controls.tsx';
+import { Press } from '../ui/Press.tsx';
 
 /** Kommt mit dem Zeichner, damit der Start klein bleibt. */
 const AvatarEditor = lazy(() => import('../ui/AvatarEditor.tsx').then((f) => ({ default: f.AvatarEditor })));
@@ -18,9 +19,9 @@ export function SettingsButton() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className="quiet gear" aria-label={t('settings')} onClick={() => setOpen(true)}>
+      <Press kind="icon" className="quiet gear" aria-label={t('settings')} onClick={() => setOpen(true)}>
         <GearSix size={22} aria-hidden />
-      </button>
+      </Press>
       {open && <Settings onClose={() => setOpen(false)} />}
     </>
   );

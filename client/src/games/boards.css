@@ -74,8 +74,14 @@
 .selected::before {
   position: absolute;
   inset: 0;
+  z-index: auto;
   background: color-mix(in srgb, var(--strong) 16%, transparent);
   content: '';
+  transition: none;
+}
+/* Die Marke bleibt auch beim Drücken stehen, statt dem Ton Platz zu machen. */
+[data-press]:is(.last, .selected)::before {
+  opacity: 1 !important;
 }
 .selected::before {
   background: color-mix(in srgb, var(--strong) 36%, transparent);

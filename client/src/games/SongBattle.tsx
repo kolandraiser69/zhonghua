@@ -5,6 +5,7 @@ import { useI18n, type MessageKey } from '../i18n/index.ts';
 import { Button, Sheet } from '../ui/controls.tsx';
 import { Seat } from './Seat.tsx';
 import { Status, useTable } from './useTable.tsx';
+import { Press } from '../ui/Press.tsx';
 
 export function SongBattle({ view }: { view: SongsView }) {
   if (view.phase === 'submit') return <Submit view={view} />;
@@ -74,15 +75,15 @@ function Submit({ view }: { view: SongsView }) {
         {view.mine.map((song) => (
           <div key={song.video} className="song">
             <span className="title">{song.title}</span>
-            <button
-              type="button"
+            <Press
+              kind="icon"
               className="removeSong"
               aria-label={`${t('songRemove')}: ${song.title}`}
               disabled={busy}
               onClick={() => send({ type: 'remove', video: song.video })}
             >
               <X size={22} aria-hidden />
-            </button>
+            </Press>
           </div>
         ))}
         {player && view.mine.length < view.perPerson && (
@@ -153,9 +154,9 @@ function Duel({ view, duel }: { view: SongsView; duel: NonNullable<SongsView['du
       <section className="songList">
         <Player key={duel.songs[shown].video} song={duel.songs[shown]} autoplay={phase === 'play'} />
         {duel.songs.map((song, i) => (
-          <button
+          <Press
+            kind="play"
             key={song.video}
-            type="button"
             className={`song${duel.winner !== null && duel.winner !== i ? ' idle' : ''}`}
             aria-pressed={marked === i}
             disabled={!open}
@@ -163,7 +164,7 @@ function Duel({ view, duel }: { view: SongsView; duel: NonNullable<SongsView['du
           >
             <span className="title">{song.title}</span>
             {duel.votes && <strong className="tabular">{number(duel.votes[i]!)}</strong>}
-          </button>
+          </Press>
         ))}
       </section>
       {open && pick !== null ? (

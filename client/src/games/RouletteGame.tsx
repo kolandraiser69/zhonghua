@@ -10,11 +10,12 @@ import {
 import { useI18n } from '../i18n/index.ts';
 import { BetControls, BetSeats, useBets } from './Bets.tsx';
 import { useTable } from './useTable.tsx';
+import { Press } from '../ui/Press.tsx';
 
 /** Zahlen und Dutzende oben, die einfachen Chancen darunter. */
 const NUMBERS = Array.from({ length: ROULETTE_NUMBERS + 3 }, (_, spot) => spot);
 const CHANCES = Array.from({ length: 6 }, (_, i) => ROULETTE_NUMBERS + 3 + i);
-const colorOf = (n: number) => (n === 0 ? 'zero' : isRed(n) ? 'red' : 'rlBlack');
+const colorOf = (n: number) => (n === 0 ? 'zero' : isRed(n) ? 'red' : 'black');
 
 export function RouletteGame({ view }: { view: RouletteView }) {
   const { t, number } = useI18n();
@@ -43,9 +44,9 @@ export function RouletteGame({ view }: { view: RouletteView }) {
     const name = inside ? `n ${colorOf(spot)}` : ROULETTE_OUTSIDE[spot - ROULETTE_NUMBERS]!;
     const bet = bets.bets[spot] ?? 0;
     return (
-      <button
+      <Press
+        kind="play"
         key={spot}
-        type="button"
         className={`${name}${done && view.number !== null && rouletteHits(spot, view.number) ? ' hit' : ''}`}
         style={inside && spot > 0 ? { gridColumn: ((spot - 1) % 6) + 2, gridRow: Math.floor((spot - 1) / 6) + 2 } : undefined}
         aria-label={`${label(spot)}${bet ? `, ${number(bet)}` : ''}`}
@@ -54,7 +55,7 @@ export function RouletteGame({ view }: { view: RouletteView }) {
       >
         {inside ? spot : label(spot)}
         {bet > 0 && <span className="stack tabular">{bet < 10_000 ? bet : `${Math.floor(bet / 1000)}k`}</span>}
-      </button>
+      </Press>
     );
   };
 

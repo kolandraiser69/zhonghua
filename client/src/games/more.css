@@ -164,6 +164,11 @@
   position: relative;
   width: var(--w);
 }
+/* Ecken wie die Karte selbst, damit der Ton nicht übersteht. */
+.fan button,
+.piles > button {
+  border-radius: 16.7% / 11.9%;
+}
 /* Gerade nicht spielbar, weil jemand anderes dran ist. */
 .fan .lastCard {
   transition: opacity 120ms ease-out;

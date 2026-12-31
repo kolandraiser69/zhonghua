@@ -7,6 +7,7 @@ import { DrawButton, Resign } from './ChessGame.tsx';
 import { Glide } from './Fly.tsx';
 import { Side } from './Seat.tsx';
 import { Status, useResultText, useTable } from './useTable.tsx';
+import { Press } from '../ui/Press.tsx';
 
 const isWhite = (man: DraughtsMan) => man === 'w' || man === 'W';
 const isKing = (man: DraughtsMan) => man === 'W' || man === 'B';
@@ -69,9 +70,9 @@ export function CheckersGame({ view }: { view: CheckersView }) {
             ];
             const name = `${'abcdefgh'[cell % 8]}${8 - Math.floor(cell / 8)}`;
             return (
-              <button
+              <Press
+                kind="field"
                 key={cell}
-                type="button"
                 data-at={`dm${cell}`}
                 className={classes.filter(Boolean).join(' ')}
                 aria-label={man ? `${name} ${t(isWhite(man) ? 'white' : 'black')} ${t(isKing(man) ? 'dmKing' : 'dmMan')}` : name}
@@ -84,7 +85,7 @@ export function CheckersGame({ view }: { view: CheckersView }) {
                     <Man man={man} />
                   </Glide>
                 )}
-              </button>
+              </Press>
             );
           })}
         </div>

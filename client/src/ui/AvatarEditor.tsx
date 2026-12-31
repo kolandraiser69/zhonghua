@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useI18n } from '../i18n/index.ts';
 import { codeOf, colorOf, countOf, draw, hasHeadwear, isNone, lookOf, type Part } from './avatarDrawing.ts';
 import { Button, Sheet } from './controls.tsx';
+import { Option, Press } from './Press.tsx';
 
 /** Reihenfolge der Reiter. Farben stehen direkt über den Formen, zu denen sie gehören. */
 const TABS = {
@@ -34,9 +35,9 @@ export function AvatarEditor({ avatar, onChange, onClose }: AvatarEditorProps) {
         <img className="avatar" src={draw(avatar, 112)} width={112} height={112} alt="" />
         <div className="options" role="group" aria-label={t('avatarEdit')}>
           {(Object.keys(TABS) as Tab[]).map((id) => (
-            <button key={id} type="button" aria-pressed={id === tab} onClick={() => setTab(id)}>
+            <Option key={id} on={id === tab} onClick={() => setTab(id)}>
               {t(`avatar.${id}`)}
-            </button>
+            </Option>
           ))}
         </div>
       </div>
@@ -47,9 +48,9 @@ export function AvatarEditor({ avatar, onChange, onClose }: AvatarEditorProps) {
               const next = codeOf({ ...look, [part]: i });
               const color = colorOf(part, i);
               return (
-                <button
+                <Press
+                  kind="play"
                   key={i}
-                  type="button"
                   aria-pressed={look[part] === i}
                   aria-label={isNone(part, i) ? t('avatar.none') : `${t(`avatar.${tab}`)} ${i + 1}`}
                   onClick={() => onChange(next)}
@@ -61,7 +62,7 @@ export function AvatarEditor({ avatar, onChange, onClose }: AvatarEditorProps) {
                   ) : (
                     <img className="avatar" src={draw(next, 64)} width={64} height={64} alt="" />
                   )}
-                </button>
+                </Press>
               );
             })}
           </div>

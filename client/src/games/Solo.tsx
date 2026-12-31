@@ -3,6 +3,7 @@ import type { SoloView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { Seat } from './Seat.tsx';
 import { useTable } from './useTable.tsx';
+import { Press } from '../ui/Press.tsx';
 
 const STAKES = [10, 20, 50, 100, 200, 500];
 
@@ -53,9 +54,9 @@ export function StakeBar({ solo }: { solo: Solo }) {
   return (
     <div className="stakeBar" role="group" aria-label={t('betAmount')}>
       {STAKES.map((value) => (
-        <button
+        <Press
+          kind="chip"
           key={value}
-          type="button"
           className="chip tabular"
           aria-label={`${t('betAmount')} ${number(value)}`}
           aria-pressed={value === stake}
@@ -63,7 +64,7 @@ export function StakeBar({ solo }: { solo: Solo }) {
           onClick={() => setStake(value)}
         >
           {value}
-        </button>
+        </Press>
       ))}
     </div>
   );

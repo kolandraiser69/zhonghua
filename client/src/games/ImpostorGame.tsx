@@ -4,6 +4,7 @@ import { useI18n } from '../i18n/index.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button } from '../ui/controls.tsx';
 import { Status, useTable } from './useTable.tsx';
+import { Press } from '../ui/Press.tsx';
 
 const RESULTS = { found: 'imFound', guessed: 'imGuessed', escaped: 'imEscaped', left: 'imLeft' } as const;
 
@@ -53,9 +54,9 @@ export function ImpostorGame({ view }: { view: ImpostorView }) {
           <p className="muted">{view.seats.filter((s) => s.id !== you).flatMap((s) => s.hints).join(', ')}</p>
           <div>
             {view.choices.map((word, i) => (
-              <button key={word} type="button" className="slip" aria-pressed={picked === String(i)} onClick={() => setPicked(String(i))}>
+              <Press kind="play" key={word} className="slip" aria-pressed={picked === String(i)} onClick={() => setPicked(String(i))}>
                 {word}
-              </button>
+              </Press>
             ))}
           </div>
         </section>
@@ -85,9 +86,9 @@ export function ImpostorGame({ view }: { view: ImpostorView }) {
             return (
               <li key={seat.id}>
                 {voting && seat.id !== you ? (
-                  <button type="button" className={look} aria-pressed={picked === seat.id} onClick={() => setPicked(seat.id)}>
+                  <Press kind="play" className={look} aria-pressed={picked === seat.id} onClick={() => setPicked(seat.id)}>
                     {inner}
-                  </button>
+                  </Press>
                 ) : (
                   <div className={look}>{inner}</div>
                 )}

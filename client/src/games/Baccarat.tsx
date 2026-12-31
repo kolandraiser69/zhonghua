@@ -2,6 +2,7 @@ import type { BaccaratView, Card } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { BetControls, BetSeats, useBets } from './Bets.tsx';
 import { PlayingCard } from './PlayingCard.tsx';
+import { Press } from '../ui/Press.tsx';
 
 const SPOTS = [
   { key: 'bacPlayer', odds: '1:1', hint: null },
@@ -40,9 +41,9 @@ export function Baccarat({ view }: { view: BaccaratView }) {
       </section>
       <div className="spots" role="group" aria-label={t('betAmount')}>
         {SPOTS.map(({ key, odds, hint }, i) => (
-          <button
+          <Press
+            kind="play"
             key={key}
-            type="button"
             className="spot"
             aria-pressed={bets.spot === i}
             disabled={!view.mayBet}
@@ -51,7 +52,7 @@ export function Baccarat({ view }: { view: BaccaratView }) {
             <span>{t(key)}</span>
             <span className="small muted tabular">{hint ? t(hint) : odds}</span>
             <strong className="tabular">{bets.bets[i] ? number(bets.bets[i]) : ''}</strong>
-          </button>
+          </Press>
         ))}
       </div>
       <BetControls view={view} bets={bets} note={null} />

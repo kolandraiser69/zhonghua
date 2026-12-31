@@ -3,6 +3,7 @@ import { Avatar } from '../ui/Avatar.tsx';
 import { Fly, Tick } from './Fly.tsx';
 import { LastCardBack } from './LastCardFace.tsx';
 import { Bubble, useTable } from './useTable.tsx';
+import { Press } from '../ui/Press.tsx';
 
 interface SeatProps {
   id: string;
@@ -23,9 +24,9 @@ export function Seat({ id, active, faded = false, mark, children, onOpen }: Seat
     <li className={`member${faded || away ? ' away' : ''}${active ? ' active' : ''}`}>
       <span className="seat" data-at={id}>
         {onOpen ? (
-          <button type="button" className="opens" aria-label={nameOf(id)} onClick={onOpen}>
+          <Press kind="side" className="opens" aria-label={nameOf(id)} onClick={onOpen}>
             <Avatar seed={member?.avatar ?? 'leer'} size={48} />
-          </button>
+          </Press>
         ) : (
           <Avatar seed={member?.avatar ?? 'leer'} size={48} />
         )}

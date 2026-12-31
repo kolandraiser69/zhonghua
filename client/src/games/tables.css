@@ -21,11 +21,6 @@
   background: var(--table);
   aspect-ratio: 1;
 }
-@media (hover: hover) {
-  .dropBoard button:hover:enabled {
-    background: color-mix(in srgb, var(--strong) 14%, transparent);
-  }
-}
 .linePiece {
   display: block;
   width: 100%;
@@ -110,7 +105,7 @@
 :root[data-theme='light'] .water.open {
   fill: color-mix(in srgb, var(--back) 62%, var(--surface));
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .water.open:hover {
     fill: var(--muted);
   }
@@ -286,7 +281,6 @@
   width: clamp(48px, 8dvh, 64px);
   border-radius: 24%;
   aspect-ratio: 1;
-  transition: translate 120ms ease-out;
 }
 .diceRow button.held {
   outline: 3px solid var(--strong);
@@ -419,7 +413,4 @@
 
 :root[data-calm] :is(.drop, .set, .rolled) {
   animation: none !important;
-}
-:root[data-calm] .diceRow button {
-  transition: none;
 }

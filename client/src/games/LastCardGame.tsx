@@ -18,6 +18,7 @@ import { Fly, rememberTap, useCloseUp } from './Fly.tsx';
 import { ColorSign, LAST_CARD_COLORS, LastCardBack, LastCardFace } from './LastCardFace.tsx';
 import { Seat } from './Seat.tsx';
 import { Bubble, Status, useTable } from './useTable.tsx';
+import { Press } from '../ui/Press.tsx';
 
 /** Was vor dem Ausspielen noch gefragt wird: Farbe, mit wem man tauscht. */
 interface Draft {
@@ -145,15 +146,15 @@ export function LastCardGame({ view }: { view: LastCardView }) {
 
       <section className="felt">
         <div className="piles">
-          <button
-            type="button"
+          <Press
+            kind="play"
             data-at="pile"
             aria-label={drawLabel}
             disabled={!view.mayDraw || busy}
             onClick={() => void send({ type: 'draw' })}
           >
             <LastCardBack />
-          </button>
+          </Press>
           <span className="stacked">
             {view.below && <LastCardFace card={view.below} />}
             {lower.map((card, i) => (
@@ -181,10 +182,10 @@ export function LastCardGame({ view }: { view: LastCardView }) {
         <Bubble id={you} />
         <div ref={fan} className={view.hand.length > 14 ? 'fan many' : 'fan'}>
           {view.hand.map((card, i) => (
-            <button
+            <Press
+              kind="play"
               key={`${deal.current}-${slots[i]}`}
               data-slot={slots[i]}
-              type="button"
               className={`${wrong === slots[i] ? 'wrong' : picked.includes(slots[i]!) ? 'picked' : ''}${done || usable(card) ? '' : ' off'}`}
               aria-pressed={picked.length > 0 ? picked.includes(slots[i]!) : undefined}
               disabled={done || busy || !usable(card)}
@@ -199,7 +200,7 @@ export function LastCardGame({ view }: { view: LastCardView }) {
               {picked.length > 1 && picked.includes(slots[i]!) && (
                 <span className="order tabular">{picked.indexOf(slots[i]!) + 1}</span>
               )}
-            </button>
+            </Press>
           ))}
         </div>
         {done && mine && <p className="small muted tabular">{t('lcPoints', { n: number(mine.points) })}</p>}
@@ -274,10 +275,10 @@ export function LastCardGame({ view }: { view: LastCardView }) {
       return (
         <Question title={t('lcColor')} onClose={onClose}>
           {LAST_CARD_COLORS.map((color) => (
-            <button key={color} type="button" onClick={() => advance({ ...draft, color })}>
+            <Press kind="play" key={color} onClick={() => advance({ ...draft, color })}>
               <ColorSign color={color} />
               <span className="small">{t(`color.${color}`)}</span>
-            </button>
+            </Press>
           ))}
         </Question>
       );
@@ -285,11 +286,11 @@ export function LastCardGame({ view }: { view: LastCardView }) {
     return (
       <Question title={t('lcSwapAsk')} onClose={onClose}>
         {others.map((seat) => (
-          <button key={seat.id} type="button" onClick={() => advance({ ...draft, target: seat.id })}>
+          <Press kind="play" key={seat.id} onClick={() => advance({ ...draft, target: seat.id })}>
             <Avatar seed={memberOf(seat.id)?.avatar ?? 'leer'} size={48} />
             <span className="small">{nameOf(seat.id)}</span>
             <span className="small muted tabular">{t('lcCount', { n: seat.count })}</span>
-          </button>
+          </Press>
         ))}
       </Question>
     );

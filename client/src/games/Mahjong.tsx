@@ -7,6 +7,7 @@ import { Fly, rememberTap } from './Fly.tsx';
 import { MahjongTile, useTileName } from './MahjongTile.tsx';
 import { Seat } from './Seat.tsx';
 import { Bubble, Status, useTable } from './useTable.tsx';
+import { Press } from '../ui/Press.tsx';
 
 const WINDS = ['east', 'south', 'west', 'north'] as const;
 type SeatView = MahjongView['seats'][number];
@@ -101,9 +102,9 @@ export function Mahjong({ view }: { view: MahjongView }) {
             </div>
             <div className="rack">
               {hand.map((tile, i) => (
-                <button
+                <Press
+                  kind="play"
                   key={i}
-                  type="button"
                   className={`${i === picked ? 'picked' : ''}${view.drawn && i === hand.length - 1 ? ' drawn' : ''}`}
                   disabled={!view.mayDiscard || busy}
                   aria-pressed={i === picked}
@@ -114,7 +115,7 @@ export function Mahjong({ view }: { view: MahjongView }) {
                   }}
                 >
                   <MahjongTile tile={tile} />
-                </button>
+                </Press>
               ))}
             </div>
           </>
@@ -261,9 +262,9 @@ function Pick({ title, options, onPick, onClose }: PickProps) {
     <Sheet title={title} onClose={onClose}>
       <div className="promotions">
         {options.map((tiles, i) => (
-          <button
+          <Press
+            kind="play"
             key={i}
-            type="button"
             className="meld"
             onClick={() => {
               onPick(i);
@@ -273,7 +274,7 @@ function Pick({ title, options, onPick, onClose }: PickProps) {
             {tiles.map((tile, n) => (
               <MahjongTile key={n} tile={tile} />
             ))}
-          </button>
+          </Press>
         ))}
       </div>
     </Sheet>

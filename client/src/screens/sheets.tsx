@@ -5,6 +5,7 @@ import { useI18n, type MessageKey } from '../i18n/index.ts';
 import { useInstall } from '../install.ts';
 import { lobby, type Problem } from '../lobby.ts';
 import { Button, Sheet } from '../ui/controls.tsx';
+import { Press } from '../ui/Press.tsx';
 
 const SOURCE = 'https://github.com/kolandraiser69/zhonghua';
 
@@ -130,16 +131,16 @@ export function GameSheet({ current, onClose }: { current: GameId | null; onClos
           <h3>{t(group)}</h3>
           <div className="gameList">
             {games.map((game) => (
-              <button
+              <Press
+                kind="side"
                 key={game}
-                type="button"
                 className="choice"
                 aria-pressed={game === current}
                 onClick={() => void choose(game)}
               >
                 <GamePiece game={game} />
                 {t(`game.${game}`)}
-              </button>
+              </Press>
             ))}
           </div>
         </section>

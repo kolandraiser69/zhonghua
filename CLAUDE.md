@@ -48,6 +48,9 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Avatar: 16 Zeichen, eines pro Merkmal (`ui/avatarDrawing.ts`). Merkmale und Auswahllisten nur hinten ergänzen, sonst ändern sich bestehende Avatare. Ältere, kürzere Codes ergeben ein festes Zufallsbild.
 - Spielregeln: `i18n/rules/`, sechs Sprachen mit gleich vielen Abschnitten. Ändert sich eine Regel, dort mitziehen.
 
+- Jeder Knopf ist ein `Press` mit `kind` (`ui/Press.tsx`, Bewegung in `ui/press.css`), nie ein nacktes `<button>`. `Button`, `Quiet`, `Round`, `Choice` und `Toggle` bauen darauf auf, Auswahlreihen auf `Option`. `data-down` zeigt den Druck schon beim Berühren und mindestens 90 ms, der Klick wartet nie darauf.
+- `Press` legt für den Ton ein `::before` über den Knopf. Eigene Marken auf Knöpfen darum mit `::after`, Verschiebungen mit `translate` statt `transform`.
+
 ## Entscheidungen
 - Der Server entscheidet alles. Jede Person bekommt nur ihre eigene Sicht, verdeckte Daten und Tokens verlassen den Server nie.
 - Spielmodule sind reine Funktionen (Startzustand, erlaubte Züge, Zug anwenden, Sicht pro Person). Zufall und Uhrzeit werden übergeben.

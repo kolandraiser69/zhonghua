@@ -322,9 +322,6 @@
   padding-inline: var(--space-1);
   background: var(--surface);
 }
-.soloStage .options button[aria-pressed='true'] {
-  background: var(--strong);
-}
 .options:disabled button:not([aria-pressed='true']) {
   opacity: 0.45;
 }

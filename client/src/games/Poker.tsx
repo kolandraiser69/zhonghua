@@ -7,6 +7,7 @@ import { Tick } from './Fly.tsx';
 import { PlayingCard } from './PlayingCard.tsx';
 import { Seat } from './Seat.tsx';
 import { Bubble, Status, useRemaining, useTable } from './useTable.tsx';
+import { Press } from '../ui/Press.tsx';
 
 export function Poker({ view }: { view: PokerView }) {
   const { t, number } = useI18n();
@@ -206,9 +207,9 @@ function Raise({ min, max, pot, half, stack, onClose }: RaiseProps) {
       </label>
       <div className="options">
         {quick.map(({ label, value }) => (
-          <button key={label} type="button" onClick={() => setTo(value)}>
+          <Press kind="side" key={label} onClick={() => setTo(value)}>
             {label}
-          </button>
+          </Press>
         ))}
       </div>
       <Button main onClick={submit}>

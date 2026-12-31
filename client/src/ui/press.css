@@ -1,0 +1,133 @@
+/* Druckgefühl aller Knöpfe. Drücken wirkt in 50 ms, Loslassen in 180 ms. Nur scale, translate und opacity.
+   `data-down` setzt Press.tsx beim Berühren, weil :active am Handy zu spät kommt. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --press-in: 50ms;
+  --press-out: 180ms;
+}
+:where([data-press]) {
+  position: relative;
+  border-radius: var(--radius-tile);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+:where([data-press='main'], [data-press='side']) {
+  border-radius: var(--radius-button);
+}
+:where([data-press='chip'], [data-press='icon']) {
+  border-radius: 50%;
+}
+:where([data-press='field']) {
+  border-radius: 0;
+}
+[data-press],
+[data-press='round'] .disc,
+.options .label {
+  transition:
+    scale var(--press-out) var(--ease-out),
+    translate var(--press-out) var(--ease-out),
+    opacity var(--press-out) var(--ease-out);
+}
+[data-press]:is(:active, [data-down]):enabled,
+[data-press='round']:is(:active, [data-down]):enabled .disc,
+.options button:is(:active, [data-down]):enabled .label {
+  transition-duration: var(--press-in);
+}
+
+/* Der Ton liegt als eigene Fläche über dem Knopf, nur seine Deckkraft ändert sich. */
+[data-press]:not([data-press='round'])::before,
+[data-press='round'] .disc::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  background: currentcolor;
+  opacity: 0;
+  content: '';
+  pointer-events: none;
+  transition: opacity var(--press-out) ease;
+}
+[data-press='round'] .disc {
+  position: relative;
+}
+[data-press]:is(:active, [data-down]):enabled::before,
+[data-press='round']:is(:active, [data-down]):enabled .disc::before {
+  opacity: 0.08;
+  transition-duration: var(--press-in);
+}
+
+/* Icon: Der Kreis erscheint hinter dem Zeichen. */
+[data-press='icon'] {
+  isolation: isolate;
+}
+[data-press='icon']::before {
+  z-index: -1;
+  scale: 0.85;
+  transition:
+    scale var(--press-out) var(--ease-out),
+    opacity var(--press-out) ease;
+}
+[data-press='icon']:is(:active, [data-down]):enabled::before {
+  opacity: 0.18;
+  scale: 1;
+}
+[data-press='field']:is(:active, [data-down]):enabled::before {
+  opacity: 0.14;
+}
+
+:root:not([data-calm]) :is([data-press='main'], [data-press='side'], [data-press='play']):is(:active, [data-down]):enabled {
+  scale: 0.97;
+}
+:root:not([data-calm]) [data-press='chip']:is(:active, [data-down]):enabled,
+:root:not([data-calm]) [data-press='round']:is(:active, [data-down]):enabled .disc {
+  scale: 0.92;
+}
+
+/* Auswahlreihe: Die Markierung liegt über den Flächen und unter der Schrift. */
+.options {
+  position: relative;
+  isolation: isolate;
+}
+.options .thumb {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--strong);
+  transform-origin: 0 0;
+}
+.options .label {
+  position: relative;
+  z-index: 2;
+  display: block;
+}
+:root:not([data-calm]) .options button:is(:active, [data-down]):enabled {
+  scale: none;
+}
+:root:not([data-calm]) .options button:is(:active, [data-down]):enabled .label {
+  scale: 0.97;
+}
+
+/* Maus: ein Hauch Ton, keine Bewegung. */
+@media (hover: hover) and (pointer: fine) {
+  [data-press]:hover:enabled:not(:active, [data-down])::before,
+  [data-press='round']:hover:enabled:not(:active, [data-down]) .disc::before {
+    opacity: 0.07;
+  }
+  [data-press='icon']:hover:enabled::before {
+    scale: 1;
+  }
+}
+
+/* Animationen aus: Nichts bewegt sich, der Ton antwortet trotzdem. */
+:root[data-calm] :is([data-press], .disc, .label) {
+  transition: none;
+}
+:root[data-calm] [data-press='icon']::before {
+  scale: 1;
+}
+:root[data-calm] [data-press]:is(:active, [data-down]):enabled::before,
+:root[data-calm] [data-press='round']:is(:active, [data-down]):enabled .disc::before {
+  opacity: 0.14;
+}

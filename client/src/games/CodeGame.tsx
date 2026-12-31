@@ -5,6 +5,7 @@ import { Button, Sheet } from '../ui/controls.tsx';
 import { Seat } from './Seat.tsx';
 import { Bubble, Status, useTable } from './useTable.tsx';
 import { Token } from './WorldToken.tsx';
+import { Press } from '../ui/Press.tsx';
 
 const NAMES: MessageKey[] = ['color.r', 'color.b', 'color.y', 'color.g', 'white', 'black'];
 type CodeSeat = CodeView['seats'][number];
@@ -73,9 +74,9 @@ export function CodeGame({ view }: { view: CodeView }) {
         <div className="actions codeActions">
           <div className="palette">
             {Array.from({ length: CODE_COLORS }, (_, color) => (
-              <button key={color} type="button" aria-label={t(NAMES[color]!)} disabled={!playing || busy} onClick={() => put(color)}>
+              <Press kind="chip" key={color} aria-label={t(NAMES[color]!)} disabled={!playing || busy} onClick={() => put(color)}>
                 <Peg color={color} />
-              </button>
+              </Press>
             ))}
           </div>
           <Button main busy={busy || !playing || draft.includes(null)} onClick={() => void send({ type: 'guess', colors: draft })}>
@@ -122,9 +123,9 @@ function Tries({ seat, length, draft, onClear }: TriesProps) {
             <span className="small muted tabular">{number(row + 1)}</span>
             {cells.map((c, i) =>
               open ? (
-                <button key={i} type="button" aria-label={`${t('cdSlot', { n: i + 1 })} ${color(c)}`} disabled={c === null} onClick={() => onClear?.(i)}>
+                <Press kind="chip" key={i} aria-label={`${t('cdSlot', { n: i + 1 })} ${color(c)}`} disabled={c === null} onClick={() => onClear?.(i)}>
                   <Peg color={c} />
-                </button>
+                </Press>
               ) : (
                 <span key={i} role={c === null ? undefined : 'img'} aria-label={color(c) || undefined}>
                   <Peg color={c} />

@@ -57,7 +57,10 @@ Nur als Antwort auf eine Aktion.
 - Hand rückt zusammen: 200 ms. Blatt schließt: 130 ms. Hell und Dunkel blenden in 200 ms über
 - Umdrehen: 280 ms
 - Stein setzen: 120 ms
-- Buttondruck: Scale 0.97
+- Buttondruck: 50 ms rein, 180 ms raus, nur Größe, Verschiebung und Deckkraft. Große Knöpfe, Karten und Nebenaktionen auf 0.97, Chips und Kreise auf 0.92, die Beschriftung unter dem Kreis bleibt stehen. Dazu ein leichter Ton
+- Icons ohne Text: Ein Kreis erscheint hinter dem Zeichen. Brettfelder ändern nur den Ton
+- Auswahlreihen: Die Markierung gleitet in 180 ms zur neuen Auswahl
+- Maus: Beim Darüberfahren nur ein Hauch Ton, keine Bewegung. Animationen aus: nur Ton
 
 Umsetzung mit Motion (motion.dev). Kein Einblenden beim Seitenladen.
 

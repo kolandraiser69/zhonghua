@@ -6,6 +6,7 @@ import { Avatar } from '../ui/Avatar.tsx';
 import { Button } from '../ui/controls.tsx';
 import { Status, useTable } from './useTable.tsx';
 import { Token } from './WorldToken.tsx';
+import { Press } from '../ui/Press.tsx';
 
 const TEAMS = [0, 1] as const;
 
@@ -139,9 +140,9 @@ function Play({ view }: { view: CluesView }) {
         </p>
         <div className="clueBoard" lang={view.language}>
           {view.cards.map((card, at) => (
-            <button
+            <Press
+              kind="play"
               key={at}
-              type="button"
               className={`clue ${looks(card.owner)}${card.open ? ' open' : ''}${plan ? ' plan' : ''}${at === view.last && card.open ? ' latest' : ''}`}
               aria-pressed={picked === at}
               aria-label={`${card.word}, ${card.owner === null ? t('clClosed') : ownerName(card.owner)}`}
@@ -150,7 +151,7 @@ function Play({ view }: { view: CluesView }) {
             >
               {card.owner !== null && card.owner !== 'neutral' && <Shape owner={card.owner} />}
               <span>{card.word}</span>
-            </button>
+            </Press>
           ))}
         </div>
         <p className="small muted clueLog">

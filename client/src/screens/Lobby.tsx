@@ -12,6 +12,7 @@ import { RulesSheet } from './RulesSheet.tsx';
 import { SettingsButton } from './Settings.tsx';
 import { GameSheet, LeaveSheet, MemberSheet } from './sheets.tsx';
 import { useInvite } from './useInvite.ts';
+import { Press } from '../ui/Press.tsx';
 
 type Open = { sheet: 'game' | 'start' | 'leave' | 'rules' } | { sheet: 'member'; id: string } | null;
 
@@ -51,10 +52,10 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
     <main className="screen lobby">
       <header>
         <Quiet icon={SignOut} label={t('leave')} onClick={() => setOpen({ sheet: 'leave' })} />
-        <button type="button" className="quiet invite" onClick={() => void invite()}>
+        <Press kind="side" className="quiet invite" onClick={() => void invite()}>
           <UserPlus size={22} aria-hidden />
           {t('invite')} <span className="code">{view.code}</span>
-        </button>
+        </Press>
         <SettingsButton />
       </header>
 
@@ -145,9 +146,9 @@ function Player({ member, you, host, onOpen }: SeatProps) {
     </>
   );
   return onOpen ? (
-    <button type="button" className={className} onClick={onOpen}>
+    <Press kind="side" className={className} onClick={onOpen}>
       {content}
-    </button>
+    </Press>
   ) : (
     <div className={className}>{content}</div>
   );
@@ -164,9 +165,9 @@ function Watcher({ member, you, host, onOpen }: SeatProps) {
     </>
   );
   return onOpen ? (
-    <button type="button" className={className} onClick={onOpen}>
+    <Press kind="side" className={className} onClick={onOpen}>
       {content}
-    </button>
+    </Press>
   ) : (
     <span className={className}>{content}</span>
   );

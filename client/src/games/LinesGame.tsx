@@ -6,6 +6,7 @@ import { Button, Round } from '../ui/controls.tsx';
 import { Resign } from './ChessGame.tsx';
 import { Side } from './Seat.tsx';
 import { Status, useResultText, useTable } from './useTable.tsx';
+import { Press } from '../ui/Press.tsx';
 
 /** Vier gewinnt (`falls`) und Tic-Tac-Toe. */
 export function LinesGame({ view, falls }: { view: LinesView; falls: boolean }) {
@@ -39,9 +40,9 @@ export function LinesGame({ view, falls }: { view: LinesView; falls: boolean }) 
         {falls ? (
           <div className="dropBoard" role="group" aria-label={t('game.connect')}>
             {Array.from({ length: cols }, (_, col) => (
-              <button
+              <Press
+                kind="field"
                 key={col}
-                type="button"
                 aria-label={t('columnN', { n: col + 1 })}
                 disabled={!myTurn || busy || cells[col] !== null}
                 onClick={() => void send({ type: 'place', at: col })}
@@ -51,21 +52,21 @@ export function LinesGame({ view, falls }: { view: LinesView; falls: boolean }) 
                     {piece(row * cols + col)}
                   </span>
                 ))}
-              </button>
+              </Press>
             ))}
           </div>
         ) : (
           <div className="crossBoard" role="group" aria-label={t('game.tictactoe')}>
             {cells.map((owner, cell) => (
-              <button
+              <Press
+                kind="field"
                 key={cell}
-                type="button"
                 aria-label={`${t('cellN', { n: cell + 1 })}${owner === null ? '' : `, ${owner === 0 ? '×' : '○'}`}`}
                 disabled={!myTurn || busy || owner !== null}
                 onClick={() => void send({ type: 'place', at: cell })}
               >
                 {piece(cell)}
-              </button>
+              </Press>
             ))}
           </div>
         )}

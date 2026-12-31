@@ -7,6 +7,7 @@ import { applyMotion, applyTheme } from './theme.ts';
 import './styles/tokens.css';
 import './styles/fonts.css';
 import './styles/base.css';
+import './ui/press.css';
 import './ui/ui.css';
 import './screens/screens.css';
 import './games/games.css';

@@ -5,6 +5,7 @@ import { useI18n } from '../i18n/index.ts';
 import { Button, Choice } from '../ui/controls.tsx';
 import { Seat } from './Seat.tsx';
 import { Status, useTable } from './useTable.tsx';
+import { Press } from '../ui/Press.tsx';
 
 export function BlanksGame({ view }: { view: BlanksView }) {
   return view.phase === 'write' ? <Write view={view} /> : <Play view={view} />;
@@ -59,15 +60,15 @@ function Write({ view }: { view: BlanksView }) {
               {card.text.replaceAll('_', '____')}
               <span className="small muted">{t(card.kind === 'answer' ? 'bkAnswer' : 'bkQuestion')}</span>
             </span>
-            <button
-              type="button"
+            <Press
+              kind="icon"
               className="removeSong"
               aria-label={`${t('bkErase')}: ${card.text}`}
               disabled={busy}
               onClick={() => void send({ type: 'erase', at })}
             >
               <X size={22} aria-hidden />
-            </button>
+            </Press>
           </div>
         ))}
         {player && !full && (
@@ -199,10 +200,10 @@ function Play({ view }: { view: BlanksView }) {
                 const order = picked.indexOf(i);
                 return (
                   <li key={`${i}${card}`}>
-                    <button type="button" className="slip" aria-pressed={order >= 0} disabled={!playing || busy} onClick={() => pick(i)}>
+                    <Press kind="play" className="slip" aria-pressed={order >= 0} disabled={!playing || busy} onClick={() => pick(i)}>
                       {card}
                       {gaps > 1 && order >= 0 && <span className="order">{order + 1}</span>}
-                    </button>
+                    </Press>
                   </li>
                 );
               })}
@@ -212,8 +213,8 @@ function Play({ view }: { view: BlanksView }) {
           <ul className="answerCards" lang="de">
             {view.answers.map((answer, i) => (
               <li key={i}>
-                <button
-                  type="button"
+                <Press
+                  kind="play"
                   className={`slip${answer.won ? ' best' : ''}`}
                   aria-pressed={choosing ? picked[0] === i : undefined}
                   disabled={!choosing || busy}
@@ -223,7 +224,7 @@ function Play({ view }: { view: BlanksView }) {
                     <span key={k}>{card}</span>
                   ))}
                   {answer.by && <span className="by">{nameOf(answer.by)}</span>}
-                </button>
+                </Press>
               </li>
             ))}
           </ul>

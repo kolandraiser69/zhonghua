@@ -7,6 +7,7 @@ import { ChessPiece } from './chessPieces.tsx';
 import { Glide } from './Fly.tsx';
 import { Side } from './Seat.tsx';
 import { Status, useRemaining, useResultText, useTable } from './useTable.tsx';
+import { Press } from '../ui/Press.tsx';
 
 const PROMOTIONS: ChessRole[] = ['q', 'r', 'b', 'n'];
 const squareName = (index: number): string => `${'abcdefgh'[index % 8]}${8 - Math.floor(index / 8)}`;
@@ -74,9 +75,9 @@ export function ChessGame({ view }: { view: ChessView }) {
             ];
             const label = piece ? `${square} ${t(piece.color === 'w' ? 'white' : 'black')} ${t(`piece.${piece.role}`)}` : square;
             return (
-              <button
+              <Press
+                kind="field"
                 key={square}
-                type="button"
                 data-at={square}
                 className={classes.filter(Boolean).join(' ')}
                 aria-label={label}
@@ -89,7 +90,7 @@ export function ChessGame({ view }: { view: ChessView }) {
                     <ChessPiece {...piece} />
                   </Glide>
                 )}
-              </button>
+              </Press>
             );
           })}
         </div>
@@ -114,9 +115,9 @@ export function ChessGame({ view }: { view: ChessView }) {
         <Sheet title={t('promoteTo')} onClose={() => setPromotion(null)}>
           <div className="promotions">
             {PROMOTIONS.map((role) => (
-              <button
+              <Press
+                kind="play"
                 key={role}
-                type="button"
                 aria-label={t(`piece.${role}`)}
                 onClick={() => {
                   send({ type: 'move', ...promotion, promotion: role });
@@ -125,7 +126,7 @@ export function ChessGame({ view }: { view: ChessView }) {
               >
                 <ChessPiece color={myColor} role={role} />
                 <span className="small">{t(`piece.${role}`)}</span>
-              </button>
+              </Press>
             ))}
           </div>
         </Sheet>

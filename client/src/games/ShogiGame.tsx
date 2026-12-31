@@ -9,6 +9,7 @@ import { Glide } from './Fly.tsx';
 import { Side } from './Seat.tsx';
 import { SHOGI_GLYPHS } from './shogiGlyphs.ts';
 import { Status, useResultText, useTable } from './useTable.tsx';
+import { Press } from '../ui/Press.tsx';
 
 type Color = 'sente' | 'gote';
 type BaseRole = 'king' | 'rook' | 'bishop' | 'gold' | 'silver' | 'knight' | 'lance' | 'pawn';
@@ -138,9 +139,9 @@ export function ShogiGame({ view }: { view: ShogiView }) {
         const usable = color === mine && view.drops[role] !== undefined;
         const active = selected !== null && 'drop' in selected && selected.drop === role && color === mine;
         return (
-          <button
+          <Press
+            kind="field"
             key={role}
-            type="button"
             className={active ? 'held selected' : 'held'}
             disabled={!usable || busy}
             aria-label={`${nameOfPiece(role)} ${count}`}
@@ -149,7 +150,7 @@ export function ShogiGame({ view }: { view: ShogiView }) {
           >
             <Piece role={role} color={color} turned={color !== mine} aid={aid} />
             {count > 1 && <span className="count tabular">{count}</span>}
-          </button>
+          </Press>
         );
       })}
     </Side>
@@ -170,9 +171,9 @@ export function ShogiGame({ view }: { view: ShogiView }) {
               targets.includes(square) && (piece ? 'capture' : 'target'),
             ];
             return (
-              <button
+              <Press
+                kind="field"
                 key={square}
-                type="button"
                 data-at={square}
                 className={classes.filter(Boolean).join(' ')}
                 aria-label={piece ? `${square} ${t(piece.color)} ${nameOfPiece(piece.role)}` : square}
@@ -184,7 +185,7 @@ export function ShogiGame({ view }: { view: ShogiView }) {
                     <Piece {...piece} turned={piece.color !== mine} aid={aid} />
                   </Glide>
                 )}
-              </button>
+              </Press>
             );
           })}
         </div>
@@ -220,9 +221,9 @@ export function ShogiGame({ view }: { view: ShogiView }) {
         <Sheet title={t('promoteAsk')} onClose={() => setChoice(null)}>
           <div className="promotions two">
             {[true, false].map((promote) => (
-              <button
+              <Press
+                kind="play"
                 key={String(promote)}
-                type="button"
                 onClick={() => {
                   send({ type: 'move', from: choice.from, to: choice.to, promote });
                   setChoice(null);
@@ -230,7 +231,7 @@ export function ShogiGame({ view }: { view: ShogiView }) {
               >
                 <Piece role={promote ? UPGRADE[choice.role]! : choice.role} color={mine} turned={false} aid={aid} />
                 <span className="small">{t(promote ? 'promote' : 'keep')}</span>
-              </button>
+              </Press>
             ))}
           </div>
         </Sheet>

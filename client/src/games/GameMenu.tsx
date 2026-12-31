@@ -7,6 +7,7 @@ import { LeaveSheet, MemberSheet } from '../screens/sheets.tsx';
 import { useInvite } from '../screens/useInvite.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Confirm, Sheet } from '../ui/controls.tsx';
+import { Press } from '../ui/Press.tsx';
 
 const OPEN: GameId[] = [
   'blackjack', 'poker', 'baccarat', 'race', 'roulette', 'gems', 'rings', 'chicken', 'lastcard', 'songs', 'clues', 'impostor', 'wolves', 'blanks',
@@ -68,9 +69,9 @@ export function GameMenu({ view, onClose }: { view: LobbyView; onClose: () => vo
         {view.members.map((m) => {
           const usable = view.canGiveChips || (isHost && !m.connected && m.id !== view.youId);
           return (
-            <button
+            <Press
+              kind="side"
               key={m.id}
-              type="button"
               className="choice"
               disabled={!usable}
               onClick={() => setOpen({ member: m.id })}
@@ -80,7 +81,7 @@ export function GameMenu({ view, onClose }: { view: LobbyView; onClose: () => vo
               <span className="muted tabular">
                 {!m.connected ? t('offline') : m.role === 'spectator' ? t('spectators') : number(m.chips)}
               </span>
-            </button>
+            </Press>
           );
         })}
       </div>

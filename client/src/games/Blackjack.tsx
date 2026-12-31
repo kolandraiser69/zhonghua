@@ -6,6 +6,7 @@ import { Button, Round } from '../ui/controls.tsx';
 import { PlayingCard } from './PlayingCard.tsx';
 import { Seat } from './Seat.tsx';
 import { Bubble, Status, useTable } from './useTable.tsx';
+import { Press } from '../ui/Press.tsx';
 
 const ICONS: Record<BlackjackAction, Icon> = { hit: Plus, stand: HandPalm, double: Coins, split: ArrowsSplit };
 const CHIPS = [10, 50, 100, 500];
@@ -128,21 +129,21 @@ function Bet({ view, chips }: { view: BlackjackView; chips: number }) {
         <p className="amount tabular">{number(amount)}</p>
         <div className="chips">
           {CHIPS.map((value) => (
-            <button
+            <Press
+              kind="chip"
               key={value}
-              type="button"
               className="chip tabular"
               disabled={amount + value > chips}
               aria-label={`+${number(value)}`}
               onClick={() => setAmount(amount + value)}
             >
               {value}
-            </button>
+            </Press>
           ))}
         </div>
-        <button type="button" className="quiet" onClick={() => setAmount(0)}>
+        <Press kind="side" className="quiet" onClick={() => setAmount(0)}>
           {t('clear')}
-        </button>
+        </Press>
       </section>
       <Status turn={null} />
       <div className="actions">

@@ -32,8 +32,10 @@
   background: var(--accent);
   color: var(--on-accent);
 }
+/* Blass erst, wenn der Server spürbar braucht. Sonst flackert jeder Klick. */
 .button[aria-busy='true'] {
   opacity: 0.6;
+  transition-delay: 0ms, 0ms, 120ms;
 }
 .quiet {
   display: inline-flex;
@@ -210,7 +212,6 @@
   background: var(--control);
 }
 .options button[aria-pressed='true'] {
-  background: var(--strong);
   color: var(--on-strong);
   font-weight: 600;
 }
@@ -261,17 +262,7 @@
   grid-column: span 2;
 }
 
-/* Druck und Einschieben. Nur Antworten auf eine Aktion. */
-.button,
-.quiet,
-.round {
-  transition: scale 80ms ease-out;
-}
-.button:active:enabled,
-.quiet:active:enabled,
-.round:active:enabled {
-  scale: 0.97;
-}
+/* Einschieben. Nur Antwort auf eine Aktion. Das Drücken steht in press.css. */
 @keyframes rise {
   from {
     translate: 0 24px;
@@ -300,9 +291,6 @@
 /* Wechsel zwischen Hell und Dunkel */
 :root[data-shift] :is(body, body *, dialog::backdrop) {
   transition: background-color 200ms ease-out, color 200ms ease-out, fill 200ms ease-out;
-}
-:root[data-calm] :is(.button, .quiet, .round) {
-  transition: none;
 }
 :root[data-calm] .sheet,
 :root[data-calm] .sheet::backdrop {
