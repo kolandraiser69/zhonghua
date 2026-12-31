@@ -44,6 +44,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - `screens/Settings.tsx` ist das Zahnrad auf jedem Screen: Darstellung, Sprache, Name, Avatar, Animationen, Töne. `profile.ts` speichert Name und Avatar und meldet sie mit `lobby:profile` an die Lobby.
 - Aktionen in der Lobby laufen über `askSeated` in `lobby.ts`: Sie warten nach einem Abbruch bis zu 8 Sekunden, bis der Platz wieder da ist.
 - Ob Poker eine nächste Hand geben kann, sagt `handNeeds` in `shared/src/seats.ts`, für Server und Knopf gleich.
+- Alle Stylesheets der Spiele gelten zusammen. Animationen darum nie an kurze Klassennamen allein hängen (`.ringWheel .drawn` statt `.drawn`). Sie laufen nur nach einer Änderung, nie beim Laden der Seite.
 - `sound.ts` erzeugt alle Töne mit WebAudio, ohne Dateien.
 - Avatar: 16 Zeichen, eines pro Merkmal (`ui/avatarDrawing.ts`). Merkmale und Auswahllisten nur hinten ergänzen, sonst ändern sich bestehende Avatare. Ältere, kürzere Codes ergeben ein festes Zufallsbild.
 - Spielregeln: `i18n/rules/`, sechs Sprachen mit gleich vielen Abschnitten. Ändert sich eine Regel, dort mitziehen.
@@ -60,6 +61,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Abbruch im Spiel: warten, der Host kann den Platz freigeben. Poker mit Timer schiebt oder passt automatisch.
 - Leere Lobbys verfallen nach 30 Minuten. Ein Neustart des Servers löscht alle Lobbys.
 - Sprachen: Deutsch, Schweizerdeutsch, Chinesisch (vereinfacht), Japanisch, Italienisch, Bosnisch. Jeder neue Text braucht alle sechs, TypeScript erzwingt das.
+- Dazu die Scherzsprache „Doitsu für Noah“ (`de-x-weeb`, `i18n/weeb.ts`): Was dort fehlt, erscheint auf Deutsch, nur die Spielregeln müssen vollständig sein. Wörter und Karten nimmt sie aus dem Deutschen (`wordsOf`).
 - Mahjong ab 3 Faan mit den gemeinsamen Chips. Einfach zahlt man 10, 20, 30, 40, 60, 80, 120, 160 bei 3 bis 10 Faan. Abwerfer doppelt, beim Selbstziehen alle doppelt.
 
 ## Spielregeln
@@ -86,7 +88,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Roulette: eine Null, Setzrunde aus `bets.ts`. Setzbar sind Zahlen, Dutzende und einfache Chancen, keine Kolonnen und keine Felder zwischen Zahlen. Die Zahl geht erst raus, wenn niemand mehr setzen kann.
 - Steinregen, Drei Ringe und Hühnerlauf nutzen `solo.ts`: Alle spielen gleichzeitig für sich, `key` bleibt gleich, die Zugnummer `n` pro Person verhindert doppelte Züge. Beendet der Host, zahlt `close` aus, was offen ist. Kein Autoplay.
 - Steinregen (Slots): 7×7, Gruppen ab 5. Der Server würfelt die ganze Runde auf einmal, `slotFrames` legt für beide Seiten die Dauer fest, das Geld kommt danach oder bei „Überspringen“. Der Faktor wächst pro Nachfallen, in Freispielen (ab 3 Bonus-Ziegeln, 6 bis 15) durchgehend. Höchstens 1.000-facher Einsatz.
-- Drei Ringe (Vortex-Prinzip, eigene Werte): Jede Drehung kostet den Einsatz, der fest bleibt, solange etwas in den Ringen liegt. Der Totenkopf nimmt jedem Ring ein Feld, volle Ringe zahlen von selbst. Kein Bonusspiel.
+- Drei Ringe (Vortex-Prinzip, eigene Werte): Jede Drehung kostet den Einsatz, der fest bleibt, solange etwas in den Ringen liegt. Der Totenkopf nimmt jedem Ring ein Feld, volle Ringe zahlen ihr letztes Feld von selbst und gehen nur ein Feld zurück. Kein Bonusspiel.
 - Hühnerlauf (Chicken-Road-Prinzip, eigene Werte): vier Stufen, der Schritt entscheidet sich erst beim Gehen. Die letzte Spur zahlt von selbst aus.
 - Wortliste für Wortnetz und Impostor: `shared/src/games/words.ts`, 140 Begriffe in 10 Kategorien, eine Zeile pro Begriff mit allen sechs Sprachen. Jedes Wort darf pro Sprache nur einmal vorkommen, `-` zeigt die Trennstelle. Die Sprache wählt der Host beim Start.
 - Wortnetz (Codenames-Prinzip, eigener Name): ab 4 Personen, 25 Wörter, 9, 8, 7 neutrale, 1 Bombe. Den Plan sehen nur die beiden, die Hinweise geben, am Ende alle. Hinweis ist ein Wort, das kein offenes Wort enthält. Ein Versuch mehr als angesagt, mindestens einer. Hat ein Team unter 2 Personen, verliert es.

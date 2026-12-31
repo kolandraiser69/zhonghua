@@ -1,4 +1,5 @@
 import { createContext, use } from 'react';
+import type { WordLanguage } from 'shared';
 import type { MessageKey, Messages } from './de.ts';
 import type { Rules } from './rules/de.ts';
 
@@ -12,10 +13,15 @@ export const LANGUAGES = {
   ja: { name: '日本語', load: () => import('./ja.ts').then((f) => f.ja), rules: () => import('./rules/ja.ts').then((f) => f.ja), numbers: 'ja-JP' },
   it: { name: 'Italiano', load: () => import('./it.ts').then((f) => f.it), rules: () => import('./rules/it.ts').then((f) => f.it), numbers: 'it-IT' },
   bs: { name: 'Bosanski', load: () => import('./bs.ts').then((f) => f.bs), rules: () => import('./rules/bs.ts').then((f) => f.bs), numbers: 'de-DE' },
+  // Scherzsprache. Der Code beginnt mit `de`, damit Vorlesen und Silbentrennung deutsch bleiben.
+  'de-x-weeb': { name: 'Doitsu für Noah', load: () => import('./weeb.ts').then((f) => f.weeb), rules: () => import('./rules/weeb.ts').then((f) => f.weeb), numbers: 'de-DE' },
 } satisfies Record<string, { name: string; load: () => Promise<Messages>; rules: () => Promise<Rules>; numbers: string }>;
 
 export type Language = keyof typeof LANGUAGES;
 export const LANGUAGE_IDS = Object.keys(LANGUAGES) as Language[];
+
+/** Wörter und Karten gibt es nur in echten Sprachen. */
+export const wordsOf = (language: Language): WordLanguage => (language === 'de-x-weeb' ? 'de' : language);
 
 /** Gespeicherte Wahl zuerst, dann Browsersprachen, sonst Deutsch. */
 export function pickLanguage(saved: string | null, browser: readonly string[]): Language {

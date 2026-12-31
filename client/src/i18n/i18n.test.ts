@@ -30,6 +30,7 @@ it('wählt gespeicherte Sprache vor Browsersprache, sonst Deutsch', () => {
   expect(pickLanguage('xx', ['fr-FR', 'zh-CN'])).toBe('zh-Hans');
   expect(pickLanguage(null, ['de-CH'])).toBe('de');
   expect(pickLanguage(null, ['fr'])).toBe('de');
+  expect(pickLanguage('de-x-weeb', ['it-IT'])).toBe('de-x-weeb');
 });
 
 it('setzt Werte ein', async () => {

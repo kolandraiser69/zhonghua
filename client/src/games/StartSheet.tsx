@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BLANK_GOALS, cleanText, LAST_CARD_RULES, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type WordLanguage } from 'shared';
-import { LANGUAGES, useI18n, type MessageKey } from '../i18n/index.ts';
+import { LANGUAGES, useI18n, wordsOf, type MessageKey } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
 import { savedRoles, savedRules, saveRoles, saveRules } from '../storage.ts';
 import { Button, Choice, Sheet, Toggle } from '../ui/controls.tsx';
@@ -46,7 +46,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const [length, setLength] = useState(4);
   const [missions, setMissions] = useState(1);
   const [rules, setRules] = useState(savedRules);
-  const [words, setWords] = useState<WordLanguage>(language);
+  const [words, setWords] = useState<WordLanguage>(wordsOf(language));
   const [goal, setGoal] = useState<number>(5);
   const [ownCards, setOwnCards] = useState(true);
   const [roles, setRoles] = useState(savedRoles);
@@ -206,7 +206,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
       )}
       {game === 'blanks' && !tooFew && (
         <>
-          {language !== 'de' && <p>{t('bkGerman')}</p>}
+          {wordsOf(language) !== 'de' && <p>{t('bkGerman')}</p>}
           <Choice label={t('bkGoal')} value={goal} onChange={setGoal} options={BLANK_GOALS.map((n) => ({ value: n, label: number(n) }))} />
           <Toggle label={t('bkOwnToggle')} text={t('bkOwnText')} on={ownCards} onChange={setOwnCards} />
         </>
