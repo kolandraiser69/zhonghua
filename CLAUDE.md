@@ -14,7 +14,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Runde 2 (Roulette, Steinregen, Drei Ringe, Hühnerlauf): live.
 - Runde 3 (Wortnetz, Impostor, Werwölfe): live.
 - Runde 4 (Lückenfüller): live. Offen: Karten in weiteren Sprachen.
-- Runde 5 (Schach mit Tempo-Auswahl und Chess960, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie): fertig, noch nicht gepusht. Offen: „Truth or Bluff“ und „Make it Meme“, beide brauchen erst eine Entscheidung.
+- Runde 5 (Schach mit Tempo-Auswahl und Chess960, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie): live. Offen: „Truth or Bluff“ und „Make it Meme“, beide brauchen erst eine Entscheidung.
 - Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie).
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
