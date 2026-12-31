@@ -1,6 +1,6 @@
 # 中华 (zhonghua)
 
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede, Laternenlauf.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede, Laternenlauf, Nebelpfad.
 
 @DESIGN.md
 
@@ -18,7 +18,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Runde 6 (Lügenquiz, Memeschmiede): live. Offen: Quizfragen in weiteren Sprachen.
 - Laternenlauf (eigenes Zweierspiel, Wunsch „Shogun“ in klein): live.
 - Spielen an einem Gerät (30 Spiele, auch ohne Internet) und Pixelschachtel als Ladeanimation: live.
-- Als Nächstes gewünscht: ein Rollenspiel nach Art von Dungeons & Dragons, eigener Name und eigene Inhalte. Vorschlag: Eine Person leitet, die App übernimmt Figuren, Würfel, Karte und Kämpfe.
+- Nebelpfad (eigenes Rollenspiel, Wunsch „Dungeons & Dragons“), Schritt 1 mit Helden, Proben, Karte und Kämpfen: fertig, noch nicht gepusht. Offen ist Schritt 2: drei fertige Abenteuer mit Notizen nur für die Leitung (zuerst Deutsch) und ein Spielstand, den die Leitung auf ihrem Gerät sichert.
 - Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede).
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
@@ -116,6 +116,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Mühle: ab drei Steinen springen, zwei Mühlen auf einmal nehmen nur einen Stein, 60 Züge ohne neue Mühle sind remis.
 - Xiangqi: wer keinen Zug hat, verliert. Dreimal dieselbe Stellung ist remis, wer dabei immer Schach gibt, verliert. 120 Züge ohne Schlagen sind remis.
 - Laternenlauf (`lantern.ts`, eigene Regeln, kein Nachbau): 7×7, sechs Boten und eine Laterne. Ein Bote geht genau so weit wie die Zahl seines Feldes (1 bis 3), höchstens eine Abbiegung, nie über Figuren. Die Laterne geht immer einen Schritt. Das verlassene Feld zählt weiter (1, 2, 3, 1). Sieg durch Schlagen der Laterne oder Ankunft in der letzten Reihe. Zahlen gemischt und punktsymmetrisch. In 150 Computerpartien gewannen beide Seiten gleich oft (69 zu 70), meist 45 bis 50 Züge.
+- Nebelpfad (`mist.ts`, Werte und Karten in `shared/src/mist.ts`, nichts aus D&D übernommen): 2 bis 6 Personen, eine leitet. Zwei Würfel plus Wert (0 bis 3) gegen 6, 8, 10 oder 12, zwei Einsen scheitern, zwei Sechsen gelingen immer und verdoppeln Schaden. Sechs Rollen, Fähigkeit zweimal pro Kampf, acht Gegner, sechs Orte mit je vier Teilen. Verdeckte Teile und Gegner darin verlassen den Server nur zur Leitung, Kennungen der Gegner sind zufällig. Beim Erkunden handeln alle gleichzeitig, `key` ändert sich dort nur bei Probe, Ort und Kampf. Wer am Boden liegt, steht nach dem Kampf mit 1 Leben auf. Geht die Leitung, übernimmt der Host, sein Held verlässt die Gruppe. Neue Karten: Kein Feld darf abgeschnitten sein, ein Test prüft das. Die Gefahrenanzeige (`mistDanger`) stammt aus rund 12.700 Computerkämpfen, wer Werte ändert, muss sie neu messen. Nicht an einem Gerät, weil die Leitung Geheimes sieht und alle gleichzeitig handeln.
 - Halma: 2 bis 6 Personen, zehn Steine, Sprungketten sind ein Zug. Fremde Steine im Ziel zählen als gefüllt, sobald ein eigener dabei ist.
 - Ludo: 2 bis 4 Personen, Rauskommen mit 6 ist Pflicht, sonst drei Würfe, keine Schlagpflicht.
 - Paare finden: ab 2 Personen, verdeckte Karten verlassen den Server nie.

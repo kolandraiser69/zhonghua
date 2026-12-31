@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BEAN_LENGTHS, BLANK_GOALS, cleanText, HALMA_MAX, LAST_CARD_RULES, LUDO_MAX, PAIR_COUNTS, STREET_ROUNDS, STREETS_MAX, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type WordLanguage } from 'shared';
+import { BEAN_LENGTHS, BLANK_GOALS, cleanText, HALMA_MAX, LAST_CARD_RULES, LUDO_MAX, MIST_MAX, PAIR_COUNTS, STREET_ROUNDS, STREETS_MAX, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type WordLanguage } from 'shared';
 import { LANGUAGES, useI18n, wordsOf, type MessageKey } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
 import { savedRoles, savedRules, saveRoles, saveRules } from '../storage.ts';
@@ -32,9 +32,9 @@ const SIDES = {
 const sidesOf = (game: GameId): readonly MessageKey[] => (game in SIDES ? SIDES[game as keyof typeof SIDES] : []);
 
 /** Spiele mit fester Mindestzahl. Zuschauer zählen nicht mit. */
-const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3, halma: 2, ludo: 2, pairs: 2, sketch: 2, city: 2, whoami: 2, bluff: 3, memes: 3, beans: 2, streets: 2 };
+const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3, halma: 2, ludo: 2, pairs: 2, sketch: 2, city: 2, whoami: 2, bluff: 3, memes: 3, beans: 2, streets: 2, mist: 2 };
 const isParty = (game: GameId): game is PartyGame => game === 'sketch' || game === 'city' || game === 'fortune' || game === 'bluff' || game === 'memes';
-const MAXIMUM: Partial<Record<GameId, number>> = { halma: HALMA_MAX, ludo: LUDO_MAX, streets: STREETS_MAX };
+const MAXIMUM: Partial<Record<GameId, number>> = { halma: HALMA_MAX, ludo: LUDO_MAX, streets: STREETS_MAX, mist: MIST_MAX };
 
 /** Einstellungen vor dem Start. Nur der Host sieht sie. */
 export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyView; onClose: () => void }) {
@@ -66,6 +66,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   /** An einem Gerät kann niemand dazwischenwerfen, und eigene Karten schreiben alle gleichzeitig. */
   const oneDevice = view.code === '';
   const extras = WOLF_EXTRAS.filter((role) => roles.includes(role));
+  const [lead, setLead] = useState(view.hostId);
   const [problem, setProblem] = useState<Problem | null>(null);
 
   // Wer schon auf einem anderen Platz sitzt, tauscht.
@@ -113,6 +114,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     memes: party,
     beans: { length: beanLength },
     streets: { rounds: streetRounds },
+    mist: { lead },
   }[game];
   const players = people.filter((m) => m.role === 'player' && m.connected).length;
   const needed: MessageKey | null =
@@ -290,6 +292,20 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
           onChange={setStreetRounds}
           options={STREET_ROUNDS.map((n) => ({ value: n, label: n ? t('stRounds', { n }) : t('stToTheEnd') }))}
         />
+      )}
+      {game === 'mist' && !tooFew && (
+        <label className="field">
+          <span>{t('mistWhoLeads')}</span>
+          <select value={lead} onChange={(e) => setLead(e.target.value)}>
+            {people
+              .filter((m) => m.role === 'player')
+              .map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+          </select>
+        </label>
       )}
       {game === 'pairs' && !tooFew && (
         <Choice

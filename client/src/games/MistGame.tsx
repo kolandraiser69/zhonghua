@@ -1,0 +1,526 @@
+import { BookOpenText, Check, DiceFive, Ghost, Heart, HeartBreak, MapTrifold, Sparkle, Trash, X } from '@phosphor-icons/react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  CHECKS, cleanText, lifeOf, MIST_FOE_IDS, MIST_FOES, MIST_NAME, MIST_PLACE_IDS, MIST_ROLE_IDS, MIST_ROLES, MIST_SIZE, mistDanger, mistZone, STAT_MAX, STAT_POINTS, STATS, statsFit,
+  type MistCheck, type MistFoeId, type MistRoleId, type MistUnit, type MistView, type Stat, type StatValues,
+} from 'shared';
+import { useI18n } from '../i18n/index.ts';
+import { Avatar } from '../ui/Avatar.tsx';
+import { Button, Choice, Round, Sheet } from '../ui/controls.tsx';
+import { Press } from '../ui/Press.tsx';
+import { Die } from './Die.tsx';
+import { Glide } from './Fly.tsx';
+import { FoeFigure, TileFigure } from './MistFigures.tsx';
+import { Seat } from './Seat.tsx';
+import { Status, useTable } from './useTable.tsx';
+
+type Open = 'map' | 'check' | 'foes' | { hero: string } | null;
+
+export function MistGame({ view }: { view: MistView }) {
+  const { t, number } = useI18n();
+  const { you, nameOf, memberOf, send, busy } = useTable();
+  const [open, setOpen] = useState<Open>(null);
+  /** Gegner, den die Leitung gerade verteilt. */
+  const [placing, setPlacing] = useState<MistFoeId | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  /** Verdeckter Teil, den die Leitung angetippt hat. */
+  const [zone, setZone] = useState<number | null>(null);
+  const [skilled, setSkilled] = useState(false);
+  useEffect(() => setSkilled(false), [view.turn, view.acted]);
+  useEffect(() => {
+    setPlacing(null);
+    setSelected(null);
+    setZone(null);
+  }, [view.phase, view.place]);
+
+  const leads = view.lead === you;
+  const fight = view.phase === 'fight';
+  const mine = view.units.find((u) => u.id === you);
+  const makes = !leads && !mine && view.seats.some((s) => s.id === you);
+  const unitName = (u: { hero?: MistUnit['hero']; name?: string | null; foe: MistFoeId | null }) => u.hero?.name ?? u.name ?? t(`mistFoe.${u.foe!}`);
+  const turn = view.units.find((u) => u.id === view.turn);
+  const acts = view.who === you && !view.check;
+  const picked = view.units.find((u) => u.id === selected);
+  const heroes = view.units.filter((u) => u.hero);
+  const foes = view.units.filter((u) => u.foe && view.open.includes(mistZone(view.place, u.at)));
+  const danger = leads && !fight ? dangerOf(heroes, foes) : null;
+  const waiting = view.seats.filter((s) => !s.ready);
+
+  const tap = (at: number) => {
+    const unit = view.units.find((u) => u.at === at);
+    if (leads && placing) return unit ? void setSelected(unit.id) : void send({ type: 'foe', foe: placing, at });
+    if (acts && unit) {
+      if (skilled && view.skill.includes(unit.id)) return void send({ type: 'skill', id: unit.id });
+      if (skilled) return setSkilled(false);
+      if (view.targets.includes(unit.id)) return void send({ type: 'attack', id: unit.id });
+      if (view.help.includes(unit.id)) return void send({ type: 'help', id: unit.id });
+    }
+    if (leads) {
+      if (unit) {
+        setZone(null);
+        return setSelected(unit.id === selected ? null : unit.id);
+      }
+      if (picked && !fight) {
+        void send({ type: 'put', id: picked.id, at });
+        return setSelected(null);
+      }
+      const part = mistZone(view.place, at);
+      if (!view.open.includes(part)) {
+        setSelected(null);
+        return setZone(part === zone ? null : part);
+      }
+      setZone(null);
+      setSelected(null);
+    }
+    if (view.reach.includes(at)) void send({ type: 'walk', at });
+  };
+
+  const note = view.check
+    ? t(view.check.rolls.some((r) => r.id === you && !r.dice) ? 'mistRollNow' : leads ? 'mistCheckLead' : 'mistCheckWait')
+    : makes
+      ? null
+      : placing
+        ? t('mistPlacing', { name: t(`mistFoe.${placing}`) })
+        : picked
+          ? t('mistPicked', { name: unitName(picked), n: picked.life, of: picked.max })
+          : zone
+            ? t('mistZone')
+            : fight && turn
+              ? acts
+                ? skilled
+                  ? t('mistSkillAim')
+                  : t('mistYourTurn', { name: unitName(turn), n: view.steps })
+                : t('mistTurn', { name: unitName(turn) })
+              : view.over && !danger
+                ? t(`mistOver.${view.over}`)
+                : leads
+                  ? waiting.length > 0
+                    ? t('mistWaiting', { names: waiting.length > 2 ? number(waiting.length) : waiting.map((s) => nameOf(s.id)).join(', ') })
+                    : danger
+                      ? t(`mistDanger.${danger}`)
+                      : t('mistLead')
+                  : mine
+                    ? t('mistWalk')
+                    : null;
+
+  const shownHero = open && typeof open === 'object' ? view.units.find((u) => u.id === open.hero) : undefined;
+  return (
+    <>
+      <ul className="members compact">
+        {[view.lead, ...view.seats.map((s) => s.id)].map((id) => {
+          const unit = view.units.find((u) => u.id === id);
+          return (
+            <Seat
+              key={id}
+              id={id}
+              active={fight ? view.who === id : id === view.lead ? false : !unit}
+              faded={unit?.life === 0}
+              mark={id === view.lead ? <BookOpenText size={13} weight="bold" aria-label={t('mistLeads')} /> : unit ? number(unit.life) : null}
+              {...(unit ? { onOpen: () => setOpen({ hero: id }) } : {})}
+            />
+          );
+        })}
+      </ul>
+      {makes ? (
+        <HeroForm />
+      ) : view.check ? (
+        <CheckCard check={view.check} heroes={heroes} />
+      ) : (
+        <section className="mistStage">
+          <Board view={view} selected={selected} zone={zone} skilled={skilled} leads={leads} unitName={unitName} onTap={tap} />
+          <LastLine view={view} unitName={unitName} />
+        </section>
+      )}
+      <Status turn={(acts && fight) || view.check?.rolls.some((r) => r.id === you && !r.dice) ? you : null} note={note} />
+      {view.check ? (
+        (leads || view.check.rolls.some((r) => r.id === you && !r.dice)) && <div className="actions">
+          {view.check.rolls.some((r) => r.id === you && !r.dice) ? (
+            <Button main busy={busy} onClick={() => void send({ type: 'roll' })}>
+              {t('mistRoll')}
+            </Button>
+          ) : (
+            leads && (
+              <Button main={view.check.rolls.every((r) => r.dice)} busy={busy} onClick={() => void send({ type: 'close' })}>
+                {t('mistGoOn')}
+              </Button>
+            )
+          )}
+        </div>
+      ) : leads ? (
+        <div className="actions mistActions">
+          {placing ? (
+            <Button main onClick={() => setPlacing(null)}>
+              {t('mistDone')}
+            </Button>
+          ) : picked ? (
+            <>
+              <Round icon={HeartBreak} label={t('mistLess')} busy={busy} off={picked.life <= 1} onClick={() => void send({ type: 'life', id: picked.id, by: -1 })} />
+              <Round icon={Heart} label={t('mistMore')} busy={busy} off={picked.life >= picked.max} onClick={() => void send({ type: 'life', id: picked.id, by: 1 })} />
+              {picked.foe && (
+                <Round
+                  icon={Trash}
+                  label={t('mistRemove')}
+                  busy={busy}
+                  onClick={() => {
+                    void send({ type: 'remove', id: picked.id });
+                    setSelected(null);
+                  }}
+                />
+              )}
+              <Round icon={Check} label={t('mistDone')} onClick={() => setSelected(null)} />
+            </>
+          ) : zone ? (
+            <>
+              <Round icon={X} label={t('mistNotYet')} onClick={() => setZone(null)} />
+              <Button
+                main
+                busy={busy}
+                onClick={() => {
+                  void send({ type: 'open', zone });
+                  setZone(null);
+                }}
+              >
+                {t('mistReveal')}
+              </Button>
+            </>
+          ) : (
+            <>
+              <Round icon={MapTrifold} label={t('mistMap')} onClick={() => setOpen('map')} />
+              {!fight && <Round icon={DiceFive} label={t('mistCheck')} off={heroes.length === 0} onClick={() => setOpen('check')} />}
+              <Round icon={Ghost} label={t('mistFoes')} onClick={() => setOpen('foes')} />
+              {fight
+                ? (acts || (view.who && !memberOf(view.who)?.connected)) && (
+                    <Button main busy={busy} onClick={() => void send({ type: 'end' })}>
+                      {t(acts ? 'mistEnd' : 'mistSkip')}
+                    </Button>
+                  )
+                : danger && (
+                    <Button main busy={busy} onClick={() => void send({ type: 'fight' })}>
+                      {t('mistFight')}
+                    </Button>
+                  )}
+            </>
+          )}
+        </div>
+      ) : (
+        acts &&
+        mine?.hero && (
+          <div className="actions mistActions">
+            <Round
+              icon={Sparkle}
+              label={t('mistSkillLeft', { name: t(`mistSkill.${mine.hero.role}`), n: mine.hero.uses })}
+              pressed={skilled}
+              busy={busy}
+              off={view.skill.length === 0}
+              onClick={() => (mine.hero!.role === 'shield' ? void send({ type: 'skill', id: you }) : setSkilled(!skilled))}
+            />
+            <Button main busy={busy} onClick={() => void send({ type: 'end' })}>
+              {t('mistEnd')}
+            </Button>
+          </div>
+        )
+      )}
+      {open === 'map' && <MapSheet view={view} onClose={() => setOpen(null)} />}
+      {open === 'check' && <CheckSheet heroes={heroes} onClose={() => setOpen(null)} />}
+      {open === 'foes' && (
+        <Sheet title={t('mistFoes')} onClose={() => setOpen(null)}>
+          <p className="muted">{t('mistFoesText')}</p>
+          <div className="foeList">
+            {MIST_FOE_IDS.map((foe) => (
+              <Press
+                kind="side"
+                key={foe}
+                className="choice"
+                onClick={() => {
+                  setPlacing(foe);
+                  setSelected(null);
+                  setZone(null);
+                  setOpen(null);
+                }}
+              >
+                <FoeFigure foe={foe} />
+                <span>
+                  <strong>{t(`mistFoe.${foe}`)}</strong>
+                  <span className="small muted tabular">{t('mistValues', { life: MIST_FOES[foe].life, guard: MIST_FOES[foe].guard, damage: MIST_FOES[foe].damage, range: MIST_FOES[foe].range })}</span>
+                </span>
+              </Press>
+            ))}
+          </div>
+        </Sheet>
+      )}
+      {shownHero?.hero && (
+        <Sheet title={shownHero.hero.name} onClose={() => setOpen(null)}>
+          <p className="muted">{`${nameOf(shownHero.id)}, ${t(`mistRole.${shownHero.hero.role}`)}`}</p>
+          <dl className="heroStats tabular">
+            {STATS.map((s) => (
+              <div key={s}>
+                <dt>{t(`mistStat.${s}`)}</dt>
+                <dd>{number(shownHero.hero!.stats[s])}</dd>
+              </div>
+            ))}
+          </dl>
+          <RoleText role={shownHero.hero.role} life={`${number(shownHero.life)} / ${number(shownHero.max)}`} />
+        </Sheet>
+      )}
+    </>
+  );
+}
+
+function dangerOf(heroes: readonly MistUnit[], foes: readonly MistUnit[]) {
+  return mistDanger(
+    heroes.map((u) => ({ life: u.life, guard: u.guard, damage: MIST_ROLES[u.hero!.role].damage, attack: u.hero!.stats[MIST_ROLES[u.hero!.role].stat] })),
+    foes.map((u) => ({ ...MIST_FOES[u.foe!], life: u.life })),
+  );
+}
+
+interface BoardProps {
+  view: MistView;
+  selected: string | null;
+  zone: number | null;
+  skilled: boolean;
+  leads: boolean;
+  unitName: (u: MistUnit) => string;
+  onTap: (at: number) => void;
+}
+function Board({ view, selected, zone, skilled, leads, unitName, onTap }: BoardProps) {
+  const { t, number } = useI18n();
+  const { you, memberOf, busy } = useTable();
+  const fight = view.phase === 'fight';
+  /** Wo jede Figur zuletzt stand, damit sie von dort herübergleitet. */
+  const before = useRef<Record<string, number>>({});
+  const from = before.current;
+  useEffect(() => {
+    before.current = Object.fromEntries(view.units.map((u) => [u.id, u.at]));
+  });
+  // Treffer nur zeigen, wenn sie gerade passieren, nicht beim Laden der Seite.
+  const [first] = useState(view.last?.n ?? 0);
+  const { last } = view;
+  const marks = last && last.n !== first ? last : null;
+  return (
+      <div className="chessBoard mistBoard" role="group" aria-label={t(`mistPlace.${view.place}`)}>
+        {view.tiles.map((tile, at) => {
+          const unit = view.units.find((u) => u.at === at);
+          const part = mistZone(view.place, at);
+          const closed = !view.open.includes(part);
+          const aim = unit && (skilled ? view.skill.includes(unit.id) : view.targets.includes(unit.id) || view.help.includes(unit.id));
+          const strikes = marks?.strikes.filter((s) => s.at === at) ?? [];
+          const healed = marks?.healed && unit?.id === marks.healed.id ? marks.healed.amount : 0;
+          const name = `${'abcdefgh'[at % MIST_SIZE]}${MIST_SIZE - Math.floor(at / MIST_SIZE)}`;
+          const classes = [
+            tile === null ? 'fog' : `ground${tile === '#' ? ' wall' : tile === 'W' ? ' lake' : (at + Math.floor(at / MIST_SIZE)) % 2 ? ' odd' : ''}`,
+            closed && tile !== null && 'closed',
+            closed && part === zone && 'chosen',
+            fight && !skilled && view.reach.includes(at) && 'target',
+            aim && 'capture',
+            unit && (unit.id === selected || unit.id === view.turn) && 'selected',
+          ];
+          return (
+            <Press
+              kind="field"
+              key={at}
+              data-at={`mist${at}`}
+              className={classes.filter(Boolean).join(' ')}
+              disabled={busy || (tile === null && !leads)}
+              aria-label={unit ? `${name}, ${unitName(unit)}, ${t('mistLife')} ${number(unit.life)}` : `${name}, ${t(tile === null ? 'mistFog' : tile === '.' ? 'mistFloor' : 'mistBlocked')}`}
+              onClick={() => onTap(at)}
+            >
+              {tile && <TileFigure tile={tile} />}
+              {unit && (
+                <Glide key={unit.id} from={from[unit.id] !== undefined && from[unit.id] !== at ? `mist${from[unit.id]}` : null}>
+                  <span className={`mistUnit${unit.life === 0 ? ' down' : ''}${unit.warded ? ' warded' : ''}${unit.id === you ? ' own' : ''}`}>
+                    {unit.foe ? <FoeFigure foe={unit.foe} /> : <Avatar seed={memberOf(unit.id)?.avatar ?? 'leer'} size={48} />}
+                    <span className={`lifeBar${unit.burns ? ' burns' : ''}`}>
+                      <span style={{ width: `${(100 * unit.life) / unit.max}%` }} />
+                    </span>
+                  </span>
+                </Glide>
+              )}
+              {(strikes.length > 0 || healed > 0) && (
+                <span key={`n${marks!.n}`} className={`hitMark tabular${healed ? ' good' : ''}`} aria-hidden>
+                  {healed ? `+${number(healed)}` : strikes.map((s) => (s.damage ? `−${number(s.damage)}` : t('mistMiss'))).join(' ')}
+                </span>
+              )}
+            </Press>
+          );
+        })}
+      </div>
+  );
+}
+
+function Dice({ dice }: { dice: readonly [number, number] }) {
+  return (
+    <svg className="mistDice" viewBox="0 0 58 28" role="img" aria-label={`${dice[0]} + ${dice[1]}`}>
+      <Die value={dice[0]} x={1} y={1} />
+      <Die value={dice[1]} x={31} y={1} />
+    </svg>
+  );
+}
+
+/** Was zuletzt im Kampf geschah. Die Zeile behält ihre Höhe, damit nichts springt. */
+function LastLine({ view, unitName }: { view: MistView; unitName: (u: { name: string | null; foe: MistFoeId | null }) => string }) {
+  const { t } = useI18n();
+  const { last } = view;
+  if (!last) return <p className="mistLast" />;
+  const target = view.units.find((u) => u.id === last.healed?.id);
+  const [one] = last.strikes;
+  const outcome = (s: (typeof last.strikes)[number]) =>
+    `${unitName(s)}: ${s.damage ? t('mistDamage', { n: s.damage }) : t('mistMiss')}${s.fell ? `, ${t(s.foe ? 'mistBeaten' : 'mistFell')}` : ''}`;
+  const role = view.units.find((u) => u.id === last.by)?.hero?.role;
+  return (
+    <p className="mistLast small">
+      {last.strikes.length === 1 && one ? (
+        <>
+          <Dice key={last.n} dice={one.dice} />
+          <span className="tabular">{t('mistSum', { plus: one.plus, sum: one.dice[0] + one.dice[1] + one.plus, need: one.need })}</span>
+        </>
+      ) : null}
+      <span>
+        {last.strikes.length === 1
+          ? outcome(one!)
+          : `${unitName(last)}: ${[
+              last.kind === 'skill' && role ? t(`mistSkill.${role}`) : last.kind === 'help' ? t('mistHelped') : '',
+              ...last.strikes.map(outcome),
+              last.healed && target?.hero ? `${target.hero.name} +${last.healed.amount}` : '',
+            ]
+              .filter(Boolean)
+              .join(', ')}`}
+      </span>
+    </p>
+  );
+}
+
+function CheckCard({ check, heroes }: { check: MistCheck; heroes: readonly MistUnit[] }) {
+  const { t, number } = useI18n();
+  const { memberOf } = useTable();
+  return (
+    <section className="mistCheck">
+      <h2>{t('mistCheckOn', { stat: t(`mistStat.${check.stat}`) })}</h2>
+      <p className="muted">{t('mistCheckNeed', { n: check.need })}</p>
+      <ul>
+        {check.rolls.map((r) => (
+          <li key={r.id}>
+            <Avatar seed={memberOf(r.id)?.avatar ?? 'leer'} size={36} />
+            <span className="name">{heroes.find((u) => u.id === r.id)?.hero?.name}</span>
+            {r.dice ? (
+              <>
+                <Dice dice={r.dice} />
+                <span className="tabular">{`+ ${number(r.plus)} = ${number(r.dice[0] + r.dice[1] + r.plus)}`}</span>
+                <strong className={r.good ? 'good' : 'muted'}>{t(r.good ? 'mistGood' : 'mistBad')}</strong>
+              </>
+            ) : (
+              <span className="muted">{t('mistRolling')}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function RoleText({ role, life }: { role: MistRoleId; life: string }) {
+  const { t } = useI18n();
+  const { guard, damage, range, stat } = MIST_ROLES[role];
+  return (
+    <div className="roleText">
+      <p className="tabular">{t('mistValues', { life, guard, damage, range })}</p>
+      <p className="muted">{t('mistAttackWith', { stat: t(`mistStat.${stat}`) })}</p>
+      <p>
+        <strong>{t(`mistSkill.${role}`)}</strong>
+        {`: ${t(`mistSkillText.${role}`)}`}
+      </p>
+    </div>
+  );
+}
+
+/** Der eigene Held. Die Punkte sind schon sinnvoll verteilt, man kann also gleich anfangen. */
+function HeroForm() {
+  const { t, number } = useI18n();
+  const { you, memberOf, send, busy } = useTable();
+  const [name, setName] = useState(() => memberOf(you)?.name ?? '');
+  const [role, setRole] = useState<MistRoleId>('shield');
+  const [stats, setStats] = useState<StatValues>(MIST_ROLES.shield.start);
+  const left = STAT_POINTS - STATS.reduce((n, s) => n + stats[s], 0);
+  const change = (stat: Stat, by: number) => setStats({ ...stats, [stat]: stats[stat] + by });
+  return (
+    <section className="heroForm">
+      <h2>{t('mistMake')}</h2>
+      <label className="field">
+        <span>{t('mistHeroName')}</span>
+        <input maxLength={MIST_NAME} value={name} onChange={(e) => setName(e.target.value)} />
+      </label>
+      <Choice
+        label={t('mistHeroRole')}
+        value={role}
+        onChange={(next) => {
+          setRole(next);
+          setStats(MIST_ROLES[next].start);
+        }}
+        options={MIST_ROLE_IDS.map((id) => ({ value: id, label: t(`mistRole.${id}`) }))}
+      />
+      <RoleText role={role} life={number(lifeOf(role, stats))} />
+      <div className="statRows" role="group" aria-label={t('mistPoints', { n: left })}>
+        <p className="small muted">{t('mistPoints', { n: left })}</p>
+        {STATS.map((stat) => (
+          <div key={stat} className="statRow">
+            <span>
+              {t(`mistStat.${stat}`)}
+              <span className="small muted">{t(`mistStatText.${stat}`)}</span>
+            </span>
+            <Press kind="icon" className="stepper" aria-label={`${t(`mistStat.${stat}`)} −1`} disabled={stats[stat] === 0} onClick={() => change(stat, -1)}>
+              −
+            </Press>
+            <span className="tabular">{number(stats[stat])}</span>
+            <Press kind="icon" className="stepper" aria-label={`${t(`mistStat.${stat}`)} +1`} disabled={stats[stat] === STAT_MAX || left === 0} onClick={() => change(stat, 1)}>
+              +
+            </Press>
+          </div>
+        ))}
+      </div>
+      <Button main busy={busy || !statsFit(stats) || !cleanText(name, MIST_NAME)} onClick={() => void send({ type: 'hero', name, role, stats })}>
+        {t('mistReady')}
+      </Button>
+    </section>
+  );
+}
+
+function MapSheet({ view, onClose }: { view: MistView; onClose: () => void }) {
+  const { t } = useI18n();
+  const { send, busy } = useTable();
+  const fight = view.phase === 'fight';
+  const act = (move: unknown) => void send(move).then((problem) => problem || onClose());
+  return (
+    <Sheet title={t('mistMap')} onClose={onClose}>
+      <p className="muted">{t('mistMapText')}</p>
+      {fight ? (
+        <Button busy={busy} onClick={() => act({ type: 'stop' })}>
+          {t('mistStop')}
+        </Button>
+      ) : (
+        <>
+          <Choice label={t('mistPlaces')} value={view.place} onChange={(place) => act({ type: 'place', place })} options={MIST_PLACE_IDS.map((id) => ({ value: id, label: t(`mistPlace.${id}`) }))} />
+          <Button busy={busy} onClick={() => act({ type: 'rest' })}>
+            {t('mistRest')}
+          </Button>
+        </>
+      )}
+    </Sheet>
+  );
+}
+
+function CheckSheet({ heroes, onClose }: { heroes: readonly MistUnit[]; onClose: () => void }) {
+  const { t } = useI18n();
+  const { send, busy } = useTable();
+  const [stat, setStat] = useState<Stat>('might');
+  const [need, setNeed] = useState<number>(8);
+  const [who, setWho] = useState('');
+  return (
+    <Sheet title={t('mistCheck')} onClose={onClose}>
+      <Choice label={t('mistCheckStat')} value={stat} onChange={setStat} options={STATS.map((s) => ({ value: s, label: t(`mistStat.${s}`) }))} />
+      <Choice label={t('mistCheckHard')} value={need} onChange={setNeed} options={CHECKS.map((n) => ({ value: n, label: t(`mistNeed.${n}`) }))} />
+      <Choice label={t('mistCheckWho')} value={who} onChange={setWho} options={[{ value: '', label: t('mistAll') }, ...heroes.map((u) => ({ value: u.id, label: u.hero!.name }))]} />
+      <Button main busy={busy} onClick={() => void send({ type: 'check', stat, need, who: who || null }).then((problem) => problem || onClose())}>
+        {t('mistAsk')}
+      </Button>
+    </Sheet>
+  );
+}

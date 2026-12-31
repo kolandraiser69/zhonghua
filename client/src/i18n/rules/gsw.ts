@@ -262,4 +262,12 @@ export const gsw: Rules = {
     ['S Brätt dräit mit', 'Verlaat e Figur es Fäld, zellt s wiiter: us 1 wird 2, us 2 wird 3, us 3 wird 1. D Zahle liged i jedere Partie anders, für beidi Siite gliich.'],
     ['Schlaa und Ändi', 'Ändet din Zug uf ere främde Figur, isch si gschlage. Wer nüme cha zieh, verlüürt. Drümal di gliich Stellig oder 60 Züg ohni Schlaa sind unentschide.'],
   ],
+  mist: [
+    ['Um was es gaht', 'Ei Person leitet und verzellt, di andere spiled Helde. Günne mues niemert, ihr erläbed zäme e Gschicht.'],
+    ['Din Held', 'Gib em en Name und e Rolle und verteil 5 Pünkt, höchschtens 3 pro Wert. Jede Punkt Härz bringt 1 Läbe.'],
+    ['Probe', 'Isch öppis riskant, verlangt d Leitig e Prob. Zwei Würfel plus din Wert müend d Zahl erreiche. Zwei Eis schiitered immer, zwei Sächs glinged immer.'],
+    ['Kampf', 'I dim Zug dörfsch laufe und eimal handle, i beliebiger Reihefolg. En Aagriff trifft, wänn zwei Würfel plus din Wert d Deckig erreiched. Zwei Sächs verdopplet de Schade.'],
+    ['Fähigkeit und Falle', 'Dini Fähigkeit gaht zweimal pro Kampf. Wer kei Läbe meh hät, liit am Bode, bis öpper dernäbe em mit eme Tippe ufhilft. Nach em Kampf stönd alli wider uuf.'],
+    ['Leitig', 'Du gsehsch di ganz Charte, di andere nu di ufdeckte Teil. Du setzisch Gägner, verlangsch Probe, decksch uf und füehrsch d Gägner im Kampf. Tippsch e Figur aa, chasch si versetze oder ires Läbe ändere.'],
+  ],
 };

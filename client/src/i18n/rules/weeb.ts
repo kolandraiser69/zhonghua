@@ -263,4 +263,12 @@ export const weeb: Rules = {
     ['Das Brett hat Plot Twists', 'Verlässt eine Figur ein Feld, zählt es weiter: aus 1 wird 2, aus 2 wird 3, aus 3 wird 1. Die Zahlen liegen in jeder Partie anders, für beide Seiten gleich.'],
     ['Schlagen und Owari', 'Endet dein Zug auf einer fremden Figur, ist sie geschlagen. Wer nicht mehr ziehen kann, verliert. Dreimal dieselbe Stellung oder 60 Züge ohne Schlagen sind remis.'],
   ],
+  mist: [
+    ['Worum es geht, minna', 'Eine Person leitet und erzählt, die anderen spielen Helden. Gewinnen muss niemand, ihr erlebt zusammen euren eigenen Anime.'],
+    ['Dein Held', 'Gib ihm einen Namen und eine Rolle und verteile 5 Punkte, höchstens 3 pro Wert. Jeder Punkt Kokoro bringt 1 Leben.'],
+    ['Proben', 'Ist etwas abunai, verlangt die Leitung eine Probe. Zwei Würfel plus dein Wert müssen die Zahl erreichen. Zwei Einsen scheitern immer, zwei Sechsen gelingen immer.'],
+    ['Kampf, dattebayo', 'Im eigenen Zug darfst du gehen und einmal handeln, in beliebiger Reihenfolge. Ein Angriff trifft, wenn zwei Würfel plus dein Wert die Deckung erreichen. Zwei Sechsen verdoppeln den Schaden.'],
+    ['Special Move und Fallen', 'Deine Fähigkeit geht zweimal pro Kampf. Wer kein Leben mehr hat, liegt am Boden, bis ein Nakama daneben ihm mit einem Tippen aufhilft. Nach dem Kampf stehen alle wieder auf.'],
+    ['Sensei (Leitung)', 'Du siehst die ganze Karte, die anderen nur die aufgedeckten Teile. Du setzt Gegner, verlangst Proben, deckst auf und führst die Gegner im Kampf. Tippst du eine Figur an, kannst du sie versetzen oder ihr Leben ändern.'],
+  ],
 };

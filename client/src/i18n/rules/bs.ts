@@ -262,4 +262,12 @@ export const bs: Rules = {
     ['Ploča se mijenja', 'Kad figura napusti polje, broj se mijenja: 1 postaje 2, 2 postaje 3, 3 postaje 1. Brojevi su u svakoj partiji drugačiji, ali jednaki za obje strane.'],
     ['Uzimanje i kraj', 'Ako potez završi na protivničkoj figuri, ona je uzeta. Ko više ne može vući, gubi. Tri puta ista pozicija ili 60 poteza bez uzimanja je neriješeno.'],
   ],
+  mist: [
+    ['O čemu se radi', 'Jedna osoba vodi i priča, ostali igraju junake. Niko ne mora pobijediti, zajedno doživljavate priču.'],
+    ['Tvoj junak', 'Daj mu ime i ulogu i rasporedi 5 bodova, najviše 3 po vrijednosti. Svaki bod srca daje 1 život.'],
+    ['Provjere', 'Kad je nešto rizično, voditelj traži provjeru. Dvije kocke plus tvoja vrijednost moraju dostići broj. Dvije jedinice uvijek propadaju, dvije šestice uvijek uspijevaju.'],
+    ['Borba', 'U svom potezu smiješ se kretati i jednom djelovati, bilo kojim redom. Napad pogađa ako dvije kocke plus tvoja vrijednost dostignu odbranu. Dvije šestice udvostručuju štetu.'],
+    ['Vještina i pad', 'Vještinu možeš koristiti dva puta po borbi. Ko ostane bez života, leži dok ga neko pored njega dodirom ne podigne. Poslije borbe svi ustaju.'],
+    ['Voditelj', 'Ti vidiš cijelu mapu, ostali samo otkrivene dijelove. Postavljaš neprijatelje, tražiš provjere, otkrivaš dijelove i vodiš neprijatelje u borbi. Kad dodirneš figuru, možeš je premjestiti ili joj promijeniti život.'],
+  ],
 };

@@ -262,4 +262,12 @@ export const it: Rules = {
     ['Il tabellone cambia', 'Quando una pedina lascia una casella, il numero avanza: 1 diventa 2, 2 diventa 3, 3 diventa 1. I numeri cambiano a ogni partita, uguali per entrambi.'],
     ['Presa e fine', 'Se finisci la mossa su una pedina avversaria, la prendi. Chi non può più muovere perde. Tre volte la stessa posizione o 60 mosse senza prese sono patta.'],
   ],
+  mist: [
+    ['Di cosa si tratta', 'Una persona conduce e racconta, gli altri sono eroi. Nessuno deve vincere: vivete insieme una storia.'],
+    ['Il tuo eroe', 'Dagli un nome e un ruolo e distribuisci 5 punti, al massimo 3 per valore. Ogni punto di Cuore dà 1 vita.'],
+    ['Prove', 'Se qualcosa è rischioso, chi conduce chiede una prova. Due dadi più il tuo valore devono raggiungere il numero. Due 1 falliscono sempre, due 6 riescono sempre.'],
+    ['Combattimento', 'Nel tuo turno puoi muoverti e agire una volta, nell\'ordine che vuoi. Un attacco colpisce se due dadi più il tuo valore raggiungono la difesa. Due 6 raddoppiano il danno.'],
+    ['Abilità e cadute', 'La tua abilità si usa due volte per scontro. Chi resta senza vita è a terra finché qualcuno accanto lo tocca per rialzarlo. Dopo lo scontro tutti si rialzano.'],
+    ['Chi conduce', 'Tu vedi tutta la mappa, gli altri solo le parti scoperte. Metti i nemici, chiedi le prove, scopri le zone e guidi i nemici negli scontri. Toccando una pedina puoi spostarla o cambiarne la vita.'],
+  ],
 };

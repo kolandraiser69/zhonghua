@@ -331,6 +331,13 @@ const PIECES: Record<GameId, ReactElement> = {
       <path d="M40 22H80M40 92H80" stroke="var(--red)" strokeWidth="9" strokeLinecap="round" />
     </>
   ),
+  mist: (
+    <>
+      <path d="M60 6 106 32V88L60 114 14 88V32Z" fill="var(--ink)" stroke="var(--piece)" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M50 96C70 84 36 74 58 60 74 50 56 42 64 26" fill="none" stroke="var(--yellow)" strokeWidth="8" strokeLinecap="round" />
+      <path d="M24 50H50M74 58H96M24 78H40M70 82H92" stroke="var(--back)" strokeWidth="6" strokeLinecap="round" />
+    </>
+  ),
   halma: (
     <>
       <path d={STAR} fill="var(--back)" />

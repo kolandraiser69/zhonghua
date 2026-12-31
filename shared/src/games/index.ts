@@ -34,6 +34,7 @@ import { shogi } from './shogi.ts';
 import { sketch } from './sketch.ts';
 import { songs } from './songs.ts';
 import { memes } from './memes.ts';
+import { mist } from './mist.ts';
 import { whoami } from './whoami.ts';
 import { streets } from './streets.ts';
 import { wolves } from './wolves.ts';
@@ -88,4 +89,5 @@ export const GAME_MODULES: Record<GameId, AnyGame> = {
   fortune,
   beans,
   streets,
+  mist,
 };

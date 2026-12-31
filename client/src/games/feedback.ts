@@ -284,6 +284,18 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
       else if (v.phase === 'reveal') sound(v.seats.some((s) => s.id === you && s.gained > 0) ? 'call' : 'place');
       else if (v.seats.some((s) => s.id === you)) sound(v.winners.includes(you) ? 'win' : 'lose');
     }
+  } else if (old?.game === 'mist' && next.game === 'mist') {
+    const [before, v] = [old.view, next.view];
+    const rolled = (view: typeof v) => view.check?.rolls.filter((r) => r.dice).length ?? 0;
+    if (v.last && v.last.n !== before.last?.n) {
+      if (v.last.strikes.length > 0) sound('dice', v.last.strikes.some((s) => s.damage > 0) ? 'caught' : 'no');
+      else sound('call');
+    } else if (rolled(v) > rolled(before)) sound('dice');
+    else if (v.units.some((u) => before.units.some((b) => b.id === u.id && b.at !== u.at))) sound('place');
+    if (v.open.length > before.open.length || v.place !== before.place) sound('flip');
+    if (v.over && !before.over) sound(v.over === 'lost' ? 'lose' : v.over === 'won' ? 'win' : 'place');
+    else if (v.check && !before.check && v.check.rolls.some((r) => r.id === you)) sound('turn');
+    else if (v.phase === 'fight' && v.who === you && (before.who !== you || before.turn !== v.turn)) sound('turn');
   } else if (old?.game === 'memes' && next.game === 'memes') {
     const [before, v] = [old.view, next.view];
     if (v.phase === 'collect' && v.total > before.total) sound('place');

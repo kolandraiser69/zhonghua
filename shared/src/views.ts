@@ -3,6 +3,7 @@ import type { WolfExtra, WolfRole, WordCategory, WordLanguage } from './words.ts
 import type { SlotRound } from './slots.ts';
 import type { Ship } from './fleet.ts';
 import type { ContinentId, LandId } from './worldmap.ts';
+import type { MistFoeId, MistPlaceId, MistRoleId, MistTile, Stat, StatValues } from './mist.ts';
 
 /** Was der Client von einem Spiel zu sehen bekommt. Verdeckte Karten sind immer `null`. */
 
@@ -49,6 +50,7 @@ export type TableView = { key: string } & (
   | { game: 'streets'; view: StreetsView }
   | { game: 'bluff'; view: BluffView }
   | { game: 'memes'; view: MemesView }
+  | { game: 'mist'; view: MistView }
 );
 
 export type BlackjackAction = 'hit' | 'stand' | 'double' | 'split';
@@ -1066,4 +1068,83 @@ export interface StreetsView {
     event?: number;
   }[];
   winners: string[];
+}
+
+/** Nebelpfad. */
+export type MistMove =
+  | { type: 'hero'; name: string; role: MistRoleId; stats: StatValues }
+  | { type: 'walk'; at: number }
+  | { type: 'attack' | 'skill' | 'help'; id: string }
+  | { type: 'roll' }
+  | { type: 'end' }
+  // Ab hier nur die Leitung.
+  | { type: 'check'; stat: Stat; need: number; who: string | null }
+  | { type: 'close' | 'fight' | 'stop' | 'rest' }
+  | { type: 'open'; zone: number }
+  | { type: 'place'; place: MistPlaceId }
+  | { type: 'foe'; foe: MistFoeId; at: number }
+  | { type: 'put'; id: string; at: number }
+  | { type: 'remove'; id: string }
+  | { type: 'life'; id: string; by: 1 | -1 };
+
+export interface MistCheck {
+  stat: Stat;
+  need: number;
+  rolls: { id: string; dice: [number, number] | null; plus: number; good: boolean }[];
+}
+/** Ein Angriff auf eine Figur. Helden haben einen Namen, Gegner eine Art. */
+export interface MistStrike {
+  id: string;
+  name: string | null;
+  foe: MistFoeId | null;
+  at: number;
+  dice: [number, number];
+  plus: number;
+  need: number;
+  damage: number;
+  fell: boolean;
+}
+export interface MistUnit {
+  id: string;
+  at: number;
+  life: number;
+  max: number;
+  guard: number;
+  burns: boolean;
+  warded: boolean;
+  foe: MistFoeId | null;
+  hero: { name: string; role: MistRoleId; stats: StatValues; uses: number } | null;
+}
+export interface MistView {
+  phase: 'free' | 'fight';
+  lead: string;
+  place: MistPlaceId;
+  /** Aufgedeckte Teile der Karte. */
+  open: number[];
+  /** `null` liegt noch im Nebel. Die Leitung sieht alles. */
+  tiles: (MistTile | null)[];
+  seats: { id: string; ready: boolean }[];
+  units: MistUnit[];
+  /** Figur am Zug und wer sie führt. */
+  turn: string | null;
+  who: string | null;
+  round: number;
+  steps: number;
+  acted: boolean;
+  /** Was die Person, die schaut, gerade tun kann. */
+  reach: number[];
+  targets: string[];
+  skill: string[];
+  help: string[];
+  check: MistCheck | null;
+  last: {
+    n: number;
+    by: string;
+    name: string | null;
+    foe: MistFoeId | null;
+    kind: 'attack' | 'skill' | 'help';
+    strikes: MistStrike[];
+    healed: { id: string; amount: number } | null;
+  } | null;
+  over: 'won' | 'lost' | 'stopped' | null;
 }
