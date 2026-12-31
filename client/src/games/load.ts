@@ -38,6 +38,8 @@ const files = {
   city: () => import('./CityGame.tsx'),
   whoami: () => import('./WhoamiGame.tsx'),
   fortune: () => import('./FortuneGame.tsx'),
+  beans: () => import('./BeansGame.tsx'),
+  streets: () => import('./StreetsGame.tsx'),
 } satisfies Record<GameId, () => Promise<unknown>>;
 
 /** Lädt schon in der Lobby, damit der Start nicht wartet. Fehler zeigt erst der echte Aufruf. */
@@ -79,3 +81,5 @@ export const SketchGame = lazy(() => files.sketch().then((f) => only(f.SketchGam
 export const CityGame = lazy(() => files.city().then((f) => only(f.CityGame)));
 export const WhoamiGame = lazy(() => files.whoami().then((f) => only(f.WhoamiGame)));
 export const FortuneGame = lazy(() => files.fortune().then((f) => only(f.FortuneGame)));
+export const BeansGame = lazy(() => files.beans().then((f) => only(f.BeansGame)));
+export const StreetsGame = lazy(() => files.streets().then((f) => only(f.StreetsGame)));

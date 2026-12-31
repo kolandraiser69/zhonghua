@@ -5,6 +5,7 @@ import { blackjack } from './blackjack.ts';
 import { checkers } from './checkers.ts';
 import { chess } from './chess.ts';
 import { chicken } from './chicken.ts';
+import { beans } from './beans.ts';
 import { blanks } from './blanks.ts';
 import { city } from './city.ts';
 import { clues } from './clues.ts';
@@ -31,6 +32,7 @@ import { shogi } from './shogi.ts';
 import { sketch } from './sketch.ts';
 import { songs } from './songs.ts';
 import { whoami } from './whoami.ts';
+import { streets } from './streets.ts';
 import { wolves } from './wolves.ts';
 import { world } from './world.ts';
 import { xiangqi } from './xiangqi.ts';
@@ -77,4 +79,6 @@ export const GAME_MODULES: Record<GameId, AnyGame> = {
   city,
   whoami,
   fortune,
+  beans,
+  streets,
 };

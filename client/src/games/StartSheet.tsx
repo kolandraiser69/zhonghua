@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BLANK_GOALS, cleanText, HALMA_MAX, LAST_CARD_RULES, LUDO_MAX, PAIR_COUNTS, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type WordLanguage } from 'shared';
+import { BEAN_LENGTHS, BLANK_GOALS, cleanText, HALMA_MAX, LAST_CARD_RULES, LUDO_MAX, PAIR_COUNTS, STREET_ROUNDS, STREETS_MAX, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type WordLanguage } from 'shared';
 import { LANGUAGES, useI18n, wordsOf, type MessageKey } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
 import { savedRoles, savedRules, saveRoles, saveRules } from '../storage.ts';
@@ -31,9 +31,9 @@ const SIDES = {
 const sidesOf = (game: GameId): readonly MessageKey[] => (game in SIDES ? SIDES[game as keyof typeof SIDES] : []);
 
 /** Spiele mit fester Mindestzahl. Zuschauer zählen nicht mit. */
-const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3, halma: 2, ludo: 2, pairs: 2, sketch: 2, city: 2, whoami: 2 };
+const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3, halma: 2, ludo: 2, pairs: 2, sketch: 2, city: 2, whoami: 2, beans: 2, streets: 2 };
 const isParty = (game: GameId): game is PartyGame => game === 'sketch' || game === 'city' || game === 'fortune';
-const MAXIMUM: Partial<Record<GameId, number>> = { halma: HALMA_MAX, ludo: LUDO_MAX };
+const MAXIMUM: Partial<Record<GameId, number>> = { halma: HALMA_MAX, ludo: LUDO_MAX, streets: STREETS_MAX };
 
 /** Einstellungen vor dem Start. Nur der Host sieht sie. */
 export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyView; onClose: () => void }) {
@@ -48,6 +48,8 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const [ownClock, setOwnClock] = useState({ minutes: 5, increment: 0 });
   const [shuffled, setShuffled] = useState(false);
   const [pairCount, setPairCount] = useState<number>(12);
+  const [beanLength, setBeanLength] = useState<number>(2);
+  const [streetRounds, setStreetRounds] = useState<number>(15);
   const [party, setParty] = useState<Record<string, unknown> | null>(null);
   const [size, setSize] = useState(9);
   const [komi, setKomi] = useState(7.5);
@@ -103,6 +105,8 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     city: party,
     fortune: party,
     whoami: {},
+    beans: { length: beanLength },
+    streets: { rounds: streetRounds },
   }[game];
   const players = people.filter((m) => m.role === 'player' && m.connected).length;
   const needed: MessageKey | null =
@@ -270,6 +274,17 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
         </div>
       )}
       {isParty(game) && !tooFew && <PartyOptions game={game} names={people.filter((m) => m.role === 'player').map((m) => m.name)} onChange={setParty} />}
+      {game === 'beans' && !tooFew && (
+        <Choice label={t('bnLength')} value={beanLength} onChange={setBeanLength} options={BEAN_LENGTHS.map((n) => ({ value: n, label: t(`bnLength.${n}`) }))} />
+      )}
+      {game === 'streets' && !tooFew && (
+        <Choice
+          label={t('stEndAfter')}
+          value={streetRounds}
+          onChange={setStreetRounds}
+          options={STREET_ROUNDS.map((n) => ({ value: n, label: n ? t('stRounds', { n }) : t('stToTheEnd') }))}
+        />
+      )}
       {game === 'pairs' && !tooFew && (
         <Choice
           label={t('prCount')}

@@ -25,6 +25,8 @@ export const GAMES = [
   'city',
   'whoami',
   'fortune',
+  'beans',
+  'streets',
   'world',
   'chess',
   'xiangqi',

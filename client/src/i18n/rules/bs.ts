@@ -227,4 +227,20 @@ export const bs: Rules = {
     ['Slučaj', 'Polje izvlači server. Svako je jednako vjerovatno.'],
     ['Uklanjanje', 'Host može ukloniti izvučeno polje, npr. za žrijeb redoslijeda.'],
   ],
+  beans: [
+    ['Cilj', 'Sadi grah, uberi ga u pravom trenutku i zaradi najviše novčića.'],
+    ['Ruka', 'Karte zadržavaju redoslijed. Sadi se s prednje strane, nove idu na kraj. Samo u trgovini smiješ dati i iz sredine.'],
+    ['Tvoj potez', 'Posadi prvu kartu, po želji i drugu. Zatim otkriješ dvije karte i trguješ. Što dobiješ ili ne daš, mora na polje. Na kraju vučeš 3 karte, od 6 osoba 4.'],
+    ['Trgovina', 'Trguje se samo s osobom na potezu. Ponuda bez želje je poklon, niko ga ne mora prihvatiti.'],
+    ['Polja', 'Na polju raste samo jedna vrsta. Imaš dva polja i možeš kupiti treće. Polje s jednim zrnom ne smiješ ubrati dok drugo ima više.'],
+    ['Udvoje i kraj', 'Udvoje bereš samo u svom potezu ili da napraviš mjesta za dobijeni grah. Igra je gotova kad se špil isprazni onoliko puta koliko je podešeno.'],
+  ],
+  streets: [
+    ['Cilj', 'Kupuj gradove, gradi kuće i otjeraj ostale u bankrot. S ograničenjem rundi pobjeđuje najveći imetak.'],
+    ['Tvoj potez', 'Baci i idi dalje. Preko starta dobijaš 200. Kod duplog bacaš opet, treće duplo vodi u zatvor.'],
+    ['Kupovina', 'Slobodna polja možeš kupiti. Ako nećeš, svi jednom tajno nude. Najviša ponuda plaća i dobija polje, kod izjednačenja odlučuje žrijeb.'],
+    ['Kirija i kuće', 'Ko stane na tuđe, plaća. Cijela zemlja udvostručuje kiriju i dozvoljava kuće. Gradi ravnomjerno, peta kuća je hotel.'],
+    ['Bez novca', 'Kuće prodaješ u pola cijene, polja možeš založiti. Založena ne donose kiriju. Ako ne stigne, bankrotiraš.'],
+    ['Zatvor i trgovina', 'Izlaziš s duplim ili za 50. Kod trećeg neuspjelog pokušaja plaćaš u svakom slučaju. Trgovati se uvijek može s osobom na potezu. Igra 2 do 6 osoba.'],
+  ],
 };

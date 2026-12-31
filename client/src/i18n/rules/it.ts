@@ -227,4 +227,20 @@ export const it: Rules = {
     ['Caso', 'Il campo lo estrae il server. Tutti hanno la stessa probabilità.'],
     ['Togliere il risultato', 'L’host può togliere il campo uscito, per esempio per sorteggiare un ordine.'],
   ],
+  beans: [
+    ['Obiettivo', 'Pianta fagioli, raccoglili al momento giusto e guadagna più monete di tutti.'],
+    ['Mano', 'Le tue carte restano in ordine. Si pianta dalla prima, le nuove vanno in fondo. Solo negli scambi puoi dare carte dal mezzo.'],
+    ['Il tuo turno', 'Pianta la prima carta e, se vuoi, la seconda. Poi scopri due carte e commerci. Ciò che ricevi o non riesci a dare va piantato. Alla fine peschi 3 carte, 4 da 6 persone in su.'],
+    ['Scambi', 'Si commercia solo con chi è di turno. Un’offerta senza richieste è un regalo, e nessuno è obbligato ad accettarlo.'],
+    ['Campi', 'In un campo cresce una sola varietà. Hai due campi e puoi comprarne un terzo. Un campo con un solo fagiolo non si raccoglie se un altro ne ha di più.'],
+    ['In due e fine', 'In due raccogli solo nel tuo turno o per far posto ai fagioli scambiati. Il gioco finisce quando il mazzo si è svuotato tante volte quanto impostato.'],
+  ],
+  streets: [
+    ['Obiettivo', 'Compra città, costruisci case e manda gli altri in bancarotta. Con un limite di giri vince il patrimonio più alto.'],
+    ['Il tuo turno', 'Lancia e avanza. Passando dal Via ricevi 200. Con un doppio giochi ancora, al terzo doppio vai in prigione.'],
+    ['Comprare', 'Le caselle libere si possono comprare. Se rinunci, tutti fanno una sola offerta segreta. La più alta paga e ottiene la casella, in parità decide la sorte.'],
+    ['Affitto e case', 'Chi finisce su proprietà altrui paga. Un paese intero raddoppia l’affitto e permette di costruire. Costruisci in modo uniforme, la quinta casa è un hotel.'],
+    ['Senza soldi', 'Le case si vendono a metà prezzo, le caselle si ipotecano. Quelle ipotecate non rendono affitto. Se non basta, sei in bancarotta.'],
+    ['Prigione e scambi', 'Esci con un doppio o pagando 50. Al terzo tentativo fallito paghi comunque. Si può sempre commerciare con chi è di turno. Da 2 a 6 persone.'],
+  ],
 };

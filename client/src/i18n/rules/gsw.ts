@@ -227,4 +227,20 @@ export const gsw: Rules = {
     ['Zuefall', 'De Server lost s Fäld us. Jedes Fäld isch gliich wahrschiinlich.'],
     ['Träffer wägnäh', 'De Host cha s zogene Fäld usenäh, zum Biispiil zum e Reihefolg uslose.'],
   ],
+  beans: [
+    ['Ziil', 'Pflanz Bohne, ernt si im richtige Momänt und verdien di meischte Taler.'],
+    ['Hand', 'Dini Charte bhalted ihri Reihefolg. Vorne wird pflanzt, hine chunnt dezue. Nume bim Handel dörfsch au us de Mitti öppis gäh.'],
+    ['Din Zug', 'Pflanz di vorderschti Charte, wänn wottsch au di zweit. Denn deckisch zwei Charte uf und handlisch. Was übercho häsch oder nöd loswirsch, muess uf es Fäld. Zum Schluss ziehsch 3 Charte, ab 6 Persone 4.'],
+    ['Handle', 'Ghandlet wird nume mit de Person am Zug. Es Aagebot ohni Gägewunsch isch es Gschänk, niemer muess es aanäh.'],
+    ['Fälder', 'Uf eim Fäld wachst nume ei Sorte. Du häsch zwei Fälder und chasch es dritts chaufe. Es Fäld mit nume ere Bohne dörfsch nöd ernte, solang es anders meh treit.'],
+    ['Zu zweit und Ändi', 'Zu zweit erntisch nume im eigete Zug oder zum Platz für tuuscheti Bohne schaffe. S Spiil isch fertig, wänn de Stapel so oft läär gsi isch wie iigstellt.'],
+  ],
+  streets: [
+    ['Ziil', 'Chauf Städt, bau Hüüser und triib di andere i d Pleite. Mit Rundelimit gwünnt s gröschte Vermöge us Gäld, Fälder und Hüüser.'],
+    ['Din Zug', 'Würfle und züch wiiter. Über Start git s 200. Bimene Pasch bisch nomal dra, bim dritte Pasch gaht s is Gfängnis.'],
+    ['Chaufe', 'Freii Fälder chasch chaufe. Wottsch nöd, büüted all einisch gheim. S höchschte Gebot zahlt und überchunnt s Fäld, bi Gliichstand entscheidet s Los.'],
+    ['Mieti und Hüüser', 'Wer uf fremdem Bsitz landet, zahlt. Es ganzes Land verdopplet d Mieti und erlaubt Hüüser. Bau gliichmässig, s füfte Huus isch es Hotel.'],
+    ['Gäldnot', 'Hüüser verchaufsch zum halbe Priis, Fälder chasch belehne. Belehnti Fälder bringed kei Mieti. Langet s nöd, bisch pleite.'],
+    ['Gfängnis und Handel', 'Use chunnsch mitemene Pasch oder für 50. Klappt au de dritt Versuech nöd, zahlsch. Handle cha me immer mit de Person am Zug. 2 bis 6 Persone spiled.'],
+  ],
 };

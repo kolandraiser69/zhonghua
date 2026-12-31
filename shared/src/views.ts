@@ -44,6 +44,8 @@ export type TableView = { key: string } & (
   | { game: 'city'; view: CityView }
   | { game: 'whoami'; view: WhoamiView }
   | { game: 'fortune'; view: FortuneView }
+  | { game: 'beans'; view: BeansView }
+  | { game: 'streets'; view: StreetsView }
 );
 
 export type BlackjackAction = 'hit' | 'stand' | 'double' | 'split';
@@ -935,4 +937,74 @@ export interface FortuneView {
   before: { index: number; shift: number } | null;
   until: number;
   leader: string | null;
+}
+
+export interface BeanCard {
+  id: number;
+  kind: number;
+}
+export type BeansMove =
+  | { type: 'plant'; card: number; field: number }
+  | { type: 'harvest'; field: number }
+  | { type: 'buy' | 'flip' | 'withdraw' | 'finish' }
+  | { type: 'offer'; give: number[]; want: number[] }
+  | { type: 'accept'; offer: number }
+  | { type: 'next' };
+export interface BeansView {
+  phase: 'plant' | 'trade' | 'lay' | 'done';
+  round: number;
+  turn: string | null;
+  planted: number;
+  kinds: number;
+  price: number;
+  duel: boolean;
+  deck: number;
+  /** So oft wird der Stapel noch leer, bis das Spiel endet. */
+  left: number;
+  open: BeanCard[];
+  seats: { id: string; coins: number; cards: number; fields: ({ kind: number; count: number } | null)[]; pending: number[] }[];
+  hand: BeanCard[];
+  pending: BeanCard[];
+  offers: { id: number; from: string; give: number[]; want: number[]; forYou: boolean; possible: boolean }[];
+  last: { id: string; kind: number; count: number; coins: number } | null;
+  winners: string[];
+}
+
+export interface StreetsDeal {
+  cash: number;
+  lots: number[];
+}
+export type StreetsMove =
+  | { type: 'roll' | 'bail' | 'buy' | 'pass' | 'finish' | 'bankrupt' }
+  | { type: 'next' }
+  | { type: 'build' | 'sell' | 'pledge' | 'redeem'; at: number }
+  | { type: 'bid'; amount: number }
+  | { type: 'offer'; to: string; give: StreetsDeal; want: StreetsDeal }
+  | { type: 'accept'; offer: number }
+  | { type: 'decline'; offer: number };
+export interface StreetsView {
+  phase: 'roll' | 'buy' | 'auction' | 'debt' | 'end' | 'done';
+  round: number;
+  /** 0 heißt ohne Ende nach Runden. */
+  limit: number;
+  turn: string | null;
+  seats: { id: string; token: number; cash: number; at: number; jail: number; out: boolean; worth: number; bid: boolean }[];
+  deeds: { at: number; owner: string; houses: number; pledged: boolean }[];
+  dice: [number, number] | null;
+  rolls: number;
+  again: boolean;
+  debt: { to: string | null; amount: number } | null;
+  yourBid: number | null;
+  offers: { id: number; from: string; to: string; give: StreetsDeal; want: StreetsDeal }[];
+  /** Was zuletzt passiert ist, der Reihe nach. */
+  log: {
+    n: number;
+    id: string;
+    type: 'start' | 'tax' | 'rent' | 'event' | 'jail' | 'bought' | 'won' | 'unsold' | 'deal' | 'bankrupt';
+    amount?: number;
+    to?: string;
+    at?: number;
+    event?: number;
+  }[];
+  winners: string[];
 }

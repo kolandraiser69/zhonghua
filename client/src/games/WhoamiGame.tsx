@@ -13,7 +13,7 @@ export function WhoamiGame({ view }: { view: WhoamiView }) {
   const { question, turn, phase } = view;
   const asking = turn === you && !question;
   const writing = phase === 'write' && view.target !== null;
-  const asker = turn ? nameOf(turn) : '';
+  const named = (id: string) => memberOf(id)?.name ?? nameOf(id);
   const note =
     phase === 'done'
       ? t('waDone')
@@ -58,13 +58,13 @@ export function WhoamiGame({ view }: { view: WhoamiView }) {
         <section className="whoamiAsk">
           {question ? (
             <p className="slip big">
-              <span className="small">{t(question.kind === 'ask' ? 'waAsks' : 'waGuesses', { name: asker })}</span>
+              <span className="small">{t(question.kind === 'ask' ? 'waAsks' : 'waGuesses', { name: named(turn ?? '') })}</span>
               {question.text || t('waAloud')}
             </p>
           ) : (
             view.last && (
               <p className="slip big">
-                <span className="small">{t(view.last.kind === 'ask' ? 'waAsks' : 'waGuesses', { name: nameOf(view.last.id) })}</span>
+                <span className="small">{t(view.last.kind === 'ask' ? 'waAsks' : 'waGuesses', { name: named(view.last.id) })}</span>
                 {view.last.text || t('waAloud')} <strong>{t(view.last.yes ? 'yes' : 'no')}</strong>
               </p>
             )

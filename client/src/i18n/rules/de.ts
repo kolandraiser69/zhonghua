@@ -230,4 +230,20 @@ export const de: Rules = {
     ['Zufall', 'Der Server lost das Feld aus. Jedes Feld ist gleich wahrscheinlich.'],
     ['Treffer entfernen', 'Der Host kann das gezogene Feld herausnehmen, zum Beispiel um eine Reihenfolge auszulosen.'],
   ],
+  beans: [
+    ['Ziel', 'Pflanze Bohnen, ernte sie im richtigen Moment und verdiene die meisten Taler.'],
+    ['Hand', 'Deine Karten behalten ihre Reihenfolge. Vorne wird gepflanzt, hinten kommt dazu. Nur beim Handel darfst du auch aus der Mitte etwas geben.'],
+    ['Dein Zug', 'Pflanze die vorderste Karte, wenn du willst auch die zweite. Dann deckst du zwei Karten auf und handelst. Was du bekommst oder nicht loswirst, muss auf ein Feld. Zum Schluss ziehst du 3 Karten, ab 6 Personen 4.'],
+    ['Handeln', 'Gehandelt wird nur mit der Person am Zug. Ein Angebot ohne Gegenwunsch ist ein Geschenk, niemand muss es annehmen.'],
+    ['Felder', 'Auf einem Feld wächst nur eine Sorte. Du hast zwei Felder und kannst ein drittes kaufen. Ein Feld mit nur einer Bohne darfst du nicht ernten, solange ein anderes mehr trägt.'],
+    ['Zu zweit und Ende', 'Zu zweit erntest du nur im eigenen Zug oder um Platz für getauschte Bohnen zu schaffen. Das Spiel endet, wenn der Stapel so oft leer war wie eingestellt.'],
+  ],
+  streets: [
+    ['Ziel', 'Kaufe Städte, baue Häuser und treib die anderen in die Pleite. Mit Rundenlimit gewinnt das größte Vermögen aus Geld, Feldern und Häusern.'],
+    ['Dein Zug', 'Würfle und zieh weiter. Über Start gibt es 200. Bei einem Pasch bist du noch einmal dran, beim dritten Pasch geht es ins Gefängnis.'],
+    ['Kaufen', 'Freie Felder kannst du kaufen. Willst du nicht, bieten alle einmal geheim. Das höchste Gebot zahlt und bekommt das Feld, bei Gleichstand entscheidet das Los.'],
+    ['Miete und Häuser', 'Wer auf fremdem Besitz landet, zahlt. Ein ganzes Land verdoppelt die Miete und erlaubt Häuser. Baue gleichmäßig, das fünfte Haus ist ein Hotel.'],
+    ['Geldnot', 'Häuser verkaufst du zum halben Preis, Felder kannst du beleihen. Beliehene Felder bringen keine Miete. Reicht es nicht, bist du pleite.'],
+    ['Gefängnis und Handel', 'Heraus kommst du mit einem Pasch oder für 50. Klappt auch der dritte Versuch nicht, zahlst du. Handeln kann man immer mit der Person am Zug. 2 bis 6 Personen spielen.'],
+  ],
 };

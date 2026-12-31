@@ -82,12 +82,12 @@
   border-bottom-color: var(--strong);
   content: '';
 }
-.side .bubble {
+:is(.side, .farmer, .whoami .hintRow) .bubble {
   top: 50%;
   left: calc(100% + 10px);
   translate: 0 -50%;
 }
-.side .bubble::before {
+:is(.side, .farmer, .whoami .hintRow) .bubble::before {
   top: 50%;
   right: 100%;
   bottom: auto;

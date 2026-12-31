@@ -281,6 +281,33 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
         sound(v.last.id === you ? 'win' : 'call');
       } else sound(v.last.yes ? 'call' : 'no');
     }
+  } else if (old?.game === 'beans' && next.game === 'beans') {
+    const [before, v] = [old.view, next.view];
+    if (v.phase === 'done') {
+      if (before.phase !== 'done' && v.seats.some((s) => s.id === you)) sound(v.winners.includes(you) ? 'win' : 'lose');
+    } else {
+      const crops = (view: typeof v) => view.seats.reduce((n, s) => n + s.fields.reduce((m, f) => m + (f?.count ?? 0), 0), 0);
+      if (v.last && JSON.stringify(v.last) !== JSON.stringify(before.last)) {
+        say(v.last.id, 'bnHarvested', { values: { n: v.last.coins } });
+        sound('chip');
+      } else if (crops(v) > crops(before)) sound('place');
+      if (v.phase === 'trade' && before.phase === 'plant') sound('flip');
+      if (v.offers.some((o) => o.forYou && !before.offers.some((b) => b.id === o.id))) sound('call');
+      if (v.turn === you && before.turn !== you) sound('turn');
+    }
+  } else if (old?.game === 'streets' && next.game === 'streets') {
+    const [before, v] = [old.view, next.view];
+    if (v.phase === 'done') {
+      if (before.phase !== 'done' && v.seats.some((s) => s.id === you)) sound(v.winners.includes(you) ? 'win' : 'lose');
+    } else {
+      if (v.rolls !== before.rolls) sound('dice');
+      const cash = (view: typeof v) => view.seats.find((s) => s.id === you)?.cash;
+      if (cash(v) !== cash(before)) sound('chip');
+      const since = before.log.at(-1)?.n ?? 0;
+      if (v.log.some((entry) => entry.n > since && entry.type === 'jail')) sound('caught');
+      if (v.offers.some((o) => o.to === you && !before.offers.some((b) => b.id === o.id))) sound('call');
+      if (v.turn === you && before.turn !== you) sound('turn');
+    }
   } else if (old?.game === 'chess' && next.game === 'chess') {
     const [before, v] = [old.view, next.view];
     if (JSON.stringify(v.board) !== JSON.stringify(before.board)) sound('place');

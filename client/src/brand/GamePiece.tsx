@@ -378,6 +378,20 @@ const PIECES: Record<GameId, ReactElement> = {
       <path d="M50 4H70L60 24Z" fill="var(--piece)" stroke="var(--ink)" strokeWidth="1.500" />
     </>
   ),
+  beans: (
+    <>
+      {[[6, 16, 'blue'], [40, 40, 'yellow'], [10, 70, 'red']].map(([x, y, color]) => (
+        <path key={color} transform={`translate(${x} ${y}) scale(1.45)`} d="M12 3C3 3 1 12 3 19c3 10 12 13 23 12 12-1 20-7 20-16C46 7 39 2 32 5c-5 2-7 5-10 3C19 6 17 3 12 3Z" fill={`var(--${color})`} stroke="var(--piece)" />
+      ))}
+    </>
+  ),
+  streets: (
+    <>
+      <rect x="10" y="10" width="100" height="100" rx="10" fill="var(--piece)" className="cut" strokeWidth="3" />
+      <path d="M10 38V20A10 10 0 0 1 20 10H100A10 10 0 0 1 110 20V38Z" fill="var(--green)" />
+      <path d="M32 98V70L60 50 88 70V98H68V80H52V98Z" fill="var(--red)" />
+    </>
+  ),
   pairs: (
     <>
       {[[8, 10, -6], [48, 18, 6]].map(([x, y, turn]) => (

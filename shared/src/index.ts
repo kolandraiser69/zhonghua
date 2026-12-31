@@ -1,4 +1,5 @@
 export * from './protocol.ts';
+export * from './beans.ts';
 export * from './boards.ts';
 export * from './fleet.ts';
 export * from './odds.ts';
@@ -8,5 +9,6 @@ export * from './seats.ts';
 export * from './slots.ts';
 export * from './worldmap.ts';
 export * from './youtube.ts';
+export * from './streets.ts';
 export * from './views.ts';
 export * from './words.ts';
