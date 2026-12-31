@@ -3,10 +3,12 @@ import { useState, type ReactNode, type SubmitEvent } from 'react';
 import { cleanName, CODE_LENGTH, NAME_MAX, parseCode, type Profile } from 'shared';
 import { Brand } from '../brand/Brand.tsx';
 import { useI18n } from '../i18n/index.ts';
+import { device } from '../device.ts';
 import { lobby, useLobby, type Problem } from '../lobby.ts';
 import { setProfile, useProfile } from '../profile.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Quiet } from '../ui/controls.tsx';
+import { Loading } from '../ui/Loading.tsx';
 import { SettingsButton } from './Settings.tsx';
 import { InfoSheet } from './sheets.tsx';
 
@@ -17,7 +19,7 @@ interface FrameProps {
   onSubmit?: () => void;
 }
 
-function Frame({ nav, children, actions, onSubmit }: FrameProps) {
+export function Frame({ nav, children, actions, onSubmit }: FrameProps) {
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
     onSubmit?.();
@@ -41,10 +43,11 @@ function Frame({ nav, children, actions, onSubmit }: FrameProps) {
   );
 }
 
-function ProblemLine({ problem }: { problem: Problem | null }) {
+/** `quiet`: Dass der Server aufwacht, steht schon unter der Ladeanimation. */
+function ProblemLine({ problem, quiet = false }: { problem: Problem | null; quiet?: boolean }) {
   const { t } = useI18n();
   const { waiting } = useLobby();
-  return problem || !waiting ? (
+  return problem || !waiting || quiet ? (
     <p className="problem" role="alert">
       {problem && t(`error.${problem}`)}
     </p>
@@ -61,6 +64,7 @@ export function Start() {
   const [info, setInfo] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [busy, setBusy] = useState(false);
+  const { waiting } = useLobby();
   const profile = useProfile();
   // Nach dem Namen wird nur beim ersten Mal gefragt.
   const create = async () => {
@@ -81,20 +85,27 @@ export function Start() {
         nav={<Quiet icon={Info} label={t('info')} onClick={() => setInfo(true)} />}
         actions={
           <>
-            <ProblemLine problem={problem} />
+            <ProblemLine problem={problem} quiet={busy} />
             <Button main busy={busy} onClick={() => void create()}>
               {t('create')}
             </Button>
             <Button onClick={() => setStep('code')}>{t('enterCode')}</Button>
+            <Button onClick={() => device.open((n) => t('dvPerson', { n }))}>{t('dvTitle')}</Button>
           </>
         }
       >
-        <h1>
-          <Brand width={212} />
-        </h1>
-        <p className="muted" lang="zh-Latn">
-          Zhōnghuá
-        </p>
+        {busy && waiting ? (
+          <Loading text={t('waking')} />
+        ) : (
+          <>
+            <h1>
+              <Brand width={212} />
+            </h1>
+            <p className="muted" lang="zh-Latn">
+              Zhōnghuá
+            </p>
+          </>
+        )}
       </Frame>
       {info && <InfoSheet onClose={() => setInfo(false)} />}
     </>
@@ -153,6 +164,7 @@ interface ProfileFormProps {
 function ProfileForm({ title, action, send, onBack }: ProfileFormProps) {
   const { t } = useI18n();
   const profile = useProfile();
+  const { waiting } = useLobby();
   const [asks] = useState(!profile.name);
   const [name, setName] = useState('');
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -170,13 +182,20 @@ function ProfileForm({ title, action, send, onBack }: ProfileFormProps) {
     setProblem(result);
   };
 
+  if (busy && waiting) {
+    return (
+      <Frame nav={<Quiet icon={ArrowLeft} label={t('back')} onClick={onBack} />}>
+        <Loading text={t('waking')} />
+      </Frame>
+    );
+  }
   return (
     <Frame
       nav={<Quiet icon={ArrowLeft} label={t('back')} onClick={onBack} />}
       onSubmit={() => void submit()}
       actions={
         <>
-          <ProblemLine problem={problem} />
+          <ProblemLine problem={problem} quiet={busy} />
           <Button main submit busy={busy}>
             {action}
           </Button>
@@ -222,7 +241,7 @@ export function Resuming() {
   const { waiting } = useLobby();
   return (
     <Frame nav={<Quiet icon={ArrowLeft} label={t('back')} onClick={lobby.home} />}>
-      <p role="status">{t(waiting ? 'waking' : 'resuming')}</p>
+      <Loading text={t(waiting ? 'waking' : 'resuming')} />
     </Frame>
   );
 }

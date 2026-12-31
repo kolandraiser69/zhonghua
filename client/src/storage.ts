@@ -63,3 +63,9 @@ export const randomSeed = (): string =>
 /** Eigene Felder des Glücksrads, damit man sie nicht jedes Mal neu tippt. */
 export const savedEntries = (): string[] => (read('zh:wheel') ?? '').split('\n').filter(Boolean);
 export const saveEntries = (entries: string[]) => write('zh:wheel', entries.join('\n') || null);
+
+/** Personen und laufende Partie beim Spielen an einem Gerät. */
+export const readDevice = () => read('zh:device');
+export const writeDevice = (text: string) => write('zh:device', text);
+export const savedTurning = () => read('zh:turning') === '1';
+export const saveTurning = (on: boolean) => write('zh:turning', on ? '1' : null);

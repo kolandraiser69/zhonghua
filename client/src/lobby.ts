@@ -17,7 +17,19 @@ import { watchVersion } from './install.ts';
 import { savedToken, saveToken } from './storage.ts';
 
 export type Problem = ErrorCode | 'offline';
-export type Phase = 'start' | 'join' | 'resuming' | 'lobby' | 'gone' | EndReason;
+export type Phase = 'start' | 'join' | 'resuming' | 'lobby' | 'device' | 'gone' | EndReason;
+
+/** Zusatz zur Sicht, wenn alle an diesem Gerät spielen. */
+export interface DeviceInfo {
+  many: boolean;
+  /** Der Zug ist gemacht, danach geht das Gerät an diese Person. */
+  hold: string | null;
+  /** Zwischenbild für die Person mit dieser Kennung. */
+  cover: string | null;
+  /** Das Brett bleibt liegen, egal wer zieht. */
+  flat: boolean;
+  resumable: GameId | null;
+}
 
 export interface State {
   phase: Phase;
@@ -26,6 +38,7 @@ export interface State {
   /** Schon einige Sekunden ohne Verbindung, meist weil der Server aufwacht. */
   waiting: boolean;
   view: LobbyView | null;
+  device: DeviceInfo | null;
 }
 
 const ANSWER_MS = 8_000;
@@ -39,7 +52,7 @@ export const serverNow = (): number => Date.now() + clockOffset;
 
 const listeners = new Set<() => void>();
 
-let state: State = { ...fromAddress(), connected: false, waiting: false, view: null };
+let state: State = { ...fromAddress(), connected: false, waiting: false, view: null, device: null };
 
 let outdated = false;
 const checkVersion = watchVersion(() => {
@@ -50,7 +63,7 @@ const checkVersion = watchVersion(() => {
 function set(next: Partial<State>): void {
   state = { ...state, ...next };
   // Eine neue Fassung nie mitten in einer Lobby laden.
-  if (outdated && state.phase !== 'lobby') return location.reload();
+  if (outdated && state.phase !== 'lobby' && state.phase !== 'device') return location.reload();
   listeners.forEach((listener) => listener());
 }
 
@@ -184,7 +197,8 @@ socket.on('lobby:ended', (reason) => {
 window.addEventListener('popstate', () => {
   const next = fromAddress();
   if (next.code === state.code) return;
-  set({ ...next, view: null });
+  local = null;
+  set({ ...next, view: null, device: null });
   if (next.phase === 'resuming') void resume();
 });
 
@@ -207,6 +221,25 @@ async function photo(method: string, path: string, body: Blob | null = null): Pr
     return false;
   }
 }
+
+/** Beim Spielen an einem Gerät gehen Start, Züge und Ende an `device.ts` statt an den Server. */
+interface LocalActions {
+  startGame: (options: unknown) => Promise<Problem | null>;
+  move: (key: string, move: unknown) => Promise<Problem | null>;
+  endGame: () => Promise<Problem | null>;
+}
+let local: LocalActions | null = null;
+export const localMode = {
+  show: (view: LobbyView, device: DeviceInfo, actions: LocalActions) => {
+    local = actions;
+    clockOffset = 0;
+    set({ phase: 'device', code: null, view, device });
+  },
+  hide: () => {
+    local = null;
+    set({ phase: 'start', view: null, device: null });
+  },
+};
 
 export const lobby = {
   create: async (profile: Profile) =>
@@ -246,9 +279,9 @@ export const lobby = {
       : null,
   setRole: (role: Role) => askSeated((ack) => socket.emit('lobby:role', role, ack)),
   setGame: (game: GameId) => askSeated((ack) => socket.emit('lobby:game', game, ack)),
-  startGame: (options: unknown) => askSeated((ack) => socket.emit('game:start', options, ack)),
-  move: (key: string, move: unknown) => askSeated((ack) => socket.emit('game:move', { key, move }, ack)),
-  endGame: () => askSeated((ack) => socket.emit('game:end', ack)),
+  startGame: (options: unknown) => local ? local.startGame(options) : askSeated((ack) => socket.emit('game:start', options, ack)),
+  move: (key: string, move: unknown) => local ? local.move(key, move) : askSeated((ack) => socket.emit('game:move', { key, move }, ack)),
+  endGame: () => local ? local.endGame() : askSeated((ack) => socket.emit('game:end', ack)),
   release: (memberId: string) => askSeated((ack) => socket.emit('lobby:release', memberId, ack)),
   giveChips: (memberId: string, amount: number) =>
     askSeated((ack) => socket.emit('lobby:chips', { memberId, amount }, ack)),

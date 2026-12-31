@@ -7,6 +7,8 @@ import { feedback } from './feedback.ts';
 
 export interface TableContext {
   you: string;
+  /** Wessen Seite unten liegt. `null`: Das Brett bleibt für alle gleich liegen. */
+  base: string | null;
   /** Die Stellung, zu der ein Zug gehört. */
   tableKey: string;
   members: MemberView[];
@@ -44,7 +46,7 @@ export function useTable(): TableContext {
 const MOMENT_MS = 2_400;
 let moments = 0;
 
-export function useTableState(view: LobbyView, fresh: boolean): TableContext {
+export function useTableState(view: LobbyView, fresh: boolean, flat = false): TableContext {
   const { t, number } = useI18n();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -80,11 +82,16 @@ export function useTableState(view: LobbyView, fresh: boolean): TableContext {
   const lively = useCallback(() => started || (loaded.current > 0 && Date.now() - loaded.current > 300), [started]);
   const [active, setActive] = useState<Record<string, Moment>>({});
   const previous = useRef<TableView | null>(null);
+  const watcher = useRef(view.youId);
   const { table } = view;
   useEffect(() => {
     const old = previous.current;
     if (!table || old === table) return;
     previous.current = table;
+    // Am gemeinsamen Gerät: gleiche Stellung, nur schaut jetzt jemand anderes.
+    const swapped = watcher.current !== view.youId && old?.key === table.key;
+    watcher.current = view.youId;
+    if (swapped) return;
     if (!old && !started) return;
     const { sounds, says, takes } = feedback(old, table, view.youId);
     sounds.forEach((name) => play(name));
@@ -110,6 +117,7 @@ export function useTableState(view: LobbyView, fresh: boolean): TableContext {
 
   return {
     you: view.youId,
+    base: flat ? null : view.youId,
     tableKey: key ?? '',
     members: view.members,
     memberOf,

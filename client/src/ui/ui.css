@@ -73,7 +73,7 @@
   color: var(--muted);
   font-size: var(--size-s);
 }
-.field input {
+:is(.field, .devicePeople) input {
   width: 100%;
   height: 56px;
   padding: 0 var(--space-3);
@@ -305,4 +305,51 @@
 }
 :root[data-theme='light'] .actions {
   box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+/* Pixelschachtel beim Laden: Deckel auf, drei Zigaretten in Pixelschritten heraus, wieder zu. */
+.loading {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-4);
+  animation: loadingIn 1ms 250ms backwards;
+}
+.loading .stick {
+  animation: stickUp 2.4s infinite;
+}
+.loading .packLid {
+  animation: packLid 2.4s infinite;
+}
+.loading .packOpen {
+  animation: packOpen 2.4s infinite;
+}
+@keyframes loadingIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes packLid {
+  0% { opacity: 1; animation-timing-function: step-end; }
+  12%, 84% { opacity: 0; animation-timing-function: step-end; }
+  88%, 100% { opacity: 1; }
+}
+@keyframes packOpen {
+  0% { opacity: 0; animation-timing-function: step-end; }
+  12%, 84% { opacity: 1; animation-timing-function: step-end; }
+  88%, 100% { opacity: 0; }
+}
+@keyframes stickUp {
+  0%, 16% { transform: none; animation-timing-function: steps(6); }
+  32%, 62% { transform: translateY(-6px); animation-timing-function: steps(6); }
+  74%, 100% { transform: none; }
+}
+:root[data-calm] .loading :is(.stick, .packLid, .packOpen) {
+  animation: none;
+}
+:root[data-calm] .loading .packLid {
+  opacity: 0;
+}
+:root[data-calm] .loading .stick {
+  transform: translateY(-6px);
 }

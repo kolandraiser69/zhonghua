@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import type { GameId, LobbyView } from 'shared';
+import { FLAT_BOARDS, type GameId, type LobbyView } from 'shared';
+import { device as local } from '../device.ts';
 import { useI18n } from '../i18n/index.ts';
-import { lobby, type Problem } from '../lobby.ts';
+import { savedTurning, saveTurning } from '../storage.ts';
+import { lobby, type DeviceInfo, type Problem } from '../lobby.ts';
 import { RulesSheet } from '../screens/RulesSheet.tsx';
 import { LeaveSheet, MemberSheet } from '../screens/sheets.tsx';
 import { useInvite } from '../screens/useInvite.ts';
 import { Avatar } from '../ui/Avatar.tsx';
-import { Button, Confirm, Sheet } from '../ui/controls.tsx';
+import { Button, Confirm, Sheet, Toggle } from '../ui/controls.tsx';
 import { Press } from '../ui/Press.tsx';
 
 const OPEN: GameId[] = [
@@ -15,7 +17,7 @@ const OPEN: GameId[] = [
 ];
 
 /** Alles, was nicht zum nächsten Zug gehört. */
-export function GameMenu({ view, onClose }: { view: LobbyView; onClose: () => void }) {
+export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: DeviceInfo | undefined; onClose: () => void }) {
   const { t, number } = useI18n();
   const [open, setOpen] = useState<'end' | 'leave' | 'rules' | { member: string } | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -40,11 +42,30 @@ export function GameMenu({ view, onClose }: { view: LobbyView; onClose: () => vo
     return (
       <Confirm
         title={t('endGame')}
-        text={t('endGameText')}
+        text={t(device ? 'dvEndText' : 'endGameText')}
         action={t('endGame')}
         onConfirm={() => void lobby.endGame()}
         onClose={onClose}
       />
+    );
+  }
+  if (device) {
+    return (
+      <Sheet title={t('dvTitle')} onClose={onClose}>
+        <Button onClick={() => setOpen('rules')}>{t('rules')}</Button>
+        {view.table && FLAT_BOARDS.includes(view.table.game) && (
+          <Toggle
+            label={t('dvTurn')}
+            text={t('dvTurnText')}
+            on={savedTurning()}
+            onChange={(on) => {
+              saveTurning(on);
+              local.turning(on);
+            }}
+          />
+        )}
+        <Button onClick={() => setOpen('end')}>{t('endGame')}</Button>
+      </Sheet>
     );
   }
   const member = typeof open === 'object' && open && view.members.find((m) => m.id === open.member);

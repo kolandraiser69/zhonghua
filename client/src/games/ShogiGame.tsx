@@ -85,7 +85,7 @@ type Selection = { from: string } | { drop: ShogiRole } | null;
 
 export function ShogiGame({ view }: { view: ShogiView }) {
   const { t } = useI18n();
-  const { you, nameOf, send, busy } = useTable();
+  const { you, base, nameOf, send, busy } = useTable();
   const resultText = useResultText();
   const [selected, setSelected] = useState<Selection>(null);
   const [choice, setChoice] = useState<{ from: string; to: string; role: ShogiRole } | null>(null);
@@ -93,8 +93,10 @@ export function ShogiGame({ view }: { view: ShogiView }) {
   const [aid, setAid] = useState(savedAid);
 
   const plays = you === view.sente || you === view.gote;
-  const flipped = you === view.gote;
-  const mine: Color = flipped ? 'gote' : 'sente';
+  const flipped = base === view.gote;
+  /** Diese Seite liegt unten. */
+  const near: Color = flipped ? 'gote' : 'sente';
+  const mine: Color = you === view.gote ? 'gote' : 'sente';
   const moves = selected && 'from' in selected ? (view.legal[selected.from] ?? []) : [];
   const targets = selected ? ('drop' in selected ? (view.drops[selected.drop] ?? []) : moves.map((m) => m.to)) : [];
   const nameOfPiece = (role: ShogiRole): string => {
@@ -148,7 +150,7 @@ export function ShogiGame({ view }: { view: ShogiView }) {
             aria-pressed={active}
             onClick={() => setSelected(active ? null : { drop: role })}
           >
-            <Piece role={role} color={color} turned={color !== mine} aid={aid} />
+            <Piece role={role} color={color} turned={color !== near} aid={aid} />
             {count > 1 && <span className="count tabular">{count}</span>}
           </Press>
         );
@@ -182,7 +184,7 @@ export function ShogiGame({ view }: { view: ShogiView }) {
               >
                 {piece && (
                   <Glide key={`${piece.color}${piece.role}`} from={view.last?.to === square ? (view.last.from ?? view[piece.color]) : null}>
-                    <Piece {...piece} turned={piece.color !== mine} aid={aid} />
+                    <Piece {...piece} turned={piece.color !== near} aid={aid} />
                   </Glide>
                 )}
               </Press>
@@ -190,7 +192,7 @@ export function ShogiGame({ view }: { view: ShogiView }) {
           })}
         </div>
       </div>
-      {hand(mine)}
+      {hand(near)}
       <Status turn={view.turn} note={note} />
       <div className="actions">
         <Round

@@ -3,6 +3,7 @@ import { GameScreen } from './games/GameScreen.tsx';
 import { I18nContext, loadTranslator, type Language, type Translator } from './i18n/index.ts';
 import { useLobby } from './lobby.ts';
 import { Lobby } from './screens/Lobby.tsx';
+import { Device } from './screens/Device.tsx';
 import { Ended, Join, Resuming, Start } from './screens/Simple.tsx';
 import { saveLanguage } from './storage.ts';
 
@@ -32,7 +33,7 @@ export function App({ first }: { first: Translator }) {
 }
 
 function Screen() {
-  const { phase, code, view, connected } = useLobby();
+  const { phase, code, view, connected, device } = useLobby();
   const waited = useRef(false);
   useEffect(() => {
     if (view) waited.current = !view.table;
@@ -51,6 +52,8 @@ function Screen() {
       ) : (
         <Lobby view={view} connected={connected} />
       );
+    case 'device':
+      return view && device ? <Device view={view} info={device} /> : <Start />;
     case 'gone':
     case 'released':
     case 'elsewhere':

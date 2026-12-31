@@ -13,7 +13,7 @@ const same = (a: Point | null, b: Point) => a?.x === b.x && a.y === b.y;
 
 export function GoGame({ view }: { view: GoView }) {
   const { t, number } = useI18n();
-  const { you, nameOf, send, busy } = useTable();
+  const { you, base, nameOf, send, busy } = useTable();
   const resultText = useResultText();
   const [preview, setPreview] = useState<Point | null>(null);
   const [zoomed, setZoomed] = useState(false);
@@ -56,7 +56,7 @@ export function GoGame({ view }: { view: GoView }) {
         ? `${t('passed', { name: nameOf(mine ? other : (view.turn === view.black ? view.white : view.black)) })}. ${mine ? t('yourTurn') : t('turnOf', { name: nameOf(view.turn ?? '') })}`
         : null;
 
-  const [top, bottom] = you === view.white ? (['black', 'white'] as const) : (['white', 'black'] as const);
+  const [top, bottom] = base === view.white ? (['black', 'white'] as const) : (['white', 'black'] as const);
   const side = (color: 'black' | 'white') => (
     <Side id={view[color]} active={view.turn === view[color]} label={t(color)}>
       <span className="small muted tabular">

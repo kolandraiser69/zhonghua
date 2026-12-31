@@ -110,7 +110,7 @@ function OwnerAccount() {
 const split = (from: GameId, to?: GameId): readonly GameId[] =>
   GAMES.slice(GAMES.indexOf(from), to ? GAMES.indexOf(to) : undefined);
 /** `GAMES` ist schon so sortiert. Hier steht nur, wo eine Gruppe beginnt. */
-const GROUPS = [
+export const GROUPS = [
   ['group.chips', split('blackjack', 'lastcard')],
   ['group.party', split('lastcard', 'chess')],
   ['group.duel', split('chess')],

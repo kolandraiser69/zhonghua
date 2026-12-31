@@ -14,11 +14,11 @@ const squareName = (index: number): string => `${'abcdefgh'[index % 8]}${8 - Mat
 
 export function ChessGame({ view }: { view: ChessView }) {
   const { t } = useI18n();
-  const { you, nameOf, send, busy } = useTable();
+  const { you, base, nameOf, send, busy } = useTable();
   const [selected, setSelected] = useState<string | null>(null);
   const [promotion, setPromotion] = useState<{ from: string; to: string } | null>(null);
 
-  const flipped = you === view.black;
+  const flipped = base === view.black;
   const myColor = flipped ? 'b' : 'w';
   // Eine Auswahl aus einer alten Stellung hat keine erlaubten Züge mehr und verfällt damit.
   const targets = (selected && view.legal[selected]) || [];

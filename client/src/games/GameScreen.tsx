@@ -1,9 +1,12 @@
 import { List } from '@phosphor-icons/react';
 import { Suspense, useEffect, useState } from 'react';
 import type { LobbyView, TableView } from 'shared';
+import { device as local } from '../device.ts';
 import { useI18n } from '../i18n/index.ts';
+import type { DeviceInfo } from '../lobby.ts';
 import { SettingsButton } from '../screens/Settings.tsx';
-import { Quiet } from '../ui/controls.tsx';
+import { Button, Quiet } from '../ui/controls.tsx';
+import { Loading } from '../ui/Loading.tsx';
 import * as Games from './load.ts';
 import { GameMenu } from './GameMenu.tsx';
 import { TableProvider, useTableState } from './useTable.tsx';
@@ -14,12 +17,14 @@ interface GameScreenProps {
   connected: boolean;
   /** Das Spiel begann, während diese Person schon in der Lobby war. */
   fresh: boolean;
+  /** Nur, wenn alle an diesem Gerät spielen. */
+  device?: DeviceInfo;
 }
 
-export function GameScreen({ view, table, connected, fresh }: GameScreenProps) {
+export function GameScreen({ view, table, connected, fresh, device }: GameScreenProps) {
   const { t, number } = useI18n();
   const [menu, setMenu] = useState(false);
-  const state = useTableState(view, fresh);
+  const state = useTableState(view, fresh, device?.flat);
   const duel = ['chess', 'go', 'shogi', 'backgammon', 'checkers', 'connect', 'tictactoe', 'ships', 'mill', 'xiangqi'].includes(table.game);
   const bets = ['blackjack', 'baccarat', 'race', 'roulette', 'gems', 'rings', 'chicken'].includes(table.game);
   const you = view.members.find((m) => m.id === view.youId);
@@ -28,21 +33,29 @@ export function GameScreen({ view, table, connected, fresh }: GameScreenProps) {
       <main className={duel ? `screen game duel ${table.game}` : `screen game ${table.game}`}>
         <header>
           <Quiet icon={List} label={t('menu')} onClick={() => setMenu(true)} />
+          {device?.hold ? (
+            <span className="handOver">
+              <Button main onClick={local.cover}>
+                {t('dvPass', { name: device.hold })}
+              </Button>
+            </span>
+          ) : (
           <p className="muted tabular title" role="status">
             {!connected
               ? t('reconnecting')
               : bets && you?.role === 'player'
-                ? `${number(you.chips)} ${t('chips')}`
+                ? `${device?.many ? `${you.name}, ` : ''}${number(you.chips)} ${t('chips')}`
                 : t(`game.${table.game}`)}
           </p>
+          )}
           <SettingsButton />
         </header>
-        <Suspense fallback={<p className="status">{t('loadingGame')}</p>}>
+        <Suspense fallback={<Loading text={t('loadingGame')} />}>
           <Game table={table} />
           <Loaded onLoaded={state.onLoaded} />
         </Suspense>
       </main>
-      {menu && <GameMenu view={view} onClose={() => setMenu(false)} />}
+      {menu && <GameMenu view={view} device={device} onClose={() => setMenu(false)} />}
     </TableProvider>
   );
 }

@@ -1,6 +1,7 @@
 export * from './protocol.ts';
 export * from './beans.ts';
 export * from './boards.ts';
+export * from './device.ts';
 export * from './fleet.ts';
 export * from './odds.ts';
 export * from './party.ts';

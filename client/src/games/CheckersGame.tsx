@@ -12,9 +12,9 @@ const isKing = (man: DraughtsMan) => man === 'W' || man === 'B';
 
 export function CheckersGame({ view }: { view: CheckersView }) {
   const { t, number } = useI18n();
-  const { you, send, busy } = useTable();
+  const { you, base, send, busy } = useTable();
   const [selected, setSelected] = useState<number | null>(null);
-  const flipped = you === view.black;
+  const flipped = base === view.black;
   // Beim Weiterschlagen ist der Stein schon gewählt.
   const chosen = selected !== null && view.legal[selected] ? selected : view.turn === you ? view.chain : null;
   const targets = (chosen !== null && view.legal[chosen]) || [];

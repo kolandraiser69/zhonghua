@@ -46,7 +46,7 @@
 }
 /* Platz der Knöpfe, solange das Skript lädt. So springt die Marke nicht. */
 .shell .bottom::before {
-  height: 164px;
+  height: 228px;
   content: '';
 }
 .simple .center .field {
@@ -249,4 +249,60 @@ button.watcher {
 }
 .choice .grow {
   flex: 1;
+}
+
+/* An einem Gerät: Personen, darunter alle Spiele, die ohne Server gehen. */
+.device {
+  align-content: start;
+  gap: var(--space-4);
+  max-width: 640px;
+  margin-inline: auto;
+}
+.device > header {
+  display: flex;
+  align-items: center;
+}
+.device section {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.device section > .quiet {
+  justify-self: start;
+}
+.devicePeople {
+  display: grid;
+  gap: var(--space-2);
+}
+.devicePeople li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.devicePeople input {
+  flex: 1;
+  min-width: 0;
+}
+.devicePeople [data-press] {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.device .choice .small {
+  display: block;
+}
+/* „Weiter an …“ steht oben statt des Titels und verdeckt so weder Hand noch Aktionen. */
+.game > header .handOver {
+  display: grid;
+  min-width: 0;
+  margin: 0 auto;
+}
+.game > header .handOver .button {
+  display: block;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

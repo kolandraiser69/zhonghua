@@ -63,6 +63,8 @@ Nur als Antwort auf eine Aktion.
 - Auswahlreihen: Die Markierung gleitet in 180 ms zur neuen Auswahl
 - Maus: Beim Darüberfahren nur ein Hauch Ton, keine Bewegung. Animationen aus: nur Ton
 
+- Laden: Die Pixelschachtel (rot, gold, ohne Marke) öffnet sich und schiebt drei Zigaretten in Pixelschritten heraus, 2,4 s pro Durchlauf. Einzige Bewegung ohne Aktion. Animationen aus: Sie steht offen still.
+
 Umsetzung mit Motion (motion.dev). Kein Einblenden beim Seitenladen.
 
 ## Referenzen
@@ -123,6 +125,7 @@ Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, 
 - Mietshaie: 32 Felder rund um das Brett, am Handy rund 36 px, mit Kürzel wie am Flughafen. Tippen zeigt den vollen Namen und die Miete. Jedes Land hat eine eigene Farbkante, der Besitz trägt die Zeichen der Weltkarte.
 - Lügenquiz: Die Frage ist dunkel wie beim Lückenfüller, die Antworten sind hell. Bei der Auflösung bleibt nur die richtige hell und bekommt einen Ring. Ab sechs Personen darf die Liste am Handy scrollen.
 - Memeschmiede: Spruch und Bild liegen auf einer hellen Karte, der Spruch steht über dem Bild und verdeckt nichts. Fotos der Personen sind die einzige Ausnahme von den Farben.
+- An einem Gerät: Das Menü darf scrollen. „Weiter an …“ steht oben statt des Titels, damit es weder Hand noch Aktionen verdeckt. Statt „Du“ steht dort der Name.
 - Einsatzchips stehen in einer Reihe, der gewählte hat einen Ring.
 - Marke: „中华“ als zwei Mahjong-Ziegel, 中 in `--red`, 华 in `--ink`.
 - Bedienelemente auf Glas nutzen `--table` als Fläche, auf dem Tisch `--surface`.

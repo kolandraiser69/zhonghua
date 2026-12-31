@@ -62,6 +62,8 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const [goal, setGoal] = useState<number>(5);
   const [ownCards, setOwnCards] = useState(true);
   const [roles, setRoles] = useState(savedRoles);
+  /** An einem Gerät kann niemand dazwischenwerfen, und eigene Karten schreiben alle gleichzeitig. */
+  const oneDevice = view.code === '';
   const extras = WOLF_EXTRAS.filter((role) => roles.includes(role));
   const [problem, setProblem] = useState<Problem | null>(null);
 
@@ -79,12 +81,12 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     backgammon: { white: first, black: second },
     baccarat: {},
     race: {},
-    lastcard: Object.fromEntries(rules.map((rule) => [rule, true])),
+    lastcard: Object.fromEntries(rules.filter((rule) => !oneDevice || rule !== 'jump').map((rule) => [rule, true])),
     songs: { theme, perPerson },
     clues: { language: words },
     impostor: { language: words },
     wolves: { extras },
-    blanks: { goal, own: ownCards },
+    blanks: { goal, own: ownCards && !oneDevice },
     world: { missions: missions === 1 },
     checkers: { white: first, black: second },
     connect: { first, second },
@@ -226,7 +228,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
       {game === 'lastcard' && !tooFew && (
         <div className="stack" role="group" aria-label={t('lcRules')}>
           <p className="small muted">{t('lcRules')}</p>
-          {LAST_CARD_RULES.map((rule) => (
+          {LAST_CARD_RULES.filter((rule) => !oneDevice || rule !== 'jump').map((rule) => (
             <Toggle
               key={rule}
               label={t(`lcRule.${rule}`)}
@@ -253,7 +255,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
         <>
           {wordsOf(language) !== 'de' && <p>{t('bkGerman')}</p>}
           <Choice label={t('bkGoal')} value={goal} onChange={setGoal} options={BLANK_GOALS.map((n) => ({ value: n, label: number(n) }))} />
-          <Toggle label={t('bkOwnToggle')} text={t('bkOwnText')} on={ownCards} onChange={setOwnCards} />
+          {!oneDevice && <Toggle label={t('bkOwnToggle')} text={t('bkOwnText')} on={ownCards} onChange={setOwnCards} />}
         </>
       )}
       {game === 'wolves' && !tooFew && (

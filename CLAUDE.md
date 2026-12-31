@@ -16,6 +16,8 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Runde 4 (Lückenfüller): live. Offen: Karten in weiteren Sprachen.
 - Runde 5 (Schach mit Tempo-Auswahl und Chess960, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie): live.
 - Runde 6 (Lügenquiz, Memeschmiede): live. Offen: Quizfragen in weiteren Sprachen.
+- Spielen an einem Gerät (30 Spiele, auch ohne Internet) und Pixelschachtel als Ladeanimation: fertig, noch nicht gepusht.
+- Als Nächstes gewünscht: ein Spiel nach Art von Shogun, danach ein Rollenspiel nach Art von Dungeons & Dragons. Beide brauchen vorher Entscheidungen.
 - Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede).
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
@@ -27,9 +29,18 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Lokale Umgebung: `.env.example` nach `.env` kopieren
 
 ## Aufbau
-- `shared`: Protokoll zwischen Client und Server, dazu die Sichten (`views.ts`) und Spielmodule (`games/`). Der Client importiert nur `shared`, nie `shared/games`
+- `shared`: Protokoll zwischen Client und Server, dazu die Sichten (`views.ts`) und Spielmodule (`games/`). Der Client importiert nur `shared`, nie `shared/games`. Einzige Ausnahme ist `deviceRules.ts`
 - `server`: Lobbys im Arbeitsspeicher (`lobby/`), Socket.IO und Eingabeprüfung (`net/`), Besitzer-Login (`owner.ts`)
 - `client`: React. `lobby.ts` hält Verbindung und Zustand, `i18n/` die Texte, `ui/` die Bausteine, `games/` die Spieloberflächen. `games/load.ts` lädt jedes Spiel erst, wenn die Lobby es wählt
+
+## An einem Gerät
+- Startseite, „An einem Gerät“: `screens/Device.tsx`, Zustand in `device.ts`, Leitung in `shared/src/games/device.ts` (`DeviceTable`). Die Regeln laufen dann im Browser, `deviceRules.ts` lädt sie als eigene Datei.
+- `localMode` in `lobby.ts` leitet Start, Züge und Ende an `device.ts` um. Die Spieloberflächen merken davon nichts.
+- `shared/src/device.ts`: `DEVICE_GAMES` sagt, welche Spiele mit wie vielen Personen gehen, `nextUp`, wer das Gerät als Nächstes braucht und ob diese Sicht geheim ist. Neue Spiele dort eintragen.
+- Geheim: Erst sieht man das Ergebnis des eigenen Zugs, „Weiter an …“ führt zum Zwischenbild. Beginnt nach einer offenen Phase etwas Geheimes, kommt das Zwischenbild sofort. Offen: Das Gerät wechselt nach 900 ms von selbst, liegende Bretter (`FLAT_BOARDS`) sofort.
+- `base` in `useTable` sagt, wessen Seite unten liegt. `null` heißt, das Brett bleibt liegen. „Brett drehen“ steht im Menü.
+- Nicht dabei: Mahjong, Bohnenhandel, Wer bin ich, Kritzeln, Stadt Land Fluss, Lügenquiz (alle handeln gleichzeitig), Songbattle, Memeschmiede (brauchen Netz), Werwölfe (Weitergeben verrät die Hexe). Letzte Karte ohne Zwischenwerfen, Lückenfüller ohne eigene Karten.
+- Jedes Spiel beginnt mit 1.000 Chips. Personen und laufende Partie liegen in `localStorage` (`zh:device`). Nach einer neuen Fassung der Regeln verfällt die Partie.
 
 ## Start und Installation
 - `client/sw.js` legt beim ersten Besuch alle App-Dateien auf dem Gerät ab, `vite.config.ts` setzt Liste und Version ein. Seiten kommen zuerst vom Server. Antwortet er 2,5 Sekunden nicht oder ohne `X-Zhonghua` (Warteseite von Render), startet die App vom Gerät.
@@ -48,6 +59,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Aktionen in der Lobby laufen über `askSeated` in `lobby.ts`: Sie warten nach einem Abbruch bis zu 8 Sekunden, bis der Platz wieder da ist.
 - Ob Poker eine nächste Hand geben kann, sagt `handNeeds` in `shared/src/seats.ts`, für Server und Knopf gleich.
 - Alle Stylesheets der Spiele gelten zusammen. Animationen darum nie an kurze Klassennamen allein hängen (`.ringWheel .drawn` statt `.drawn`). Sie laufen nur nach einer Änderung, nie beim Laden der Seite.
+- `ui/Loading.tsx`: Pixelschachtel in Rot und Gold, Insider der Gruppe. Eigener Entwurf ohne Marke, so soll es bleiben. Erscheint erst nach 250 ms.
 - `sound.ts` erzeugt alle Töne mit WebAudio, ohne Dateien.
 - Avatar: 16 Zeichen, eines pro Merkmal (`ui/avatarDrawing.ts`). Merkmale und Auswahllisten nur hinten ergänzen, sonst ändern sich bestehende Avatare. Ältere, kürzere Codes ergeben ein festes Zufallsbild.
 - Spielregeln: `i18n/rules/`, sechs Sprachen mit gleich vielen Abschnitten. Ändert sich eine Regel, dort mitziehen.

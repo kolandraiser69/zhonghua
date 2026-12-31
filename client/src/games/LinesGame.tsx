@@ -11,7 +11,7 @@ import { Press } from '../ui/Press.tsx';
 /** Vier gewinnt (`falls`) und Tic-Tac-Toe. */
 export function LinesGame({ view, falls }: { view: LinesView; falls: boolean }) {
   const { t, number } = useI18n();
-  const { you, send, busy } = useTable();
+  const { you, base, send, busy } = useTable();
   const resultText = useResultText();
   const [resigning, setResigning] = useState(false);
   const { cols, rows, cells } = view;
@@ -26,7 +26,7 @@ export function LinesGame({ view, falls }: { view: LinesView; falls: boolean }) 
       </Side>
     );
   };
-  const mine = you === view.second ? 1 : 0;
+  const mine = base === view.second ? 1 : 0;
   const piece = (cell: number) => {
     const owner = cells[cell];
     if (owner === null || owner === undefined) return null;

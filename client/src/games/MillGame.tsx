@@ -9,7 +9,7 @@ import { Status, useTable } from './useTable.tsx';
 
 export function MillGame({ view }: { view: MillView }) {
   const { t, number } = useI18n();
-  const { you, send, busy } = useTable();
+  const { you, base, send, busy } = useTable();
   const duelNote = useDuelNote(view);
   const [selected, setSelected] = useState<number | null>(null);
   const mine = view.turn === you;
@@ -23,7 +23,7 @@ export function MillGame({ view }: { view: MillView }) {
       setSelected(null);
     } else setSelected(view.legal[at] && at !== selected ? at : null);
   };
-  const [top, bottom]: DuelColor[] = you === view.black ? ['white', 'black'] : ['black', 'white'];
+  const [top, bottom]: DuelColor[] = base === view.black ? ['white', 'black'] : ['black', 'white'];
   const side = (color: DuelColor) => (
     <Side id={view[color]} active={view.turn === view[color]} label={t(color)}>
       <span className="reserve" data-at={`hand-${color}`} aria-label={t('mlLeft', { n: view.hand[color] })}>

@@ -40,6 +40,7 @@ import { world } from './world.ts';
 import { xiangqi } from './xiangqi.ts';
 
 export type { Ctx, GameModule, SeatInfo, Step } from './module.ts';
+export { DeviceTable, type DeviceState } from './device.ts';
 
 /** Zustand, Zug und Einstellungen sind nach außen undurchsichtig. Nur das Modul selbst deutet sie. */
 export type AnyGame = GameModule<unknown, unknown, unknown, unknown>;

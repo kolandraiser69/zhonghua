@@ -20,11 +20,11 @@ const LINES = [
 
 export function XiangqiGame({ view }: { view: XiangqiView }) {
   const { t } = useI18n();
-  const { you, nameOf, send, busy } = useTable();
+  const { you, base, nameOf, send, busy } = useTable();
   const duelNote = useDuelNote(view);
   const [selected, setSelected] = useState<number | null>(null);
   const [aid, setAid] = useState(savedAid);
-  const flipped = you === view.black;
+  const flipped = base === view.black;
   const targets = (selected !== null && view.legal[selected]) || [];
 
   const tap = (at: number) => {
