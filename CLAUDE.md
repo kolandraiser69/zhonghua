@@ -1,6 +1,6 @@
 # 中华 (zhonghua)
 
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie.
 
 @DESIGN.md
 
@@ -13,7 +13,9 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Runde 1 der Spielewünsche (Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Auswahl in Gruppen): live.
 - Runde 2 (Roulette, Steinregen, Drei Ringe, Hühnerlauf): live.
 - Runde 3 (Wortnetz, Impostor, Werwölfe): live.
-- Runde 4 (Lückenfüller): live. Offen: Karten in weiteren Sprachen. Markennamen bekommen eigene Namen.
+- Runde 4 (Lückenfüller): live. Offen: Karten in weiteren Sprachen.
+- Runde 5 (Schach mit Tempo-Auswahl und Chess960, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie): fertig, noch nicht gepusht. Offen: „Truth or Bluff“ und „Make it Meme“, beide brauchen erst eine Entscheidung.
+- Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie).
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
 ## Befehle
@@ -95,6 +97,19 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Impostor: ab 3 Personen, zwei Runden Hinweise, geheime Abstimmung, Gleichstand lässt den Impostor entkommen. Erwischt wählt er aus 8 Wörtern derselben Kategorie. Der Server lehnt das geheime Wort als Hinweis nur bei den anderen ab, beim Impostor würde die Ablehnung es verraten.
 - Werwölfe: ab 5 Personen, bis 6 ein Werwolf, ab 7 zwei. Alle handeln nachts gleichzeitig, auch wer nichts zu tun hat, tippt auf „Schlafen“. Danach wacht die Hexe auf. Fremde Sichten und `key` ändern sich nachts nicht, und es gibt keinen Ton, sonst wären Rollen erkennbar. Kleines Mädchen: zwei Namen, einer ist ein Werwolf, 1 von 4 fliegt auf. Tote sehen alles, der Jäger erst nach dem Schuss. Wer geht, stirbt ohne Folgen. Zur nächsten Nacht schaltet der Host.
 - Lückenfüller (Cards-Against-Humanity-Prinzip, eigener Name und eigene Karten): ab 3 Personen, 7 Karten, Sieg bei 3, 5 oder 8 Punkten. Karten in `shared/src/games/blankcards.ts`, nur Deutsch: 58 Fragen (`_` ist eine Lücke), 196 Antworten im Nominativ. Frech, aber nie gegen Gruppen oder echte Personen, keine Marken, keine fremden Karten. Wer gelegt hat, verlässt den Server erst nach der Wahl. Geht die wählende Person, beginnt die Runde neu.
+- Schach nutzt chessops (GPL-3.0). Tempo: Bullet, Blitz, Schnell, eigene Zeit oder ohne Uhr, dazu Chess960. Rochade im Chess960: König antippen, dann den eigenen Turm.
+- `duel.ts` trägt Mühle und Xiangqi (zwei Seiten, Remis anbieten, Revanche). Bretter und Wege von Mühle, Halma und Ludo stehen in `shared/src/boards.ts`, gezeichnet mit `PointBoard.tsx`. `TurnGame.tsx` ist der Rahmen für Spiele reihum.
+- Mühle: ab drei Steinen springen, zwei Mühlen auf einmal nehmen nur einen Stein, 60 Züge ohne neue Mühle sind remis.
+- Xiangqi: wer keinen Zug hat, verliert. Dreimal dieselbe Stellung ist remis, wer dabei immer Schach gibt, verliert. 120 Züge ohne Schlagen sind remis.
+- Halma: 2 bis 6 Personen, zehn Steine, Sprungketten sind ein Zug. Fremde Steine im Ziel zählen als gefüllt, sobald ein eigener dabei ist.
+- Ludo: 2 bis 4 Personen, Rauskommen mit 6 ist Pflicht, sonst drei Würfe, keine Schlagpflicht.
+- Paare finden: ab 2 Personen, verdeckte Karten verlassen den Server nie.
+- Glücksrad: Vorlage oder eigene Felder, der Server lost, alle Felder gleich wahrscheinlich.
+- Stadt Land Fluss: Ist jemand fertig, bleiben 10 Sekunden. 20, 10 oder 5 Punkte. Eine Antwort fällt weg, wenn mehr als die Hälfte der anderen zweifelt.
+- Wer bin ich: Der eigene Name geht erst raus, wenn er erraten ist oder das Spiel endet. Bei Gleichstand gilt Ja.
+- Kritzeln: Striche gehen mit `game:relay` als kleiner Nachtrag an die anderen, nicht als ganzer Stand (`relay` in `module.ts`). Das Wort kennt nur, wer zeichnet oder es erraten hat. Vorlagen und Grenzen für Glücksrad, Stadt Land Fluss und Kritzeln: `shared/src/party.ts`, Startoptionen: `PartyOptions.tsx`.
+- Bohnenhandel (Bohnanza-Prinzip): `shared/src/beans.ts`, 104 Karten und 8 Sorten bis 5 Personen, ab 6 Personen 150 Karten und 10 Sorten. Handeln nur mit der Person am Zug, ein Angebot ohne Gegenwunsch ist ein Geschenk. Zu zweit (eigene Vereinfachung) erntet man nur im eigenen Zug oder um Platz für erhaltene Bohnen zu schaffen.
+- Mietshaie (Monopoly-Prinzip, eigenes Brett und eigene Werte): `shared/src/streets.ts`, 32 Felder mit Städten aus sechs Ländern, 2 bis 6 Personen, eigenes Geld statt der Chips. Wer nicht kauft, löst ein geheimes Gebot aus. Ende nach 15 oder 25 Runden oder wenn nur noch eine Person übrig ist.
 - Selbst geschriebene Karten (bis 5 pro Person, vom Host zuschaltbar) liegen nur im Spielzustand, kommen früh dran und verschwinden mit dem Spielende.
 - Die Spielauswahl gruppiert nach `GROUPS` in `screens/sheets.tsx`. Neue Spiele dort eintragen.
 - Wer im Zweierspiel die Lobby verlässt, verliert. Revanche tauscht die Seiten.
