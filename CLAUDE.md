@@ -16,7 +16,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Runde 4 (Lückenfüller): live. Offen: Karten in weiteren Sprachen.
 - Runde 5 (Schach mit Tempo-Auswahl und Chess960, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie): live.
 - Runde 6 (Lügenquiz, Memeschmiede): live. Offen: Quizfragen in weiteren Sprachen.
-- Laternenlauf (eigenes Zweierspiel, Wunsch „Shogun“ in klein): fertig, noch nicht gepusht.
+- Laternenlauf (eigenes Zweierspiel, Wunsch „Shogun“ in klein): live.
 - Spielen an einem Gerät (30 Spiele, auch ohne Internet) und Pixelschachtel als Ladeanimation: live.
 - Als Nächstes gewünscht: ein Rollenspiel nach Art von Dungeons & Dragons, eigener Name und eigene Inhalte. Vorschlag: Eine Person leitet, die App übernimmt Figuren, Würfel, Karte und Kämpfe.
 - Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede).
