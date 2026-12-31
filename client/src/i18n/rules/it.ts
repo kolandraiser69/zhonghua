@@ -204,4 +204,27 @@ export const it: Rules = {
     ['Il tuo turno', 'Gira due carte. Se sono uguali le tieni e giochi ancora. Altrimenti dopo poco si richiudono e tocca al prossimo.'],
     ['Fine', 'Quando sono tutte trovate, vince chi ne ha di più.'],
   ],
+  sketch: [
+    ['Obiettivo', 'Fai più punti indovinando parole e disegnando in modo che gli altri indovinino.'],
+    ['Disegnare', 'A turno si sceglie una di tre parole e la si disegna. Dopo 15 secondi decide il caso. Scrivere non vale.'],
+    ['Indovinare', 'Gli altri scrivono ciò che vedono. A metà tempo e a tre quarti appare una lettera, meno per le parole corte.'],
+    ['Punti', 'Prima indovini, più punti: da 100 a 20. Chi disegna riceve la media di chi indovina.'],
+  ],
+  city: [
+    ['Obiettivo', 'Trova per ogni categoria una parola con la lettera estratta.'],
+    ['Svolgimento', 'Tutti scrivono insieme. Quando uno finisce, gli altri hanno ancora 10 secondi. Vale ciò che c’è allo scadere.'],
+    ['Confronto', 'Le iniziali sbagliate le scarta il gioco. Il resto lo decidete voi: se più della metà degli altri contesta, la risposta non vale.'],
+    ['Punti', '20 se solo tu hai una risposta valida, 10 per una tutta tua, 5 se l’ha scritta anche un altro.'],
+  ],
+  whoami: [
+    ['Obiettivo', 'Scopri chi sei. Tutti vedono il tuo nome tranne te.'],
+    ['Scrivere', 'Prima ognuno pensa a un personaggio, una persona o una cosa per un altro.'],
+    ['Domande', 'Chi è di turno fa una domanda da sì o no, scritta o a voce. Gli altri rispondono, decide la maggioranza, in parità vale sì. Dopo un sì continui, dopo un no tocca al prossimo.'],
+    ['Indovinare', 'Invece di chiedere puoi indovinare. Se scrivi il nome esatto lo riconosce il gioco, altrimenti decidono gli altri. Finisce quando resta una sola persona.'],
+  ],
+  fortune: [
+    ['Come si gioca', 'L’host riempie la ruota con un modello o con campi propri. Tutti i giocatori possono girare.'],
+    ['Caso', 'Il campo lo estrae il server. Tutti hanno la stessa probabilità.'],
+    ['Togliere il risultato', 'L’host può togliere il campo uscito, per esempio per sorteggiare un ordine.'],
+  ],
 };

@@ -184,7 +184,15 @@ export function attachSockets(http: HttpServer, lobbies: Lobbies, owner: Owner):
 
     socket.on('game:move', (input, ack) => {
       const key = parse.key(input);
-      change(ack, (lobby, id) => (key === null ? reject('invalid') : lobbies.move(lobby, id, key, input.move)));
+      const seat = current();
+      if (!seat) return ack(LOBBY_GONE);
+      const result = key === null ? reject('invalid') : lobbies.move(seat.lobby, seat.id, key, input.move);
+      ack(result.ok ? { ok: true, data: null } : result);
+      if (!result.ok) return;
+      if (!result.data) return broadcast(seat.lobby);
+      for (const { id } of seat.lobby.members) {
+        if (id !== seat.id) seats.get(id)?.emit('game:relay', { key: input.key, data: result.data.relay });
+      }
     });
 
     socket.on('game:end', (ack) => {

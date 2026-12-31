@@ -204,4 +204,27 @@ export const bs: Rules = {
     ['Tvoj potez', 'Okreni dvije karte. Ako su iste, tvoje su i igraš opet. Inače se uskoro zatvore i na redu je sljedeća osoba.'],
     ['Kraj', 'Kad su svi parovi nađeni, pobjeđuje ko ih ima najviše.'],
   ],
+  sketch: [
+    ['Cilj', 'Skupi najviše bodova pogađajući riječi i crtajući tako da drugi pogode.'],
+    ['Crtanje', 'Redom svako bira jednu od tri riječi i crta je. Nakon 15 sekundi odlučuje slučaj. Pisanje nije dozvoljeno.'],
+    ['Pogađanje', 'Ostali pišu šta vide. Na pola vremena i na tri četvrtine pojavi se po jedno slovo, kod kratkih riječi manje.'],
+    ['Bodovi', 'Što ranije, to više: od 100 do 20. Ko crta, dobija prosjek svih koji pogađaju.'],
+  ],
+  city: [
+    ['Cilj', 'Za svaku kategoriju nađi riječ na izvučeno slovo.'],
+    ['Tok', 'Svi pišu istovremeno. Kad neko završi, ostali imaju još 10 sekundi. Važi ono što piše kad vrijeme istekne.'],
+    ['Provjera', 'Pogrešna početna slova igra precrta sama. Ostalo odlučujete vi: ako sumnja više od polovine ostalih, odgovor se ne računa.'],
+    ['Bodovi', '20 ako samo ti imaš važeći odgovor, 10 za vlastiti, 5 ako ga ima još neko.'],
+  ],
+  whoami: [
+    ['Cilj', 'Otkrij ko si. Svi vide tvoje ime osim tebe.'],
+    ['Pisanje', 'Prvo svako za nekog drugog smisli lik, osobu ili stvar.'],
+    ['Pitanja', 'Ko je na redu, postavlja pitanje na da ili ne, pisano ili naglas. Ostali odgovaraju, odlučuje većina, kod izjednačenja važi da. Nakon da pitaš dalje, nakon ne je na redu sljedeća osoba.'],
+    ['Pogađanje', 'Umjesto pitanja smiješ pogađati. Ako tačno napišeš ime, igra ga prepozna, inače odlučuju ostali. Kraj je kad ostane jedna osoba.'],
+  ],
+  fortune: [
+    ['Kako se igra', 'Host puni točak šablonom ili vlastitim poljima. Svi igrači smiju vrtjeti.'],
+    ['Slučaj', 'Polje izvlači server. Svako je jednako vjerovatno.'],
+    ['Uklanjanje', 'Host može ukloniti izvučeno polje, npr. za žrijeb redoslijeda.'],
+  ],
 };

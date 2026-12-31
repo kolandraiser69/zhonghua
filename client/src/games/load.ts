@@ -34,6 +34,10 @@ const files = {
   halma: () => import('./HalmaGame.tsx'),
   ludo: () => import('./LudoGame.tsx'),
   pairs: () => import('./PairsGame.tsx'),
+  sketch: () => import('./SketchGame.tsx'),
+  city: () => import('./CityGame.tsx'),
+  whoami: () => import('./WhoamiGame.tsx'),
+  fortune: () => import('./FortuneGame.tsx'),
 } satisfies Record<GameId, () => Promise<unknown>>;
 
 /** Lädt schon in der Lobby, damit der Start nicht wartet. Fehler zeigt erst der echte Aufruf. */
@@ -71,3 +75,7 @@ export const XiangqiGame = lazy(() => files.xiangqi().then((f) => only(f.Xiangqi
 export const HalmaGame = lazy(() => files.halma().then((f) => only(f.HalmaGame)));
 export const LudoGame = lazy(() => files.ludo().then((f) => only(f.LudoGame)));
 export const PairsGame = lazy(() => files.pairs().then((f) => only(f.PairsGame)));
+export const SketchGame = lazy(() => files.sketch().then((f) => only(f.SketchGame)));
+export const CityGame = lazy(() => files.city().then((f) => only(f.CityGame)));
+export const WhoamiGame = lazy(() => files.whoami().then((f) => only(f.WhoamiGame)));
+export const FortuneGame = lazy(() => files.fortune().then((f) => only(f.FortuneGame)));

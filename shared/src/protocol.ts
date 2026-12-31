@@ -21,6 +21,10 @@ export const GAMES = [
   'impostor',
   'wolves',
   'blanks',
+  'sketch',
+  'city',
+  'whoami',
+  'fortune',
   'world',
   'chess',
   'xiangqi',
@@ -119,6 +123,8 @@ export type EndReason = 'released' | 'elsewhere';
 export interface ServerEvents {
   'lobby:state': (view: LobbyView) => void;
   'lobby:ended': (reason: EndReason) => void;
+  /** Kleine Nachträge zum Spielstand, zum Beispiel neue Striche beim Zeichnen. */
+  'game:relay': (data: { key: string; data: unknown }) => void;
 }
 
 /** Macht aus Eingaben wie "ab 3-xy" einen Lobbycode oder null. */

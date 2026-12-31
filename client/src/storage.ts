@@ -59,3 +59,7 @@ export const saveRoles = (roles: string[]) => write('zh:roles', roles.join());
 /** 8 Zeichen: Der Zeichner leitet daraus ein ganzes Gesicht ab. */
 export const randomSeed = (): string =>
   Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join('');
+
+/** Eigene Felder des Glücksrads, damit man sie nicht jedes Mal neu tippt. */
+export const savedEntries = (): string[] => (read('zh:wheel') ?? '').split('\n').filter(Boolean);
+export const saveEntries = (entries: string[]) => write('zh:wheel', entries.join('\n') || null);

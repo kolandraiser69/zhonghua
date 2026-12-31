@@ -147,7 +147,8 @@ export class Lobbies {
   }
 
   /** `key` stammt aus der Sicht, auf die sich der Zug bezieht. */
-  move(lobby: Lobby, byId: string, key: string, input: unknown): Result {
+  /** Mit `relay` genügt den anderen ein kleiner Nachtrag statt des ganzen Stands. */
+  move(lobby: Lobby, byId: string, key: string, input: unknown): Result<{ relay: unknown } | null> {
     const module = lobby.table && GAME_MODULES[lobby.table.game];
     if (!lobby.table || !module) return fail('stale');
     if (module.key(lobby.table.state) !== key) return fail('stale');
@@ -156,7 +157,8 @@ export class Lobbies {
     if (!step) return fail('illegal');
     this.apply(lobby, step);
     lobby.version++;
-    return done;
+    const relay = module.relay?.(move) ?? null;
+    return relay === null ? done : { ok: true, data: { relay } };
   }
 
   endGame(lobby: Lobby, byId: string): Result {

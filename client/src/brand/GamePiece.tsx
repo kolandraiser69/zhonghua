@@ -340,6 +340,44 @@ const PIECES: Record<GameId, ReactElement> = {
       <circle cx="60" cy="60" r="4" fill="var(--ink)" />
     </>
   ),
+  sketch: (
+    <>
+      <rect x="10" y="22" width="100" height="80" rx="8" fill="var(--piece)" className="cut" strokeWidth="3" />
+      <path d="M22 82C34 44 46 90 56 62S78 50 84 74" fill="none" stroke="var(--blue)" strokeWidth="6" strokeLinecap="round" />
+      <path d="M84 74 92 48 108 20 116 25 100 53Z" fill="var(--yellow)" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" />
+    </>
+  ),
+  city: (
+    <>
+      {[[8, 'A'], [44, 'B'], [80, 'C']].map(([x, letter], i) => (
+        <g key={letter} transform={`rotate(${(i - 1) * 7} 60 60)`}>
+          <rect x={x} y={28} width="34" height="62" rx="7" fill="var(--piece)" className="cut" strokeWidth="3" />
+          <text x={Number(x) + 17} y="70" textAnchor="middle" fontSize="30" fontWeight="600" fill="var(--ink)">
+            {letter}
+          </text>
+        </g>
+      ))}
+    </>
+  ),
+  whoami: (
+    <>
+      <circle cx="60" cy="72" r="42" fill="var(--back)" />
+      <rect x="28" y="18" width="64" height="44" rx="6" fill="var(--piece)" className="cut" strokeWidth="3" />
+      <text x="60" y="53" textAnchor="middle" fontSize="36" fontWeight="600" fill="var(--ink)">
+        ?
+      </text>
+      <path d="M44 88Q60 100 76 88" fill="none" stroke="var(--piece)" strokeWidth="4" strokeLinecap="round" />
+    </>
+  ),
+  fortune: (
+    <>
+      {['red', 'blue', 'yellow', 'green', 'red', 'blue', 'yellow', 'green'].map((color, i) => (
+        <path key={i} d="M60 62V14A48 48 0 0 1 93.900 28.100Z" transform={`rotate(${i * 45} 60 62)`} fill={`var(--${color})`} stroke="var(--piece)" strokeWidth="1.500" />
+      ))}
+      <circle cx="60" cy="62" r="9" fill="var(--piece)" />
+      <path d="M50 4H70L60 24Z" fill="var(--piece)" stroke="var(--ink)" strokeWidth="1.500" />
+    </>
+  ),
   pairs: (
     <>
       {[[8, 10, -6], [48, 18, 6]].map(([x, y, turn]) => (

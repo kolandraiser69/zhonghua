@@ -4,6 +4,7 @@ import { LANGUAGES, useI18n, wordsOf, type MessageKey } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
 import { savedRoles, savedRules, saveRoles, saveRules } from '../storage.ts';
 import { Button, Choice, Sheet, Toggle } from '../ui/controls.tsx';
+import { PartyOptions, type PartyGame } from './PartyOptions.tsx';
 
 const TEMPOS = {
   none: { minutes: 0, increment: 0 },
@@ -30,7 +31,8 @@ const SIDES = {
 const sidesOf = (game: GameId): readonly MessageKey[] => (game in SIDES ? SIDES[game as keyof typeof SIDES] : []);
 
 /** Spiele mit fester Mindestzahl. Zuschauer zählen nicht mit. */
-const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3, halma: 2, ludo: 2, pairs: 2 };
+const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3, halma: 2, ludo: 2, pairs: 2, sketch: 2, city: 2, whoami: 2 };
+const isParty = (game: GameId): game is PartyGame => game === 'sketch' || game === 'city' || game === 'fortune';
 const MAXIMUM: Partial<Record<GameId, number>> = { halma: HALMA_MAX, ludo: LUDO_MAX };
 
 /** Einstellungen vor dem Start. Nur der Host sieht sie. */
@@ -46,6 +48,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const [ownClock, setOwnClock] = useState({ minutes: 5, increment: 0 });
   const [shuffled, setShuffled] = useState(false);
   const [pairCount, setPairCount] = useState<number>(12);
+  const [party, setParty] = useState<Record<string, unknown> | null>(null);
   const [size, setSize] = useState(9);
   const [komi, setKomi] = useState(7.5);
   const [theme, setTheme] = useState('');
@@ -96,6 +99,10 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     halma: {},
     ludo: {},
     pairs: { count: pairCount },
+    sketch: party,
+    city: party,
+    fortune: party,
+    whoami: {},
   }[game];
   const players = people.filter((m) => m.role === 'player' && m.connected).length;
   const needed: MessageKey | null =
@@ -262,6 +269,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
           {crowded && <p role="alert">{t('wwTooMany', { n: players })}</p>}
         </div>
       )}
+      {isParty(game) && !tooFew && <PartyOptions game={game} names={people.filter((m) => m.role === 'player').map((m) => m.name)} onChange={setParty} />}
       {game === 'pairs' && !tooFew && (
         <Choice
           label={t('prCount')}
@@ -293,7 +301,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
       {!tooFew && (
         <Button
           main
-          busy={(game === 'songs' && !cleanText(theme, 60)) || crowded}
+          busy={(game === 'songs' && !cleanText(theme, 60)) || crowded || (isParty(game) && !party)}
           onClick={() => void lobby.startGame(options).then((result) => (result ? setProblem(result) : onClose()))}
         >
           {t('startGame')}

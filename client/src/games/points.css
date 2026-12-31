@@ -168,3 +168,292 @@
   width: 82%;
   margin: 0;
 }
+
+/* Glücksrad */
+.fortune.game {
+  grid-template-rows: auto auto 1fr auto auto;
+}
+.fortuneResult {
+  min-height: 48px;
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: var(--size-l);
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.arena > .fortuneWheel {
+  width: min(100%, 560px, calc(100dvh - 300px));
+}
+.field textarea {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-button);
+  background: var(--control);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+/* Stadt, Land, Fluss */
+.city.game {
+  grid-template-rows: auto auto 1fr auto auto;
+}
+.cityStage {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  width: min(100%, 640px);
+  margin: 0 auto;
+}
+.cityHead,
+.sketchHead {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-2);
+}
+:is(.cityHead, .sketchHead) .time {
+  font-size: var(--size-l);
+  font-weight: 600;
+  text-align: right;
+}
+.letter {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-card);
+  font-size: var(--size-xl);
+}
+.cityForm {
+  display: grid;
+  gap: 6px;
+}
+.cityRow {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+.cityRow > span {
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+.cityRow input {
+  width: 100%;
+  height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+}
+.cityCompare {
+  display: grid;
+  gap: var(--space-3);
+}
+.cityCompare h3 {
+  margin: 0 0 var(--space-1);
+  color: var(--muted);
+  font-size: var(--size-s);
+  font-weight: 400;
+}
+.cityCompare ul {
+  display: grid;
+  gap: var(--space-1);
+}
+.cityCompare li {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) 28px;
+  align-items: center;
+  gap: var(--space-2);
+}
+.cityCompare .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cityCompare .points {
+  text-align: right;
+}
+.cityCompare .slip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 2px var(--space-2);
+  text-align: left;
+}
+.cityCompare .struck > span:first-child {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+.cityCompare .slip[aria-pressed='true'] {
+  outline: 3px solid var(--strong);
+  outline-offset: -2px;
+}
+.cityCompare .doubts {
+  flex: none;
+  font-weight: 400;
+}
+
+/* Wer bin ich */
+.whoami.game {
+  grid-template-rows: auto 1fr auto auto auto;
+}
+.whoami .slips {
+  grid-template-columns: minmax(0, 1fr);
+}
+.whoami .slips .slip {
+  padding: var(--space-1) var(--space-2);
+}
+.whoami .slip.unknown {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--muted);
+  color: var(--text);
+}
+.whoami .hintRow .seat {
+  position: relative;
+}
+.whoamiAsk {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  width: min(100%, 640px);
+  margin: 0 auto;
+}
+.slip.big {
+  display: grid;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  text-align: center;
+}
+.slip.big .small {
+  font-weight: 400;
+}
+.whoamiAsk details {
+  width: 100%;
+  text-align: center;
+}
+.whoamiAsk summary {
+  min-height: 32px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.whoamiAsk details ul {
+  max-height: 25dvh;
+  overflow-y: auto;
+  text-align: left;
+}
+.whoamiForm {
+  flex-wrap: wrap;
+}
+.whoamiForm input {
+  flex: 1 0 100%;
+}
+.whoamiForm .button,
+.yesNo .button {
+  flex: 1;
+}
+
+/* Kritzeln */
+.sketch.game {
+  grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto;
+}
+.sketchHead {
+  width: min(100%, 720px);
+  min-height: 34px;
+  margin: 0 auto;
+}
+.sketchHead .word {
+  font-size: var(--size-m);
+  text-align: center;
+  white-space: pre-wrap;
+}
+.sketchHead .masked {
+  letter-spacing: 0.22em;
+}
+.paperArea {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+.paper {
+  position: relative;
+  width: min(100%, 720px, calc((100dvh - 380px) * 4 / 3));
+}
+.paper canvas {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-card);
+  background: var(--piece);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  aspect-ratio: 4 / 3;
+}
+.paper canvas.live {
+  cursor: crosshair;
+  touch-action: none;
+}
+.sketchPick {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.sketchPick .button {
+  min-width: 200px;
+}
+.pens {
+  display: grid;
+  gap: var(--space-1);
+}
+.inks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.pen {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--edge);
+}
+.pen[aria-pressed='true'] {
+  outline: 3px solid var(--strong);
+  outline-offset: 1px;
+}
+.pen.eraser::after {
+  position: absolute;
+  width: 26px;
+  height: 2px;
+  background: var(--red);
+  rotate: -45deg;
+  content: '';
+}
+.pen.thick {
+  background: var(--control);
+}
+.pen.thick span {
+  border-radius: 50%;
+  background: var(--text);
+}
+.sketchChat {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 720px);
+  padding: 0;
+  min-height: 0;
+  margin: 0 auto;
+  overflow: hidden;
+  list-style: none;
+}
+.sketchChat .right {
+  font-weight: 600;
+}

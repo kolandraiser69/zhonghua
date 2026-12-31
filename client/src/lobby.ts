@@ -169,6 +169,13 @@ socket.on('lobby:state', (view) => {
   // Eine Sicht kann vor der Antwort auf "beitreten" eintreffen, daher zählt hier der Code der Sicht.
   set({ phase: 'lobby', code: view.code, view });
 });
+/** Nachträge zum Spielstand gehen am Zustand der Lobby vorbei direkt an das Spiel. */
+export function onRelay(listen: (key: string, data: unknown) => void): () => void {
+  const relay = (message: { key: string; data: unknown }) => listen(message.key, message.data);
+  socket.on('game:relay', relay);
+  return () => void socket.off('game:relay', relay);
+}
+
 socket.on('lobby:ended', (reason) => {
   if (reason === 'released' && state.code) saveToken(state.code, null);
   set({ phase: reason, view: null });

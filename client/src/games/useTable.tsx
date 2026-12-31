@@ -7,6 +7,8 @@ import { feedback } from './feedback.ts';
 
 export interface TableContext {
   you: string;
+  /** Die Stellung, zu der ein Zug gehört. */
+  tableKey: string;
   members: MemberView[];
   /** "Du", der Name oder "Gegangen". */
   nameOf: (id: string) => string;
@@ -108,6 +110,7 @@ export function useTableState(view: LobbyView, fresh: boolean): TableContext {
 
   return {
     you: view.youId,
+    tableKey: key ?? '',
     members: view.members,
     memberOf,
     nameOf,

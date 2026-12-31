@@ -6,9 +6,11 @@ import { checkers } from './checkers.ts';
 import { chess } from './chess.ts';
 import { chicken } from './chicken.ts';
 import { blanks } from './blanks.ts';
+import { city } from './city.ts';
 import { clues } from './clues.ts';
 import { code } from './code.ts';
 import { fives } from './fives.ts';
+import { fortune } from './fortune.ts';
 import { gems } from './gems.ts';
 import { go } from './go.ts';
 import { halma } from './halma.ts';
@@ -26,7 +28,9 @@ import { rings } from './rings.ts';
 import { roulette } from './roulette.ts';
 import { ships } from './ships.ts';
 import { shogi } from './shogi.ts';
+import { sketch } from './sketch.ts';
 import { songs } from './songs.ts';
+import { whoami } from './whoami.ts';
 import { wolves } from './wolves.ts';
 import { world } from './world.ts';
 import { xiangqi } from './xiangqi.ts';
@@ -69,4 +73,8 @@ export const GAME_MODULES: Record<GameId, AnyGame> = {
   halma,
   ludo,
   pairs,
+  sketch,
+  city,
+  whoami,
+  fortune,
 };

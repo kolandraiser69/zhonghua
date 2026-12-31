@@ -37,6 +37,8 @@ export interface GameModule<S, M, O, V> {
   /** Zeitpunkt, zu dem der Server `wake` aufrufen soll. */
   wakeAt(state: S): number | null;
   wake(state: S, ctx: Ctx): Step<S>;
+  /** Züge, die alle anderen nur als kleinen Nachtrag bekommen statt als ganzen Stand. */
+  relay?(move: M): unknown;
   /** Der Host beendet das Spiel. Liefert Chips, die noch ausstehen. */
   close?(state: S): Record<string, number>;
   /** Sicht einer Person. Darf nichts enthalten, was sie nicht wissen darf. */

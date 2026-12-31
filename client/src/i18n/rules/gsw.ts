@@ -204,4 +204,27 @@ export const gsw: Rules = {
     ['Din Zug', 'Dräh zwei Charte um. Passed si zäme, ghöred si dir und du bisch nomal dra. Suscht dräied si sich noch churzer Ziit wider um und di nöchscht Person isch dra.'],
     ['Schluss', 'Sind all Päärli gfunde, gwünnt, wer di meischte hät.'],
   ],
+  sketch: [
+    ['Ziil', 'Sammle di meischte Pünkt: Wörter errate und so zeichne, dass anderi si erratet.'],
+    ['Zeichne', 'Reihum suecht sich e Person eis vo drü Wörter us und zeichnet s. Wer noch 15 Sekunde nüt gwählt hät, chunnt eis zueglost über. Schriibe gilt nöd.'],
+    ['Rate', 'All andere tipped, was si gsehnd. Noch de halbe Ziit und noch drü Viertel chunnt je en Buechstabe, bi churze Wörter weniger.'],
+    ['Pünkt', 'Je früener richtig, desto meh, vo 100 bis 20. Wer zeichnet, chunnt de Durchschnitt vo allne Ratende über.'],
+  ],
+  city: [
+    ['Ziil', 'Find zu jedere Kategorie es Wort mit em zogene Buechstabe.'],
+    ['Ablauf', 'All schriibed gliichziitig. Isch öpper fertig, händ di andere no 10 Sekunde. Was denn dastaht, zellt.'],
+    ['Vergliiche', 'Falschi Aafangsbuechstabe striicht s Spiil. Alles andere entscheided ihr: Zwiifled meh als d Hälfti vo de andere, zellt d Antwort nöd.'],
+    ['Pünkt', '20, wänn nume du e gültigi Antwort häsch, 10 für en eigeti, 5 für eini, wo au öpper anders hät.'],
+  ],
+  whoami: [
+    ['Ziil', 'Find use, wer du bisch. All andere gsehnd din Name, nume du nöd.'],
+    ['Schriibe', 'Zerscht dänkt sich jedi Person für en anderi e Figur, e Person oder es Ding us.'],
+    ['Frage', 'Wer dra isch, stellt e Frag, wo me Ja oder Nei cha säge, tippt oder luut. Di andere antworted, d Mehrheit zellt, bi Gliichstand gilt Ja. Noch emene Ja fragsch wiiter, noch emene Nei isch di nöchscht Person dra.'],
+    ['Rate', 'Statt z frage dörfsch rate. Schriibsch de Name gnau, erkännt en s Spiil, suscht entscheided di andere. Es isch fertig, wänn nume no ei Person rätslet.'],
+  ],
+  fortune: [
+    ['So gaht s', 'De Host füllt s Rad mit ere Vorlag oder eigete Fälder. All, wo mitspiled, dörfed dräie.'],
+    ['Zuefall', 'De Server lost s Fäld us. Jedes Fäld isch gliich wahrschiinlich.'],
+    ['Träffer wägnäh', 'De Host cha s zogene Fäld usenäh, zum Biispiil zum e Reihefolg uslose.'],
+  ],
 };

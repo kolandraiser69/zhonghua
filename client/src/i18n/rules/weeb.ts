@@ -205,4 +205,27 @@ export const weeb: Rules = {
     ['Omae no turn', 'Dreh zwei Karten um. Passen sie zusammen, gehören sie dir und du bist noch einmal dran. Sonst drehen sie sich nach kurzer Zeit wieder um und der nächste Nakama ist an der Reihe.'],
     ['Owari', 'Sind alle Paare gefunden, gewinnt, wer die meisten hat.'],
   ],
+  sketch: [
+    ['Dein Ziel, Senpai', 'Sammle die meisten Punkte, indem du Wörter errätst und so zeichnest, dass deine Nakama sie erraten.'],
+    ['Zeichnen', 'Reihum sucht sich eine Person eines von drei Wörtern aus und zeichnet es. Wer nach 15 Sekunden nichts gewählt hat, bekommt eines zugelost. Schreiben gilt nicht.'],
+    ['Raten', 'Alle anderen tippen, was sie sehen. Nach der halben Zeit und nach drei Vierteln erscheint je ein Buchstabe, bei kurzen Wörtern weniger.'],
+    ['Punkte', 'Je früher richtig, desto mehr, von 100 bis 20. Wer zeichnet, bekommt den Durchschnitt aller Ratenden.'],
+  ],
+  city: [
+    ['Dein Ziel, Senpai', 'Finde zu jeder Kategorie ein Wort mit dem gezogenen Buchstaben.'],
+    ['Ablauf desu', 'Alle schreiben gleichzeitig. Ist jemand fertig, haben die anderen noch 10 Sekunden. Was beim Ablaufen der Zeit dasteht, zählt.'],
+    ['Vergleichen', 'Falsche Anfangsbuchstaben streicht das Spiel. Alles andere entscheidet ihr: Zweifeln mehr als die Hälfte der anderen, zählt die Antwort nicht.'],
+    ['Punkte', '20, wenn nur du eine gültige Antwort hast, 10 für eine eigene, 5 für eine, die auch jemand anderes hat.'],
+  ],
+  whoami: [
+    ['Dein Ziel, Senpai', 'Finde heraus, wer du bist. Alle anderen sehen deinen Namen, nur du nicht. Isekai-Gefühl pur.'],
+    ['Schreiben', 'Zuerst denkt sich jede Person für eine andere eine Figur, eine Person oder ein Ding aus.'],
+    ['Fragen', 'Wer dran ist, stellt eine Frage, auf die man Ja oder Nein sagen kann, getippt oder laut. Die anderen antworten, die Mehrheit zählt, bei Gleichstand gilt Ja. Nach einem Ja fragst du weiter, nach einem Nein ist die nächste Person dran.'],
+    ['Raten', 'Statt zu fragen darfst du raten. Schreibst du den Namen genau, erkennt ihn das Spiel, sonst entscheiden die anderen. Es endet, wenn nur noch eine Person rätselt.'],
+  ],
+  fortune: [
+    ['So geht es, Kouhai', 'Der Host füllt das Rad mit einer Vorlage oder eigenen Feldern. Alle, die mitspielen, dürfen drehen.'],
+    ['Zufall', 'Der Server lost das Feld aus. Jedes Feld ist gleich wahrscheinlich.'],
+    ['Treffer entfernen', 'Der Host kann das gezogene Feld herausnehmen, zum Beispiel um eine Reihenfolge auszulosen.'],
+  ],
 };

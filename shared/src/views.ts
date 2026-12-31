@@ -40,6 +40,10 @@ export type TableView = { key: string } & (
   | { game: 'halma'; view: HalmaView }
   | { game: 'ludo'; view: LudoView }
   | { game: 'pairs'; view: PairsView }
+  | { game: 'sketch'; view: SketchView }
+  | { game: 'city'; view: CityView }
+  | { game: 'whoami'; view: WhoamiView }
+  | { game: 'fortune'; view: FortuneView }
 );
 
 export type BlackjackAction = 'hit' | 'stand' | 'double' | 'split';
@@ -848,4 +852,87 @@ export interface PairsView {
   turn: string | null;
   found: { id: string; count: number } | null;
   winners: string[];
+}
+
+/** Ein Strich: Farbe, Breite, dann x und y im Wechsel (0 bis 1000 breit, 0 bis 750 hoch). */
+export interface Stroke {
+  c: number;
+  w: number;
+  p: number[];
+}
+export type SketchMove =
+  | { type: 'pick'; choice: number }
+  | { type: 'ink'; fresh: boolean; stroke: Stroke }
+  | { type: 'undo' }
+  | { type: 'clear' }
+  | { type: 'next' }
+  | { type: 'guess'; text: string };
+export interface SketchView {
+  phase: 'pick' | 'draw' | 'reveal' | 'done';
+  round: number;
+  rounds: number;
+  language: WordLanguage;
+  drawer: string | null;
+  /** Nur für die zeichnende Person beim Aussuchen. */
+  choices: string[] | null;
+  /** Ganz nur für alle, die es wissen dürfen, sonst mit `_` für jeden fehlenden Buchstaben. */
+  word: string | null;
+  known: boolean;
+  until: number;
+  ink: Stroke[];
+  seats: { id: string; points: number; gained: number; solved: boolean }[];
+  chat: { n: number; id: string; text: string | null }[];
+  /** Der eigene letzte Tipp war fast richtig. */
+  close: boolean;
+  winners: string[];
+}
+
+export type CityMove =
+  | { type: 'draft' | 'finish'; answers: string[] }
+  | { type: 'doubt'; id: string; category: number }
+  | { type: 'next' };
+export interface CityView {
+  phase: 'write' | 'check' | 'done';
+  round: number;
+  rounds: number;
+  letter: string;
+  categories: string[];
+  until: number | null;
+  leader: string | null;
+  mine: string[] | null;
+  seats: { id: string; points: number; ready: boolean }[];
+  /** Erst beim Vergleichen da, in der Reihenfolge der Plätze. */
+  sheets: { id: string; answers: { text: string; points: number; doubts: number; mine: boolean }[] }[];
+  winners: string[];
+}
+
+export type WhoamiMove =
+  | { type: 'write' | 'ask' | 'guess'; text: string }
+  | { type: 'answer'; yes: boolean }
+  | { type: 'next' };
+export interface WhoamiView {
+  phase: 'write' | 'play' | 'done';
+  round: number;
+  /** Für wen man einen Namen ausdenkt. */
+  target: string | null;
+  written: string | null;
+  /** Der eigene Name fehlt, bis er erraten ist. */
+  seats: { id: string; name: string | null; ready: boolean; place: number | null; asked: number }[];
+  turn: string | null;
+  question: { kind: 'ask' | 'guess'; text: string; answers: Record<string, boolean> } | null;
+  mayAnswer: boolean;
+  /** Die eigenen Fragen bisher. */
+  notes: { text: string; yes: boolean }[];
+  last: { id: string; kind: 'ask' | 'guess'; text: string; yes: boolean } | null;
+}
+
+export type FortuneMove = { type: 'spin' } | { type: 'drop' } | { type: 'entries'; entries: string[] };
+export interface FortuneView {
+  entries: string[];
+  spins: number;
+  /** Feld, auf dem das Rad steht oder stehen wird. `shift` ist die Lage im Feld von 0 bis 1. */
+  result: { index: number; shift: number; by: string } | null;
+  before: { index: number; shift: number } | null;
+  until: number;
+  leader: string | null;
 }
