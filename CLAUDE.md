@@ -18,7 +18,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Runde 6 (Lügenquiz, Memeschmiede): live. Offen: Quizfragen in weiteren Sprachen.
 - Laternenlauf (eigenes Zweierspiel, Wunsch „Shogun“ in klein): live.
 - Spielen an einem Gerät (30 Spiele, auch ohne Internet) und Pixelschachtel als Ladeanimation: live.
-- Nebelpfad (eigenes Rollenspiel, Wunsch „Dungeons & Dragons“), Schritt 1 mit Helden, Proben, Karte und Kämpfen: fertig, noch nicht gepusht. Offen ist Schritt 2: drei fertige Abenteuer mit Notizen nur für die Leitung (zuerst Deutsch) und ein Spielstand, den die Leitung auf ihrem Gerät sichert.
+- Nebelpfad (eigenes Rollenspiel, Wunsch „Dungeons & Dragons“), Schritt 1 mit Helden, Proben, Karte und Kämpfen: live. Offen ist Schritt 2: drei fertige Abenteuer mit Notizen nur für die Leitung (zuerst Deutsch) und ein Spielstand, den die Leitung auf ihrem Gerät sichert.
 - Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede).
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
