@@ -27,6 +27,7 @@ ul {
 
 h1,
 h2 {
+  font-family: var(--font-read);
   font-size: var(--size-l);
   font-weight: 600;
   line-height: 1.25;

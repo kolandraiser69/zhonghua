@@ -27,8 +27,9 @@
   --glass: rgb(255 255 255 / 0.07);
   --veil: rgb(30 34 38 / 0.72);
 
-  --font-read: var(--font);
-  --font: -apple-system, BlinkMacSystemFont, 'Instrument Sans', system-ui, sans-serif;
+  /* Freie Entsprechung zu den Schriften von Claude: Serifen für Überschriften und Lesetext, serifenlos für die Bedienung. */
+  --font-read: 'Source Serif 4', Georgia, 'Songti SC', 'Hiragino Mincho ProN', 'Noto Serif CJK SC', serif;
+  --font: 'Instrument Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --size-s: 13px;
   --size-m: 17px;
   --size-l: 22px;
@@ -65,7 +66,6 @@
   --glass: var(--panel);
   --veil: rgb(20 20 19 / 0.45);
 
-  --font-read: 'Source Serif 4', Georgia, 'Songti SC', 'Hiragino Mincho ProN', 'Noto Serif CJK SC', serif;
   --radius-button: 10px;
   --radius-panel: 16px;
 }

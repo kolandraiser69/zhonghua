@@ -32,7 +32,8 @@ Ein ruhiger Tisch, helle Spielstücke. Karten, Steine und Ziegel sind das einzig
 Schwarze Steine bekommen auf dem Tisch eine 1 px helle Kontur.
 
 ## Schrift
-`-apple-system, BlinkMacSystemFont, "Instrument Sans", system-ui, sans-serif`
+Bedienung: `"Instrument Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif`
+Überschriften und Lesetext: `"Source Serif 4", Georgia, serif`, in beiden Modi. Das ist die freie Entsprechung zu den Schriften von Claude. Die echten (Anthropic Sans und Serif) sind nicht frei lizenziert und kommen nicht ins Repo.
 Größen: 13, 17, 22, 34. Gewichte: 400 und 600. Zahlen mit `tabular-nums`.
 Satzschreibung, keine Versalien.
 
@@ -89,7 +90,6 @@ Keine fremden Kartenbilder, Themes, Avatare oder Logos übernehmen.
 Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, vorne steht Tinte:
 - Werte unter `:root[data-theme='light']` in `client/src/styles/tokens.css`: Tisch #FAF9F5, Flächen in Hafer, Hauptaktion und „du bist am Zug“ in Tinte statt Grün.
 - Haarlinien statt Glas, keine Schatten. Buttons 10 px, Panels und Sheets 16 px Radius.
-- Lesetext (Regeln, Hinweise in Sheets) in Source Serif 4, Bedienung bleibt serifenlos.
 - Jeder Screen muss in beiden Modi die Abnahme bestehen. Farben nur über Tokens.
 
 ## Rückmeldung
@@ -111,7 +111,7 @@ Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, 
 - Spielauswahl: drei Gruppen (Um Chips, In der Runde, Zu zweit), zweispaltige Liste.
 - Schiffe versenken: Felder ab 29 px, Zielfeld groß, eigenes Feld klein daneben. Kombiraten: Farben tragen die Formen der Weltkarte, volle Punkte und Ringe als Hinweis, Zeilen ab 35 px. Fünf Würfel: Zeilen auf niedrigen Handys 40 px, darüber 44 px.
 - Vier gewinnt: Stein fällt 180 bis 320 ms je nach Höhe. Würfel rollen 320 ms aus.
-- Roulette: Das Tuch hat 6 Spalten statt 3 oder 12, damit die Felder am Handy breit genug sind (45 px, auf niedrigen Handys 29 px hoch). Am Handy zeigt der Screen beim Setzen das Tuch, danach das Rad. Das Rad läuft 6 s aus.
+- Roulette: Das Tuch hat 6 Spalten statt 3 oder 12, damit die Felder am Handy breit genug sind (45 px, auf niedrigen Handys 29 px hoch). Am Handy zeigt der Screen beim Setzen das Tuch, danach das Rad. Rad und Kugel starten dort, wo sie zuletzt lagen, und laufen 6,6 s aus. Die Kugel läuft gegen das Rad, fällt ins Fach, springt zweimal auf und fährt mit dem Rad aus.
 - Steinregen: sechs Steine, jeder mit eigener Farbe und Form, flach mit Facetten, ohne Verlauf und Leuchten. Der Bonus ist der Ziegel 中. Steine fallen 420 ms, gewonnene schrumpfen 560 ms.
 - Wortnetz: 5 × 5 Wortkarten, am Handy 13 px Schrift. Team Rot ist rund, Team Blau eckig, neutral hell, die Bombe schwarz mit Zeichen. Aufgedeckte Karten sind im Plan blass. Tippen wählt, „Aufdecken“ bestätigt.
 - Impostor: Wort und Hinweise sind helle Zettel. Statt der Reihe oben stehen alle Personen als Zeilen mit ihren Hinweisen.
