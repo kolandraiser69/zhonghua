@@ -205,7 +205,7 @@ button.watcher {
   bottom: max(var(--space-2), env(safe-area-inset-bottom));
 }
 /* Kurze Handys: kleineres Spielstück, damit alles ohne Scrollen passt. */
-@media (max-height: 740px) {
+@media (max-height: 784px) {
   .lobby {
     gap: var(--space-2);
   }
@@ -237,6 +237,41 @@ button.watcher {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
+  .sheet.wide .gameList,
+  .screen.device .gameList {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  }
+  .sheet.wide .gameList .choice,
+  .device .gameList .choice {
+    min-height: 44px;
+    padding-block: 2px;
+    gap: var(--space-2);
+    padding-inline: var(--space-2);
+  }
+}
+.handsUp {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  font-weight: 600;
+}
+/* Vorschläge der Runde, in der Mitte der Lobby. */
+.wishes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-2);
+}
+.wish {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-button);
+  background: var(--surface);
 }
 .info {
   display: flex;
@@ -338,5 +373,16 @@ button.watcher {
   .lobby .actions .button {
     min-width: 0;
     padding-inline: var(--space-3);
+  }
+}
+
+/* Steht am Ende, damit es die Regeln darüber überstimmt. */
+@media (min-width: 1000px) {
+  .device {
+    max-width: 1080px;
+  }
+  .devicePeople {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2) var(--space-4);
   }
 }

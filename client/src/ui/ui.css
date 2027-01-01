@@ -125,6 +125,45 @@
     margin: auto;
     border-radius: var(--radius-panel);
   }
+  .sheet.wide {
+    width: min(100% - 64px, 1080px);
+  }
+}
+
+/* Ein Admin: die Marke in Rot, daneben der Name, durch den langsam die Farben wandern. */
+.admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+}
+.admin svg {
+  flex: none;
+  width: auto;
+  height: 0.95em;
+}
+.adminName {
+  --hues: #ff8f85, #ffb56b, #ead468, #84d99a, #74cdea, #b0adff, #f4a1dc, #ff8f85;
+  min-width: 0;
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--hues)) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: hues 9s linear infinite;
+}
+:root[data-theme='light'] .adminName {
+  --hues: #b3261e, #974900, #755800, #1f6b3a, #0a5f7a, #4a45b5, #972a7b, #b3261e;
+}
+@keyframes hues {
+  to {
+    background-position: 150% 0;
+  }
+}
+:root[data-calm] .adminName {
+  animation: none;
 }
 
 .choice {

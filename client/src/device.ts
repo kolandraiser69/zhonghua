@@ -73,6 +73,8 @@ function view(): LobbyView {
       mustMove: false,
       title: null,
       frame: null,
+      admin: false,
+      wishes: [],
     })),
   };
 }

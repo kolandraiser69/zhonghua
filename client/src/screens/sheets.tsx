@@ -1,5 +1,6 @@
+import { HandPalm } from '@phosphor-icons/react';
 import { useEffect, useState, type SubmitEvent } from 'react';
-import { GAMES, MAX_CHIP_GIFT, type GameId, type LobbyView, type MemberView } from 'shared';
+import { GAMES, MAX_CHIP_GIFT, MAX_WISHES, type GameId, type LobbyView, type MemberView } from 'shared';
 import { GamePiece } from '../brand/GamePiece.tsx';
 import { useI18n, type MessageKey } from '../i18n/index.ts';
 import { useInstall } from '../install.ts';
@@ -45,8 +46,8 @@ export function InfoSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-type OwnerState = 'loading' | 'off' | 'out' | 'in';
-const LOGIN_ERRORS: Record<number, MessageKey> = { 401: 'wrongPassword', 429: 'waitPassword', 503: 'ownerOff' };
+type OwnerState = 'loading' | 'off' | 'noAccount' | 'out' | 'in';
+const LOGIN_ERRORS: Record<number, MessageKey> = { 401: 'wrongPassword', 403: 'ownerAccount', 429: 'waitPassword', 503: 'ownerOff' };
 
 function OwnerAccount() {
   const { t } = useI18n();
@@ -57,8 +58,8 @@ function OwnerAccount() {
   useEffect(() => {
     let active = true;
     fetch('/api/owner')
-      .then((response) => response.json() as Promise<{ enabled: boolean; owner: boolean }>)
-      .then(({ enabled, owner }) => active && setState(owner ? 'in' : enabled ? 'out' : 'off'))
+      .then((response) => response.json() as Promise<{ enabled: boolean; owner: boolean; account: boolean }>)
+      .then(({ enabled, owner, account }) => active && setState(owner ? 'in' : !enabled ? 'off' : account ? 'out' : 'noAccount'))
       .catch(() => active && setError('error.offline'));
     return () => {
       active = false;
@@ -86,12 +87,8 @@ function OwnerAccount() {
   return (
     <>
       {state === 'off' && <p className="small muted">{t('ownerOff')}</p>}
-      {state === 'in' && (
-        <>
-          <p>{t('signedIn')}</p>
-          <Button onClick={() => void send({ method: 'DELETE' }, 'out')}>{t('signOut')}</Button>
-        </>
-      )}
+      {state === 'noAccount' && <p className="small muted">{t('ownerAccount')}</p>}
+      {state === 'in' && <p className="small muted">{t('ownerIn')}</p>}
       {state === 'out' && (
         <form className="stack" onSubmit={signIn}>
           <h2>{t('ownerLogin')}</h2>
@@ -123,38 +120,70 @@ export const GROUPS = [
   ['group.duel', split('chess')],
 ] as const;
 
-export function GameSheet({ current, off, onClose }: { current: GameId | null; off: readonly string[]; onClose: () => void }) {
+/** Wer für welches Spiel die Hand hebt, das beliebteste zuerst. */
+export function wishesOf(view: LobbyView): { game: GameId; names: string[]; mine: boolean }[] {
+  return GAMES.flatMap((game) => {
+    const people = view.members.filter((m) => m.wishes.includes(game));
+    return people.length ? [{ game, names: people.map((m) => m.name), mine: people.some((m) => m.id === view.youId) }] : [];
+  }).sort((a, b) => b.names.length - a.names.length);
+}
+
+/** Der Host wählt hier das Spiel. Alle anderen sehen dieselbe Auswahl und heben die Hand. */
+export function GameSheet({ view, onClose }: { view: LobbyView; onClose: () => void }) {
   const { t } = useI18n();
   const [problem, setProblem] = useState<Problem | null>(null);
+  const isHost = view.hostId === view.youId;
+  const host = view.members.find((m) => m.id === view.hostId);
+  const wishes = new Map(wishesOf(view).map((w) => [w.game, w]));
   const choose = async (game: GameId) => {
-    const result = await lobby.setGame(game);
-    if (result) setProblem(result);
-    else onClose();
+    const result = isHost ? await lobby.setGame(game) : await lobby.wish(game, !wishes.get(game)?.mine);
+    setProblem(result);
+    if (isHost && !result) onClose();
+  };
+  const row = (game: GameId) => {
+    const wish = wishes.get(game);
+    return (
+      <Press
+        kind="side"
+        key={game}
+        className="choice"
+        aria-pressed={isHost ? game === view.game : !!wish?.mine}
+        disabled={view.off.includes(game)}
+        onClick={() => void choose(game)}
+      >
+        <GamePiece game={game} />
+        <span className="grow">{t(`game.${game}`)}</span>
+        {wish && <Hands count={wish.names.length} names={wish.names} />}
+      </Press>
+    );
   };
   return (
-    <Sheet title={t('chooseGame')} onClose={onClose}>
+    <Sheet title={t(isHost ? 'chooseGame' : 'wishTitle')} onClose={onClose} wide>
+      {!isHost && <p>{t('wishText', { name: host?.name ?? '', n: MAX_WISHES })}</p>}
+      {problem && <p role="alert">{t(`error.${problem}`, { n: MAX_WISHES })}</p>}
+      {isHost && wishes.size > 0 && (
+        <section className="gameGroup" aria-label={t('wished')}>
+          <h3>{t('wished')}</h3>
+          <div className="gameList">{[...wishes.keys()].map(row)}</div>
+        </section>
+      )}
       {GROUPS.map(([group, games]) => (
         <section key={group} className="gameGroup" aria-label={t(group)}>
           <h3>{t(group)}</h3>
-          <div className="gameList">
-            {games.map((game) => (
-              <Press
-                kind="side"
-                key={game}
-                className="choice"
-                aria-pressed={game === current}
-                disabled={off.includes(game)}
-                onClick={() => void choose(game)}
-              >
-                <GamePiece game={game} />
-                {t(`game.${game}`)}
-              </Press>
-            ))}
-          </div>
+          <div className="gameList">{games.map(row)}</div>
         </section>
       ))}
-      {problem && <p role="alert">{t(`error.${problem}`)}</p>}
     </Sheet>
+  );
+}
+
+export function Hands({ count, names }: { count: number; names: string[] }) {
+  const { t } = useI18n();
+  return (
+    <span className="handsUp tabular" role="img" aria-label={t('wishBy', { names: names.join(', ') })} title={names.join(', ')}>
+      <HandPalm size={22} aria-hidden />
+      {count}
+    </span>
   );
 }
 

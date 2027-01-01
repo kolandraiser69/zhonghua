@@ -116,10 +116,10 @@
   text-align: center;
 }
 .felt .card {
-  --w: min(clamp(52px, 9dvh, 88px), (100vw - 48px) / 5);
+  --w: min(clamp(52px, calc(var(--view) * 0.09), 88px), (100vw - 48px) / 5);
 }
 .felt .slot {
-  width: min(clamp(52px, 9dvh, 88px), (100vw - 48px) / 5);
+  width: min(clamp(52px, calc(var(--view) * 0.09), 88px), (100vw - 48px) / 5);
   aspect-ratio: 5 / 7;
   border-radius: var(--radius-card);
   background: var(--surface);
@@ -219,7 +219,7 @@
 .chip:disabled {
   opacity: 0.35;
 }
-@media (max-height: 740px) {
+@media (max-height: 784px) {
   .game {
     row-gap: var(--space-1);
   }
@@ -308,14 +308,14 @@
   min-width: 0;
 }
 .arena > * {
-  width: min(100%, calc(100dvh - 372px));
+  width: min(100%, calc(var(--view) - 372px));
   min-width: min(100%, 300px);
 }
 .arena > .shogiBoard {
-  width: min(100%, calc((100dvh - 372px) / 1.08));
+  width: min(100%, calc((var(--view) - 372px) / 1.08));
 }
 .arena:has(.quiet) > .goScroll {
-  width: min(100%, calc(100dvh - 400px));
+  width: min(100%, calc(var(--view) - 400px));
 }
 
 .game .member {

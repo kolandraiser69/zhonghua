@@ -1,3 +1,4 @@
+import type { SkatCall, SkatGame, WattenCard, WattenRank, WattenSuit } from './cardgames.ts';
 import type { RingSign, RoadLevel } from './odds.ts';
 import type { WolfExtra, WolfRole, WordCategory, WordLanguage } from './words.ts';
 import type { SlotRound } from './slots.ts';
@@ -45,6 +46,9 @@ export type TableView = { key: string } & (
   | { game: 'halma'; view: HalmaView }
   | { game: 'ludo'; view: LudoView }
   | { game: 'pairs'; view: PairsView }
+  | { game: 'watten'; view: WattenView }
+  | { game: 'skat'; view: SkatView }
+  | { game: 'canasta'; view: CanastaView }
   | { game: 'sketch'; view: SketchView }
   | { game: 'city'; view: CityView }
   | { game: 'whoami'; view: WhoamiView }
@@ -251,9 +255,29 @@ export interface Meld {
 export type MahjongMove =
   | { type: 'discard' | 'kong'; tile: Tile }
   | { type: 'chow'; tiles: [Tile, Tile] }
+  | { type: 'riichi'; tile: Tile }
+  | { type: 'void'; suit: Suit }
   | { type: 'win' | 'pong' | 'pass' | 'next' };
 
+export const MAHJONG_VARIANTS = ['hk', 'riichi', 'sichuan'] as const;
+export type MahjongVariant = (typeof MAHJONG_VARIANTS)[number];
+/** Zahlen, Kreise, Bambus. */
+export type Suit = 'm' | 'p' | 's';
+
+/** Wertungen beim Riichi, unter ihrem japanischen Namen. */
+export const YAKU = [
+  'riichi', 'doubleRiichi', 'ippatsu', 'tsumo', 'pinfu', 'tanyao', 'iipeikou', 'yakuhai', 'rinshan', 'chankan', 'haitei', 'houtei',
+  'sanshoku', 'sanshokudoukou', 'ittsu', 'toitoi', 'sanankou', 'sankantsu', 'chiitoitsu', 'chanta', 'honroutou', 'shousangen',
+  'honitsu', 'junchan', 'ryanpeikou', 'chinitsu', 'dora', 'ura', 'kokushi', 'suuankou', 'daisangen', 'shousuushii', 'daisuushii',
+  'tsuuiisou', 'chinroutou', 'ryuuiisou', 'suukantsu', 'chuuren', 'tenhou', 'chiihou',
+] as const;
+export type Yaku = (typeof YAKU)[number];
+
 export type FaanKind =
+  | Yaku
+  | 'plain'
+  | 'sevenPairs'
+  | 'root'
   | 'commonHand'
   | 'allTriplets'
   | 'mixedSuit'
@@ -297,11 +321,25 @@ export interface MahjongResult {
   tile: Tile | null;
   items: FaanItem[];
   faan: number;
+  /** Nur beim Riichi. */
+  fu?: number;
   changes: Record<string, number>;
+  /** Leere Mauer, Riichi und Sichuan: wem noch genau ein Ziegel fehlte. */
+  ready?: string[];
+}
+/** Ein Sieg beim Sichuan. Bis zu drei pro Hand. */
+export interface MahjongWin {
+  id: string;
+  from: string | null;
+  tile: Tile;
+  items: FaanItem[];
+  faan: number;
 }
 
 export interface MahjongView {
-  phase: 'turn' | 'claim' | 'done';
+  variant: MahjongVariant;
+  /** `void`: Alle wählen beim Sichuan die Farbe, die sie abgeben. */
+  phase: 'void' | 'turn' | 'claim' | 'done';
   hand: number;
   /** 0 Ost, 1 Süd, 2 West, 3 Nord. */
   roundWind: number;
@@ -319,7 +357,28 @@ export interface MahjongView {
     tiles: Tile[] | null;
     melds: Meld[];
     bonus: Tile[];
+    /** Riichi: eigene Abwürfe der Reihe nach, auch die, die jemand genommen hat (`taken`). */
+    river: Tile[];
+    taken: number[];
+    /** Mit welchem Abwurf Riichi angesagt wurde. */
+    riichiAt: number | null;
+    /** Sichuan: die abgewählte Farbe, für andere erst sichtbar, wenn alle gewählt haben. */
+    away: Suit | null;
+    chosen: boolean;
   }[];
+  /** Riichi: aufgedeckte Anzeiger und Wiederholungen des Dealers. */
+  dora: Tile[];
+  ura: Tile[];
+  honba: number;
+  /** Sichuan: wer schon gewonnen hat, der Reihe nach. */
+  wins: MahjongWin[];
+  /** Abwürfe, mit denen man jetzt Riichi ansagen kann. */
+  riichi: Tile[];
+  /** Nur diese Ziegel dürfen abgeworfen werden. `null`: alle. */
+  only: Tile[] | null;
+  /** Worauf die eigene Hand wartet, und ob man nur noch selbst ziehen darf. */
+  waits: Tile[];
+  furiten: boolean;
   /** Der zuletzt gezogene eigene Ziegel. */
   drawn: Tile | null;
   mayDiscard: boolean;
@@ -1175,4 +1234,103 @@ export interface MistView {
   scene: MistSceneView | null;
   /** Helden, die jemand übernehmen kann. */
   waiting: (MistSavedHero & { id: string; max: number })[];
+}
+
+/** Was gerade jemand gesagt oder getan hat, für die Sprechblase. */
+interface Said<W extends string> {
+  id: string;
+  what: W;
+  n?: number;
+}
+
+export type WattenMove =
+  | { type: 'rank'; rank: WattenRank }
+  | { type: 'suit'; suit: WattenSuit }
+  | { type: 'play'; card: WattenCard }
+  | { type: 'raise' | 'accept' | 'fold' | 'next' };
+export interface WattenView {
+  /** `raise`: Jemand hat erhöht, `turn` muss antworten. `over`: Spiel vorbei, die Partie geht weiter. */
+  phase: 'rank' | 'suit' | 'play' | 'raise' | 'over' | 'done';
+  round: number;
+  deal: number;
+  step: number;
+  goal: number;
+  seats: { id: string; team: number; count: number }[];
+  dealer: string;
+  turn: string | null;
+  /** Schlag und Trumpf. */
+  rank: WattenRank | null;
+  suit: WattenSuit | null;
+  trick: { id: string; card: WattenCard }[];
+  last: { cards: { id: string; card: WattenCard }[]; winner: string } | null;
+  tricks: number[];
+  worth: number;
+  points: number[];
+  hand: WattenCard[];
+  legal: WattenCard[];
+  mayRaise: boolean;
+  mayFold: boolean;
+  /** Gespannt: höchstens zwei Punkte vor dem Ziel. */
+  tight: boolean[];
+  result: { team: number; worth: number; reason: 'tricks' | 'fold' } | null;
+  winners: string[];
+  said: Said<'raise' | 'accept' | 'fold'> | null;
+}
+
+export type SkatMove =
+  | { type: 'bid' | 'pass' | 'take' | 'next' }
+  | { type: 'call'; game: SkatGame; push: string[]; schneider: boolean; schwarz: boolean; ouvert: boolean }
+  | { type: 'play'; card: string };
+export interface SkatView {
+  /** `skat`: aufnehmen oder aus der Hand spielen. `push`: zwei Karten drücken und ansagen. */
+  phase: 'bid' | 'skat' | 'push' | 'play' | 'over' | 'done';
+  round: number;
+  deal: number;
+  deals: number;
+  step: number;
+  seats: { id: string; score: number; count: number; out: boolean; passed: boolean }[];
+  dealer: string;
+  turn: string | null;
+  bid: number;
+  /** Ein Gebot steht, `turn` hält oder passt. */
+  asked: boolean;
+  next: number | null;
+  declarer: string | null;
+  call: SkatCall | null;
+  hand: string[];
+  legal: string[];
+  /** Offene Hand bei Ouvert. */
+  shown: string[] | null;
+  trick: { id: string; card: string }[];
+  last: { cards: { id: string; card: string }[]; winner: string } | null;
+  result: { won: boolean; over: boolean; worth: number; change: number; eyes: number; tricks: number; skat: string[] } | null;
+  winners: string[];
+  said: Said<'bid' | 'hold' | 'pass' | 'call'> | null;
+}
+
+export interface CanastaGroup {
+  rank: string;
+  cards: number[];
+}
+export type CanastaMove = { type: 'draw' | 'next' } | { type: 'discard'; card: number } | { type: 'meld' | 'take'; groups: CanastaGroup[] };
+export interface CanastaView {
+  phase: 'draw' | 'play' | 'over' | 'done';
+  round: number;
+  deal: number;
+  step: number;
+  goal: number;
+  seats: { id: string; team: number; count: number }[];
+  /** `opening`: So viel muss die erste Meldung zählen, 0 sobald ausgelegt ist. */
+  teams: { points: number; melds: CanastaGroup[]; reds: number[]; opening: number }[];
+  needed: number;
+  dealer: string;
+  turn: string | null;
+  stock: number;
+  pile: number;
+  top: number | null;
+  frozen: boolean;
+  hand: number[];
+  result: { cards: number; canastas: number; reds: number; out: number; left: number; total: number; outBy: string | null }[] | null;
+  winners: string[];
+  said: Said<'draw' | 'take' | 'canasta' | 'out'> | null;
 }

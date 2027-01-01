@@ -16,6 +16,9 @@ export const GAMES = [
   'chicken',
   'mahjong',
   'lastcard',
+  'watten',
+  'skat',
+  'canasta',
   'fives',
   'ludo',
   'halma',
@@ -55,6 +58,8 @@ export type GameId = (typeof GAMES)[number];
 
 export const MAX_PLAYERS = 8;
 export const MAX_SPECTATORS = 4;
+/** Für so viele Spiele darf man gleichzeitig die Hand heben. */
+export const MAX_WISHES = 3;
 export const START_CHIPS = 1000;
 export const MAX_CHIP_GIFT = 1_000_000;
 export const NAME_MAX = 16;
@@ -80,6 +85,10 @@ export interface MemberView {
   /** Zier aus Trophäen, bei Gästen immer `null`. */
   title: TrophyId | null;
   frame: Frame | null;
+  /** Konto mit der Rolle Admin. Alle am Tisch sehen es am Namen. */
+  admin: boolean;
+  /** Für diese Spiele hebt die Person gerade die Hand. */
+  wishes: GameId[];
 }
 
 /** Sicht einer Person auf die Lobby. Enthält nie Tokens. */
@@ -137,6 +146,7 @@ export type ErrorCode =
   | 'tooManyEvents'
   | 'tooLate'
   | 'switchedOff'
+  | 'tooManyWishes'
   | 'silenced'
   | 'effectsOff'
   | 'blocked';
@@ -158,6 +168,8 @@ export interface ClientEvents {
   'lobby:profile': (profile: Profile, ack: Ack) => void;
   'lobby:role': (role: Role, ack: Ack) => void;
   'lobby:game': (game: GameId, ack: Ack) => void;
+  /** Hand heben oder senken, als Vorschlag an den Host. */
+  'lobby:wish': (input: { game: GameId; on: boolean }, ack: Ack) => void;
   'game:start': (options: unknown, ack: Ack) => void;
   'game:move': (input: { key: string; move: unknown }, ack: Ack) => void;
   'game:end': (ack: Ack) => void;

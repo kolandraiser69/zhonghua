@@ -98,16 +98,16 @@
   border-left: 0;
 }
 /* Die eigene Blase steht über der eigenen Hand. */
-:is(.lastHand, .hands, .own) {
+:is(.lastHand, .deckHand, .hands, .own) {
   position: relative;
 }
-:is(.lastHand, .hands, .own) > .bubble {
+:is(.lastHand, .deckHand, .hands, .own) > .bubble {
   top: auto;
   bottom: calc(100% + 6px);
   max-width: min(320px, 90vw);
   font-size: var(--size-m);
 }
-:is(.lastHand, .hands, .own) > .bubble::before {
+:is(.lastHand, .deckHand, .hands, .own) > .bubble::before {
   top: 100%;
   bottom: auto;
   border: 6px solid transparent;

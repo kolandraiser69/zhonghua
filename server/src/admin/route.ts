@@ -34,7 +34,7 @@ export interface AdminDeps {
   switches: Switches;
   hands: TableHands;
 }
-/** Wer gerade fragt. Der Besitzer ist, wer sein Passwort eingegeben hat, auch ohne Konto. */
+/** Wer gerade fragt. Der Besitzer ist ein Admin, der in diesem Browser auch sein Passwort eingegeben hat. */
 interface Boss {
   owner: boolean;
   me: AccountView | null;
@@ -58,8 +58,10 @@ export async function adminRoute(req: IncomingMessage, res: ServerResponse, acti
   if (!sameOrigin(req) || !req.headers['content-type']?.startsWith('application/json')) return fail('denied');
   const { cookie } = req.headers;
   const me = await accounts.of(cookie);
-  const boss: Boss = { owner: owner.check(cookie), me };
-  if (!boss.owner && (me?.role !== 'admin' || me.blocked)) {
+  const admin = me?.role === 'admin' && !me.blocked;
+  // Die Verwaltung gehört zum Konto. Das Passwort allein genügt nur ohne Datenbank, denn dort gibt es keine Konten.
+  const boss: Boss = { owner: owner.check(cookie) && (admin || !accounts.enabled), me };
+  if (!boss.owner && !admin) {
     if (me) audit.add({ kind: 'denied', by: { account: me.id, name: me.username }, detail: { what: 'admin' } });
     return fail('denied');
   }

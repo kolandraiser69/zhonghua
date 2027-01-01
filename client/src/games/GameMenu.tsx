@@ -11,6 +11,7 @@ import { useInvite } from '../screens/useInvite.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Choice, Confirm, Sheet, Toggle } from '../ui/controls.tsx';
 import { chooseThree, THREE_GAMES, useThree } from '../three/three.ts';
+import { PersonName } from '../ui/PersonName.tsx';
 import { Press } from '../ui/Press.tsx';
 
 const StandingSheet = lazy(() => import('../screens/Evening.tsx').then((f) => ({ default: f.StandingSheet })));
@@ -18,7 +19,7 @@ const StandingSheet = lazy(() => import('../screens/Evening.tsx').then((f) => ({
 const OPEN: GameId[] = [
   'blackjack', 'poker', 'baccarat', 'race', 'roulette', 'gems', 'rings', 'chicken', 'lastcard', 'songs', 'clues', 'impostor', 'wolves', 'blanks',
   'code', 'fives', 'halma', 'ludo', 'pairs', 'sketch', 'city', 'whoami', 'bluff', 'memes', 'fortune', 'beans', 'streets', 'mist',
-  'lock', 'sudoku', 'jade',
+  'lock', 'sudoku', 'jade', 'watten', 'skat', 'canasta',
 ];
 
 /** Alles, was nicht zum nächsten Zug gehört. */
@@ -126,7 +127,7 @@ export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: 
               onClick={() => setOpen({ member: m.id })}
             >
               <Avatar seed={m.avatar} frame={m.frame} size={40} />
-              <span className="grow">{m.id === view.youId ? t('you') : m.name}
+              <span className="grow"><PersonName admin={m.admin}>{m.id === view.youId ? t('you') : m.name}</PersonName>
                 {m.title && <span className="small muted">{t(`trophy.${m.title}`)}</span>}
               </span>
               <span className="muted tabular">

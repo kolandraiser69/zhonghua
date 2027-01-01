@@ -3,6 +3,7 @@ import { Avatar } from '../ui/Avatar.tsx';
 import { Fly, Tick } from './Fly.tsx';
 import { LastCardBack } from './LastCardFace.tsx';
 import { Bubble, useTable } from './useTable.tsx';
+import { PersonName } from '../ui/PersonName.tsx';
 import { Press } from '../ui/Press.tsx';
 
 interface SeatProps {
@@ -34,7 +35,7 @@ export function Seat({ id, active, faded = false, mark, children, onOpen }: Seat
         <Taken id={id} />
         <Bubble id={id} />
       </span>
-      <span className="name">{nameOf(id)}</span>
+      <span className="name"><PersonName admin={member?.admin}>{nameOf(id)}</PersonName></span>
       {children}
     </li>
   );
@@ -66,7 +67,7 @@ export function Side({ id, active, label, children }: { id: string; active: bool
         <Bubble id={id} />
       </span>
       <span className="who">
-        <span className="name">{nameOf(id)}</span>
+        <span className="name"><PersonName admin={member?.admin}>{nameOf(id)}</PersonName></span>
         <span className="small muted">{label}</span>
       </span>
       <span className="extra">{children}</span>

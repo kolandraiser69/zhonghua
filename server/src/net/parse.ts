@@ -39,6 +39,11 @@ export const role = (v: unknown): Role | null => (v === 'player' || v === 'spect
 
 export const game = (v: unknown): GameId | null => GAMES.find((g) => g === v) ?? null;
 
+export function wish(v: unknown): { game: GameId; on: boolean } | null {
+  const wanted = isRecord(v) ? game(v.game) : null;
+  return wanted && isRecord(v) && typeof v.on === 'boolean' ? { game: wanted, on: v.on } : null;
+}
+
 export const memberId = (v: unknown): string | null =>
   typeof v === 'string' && v.length <= 32 ? v : null;
 

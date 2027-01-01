@@ -28,6 +28,7 @@ export function waitingFor(table: TableView, chips: Record<string, number>): str
     case 'memes':
       return null;
     case 'mahjong':
+      if (table.view.phase === 'void') return ids(table.view.seats.filter((s) => !s.chosen));
       return table.view.phase === 'claim' ? null : one(table.view.turn);
     case 'blackjack': {
       const { phase, seats, step, turn } = table.view;

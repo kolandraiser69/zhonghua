@@ -47,6 +47,28 @@ describe('Plätze', () => {
   });
 });
 
+describe('Spiele vorschlagen', () => {
+  it('zeigt allen, wer wofür die Hand hebt, höchstens drei pro Person', () => {
+    const guest = join('Gast');
+    for (const game of ['skat', 'go', 'poker'] as const) expect(lobbies.wish(lobby, guest.id, game, true).ok).toBe(true);
+    expect(lobbies.wish(lobby, guest.id, 'chess', true)).toEqual({ ok: false, error: 'tooManyWishes' });
+    expect(lobbies.wish(lobby, guest.id, 'skat', true).ok).toBe(true);
+    expect(lobbies.wish(lobby, guest.id, 'go', false).ok).toBe(true);
+    expect(lobbies.view(lobby, host.id, false).members.find((m) => m.id === guest.id)!.wishes).toEqual(['poker', 'skat']);
+    expect(lobby.game).toBeNull();
+    expect(lobbies.wish(lobby, 'niemand', 'go', true)).toEqual({ ok: false, error: 'seatLost' });
+  });
+
+  it('nimmt nur die Hände für das gestartete Spiel herunter', () => {
+    const guest = join('Gast');
+    lobbies.wish(lobby, guest.id, 'connect', true);
+    lobbies.wish(lobby, guest.id, 'go', true);
+    lobbies.setGame(lobby, host.id, 'connect');
+    expect(lobbies.startGame(lobby, host.id, { first: host.id, second: guest.id }).ok).toBe(true);
+    expect(guest.wishes).toEqual(['go']);
+  });
+});
+
 describe('Reconnect und Host', () => {
   it('stellt Platz und Chips über das Token wieder her', () => {
     const guest = join('Gast');

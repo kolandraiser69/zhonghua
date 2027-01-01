@@ -1,4 +1,4 @@
-/* Chatknopf links neben dem Zahnrad. */
+/* Zeichen links neben dem Zahnrad: Zuschauer-Effekte. */
 .screen > header .chatButton {
   flex: none;
   margin-inline: var(--space-1) 0;
@@ -7,7 +7,7 @@
   flex: none;
   margin-left: 0;
 }
-.chatButton .unread {
+:is(.chatButton, .chatCorner) .unread {
   position: absolute;
   top: 2px;
   right: 0;
@@ -22,16 +22,101 @@
   text-align: center;
 }
 
+/* Chat unten rechts. Am Handy hat er dort einen eigenen Streifen, damit er weder Karten noch Knöpfe verdeckt. */
+:root {
+  --view: 100dvh;
+  --corner: max(var(--space-3), env(safe-area-inset-bottom));
+}
+.chatCorner {
+  position: fixed;
+  right: max(var(--space-3), env(safe-area-inset-right));
+  bottom: var(--corner);
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+}
+.chatWindow {
+  --keys: 0px;
+  position: fixed;
+  right: max(var(--space-3), env(safe-area-inset-right));
+  bottom: max(calc(var(--corner) + 52px), calc(var(--keys) + 8px));
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(360px, calc(100vw - 32px));
+  height: min(480px, calc(100dvh - 140px - var(--keys)));
+  padding: var(--space-3);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  outline: 1px solid var(--hairline);
+  --control: var(--table);
+  transform-origin: bottom right;
+  animation: chatIn 160ms var(--ease-out);
+}
+:root[data-theme='light'] .chatWindow {
+  --control: var(--surface);
+}
+:root:not([data-theme='light']) .chatWindow {
+  outline-color: var(--table);
+}
+.chatWindow > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.chatWindow > header .quiet {
+  justify-content: center;
+  width: 44px;
+  margin-right: calc(var(--space-2) * -1);
+  padding: 0;
+}
+.chatWindow > * {
+  flex: none;
+}
+.chatWindow > .chatLog {
+  flex: 1;
+}
+.chatWindow:not(:has(.chatLog)) {
+  overflow-y: auto;
+}
+@keyframes chatIn {
+  from {
+    scale: 0.96;
+    opacity: 0;
+  }
+}
+:root[data-calm] .chatWindow {
+  animation: none;
+}
+@media (max-width: 767px) {
+  :root:has(.chatCorner) {
+    --view: calc(100dvh - 44px);
+    --corner: max(2px, calc(env(safe-area-inset-bottom) - 10px));
+  }
+  .screen:has(.chatCorner) {
+    padding-bottom: calc(var(--corner) + 48px);
+  }
+  .screen:has(.chatCorner) > .actions {
+    bottom: calc(var(--corner) + 48px);
+  }
+}
+
 /* Zurufe und neue Nachrichten. Sie liegen über allem und fangen keine Tipper ab. */
 .shout {
   position: fixed;
-  top: calc(max(var(--space-2), env(safe-area-inset-top)) + 56px);
-  right: var(--space-3);
+  right: calc(max(var(--space-3), env(safe-area-inset-right)) + 52px);
+  bottom: calc(var(--corner) + 5px);
   z-index: 60;
   display: flex;
   align-items: center;
   gap: 6px;
-  max-width: min(300px, calc(100vw - 32px));
+  max-width: min(300px, calc(100vw - 88px));
   padding: 6px 12px;
   border-radius: 14px;
   background: var(--strong);
@@ -96,12 +181,10 @@
   display: grid;
   align-content: start;
   gap: 6px;
-  height: min(32dvh, 340px);
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-}
-.chatLog.short {
-  height: min(20dvh, 340px);
 }
 .chatLog p {
   margin: 0;

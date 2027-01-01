@@ -120,12 +120,18 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
         const melds = seat.melds.map((m) => m.type);
         const kongs = (types: string[]) => types.filter((type) => /kong/i.test(type)).length;
         if (!was) continue;
-        if (kongs(melds) > kongs(was.melds.map((m) => m.type))) say(seat.id, 'kong');
+        if (seat.riichiAt !== null && was.riichiAt === null) say(seat.id, 'mjRiichi');
+        else if (kongs(melds) > kongs(was.melds.map((m) => m.type))) say(seat.id, 'kong');
         else if (melds.length > was.melds.length) say(seat.id, melds.at(-1) === 'chow' ? 'chow' : 'pong');
         else continue;
         sound('call');
       }
-      const winner = v.result?.winner;
+      for (const win of v.wins.slice(before.wins.length)) {
+        say(win.id, 'declareWin');
+        if (win.id === you || win.from === you) sound(win.id === you ? 'win' : 'lose');
+        else sound('call');
+      }
+      const winner = v.variant === 'sichuan' ? null : v.result?.winner;
       if (winner && !before.result) {
         say(winner, 'declareWin');
         ended(winner, v.seats.map((s) => s.id));
@@ -282,6 +288,16 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
     else if (spots(v) !== spots(before)) sound(v.last?.hit ? 'caught' : 'place');
     if (v.last?.hit && !before.last?.hit) say(v.last.id, 'ldHit', { about: v.last.hit });
     if (v.phase === 'done' && before.phase !== 'done') ended(v.winner, v.seats.map((s) => s.id));
+  } else if (next.game === 'watten' || next.game === 'skat' || next.game === 'canasta') {
+    const before = old?.game === next.game ? old.view : null;
+    const v = next.view;
+    if (!before || before.deal !== v.deal || before.round !== v.round) out.takes.push(...v.seats.filter((s) => s.count > 0).map((s) => ({ id: s.id, count: 3 })));
+    else if (before.step !== v.step && v.said && v.said.what !== 'draw') {
+      const { id, what, n } = v.said;
+      say(id, `said.${next.game}.${what}` as MessageKey, n === undefined ? {} : { values: { n } });
+      if (what === 'raise' || what === 'canasta' || what === 'call') sound('call');
+    }
+    if (before && v.phase === 'done' && before.phase !== 'done' && v.winners.length > 0 && v.seats.some((s) => s.id === you)) sound(v.winners.includes(you) ? 'win' : 'lose');
   } else if (old?.game === 'pairs' && next.game === 'pairs') {
     const [before, v] = [old.view, next.view];
     const shown = (view: typeof v) => view.cards.filter((c) => c.motif !== null).length;

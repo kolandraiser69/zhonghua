@@ -3,6 +3,7 @@ import { GAMES, type GameId } from '../protocol.ts';
 import type { TableView } from '../views.ts';
 import { waitingFor } from '../waiting.ts';
 import { JADE_CARDS, JADE_PLACES, JADE_TOOLS, JADE_WHO } from '../jade.ts';
+import { canastaRank, isWild } from '../cardgames.ts';
 import { markWord } from '../lock.ts';
 import { GAME_MODULES, type Ctx } from './index.ts';
 import { ALLOWED, ANSWERS } from './lockwords.ts';
@@ -22,14 +23,14 @@ const PLAYERS = ['ana', 'ben', 'cem', 'dia', 'eli'];
 const [A, B] = PLAYERS as [string, string];
 const WATCHER = 'zuschauer';
 const STRANGER = 'fremd';
-const COUNT: Partial<Record<GameId, number>> = { mahjong: 4, mist: 4, ludo: 4 };
+const COUNT: Partial<Record<GameId, number>> = { mahjong: 4, mist: 4, ludo: 4, watten: 4, skat: 3, canasta: 4 };
 const TWO = new Set<GameId>(['chess', 'backgammon', 'go', 'shogi', 'checkers', 'connect', 'tictactoe', 'ships', 'mill', 'xiangqi', 'lantern']);
 const OPTIONS: Partial<Record<GameId, unknown[]>> = {
   chess: [{ white: A, black: B, minutes: 5, increment: 0 }],
   go: [{ black: A, white: B, size: 9, komi: 7.5 }],
   poker: [{ small: 5, seconds: 0 }, { small: 10, seconds: 30 }],
   lastcard: [{}, { stack: true, jump: true, multi: true, sevenZero: true, drawUntil: true }],
-  mahjong: [{ players: PLAYERS.slice(0, 4) }],
+  mahjong: [{ players: PLAYERS.slice(0, 4) }, { players: PLAYERS.slice(0, 4), variant: 'riichi' }, { players: PLAYERS.slice(0, 4), variant: 'sichuan' }],
   blanks: [{ goal: 3, own: false }, { goal: 3, own: true }],
   songs: [{ theme: 'Sommer', perPerson: 1 }],
   world: [{ missions: true }],
@@ -41,6 +42,9 @@ const OPTIONS: Partial<Record<GameId, unknown[]>> = {
   lock: [{ mode: 'race', language: 'en' }, { mode: 'daily', language: 'de' }],
   sudoku: [{ level: 'easy' }],
   jade: [{}],
+  watten: [{ goal: 11 }, { goal: 15, partner: B }],
+  skat: [{ rounds: 1 }, { rounds: 4 }],
+  canasta: [{ goal: 1500 }, { goal: 5000, partner: B }],
 };
 const GUESSES = [
   {}, { white: A, black: B, minutes: 0 }, { white: A, black: B }, { first: A, second: B }, { sente: A, gote: B }, { language: 'de' }, { rounds: 5 }, { count: 12 }, { count: 10 },
@@ -135,6 +139,24 @@ const SHAPES: Partial<Record<GameId, (r: Rnd, view: Any, who: string) => unknown
       r(6) ? { type: 'notes', marks: { [some(r, PLAYERS)]: 'x?o'.padEnd(JADE_CARDS.length) } } : { type: 'accuse', ...tip }, { type: 'show', card: some(r, v.seats.find((x: Any) => x.id === who)?.count ? v.mine.hand : JADE_CARDS) },
     ]);
   },
+  watten: (r, v) => some<unknown>(r, [
+    { type: 'rank', rank: some(r, ['7', 'K', 'O']) }, { type: 'suit', suit: some(r, ['E', 'H']) }, ...[0, 1, 2, 3].map(() => ({ type: 'play', card: some(r, v.hand) })), { type: some(r, ['raise', 'accept', 'fold', 'next']) },
+  ]),
+  skat: (r, v) => some<unknown>(r, [
+    { type: 'bid' }, { type: r(3) ? 'bid' : 'pass' }, { type: 'take' }, { type: 'next' }, ...[0, 1, 2].map(() => ({ type: 'play', card: some(r, v.hand) })),
+    { type: 'call', game: some(r, ['c', 's', 'h', 'd', 'grand', 'null']), push: v.phase === 'push' ? v.hand.slice(0, 2) : [], ouvert: r(6) === 0 },
+  ]),
+  canasta(r, v) {
+    const byRank = new Map<string, number[]>();
+    for (const c of v.hand as number[]) if (!isWild(c)) byRank.set(canastaRank(c), [...(byRank.get(canastaRank(c)) ?? []), c]);
+    const wild = (v.hand as number[]).filter(isWild);
+    const groups = [...byRank].filter(([k, l]) => k !== '3' && l.length >= 2).map(([rank, l]) => ({ rank, cards: l.length > 2 ? l : [...l, ...wild.splice(0, 1)] })).filter((g) => g.cards.length > 2);
+    const top = v.top === null ? '' : canastaRank(v.top);
+    return some<unknown>(r, [
+      { type: 'draw' }, { type: 'next' }, { type: 'discard', card: some(r, v.hand) }, { type: 'meld', groups }, { type: 'meld', groups: groups.slice(0, 1) },
+      { type: 'take', groups: [{ rank: top, cards: byRank.get(top) ?? [] }, ...groups.filter((g) => g.rank !== top)] },
+    ]);
+  },
   gems: spin([{ type: 'spin' }, { type: 'skip' }]),
   rings: spin([{ type: 'spin' }, { type: 'skip' }, { type: 'cash' }, { type: 'cash', ring: 0 }, { type: 'cash', ring: 1 }]),
   chicken: spin([{ type: 'go', level: 'easy' }, { type: 'go', level: 0 }, { type: 'step' }, { type: 'cash' }, { type: 'skip' }]),
@@ -147,6 +169,7 @@ const SHAPES: Partial<Record<GameId, (r: Rnd, view: Any, who: string) => unknown
   mahjong(r, v, who) {
     const hand: string[] = v.seats.find((x: Any) => x.id === who)?.tiles ?? ['m1'];
     return some<unknown>(r, [
+      { type: 'void', suit: some(r, ['m', 'p', 's']) }, { type: 'riichi', tile: v.riichi[0] ?? 'm1' }, ...(v.only ?? []).map((tile: string) => ({ type: 'discard', tile })),
       { type: 'discard', tile: some(r, hand) }, { type: 'discard', tile: some(r, hand) }, { type: 'kong', tile: some(r, hand) }, { type: 'chow', tiles: v.chows[0] ?? [hand[0], hand[1]] },
       ...['pass', 'pass', 'pong', 'win', 'next'].map((type) => ({ type })),
     ]);
@@ -203,8 +226,32 @@ const HIDE: Partial<Record<GameId, (s: Any, v: string, r: Rnd) => void>> = {
   },
   mahjong(s, v) {
     s.wall = s.wall.map(() => 'X');
-    for (const seat of s.seats) if (seat.id !== v && seat.id !== s.result?.winner) seat.hand = seat.hand.map(() => 'm1');
+    s.spare = s.spare.map(() => 'X');
+    s.dead = s.dead.map(() => 'X');
+    if (s.variant === 'riichi') s.dora = s.dora.map((t: string, i: number) => (i <= s.kongs ? t : 'X'));
+    if (!s.result?.winner || !s.riichi[s.shown[0]]) s.ura = s.ura.map(() => 'X');
+    s.seats.forEach((seat: Any, i: number) => {
+      if (seat.id === v) return;
+      if (!s.shown.includes(i)) seat.hand = seat.hand.map(() => 'm1');
+      if (s.phase === 'void' && s.away[i]) s.away[i] = 'm';
+      s.missed[i] = true;
+    });
     if (s.drawn && s.seats[s.turn].id !== v) s.drawn = 'm1';
+  },
+  watten(s, v) {
+    for (const seat of s.seats) if (seat.id !== v) seat.hand = seat.hand.map(() => 'E7');
+  },
+  skat(s, v) {
+    for (const id of Object.keys(s.hands)) if (id !== v && !(s.call?.ouvert && id === s.declarer)) s.hands[id] = s.hands[id].map(() => '7c');
+    if (s.phase === 'over' || s.phase === 'done') return;
+    s.skat = s.skat.map(() => '7c');
+    if (s.declarer !== v) s.all = s.all.map(() => '7c');
+    s.taken = { eyes: 1, tricks: 1 };
+  },
+  canasta(s, v) {
+    s.stock = s.stock.map(() => 0);
+    s.pile = s.pile.map((c: number, i: number) => (i === s.pile.length - 1 ? c : 0));
+    for (const seat of s.seats) if (seat.id !== v) seat.hand = seat.hand.map(() => 0);
   },
   blanks(s, v) {
     s.questions = s.questions.map(() => '_?');

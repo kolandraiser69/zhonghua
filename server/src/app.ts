@@ -153,7 +153,9 @@ async function ownerRoute(
 ) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET') {
-    return json(res, 200, { enabled: owner.enabled, owner: owner.check(req.headers.cookie) });
+    const { cookie } = req.headers;
+    const me = accounts.enabled ? await accounts.of(cookie) : null;
+    return json(res, 200, { enabled: owner.enabled, owner: accounts.enabled ? me?.role === 'admin' : owner.check(cookie), account: !accounts.enabled || me !== null });
   }
   if (req.method === 'DELETE') {
     res.setHeader('Set-Cookie', owner.cookie(null, secure));
@@ -163,6 +165,9 @@ async function ownerRoute(
   if (req.method !== 'POST' || !req.headers['content-type']?.startsWith('application/json')) {
     return json(res, 405, { error: 'invalid' });
   }
+  // Die Verwaltung gehört immer zu einem Konto.
+  const account = await accounts.of(req.headers.cookie);
+  if (accounts.enabled && (!account || account.blocked)) return json(res, 403, { error: 'account' });
   const password = (await readJson(req))?.password;
   if (typeof password !== 'string') return json(res, 400, { error: 'invalid' });
   const result = owner.login(password, from);
@@ -170,8 +175,7 @@ async function ownerRoute(
     if (result.reason !== 'off') audit.add({ kind: result.reason === 'wait' ? 'ownerBlocked' : 'ownerWrong' });
     return json(res, { off: 503, wrong: 401, wait: 429 }[result.reason], { error: result.reason });
   }
-  // Wer das Passwort des Besitzers kennt und angemeldet ist, wird mit diesem Konto Admin.
-  const account = await accounts.of(req.headers.cookie);
+  // Wer das Passwort des Besitzers kennt, wird mit diesem Konto Admin.
   const by = account && { account: account.id, name: account.username };
   audit.add({ kind: 'ownerLogin', ...(by ? { by } : {}) });
   if (account && account.role !== 'admin') {

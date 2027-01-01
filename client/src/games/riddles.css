@@ -6,7 +6,7 @@
   gap: var(--space-2);
 }
 .lockBoard {
-  --tile: clamp(30px, 5.3dvh, 56px);
+  --tile: clamp(30px, calc(var(--view) * 0.0485), 56px);
   display: grid;
   gap: var(--space-1);
 }
@@ -93,7 +93,7 @@
   flex: 1 1 0;
   min-width: 0;
   max-width: 48px;
-  height: clamp(44px, 6.6dvh, 54px);
+  height: clamp(44px, calc(var(--view) * 0.066), 54px);
   padding: 0;
   border-radius: var(--radius-tile);
   background: var(--surface);
@@ -133,7 +133,7 @@
   gap: var(--space-1);
 }
 .sudoku9 {
-  --side: min(100vw - 24px, 100dvh - var(--rest), 620px);
+  --side: min(100vw - 24px, var(--view) - var(--rest), 620px);
   display: grid;
   grid-template-columns: repeat(9, 1fr);
   width: var(--side);
@@ -145,7 +145,7 @@
 .sudokuHead {
   display: flex;
   justify-content: space-between;
-  width: min(100vw - 24px, 100dvh - var(--rest), 620px);
+  width: min(100vw - 24px, var(--view) - var(--rest), 620px);
 }
 .cell9 {
   display: grid;
@@ -156,7 +156,7 @@
   border: 0 solid color-mix(in srgb, var(--muted) 35%, transparent);
   border-width: 0 1px 1px 0;
   border-radius: 0;
-  font-size: clamp(17px, calc((100dvh - var(--rest)) / 9 * 0.56), 30px);
+  font-size: clamp(17px, calc((var(--view) - var(--rest)) / 9 * 0.56), 30px);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
@@ -205,7 +205,7 @@
   width: 100%;
   height: 100%;
   padding: 1px;
-  font-size: clamp(9px, calc((100dvh - var(--rest)) / 9 * 0.26), 14px);
+  font-size: clamp(9px, calc((var(--view) - var(--rest)) / 9 * 0.26), 14px);
   font-weight: 400;
 }
 .sudokuPad {
@@ -254,7 +254,7 @@
   width: 100%;
 }
 .jadeMap {
-  width: min(100%, (100dvh - 390px) * 1.16, 640px);
+  width: min(100%, (var(--view) - 390px) * 1.16, 640px);
   min-width: 290px;
 }
 .jadeLane {
@@ -469,7 +469,7 @@
     --rest: 410px;
   }
   .jadeMap {
-    width: min(100%, (100dvh - 480px) * 1.16, 640px);
+    width: min(100%, (var(--view) - 480px) * 1.16, 640px);
   }
 }
 @media (min-width: 1000px) {
@@ -480,7 +480,7 @@
   }
   .jadeNotes {
     align-self: stretch;
-    max-height: calc(100dvh - 400px);
+    max-height: calc(var(--view) - 400px);
     min-height: 320px;
     padding: var(--space-3);
     border-radius: var(--radius-panel);

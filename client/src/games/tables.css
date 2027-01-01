@@ -7,7 +7,7 @@
   background: var(--square-light);
 }
 .connect .arena > .dropBoard {
-  width: min(100%, calc((100dvh - 372px) * 7 / 6));
+  width: min(100%, calc((var(--view) - 372px) * 7 / 6));
 }
 .dropBoard button {
   display: grid;
@@ -44,7 +44,7 @@
   gap: var(--space-2);
 }
 .tictactoe .arena > .crossBoard {
-  width: min(100%, 360px, calc(100dvh - 372px));
+  width: min(100%, 360px, calc(var(--view) - 372px));
 }
 .crossBoard button {
   padding: 6px;
@@ -153,12 +153,12 @@
   width: 104px;
 }
 .duel.ships .arena > .sea {
-  width: min(100%, calc(100dvh - 378px));
+  width: min(100%, calc(var(--view) - 378px));
   min-width: 0;
 }
 @media (min-height: 741px) {
   .duel.ships .arena > .sea {
-    width: min(100%, calc(100dvh - 396px));
+    width: min(100%, calc(var(--view) - 396px));
   }
 }
 .afloat {
@@ -201,10 +201,10 @@
   background: var(--surface);
 }
 .secret .peg {
-  width: clamp(28px, 4.6dvh, 40px);
+  width: clamp(28px, calc(var(--view) * 0.046), 40px);
 }
 .tries {
-  --peg: clamp(22px, 3.7dvh, 38px);
+  --peg: clamp(22px, calc(var(--view) * 0.0345), 38px);
   display: grid;
   gap: 2px;
 }
@@ -216,7 +216,7 @@
   border-radius: var(--radius-tile);
 }
 .tries li.open {
-  --peg: calc(clamp(22px, 3.7dvh, 38px) + 10px);
+  --peg: calc(clamp(22px, calc(var(--view) * 0.0345), 38px) + 8px);
   gap: 0;
   background: var(--surface);
 }
@@ -278,7 +278,7 @@
   padding: var(--space-2) 0 var(--space-3);
 }
 .diceRow button {
-  width: clamp(48px, 8dvh, 64px);
+  width: clamp(48px, calc(var(--view) * 0.08), 64px);
   border-radius: 24%;
   aspect-ratio: 1;
 }

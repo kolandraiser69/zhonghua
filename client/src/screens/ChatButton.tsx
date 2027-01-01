@@ -11,13 +11,17 @@ import './chat.css';
 
 const ChatSheet = lazy(() => import('./Chat.tsx').then((f) => ({ default: f.ChatSheet })));
 
-/** Steht neben dem Zahnrad, in der Lobby und in jedem Spiel an derselben Stelle. */
+/** Bleibt offen, wenn aus der Lobby ein Spiel wird. */
+let wasOpen = false;
+
+/** Steht unten rechts in der Ecke, in der Lobby und in jedem Spiel an derselben Stelle. */
 export function ChatButton({ view }: { view: LobbyView }) {
   const { t } = useI18n();
   const { unread, shouts } = useChat();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(wasOpen);
   useEffect(() => chat.setOwn(view.youId), [view.youId]);
   useEffect(() => {
+    wasOpen = open;
     chat.setOpen(open);
     return () => chat.setOpen(false);
   }, [open]);
@@ -25,9 +29,10 @@ export function ChatButton({ view }: { view: LobbyView }) {
     <>
       <Press
         kind="icon"
-        className="quiet gear chatButton"
+        className="chatCorner"
+        aria-expanded={open}
         aria-label={unread ? `${t('chat')}, ${t('chatNew', { n: unread })}` : t('chat')}
-        onClick={() => setOpen(true)}
+        onClick={() => setOpen(!open)}
       >
         <ChatCircle size={22} aria-hidden />
         {unread > 0 && <span className="unread tabular">{Math.min(unread, 99)}</span>}

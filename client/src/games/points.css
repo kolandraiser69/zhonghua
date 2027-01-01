@@ -68,16 +68,16 @@
   background: var(--surface);
 }
 .arena > .xiangqiBoard {
-  width: min(100%, calc((100dvh - 372px) * 0.9));
+  width: min(100%, calc((var(--view) - 372px) * 0.9));
 }
 :is(.halma, .ludo).game {
   grid-template-rows: auto auto 1fr auto auto;
 }
 .arena > .halmaBoard {
-  width: min(100%, calc((100dvh - 332px) * 0.88));
+  width: min(100%, calc((var(--view) - 332px) * 0.88));
 }
 .arena > .ludoBoard {
-  width: min(100%, calc(100dvh - 332px));
+  width: min(100%, calc(var(--view) - 332px));
 }
 .reserve {
   display: flex;
@@ -108,7 +108,7 @@
 .pairTable {
   --cols: 4;
   --rows: 6;
-  --w: min(calc((100vw - 32px - (var(--cols) - 1) * 8px) / var(--cols)), calc((100dvh - 300px - (var(--rows) - 1) * 8px) / var(--rows)), 120px);
+  --w: min(calc((100vw - 32px - (var(--cols) - 1) * 8px) / var(--cols)), calc((var(--view) - 300px - (var(--rows) - 1) * 8px) / var(--rows)), 120px);
   display: grid;
   grid-template-columns: repeat(var(--cols), var(--w));
   align-content: center;
@@ -183,7 +183,7 @@
   overflow-wrap: anywhere;
 }
 .arena > .fortuneWheel {
-  width: min(100%, 560px, calc(100dvh - 300px));
+  width: min(100%, 560px, calc(var(--view) - 300px));
 }
 .field textarea {
   width: 100%;
@@ -343,7 +343,7 @@
   cursor: pointer;
 }
 .whoamiAsk details ul {
-  max-height: 25dvh;
+  max-height: calc(var(--view) * 0.25);
   overflow-y: auto;
   text-align: left;
 }
@@ -382,7 +382,7 @@
 }
 .paper {
   position: relative;
-  width: min(100%, 720px, calc((100dvh - 380px) * 4 / 3));
+  width: min(100%, 720px, calc((var(--view) - 380px) * 4 / 3));
 }
 .paper canvas {
   display: block;
@@ -728,7 +728,7 @@
   grid-template-rows: auto auto 1fr auto auto auto;
 }
 .arena > .streetBoard {
-  width: min(100%, 720px, calc(100dvh - 348px));
+  width: min(100%, 720px, calc(var(--view) - 348px));
 }
 .streetBoard {
   position: relative;
@@ -879,7 +879,7 @@
 }
 @media (max-width: 767px) {
   .arena > .streetBoard {
-    width: min(100%, calc(100dvh - 326px));
+    width: min(100%, calc(var(--view) - 326px));
   }
 }
 @media (max-height: 720px) {
@@ -1007,7 +1007,7 @@
   min-width: min(260px, 70vw);
   max-width: 100%;
   min-height: 120px;
-  max-height: max(180px, calc(100dvh - 480px));
+  max-height: max(180px, calc(var(--view) - 480px));
   object-fit: contain;
 }
 .memeCount,
@@ -1135,7 +1135,7 @@
   min-width: 0;
 }
 .mistBoard {
-  width: min(100%, 640px, calc(100dvh - 330px));
+  width: min(100%, 640px, calc(var(--view) - 330px));
   margin: 0 auto;
   align-self: center;
 }
@@ -1373,7 +1373,7 @@
 }
 @media (min-width: 768px) {
   .mistBoard {
-    width: min(100%, 640px, calc(100dvh - 384px));
+    width: min(100%, 640px, calc(var(--view) - 384px));
   }
 }
 .sceneRead {

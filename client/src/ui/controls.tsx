@@ -1,3 +1,4 @@
+import { AdminName } from './PersonName.tsx';
 import { X, type Icon } from '@phosphor-icons/react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { calm } from '../theme.ts';
@@ -136,10 +137,14 @@ interface SheetProps {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /** Am PC breiter, für lange Auswahlen. */
+  wide?: boolean;
+  /** Die Verwaltung trägt dasselbe Zeichen wie der Name eines Admins. */
+  admin?: boolean;
 }
 
 /** Natives dialog-Element: Fokus bleibt darin, Escape schließt. */
-export function Sheet({ title, onClose, children }: SheetProps) {
+export function Sheet({ title, onClose, children, wide = false, admin = false }: SheetProps) {
   const { t } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -160,7 +165,7 @@ export function Sheet({ title, onClose, children }: SheetProps) {
   return (
     <dialog
       ref={ref}
-      className="sheet"
+      className={wide ? 'sheet wide' : 'sheet'}
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault();
@@ -175,7 +180,7 @@ export function Sheet({ title, onClose, children }: SheetProps) {
       }}
     >
       <header>
-        <h2>{title}</h2>
+        <h2>{admin ? <AdminName>{title}</AdminName> : title}</h2>
         <Quiet icon={X} label={t('close')} onClick={leave} />
       </header>
       <div className="stack">{children}</div>

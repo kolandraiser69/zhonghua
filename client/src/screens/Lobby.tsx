@@ -1,6 +1,6 @@
-import { Armchair, BookOpen, CardsThree, Confetti, Eye, SignOut, UserPlus } from '@phosphor-icons/react';
+import { Armchair, BookOpen, CardsThree, Confetti, Eye, HandPalm, SignOut, UserPlus } from '@phosphor-icons/react';
 import { useState, useEffect } from 'react';
-import { MAX_PLAYERS, type LobbyView, type MemberView } from 'shared';
+import { MAX_PLAYERS, MAX_WISHES, type GameId, type LobbyView, type MemberView } from 'shared';
 import { GamePiece } from '../brand/GamePiece.tsx';
 import { preload } from '../games/load.ts';
 import { StartSheet } from '../games/StartSheet.tsx';
@@ -12,9 +12,10 @@ import { ChatButton } from './ChatButton.tsx';
 import { EffectsSheet, effectsPossible } from './Effects.tsx';
 import { RulesSheet } from './RulesSheet.tsx';
 import { SettingsButton } from './Settings.tsx';
-import { GameSheet, LeaveSheet, MemberSheet } from './sheets.tsx';
+import { GameSheet, Hands, LeaveSheet, MemberSheet, wishesOf } from './sheets.tsx';
 import { useInvite } from './useInvite.ts';
 import { Press } from '../ui/Press.tsx';
+import { PersonName } from '../ui/PersonName.tsx';
 
 type Open = { sheet: 'game' | 'start' | 'leave' | 'rules' | 'effects' } | { sheet: 'member'; id: string } | null;
 
@@ -44,6 +45,13 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
       ? { onOpen: () => setOpen({ sheet: 'member', id: member.id }) }
       : {}),
   });
+
+  const wishes = wishesOf(view);
+  /** Der Host übernimmt den Vorschlag, alle anderen schließen sich an oder nehmen die Hand wieder herunter. */
+  const pickWish = async (game: GameId, mine: boolean) => {
+    const problem = await (isHost ? lobby.setGame(game) : lobby.wish(game, !mine));
+    setProblem(problem ? t(`error.${problem}`, { n: MAX_WISHES }) : '');
+  };
 
   // Am Turniertisch beginnt der Server von selbst, sobald beide da sind.
   const match = view.event?.match;
@@ -102,6 +110,17 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
             : t('hostChooses', { name: host?.name ?? '' })}
         </p>
         {view.game && <Quiet icon={BookOpen} label={t('rules')} onClick={() => setOpen({ sheet: 'rules' })} />}
+        {!match && wishes.length > 0 && (
+          <div className="wishes" role="group" aria-label={t('wished')}>
+            <span className="small muted">{t('wished')}</span>
+            {wishes.slice(0, 4).map(({ game, names, mine }) => (
+              <Press kind="side" key={game} className="wish" aria-pressed={mine} disabled={view.off.includes(game)} onClick={() => void pickWish(game, mine)}>
+                {t(`game.${game}`)}
+                <Hands count={names.length} names={names} />
+              </Press>
+            ))}
+          </div>
+        )}
       </section>
 
       <p className="status" role="status">
@@ -124,6 +143,7 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
             {view.game ? t('start') : t('chooseGame')}
           </Button>
         )}
+        {!isHost && <Round icon={HandPalm} label={t('wish')} onClick={() => setOpen({ sheet: 'game' })} />}
         <Round
           icon={you?.role === 'player' ? Eye : Armchair}
           label={you?.role === 'player' ? t('watch') : t('play')}
@@ -131,7 +151,7 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
         />
       </div>}
 
-      {open?.sheet === 'game' && isHost && <GameSheet current={view.game} off={view.off} onClose={close} />}
+      {open?.sheet === 'game' && !match && <GameSheet view={view} onClose={close} />}
       {open?.sheet === 'start' && isHost && view.game && <StartSheet game={view.game} view={view} onClose={close} />}
       {open?.sheet === 'rules' && view.game && <RulesSheet game={view.game} onClose={close} />}
       {open?.sheet === 'effects' && <EffectsSheet view={view} onClose={close} />}
@@ -165,7 +185,7 @@ function Player({ member, you, host, onOpen }: SeatProps) {
         <Avatar seed={member.avatar} frame={member.frame} size={56} />
         {host && <span className="mark">{t('host')}</span>}
       </span>
-      <span className="name">{you ? t('you') : member.name}</span>
+      <span className="name"><PersonName admin={member.admin}>{you ? t('you') : member.name}</PersonName></span>
       {member.title && <span className="wornTitle">{t(`trophy.${member.title}`)}</span>}
       <span className="muted tabular">{member.connected ? number(member.chips) : t('offline')}</span>
     </>
@@ -187,7 +207,7 @@ function Watcher({ member, you, host, onOpen }: SeatProps) {
       <span className="seat" data-at={member.id}>
         <Avatar seed={member.avatar} size={24} />
       </span>
-      {you ? t('you') : member.name}
+      <PersonName admin={member.admin}>{you ? t('you') : member.name}</PersonName>
       {host && ` (${t('host')})`}
     </>
   );

@@ -1,15 +1,49 @@
-import { PaperPlaneRight, Smiley, Users } from '@phosphor-icons/react';
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { PaperPlaneRight, Smiley, Users, X } from '@phosphor-icons/react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { CHAT_MAX, hushed, mayWhisper, REACTION_MS, REACTIONS, type ChatMessage, type LobbyView } from 'shared';
 import { useChat } from '../chat.ts';
 import { useI18n } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
 import { ChatText, EmoteImage } from '../ui/ChatText.tsx';
-import { Quiet, Sheet, Toggle } from '../ui/controls.tsx';
+import { Quiet, Toggle } from '../ui/controls.tsx';
+import { PersonName } from '../ui/PersonName.tsx';
 import { Press } from '../ui/Press.tsx';
 import { REACTION_ICONS } from '../ui/reactions.ts';
 
 let reactedAt = 0;
+
+/** Ein kleines Fenster über dem Chatknopf. Das Spiel dahinter bleibt bedienbar. */
+function ChatWindow({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const { t } = useI18n();
+  const ref = useRef<HTMLElement>(null);
+  // Die Tastatur am Handy verdeckt sonst das Eingabefeld.
+  useEffect(() => {
+    const screen = window.visualViewport;
+    if (!screen) return;
+    const fit = () => {
+      const hidden = Math.max(0, window.innerHeight - screen.height - screen.offsetTop);
+      ref.current?.style.setProperty('--keys', `${hidden}px`);
+    };
+    fit();
+    screen.addEventListener('resize', fit);
+    screen.addEventListener('scroll', fit);
+    return () => {
+      screen.removeEventListener('resize', fit);
+      screen.removeEventListener('scroll', fit);
+    };
+  }, []);
+  return (
+    <section ref={ref} id="chat" className="chatWindow" role="dialog" aria-label={title} onKeyDown={(event) => event.key === 'Escape' && onClose()}>
+      <header>
+        <h2>{title}</h2>
+        <Press kind="icon" className="quiet" aria-label={t('close')} onClick={onClose}>
+          <X size={22} aria-hidden />
+        </Press>
+      </header>
+      {children}
+    </section>
+  );
+}
 
 export function ChatSheet({ view, onClose }: { view: LobbyView; onClose: () => void }) {
   const { t } = useI18n();
@@ -57,7 +91,7 @@ export function ChatSheet({ view, onClose }: { view: LobbyView; onClose: () => v
   const note = off ? t('error.switchedOff') : silent ? t('error.hushed') : lost ? t('error.noWhisper') : problem ? t(`error.${problem}`) : '';
 
   return (
-    <Sheet title={t('chat')} onClose={onClose}>
+    <ChatWindow title={t('chat')} onClose={onClose}>
       <div className="reactions">
         {REACTIONS.map((r) => {
           const Icon = REACTION_ICONS[r];
@@ -69,7 +103,7 @@ export function ChatSheet({ view, onClose }: { view: LobbyView; onClose: () => v
               onClick={() => {
                 reactedAt = Date.now();
                 resting.start();
-                void lobby.react(r).then((result) => (result ? setProblem(result) : onClose()));
+                void lobby.react(r).then((result) => setProblem(result));
               }}
             >
               <Icon size={22} aria-hidden />
@@ -81,7 +115,7 @@ export function ChatSheet({ view, onClose }: { view: LobbyView; onClose: () => v
       <div className={picking ? 'chatLog short' : 'chatLog'} ref={list} role="log" tabIndex={0} aria-label={t('chat')}>
         {messages.length === 0 && <p className="muted">{t('chatEmpty')}</p>}
         {messages.map((m) => (
-          <Line key={m.id} message={m} you={view.youId} />
+          <Line key={m.id} message={m} you={view.youId} admin={view.members.some((p) => p.id === m.from && p.admin)} />
         ))}
       </div>
       <form className="chatForm" onSubmit={(e) => void send(e)}>
@@ -139,16 +173,16 @@ export function ChatSheet({ view, onClose }: { view: LobbyView; onClose: () => v
         <Quiet icon={Users} label={t('chatPeople')} onClick={() => setPeople(true)} />
         {emotes.size > 0 && <Quiet icon={Smiley} label={t('emotes')} onClick={() => setPicking(!picking)} />}
       </div>
-    </Sheet>
+    </ChatWindow>
   );
 }
 
-function Line({ message: { from, name, to, text }, you }: { message: ChatMessage; you: string }) {
+function Line({ message: { from, name, to, text }, you, admin }: { message: ChatMessage; you: string; admin: boolean }) {
   const { t } = useI18n();
   const who = from === you ? t('you') : name;
   return (
     <p className={to ? 'whisper' : undefined}>
-      <strong>{who}</strong>{' '}
+      <strong><PersonName admin={admin}>{who}</PersonName></strong>{' '}
       {to && <span className="small muted">{to.id === you ? t('whispersYou') : t('whisperTo', { name: to.name })} </span>}
       <ChatText text={text} />
     </p>
@@ -162,7 +196,7 @@ function People({ view, onBack, onClose }: { view: LobbyView; onBack: () => void
   const others = view.members.filter((m) => m.id !== view.youId);
   const host = view.hostId === view.youId;
   return (
-    <Sheet title={t('chatPeople')} onClose={onClose}>
+    <ChatWindow title={t('chatPeople')} onClose={onClose}>
       {host ? (
         <Toggle label={t('whisperRound')} text={t('whisperRoundText')} on={view.whisperInRound} onChange={(on) => void lobby.allowWhisper(on).then(setProblem)} />
       ) : (
@@ -177,7 +211,7 @@ function People({ view, onBack, onClose }: { view: LobbyView; onBack: () => void
       <Press kind="main" className="button" onClick={onBack}>
         {t('back')}
       </Press>
-    </Sheet>
+    </ChatWindow>
   );
 }
 

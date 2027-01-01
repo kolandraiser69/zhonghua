@@ -358,6 +358,7 @@ export const lobby = {
       : null,
   setRole: (role: Role) => askSeated((ack) => socket.emit('lobby:role', role, ack)),
   setGame: (game: GameId) => askSeated((ack) => socket.emit('lobby:game', game, ack)),
+  wish: (game: GameId, on: boolean) => askSeated((ack) => socket.emit('lobby:wish', { game, on }, ack)),
   startGame: (options: unknown) => local ? local.startGame(options) : askSeated((ack) => socket.emit('game:start', options, ack)),
   move: (key: string, move: unknown) => local ? local.move(key, move) : askSeated((ack) => socket.emit('game:move', { key, move }, ack)),
   endGame: () => local ? local.endGame() : askSeated((ack) => socket.emit('game:end', ack)),

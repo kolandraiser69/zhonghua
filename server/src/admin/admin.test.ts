@@ -130,6 +130,23 @@ describe('Adminpanel', () => {
     for (const odd of ['constructor', 'toString', 'nix']) expect((await boss.post(`admin/${odd}`, {})).status).toBeGreaterThanOrEqual(400);
   });
 
+  it('gibt es nur mit Konto: Das Passwort des Besitzers allein und sein Cookie allein öffnen nichts', async () => {
+    const stranger = new Person('fremd');
+    expect(await stranger.post('owner', { password: OWNER })).toMatchObject({ status: 403, data: { error: 'account' } });
+    stranger.cookies.set('zh_owner', boss.cookies.get('zh_owner') ?? '');
+    expect((await stranger.admin('tables')).status).toBe(403);
+    expect(await stranger.connect()).toBeNull();
+    await stranger.enter();
+    await vi.waitFor(() => expect(stranger.view).toMatchObject({ canGiveChips: false }));
+    expect(stranger.view!.members[0]!.admin).toBe(false);
+    // Mit dem Konto sehen es alle am Namen.
+    expect(await boss.connect()).toBeNull();
+    await boss.enter(stranger.view!.code);
+    await vi.waitFor(() => expect(stranger.view!.members.map((m) => m.admin)).toEqual([false, true]));
+    await vi.waitFor(() => expect(boss.view).toMatchObject({ canGiveChips: true }));
+    for (const p of [stranger, boss]) await p.socket.emitWithAck('lobby:leave');
+  });
+
   it('findet Konten, ohne dass Platzhalter im Suchtext wirken', async () => {
     const names = async (search: string) => (await boss.admin('people', { search })).people.map((p) => p.username);
     expect(await names('')).toEqual(['anna', 'boss', 'mod']);

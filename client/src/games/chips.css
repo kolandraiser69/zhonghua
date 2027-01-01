@@ -36,7 +36,7 @@
   display: none;
 }
 .wheel {
-  width: min(100%, 420px, calc(100dvh - 352px));
+  width: min(100%, 420px, calc(var(--view) - 352px));
 }
 .wheel text {
   fill: var(--piece);
@@ -55,7 +55,7 @@
   stroke-width: 0.6;
 }
 .cloth {
-  --cell: clamp(29px, 4.4dvh, 48px);
+  --cell: clamp(29px, calc(var(--view) * 0.044), 48px);
   display: grid;
   gap: 3px;
   width: min(100%, 520px);
@@ -135,7 +135,7 @@
   padding: 0;
   list-style: none;
 }
-@media (max-height: 740px) {
+@media (max-height: 784px) {
   .bet + .history {
     display: none;
   }
@@ -173,7 +173,7 @@
 
 /* Drei Ringe */
 .ringWheel {
-  width: min(100%, 460px, calc(100dvh - 340px));
+  width: min(100%, 460px, calc(var(--view) - 340px));
 }
 .segment,
 .value {
@@ -210,7 +210,7 @@
 .road {
   --w: 84px;
   width: min(100%, 760px);
-  height: clamp(190px, 100dvh - 440px, 320px);
+  height: clamp(190px, var(--view) - 440px, 320px);
   overflow: clip;
   border-radius: var(--radius-card);
   background: var(--square-light);
@@ -328,21 +328,21 @@
 @media (min-height: 741px) {
   .soloStage > .gemInfo,
   .soloStage > .gemBoard {
-    width: min(100%, 520px, calc(100dvh - 416px));
+    width: min(100%, 520px, calc(var(--view) - 416px));
   }
 }
 .gemInfo {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: min(100%, 520px, calc(100dvh - 386px));
+  width: min(100%, 520px, calc(var(--view) - 386px));
   min-height: 24px;
 }
 .gemBoard {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   overflow: clip;
-  width: min(100%, 520px, calc(100dvh - 386px));
+  width: min(100%, 520px, calc(var(--view) - 386px));
   padding: var(--space-1);
   border-radius: var(--radius-card);
   background: var(--square-light);

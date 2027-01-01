@@ -26,7 +26,10 @@ import { ludo } from './ludo.ts';
 import { mahjong } from './mahjong.ts';
 import { mill } from './mill.ts';
 import type { GameModule } from './module.ts';
+import { canasta } from './canasta.ts';
 import { pairs } from './pairs.ts';
+import { skat } from './skat.ts';
+import { watten } from './watten.ts';
 import { poker } from './poker.ts';
 import { race } from './race.ts';
 import { rings } from './rings.ts';
@@ -85,6 +88,9 @@ export const GAME_MODULES: Record<GameId, AnyGame> = {
   halma,
   ludo,
   pairs,
+  watten,
+  skat,
+  canasta,
   sketch,
   city,
   whoami,

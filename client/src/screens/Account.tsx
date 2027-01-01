@@ -6,6 +6,7 @@ import { useI18n } from '../i18n/index.ts';
 import { useProfile } from '../profile.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Quiet, Sheet } from '../ui/controls.tsx';
+import { AdminName, PersonName } from '../ui/PersonName.tsx';
 import { Frame } from './Simple.tsx';
 import { Trophies } from './Trophies.tsx';
 import './account.css';
@@ -161,7 +162,7 @@ function Mine({ state, me, note, go }: { state: AccountState; me: AccountView; n
       <div className="accMe">
         <Avatar seed={me.avatar} frame={state.look.frame} size={56} />
         <div>
-          <strong>{me.name}</strong>
+          <strong><PersonName admin={me.role === 'admin'}>{me.name}</PersonName></strong>
           {state.look.title && <span className="small">{t(`trophy.${state.look.title}`)}</span>}
           <span className="small muted">
             {me.username}
@@ -173,7 +174,7 @@ function Mine({ state, me, note, go }: { state: AccountState; me: AccountView; n
       <Stats stats={state.stats} />
       {problem}
       <Button onClick={() => go('trophies')}>{t('trTitle')}</Button>
-      {(me.role === 'admin' || state.owner) && <Button onClick={() => go('admin')}>{t('adTitle')}</Button>}
+      {me.role === 'admin' && <Button onClick={() => go('admin')}><AdminName>{t('adTitle')}</AdminName></Button>}
       <Button onClick={() => go('password')}>{t('accPassword')}</Button>
       <Button busy={busy} onClick={() => void send(account.signOut, () => setOut(true))}>
         {t('signOut')}

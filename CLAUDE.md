@@ -1,6 +1,6 @@
 # 中华 (zhonghua)
 
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede, Laternenlauf, Nebelpfad, Wortschloss, Sudoku, Jadedieb.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede, Laternenlauf, Nebelpfad, Wortschloss, Sudoku, Jadedieb, Watten, Skat, Canasta.
 
 @DESIGN.md
 
@@ -17,9 +17,10 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Runde 5 (Schach mit Tempo-Auswahl und Chess960, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie): live.
 - Runde 6 (Lügenquiz, Memeschmiede): live. Offen: Quizfragen in weiteren Sprachen.
 - Laternenlauf (eigenes Zweierspiel, Wunsch „Shogun“ in klein): live.
-- Spielen an einem Gerät (30 Spiele, auch ohne Internet) und Pixelschachtel als Ladeanimation: live.
+- Spielen an einem Gerät (33 Spiele, auch ohne Internet) und Pixelschachtel als Ladeanimation: live.
 - Nebelpfad (eigenes Rollenspiel, Wunsch „Dungeons & Dragons“), Schritt 1 mit Helden, Proben, Karte und Kämpfen: live. Drei Abenteuer für die Leitung: live. Spielstand auf dem Gerät der Leitung: live. Offen: Abenteuer in weiteren Sprachen.
 - Großer Ausbau in Phasen (Wunsch vom 31.12.2026): 0 Absturz und Lobby-Limit: live. 1 Konten: live (Neon, Frankfurt). 2 Cheat-Schutz: live. 3 Chat, Flüstern, Zurufe und Emotes: live, Emotes mit echten Twitch-Schlüsseln ungetestet. 4 Spieleabende und Turniere: live. 5 Adminpanel und Zuschauer-Effekte: live. 6 neue Spiele (Wortschloss, Sudoku, Jadedieb): live. 7 Trophäen: live. 8 3D-Tisch für Poker und Blackjack: live, auf echten Handys ungetestet. Nach jeder Phase stoppen, Commit erst nach OK.
+- Watten, Skat, Canasta, Mahjong nach Riichi und Sichuan, Spiele vorschlagen per Handheben, Chat als Fenster unten in der Ecke, Verwaltung am Konto, breite Spielauswahl am PC: gebaut, noch nicht live.
 - Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede).
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
@@ -40,7 +41,8 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - `DATABASE_URL` und `AUTH_SECRET` (mind. 32 Zeichen). Fehlt eines, gibt es nur Gäste. Lokal und im Test läuft PGlite (`pglite:Ordner`), live Postgres bei Neon. Antwortet die Datenbank nicht, spielen alle als Gast weiter.
 - Migrationen laufen beim Start. Eine Migration, die live war, nie ändern, sondern eine neue anhängen. `database.test.ts` prüft, ob Better Auth alle Spalten findet.
 - Keine E-Mail: Better Auth verlangt eine, darum steht dort eine erfundene unter `konto.invalid`. Ein neues Passwort gibt es über einen Einmal-Link vom Admin (`/#reset=…`, 24 Stunden). Adresse und Browser speichern wir nicht.
-- Rollen: Spieler und Admin am Konto, Host gilt pro Lobby. Admin wird, wer angemeldet ist und das Passwort des Besitzers eingibt. Der Besitzer darf auch ohne Konto Links erzeugen.
+- Rollen: Spieler und Admin am Konto, Host gilt pro Lobby. Admin wird, wer angemeldet ist und das Passwort des Besitzers eingibt. Gibt es eine Datenbank, geht beides nur mit Konto: Ohne Anmeldung antwortet `/api/owner` mit 403 `account`, und das Cookie des Besitzers allein öffnet nichts. Ohne Datenbank gilt weiter das Cookie.
+- Admins erkennt man an `admin` in `MemberView`. `ui/PersonName.tsx` zeigt die zwei roten Ziegel und den Namen in laufenden Farben, überall wo Namen stehen. Admins dürfen alle Titel, Rahmen und Tischfilze tragen (`all` in `TrophyState`), verdient sind sie damit nicht.
 - Statistik: `outcomeOf` in `shared/src/games/outcome.ts` deutet das Ergebnis jedes Spiels, neue Spiele dort eintragen. `Scorer` in `lobby/matches.ts` zählt mit. Wer mitten in der Partie geht, verliert. Um Chips zählt der ganze Tisch als eine Partie (`CHIP_GAMES`). Songbattle, Glücksrad und Nebelpfad haben keinen Sieger.
 - Im Client: `account.ts`, Blatt `screens/Account.tsx` über das Zahnrad. `zh:account` merkt nur, ob sich Nachfragen lohnt.
 
@@ -50,7 +52,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - `shared/src/device.ts`: `DEVICE_GAMES` sagt, welche Spiele mit wie vielen Personen gehen, `nextUp`, wer das Gerät als Nächstes braucht und ob diese Sicht geheim ist. Neue Spiele dort eintragen.
 - Geheim: Erst sieht man das Ergebnis des eigenen Zugs, „Weiter an …“ führt zum Zwischenbild. Beginnt nach einer offenen Phase etwas Geheimes, kommt das Zwischenbild sofort. Offen: Das Gerät wechselt nach 900 ms von selbst, liegende Bretter (`FLAT_BOARDS`) sofort.
 - `base` in `useTable` sagt, wessen Seite unten liegt. `null` heißt, das Brett bleibt liegen. „Brett drehen“ steht im Menü.
-- Nicht dabei: Wortschloss (die Wortlisten bleiben auf dem Server), Mahjong, Bohnenhandel, Wer bin ich, Kritzeln, Stadt Land Fluss, Lügenquiz (alle handeln gleichzeitig), Songbattle, Memeschmiede (brauchen Netz), Werwölfe (Weitergeben verrät die Hexe). Letzte Karte ohne Zwischenwerfen, Lückenfüller ohne eigene Karten.
+- Nicht dabei: Wortschloss (die Wortlisten bleiben auf dem Server), Mahjong in allen drei Varianten, Bohnenhandel, Wer bin ich, Kritzeln, Stadt Land Fluss, Lügenquiz (alle handeln gleichzeitig), Songbattle, Memeschmiede (brauchen Netz), Werwölfe (Weitergeben verrät die Hexe). Letzte Karte ohne Zwischenwerfen, Lückenfüller ohne eigene Karten.
 - Jedes Spiel beginnt mit 1.000 Chips. Personen und laufende Partie liegen in `localStorage` (`zh:device`). Nach einer neuen Fassung der Regeln verfällt die Partie.
 
 ## Start und Installation
@@ -106,6 +108,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Regeln in `shared/src/chat.ts`, Zustand in `Lobby.chat` (`lobbies.ts`), Nachrichten `chat:*` in `sockets.ts`, im Client `chat.ts`, `screens/ChatButton.tsx` und `screens/Chat.tsx`. Chat läuft neben `lobby:state`, damit er das Spiel nicht neu zeichnet. Nicht an einem Gerät.
 - Nur im Arbeitsspeicher, die letzten 100 Nachrichten, weg mit der Lobby. Texte kommen nie ins Protokoll und nie in die Datenbank.
 - Was jemand lesen darf, entscheidet `hears`: Geflüstertes geht nur an die beiden. Stummschalten gilt pro Person auf dem Server, die andere Person erfährt es nicht.
+- Der Knopf sitzt auf jedem Screen mit Lobby unten rechts (`.chatCorner`), das Fenster (`ChatWindow`) ist kein Dialog: Das Spiel bleibt daneben bedienbar. Am Handy bekommt der Knopf einen Streifen von 44 px. Spiele messen ihre Höhe darum mit `var(--view)`, nie mit `dvh`.
 - Flüstern unter Mitspielenden ist während einer Runde aus (`inRound`, `mayWhisper`). Der Host kann es erlauben, alle sehen es. Mit Zuschauern geht es immer.
 - Schweigen (`hushed`): Wer bei Kritzeln das Wort kennt, bei Wortnetz Hinweise gibt oder bei Werwölfe tot ist, kann weder schreiben noch zurufen. Neue Spiele mit geheimem Wissen dort eintragen.
 - Grenzen: 6 Nachrichten, dann eine alle 2 Sekunden, 200 Zeichen. Ein Zuruf alle 4 Sekunden.
@@ -161,7 +164,13 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Schach: dreifache Stellung und 50 Züge enden sofort remis. Die Uhr läuft ab dem ersten Zug von Weiß.
 - Go: Flächenzählung, positionelles Superko, kein Selbstmord. Zwei Mal passen führt zum Markieren toter Steine.
 - Shogi: vierfache Stellung ist remis, Dauerschach verliert, Königseinzug nach 27 Punkten. Sente hat 玉, Gote 王.
-- Mahjong: 144 Ziegel, Wertung in `faan.ts`. Gewinnen vor Pong und Kong vor Chow, bei mehreren Gewinnern nur der Nächste in der Reihe. Der letzte Abwurf gilt nur zum Gewinnen. Der Dealer bleibt bei Sieg oder leerer Mauer. Niemand zahlt mehr, als er hat. Antworten auf eine Ansage ändern `key` nicht und bleiben geheim. Geht jemand, endet die Hand ohne Zahlung.
+- Mahjong, drei Varianten (`MAHJONG_VARIANTS`), gemeinsamer Ablauf in `mahjong.ts`. Hongkong: 144 Ziegel, Wertung in `faan.ts`. Gewinnen vor Pong und Kong vor Chow, bei mehreren Gewinnern nur der Nächste in der Reihe. Der letzte Abwurf gilt nur zum Gewinnen. Der Dealer bleibt bei Sieg oder leerer Mauer. Niemand zahlt mehr, als er hat. Antworten auf eine Ansage ändern `key` nicht und bleiben geheim. Geht jemand, endet die Hand ohne Zahlung.
+- Mahjong Riichi (`riichi.ts`, `waits.ts`): 136 Ziegel, Yaku, Fu, Dora und Ura, Furiten. Eigene Festlegungen: 1 Chip sind 100 Punkte, Riichi kostet 10 Chips nur, wenn jemand anderes gewinnt, kein Kong nach Riichi, nur der nächste Gewinner zählt, keine roten Fünfen, kein Abbruch, mehrere Yakuman zählen als einer.
+- Mahjong Sichuan (`sichuan.ts`): 108 Ziegel, kein Chow, eine Farbe wird vor dem Spiel abgewählt (Phase `void`, geheim, bis alle gewählt haben). Gespielt wird bis zu drei Gewinnern, Kongs zahlen sofort, höchstens ×16. Bei leerer Mauer zahlt, wer die abgewählte Farbe noch hat oder nicht wartet. Ausstehendes Geld steht in `due`, `settle` verbucht es.
+- Watten, Skat und Canasta: Karten und Grenzen in `shared/src/cardgames.ts`, Stiche und Reihenfolge in `games/cardtable.ts`, alles ohne Chips. Karten zeichnet `DeckCard.tsx`, Stile in `cardgames.css`.
+- Watten: zu zweit oder zu viert mit Partner gegenüber, nicht zu dritt (`wtTwoOrFour`), bayerisch mit den drei Kritischen, Ziel 11 oder 15.
+- Skat: 3 oder 4 Personen (zu viert setzt der Geber aus), 1, 2 oder 4 Runden, Reizen und Werte nach der Skatordnung, Niederlage zählt doppelt. Kein Kontra, kein Ramsch: Passen alle, bekommt niemand Punkte.
+- Canasta: 2 bis 4 Personen, klassische Werte. Zu viert Partner gegenüber, zu dritt jede Person für sich, zu zweit zieht man zwei Karten und braucht zwei Canastas.
 - Baccarat und Pferderennen teilen sich die Setzrunde in `bets.ts`. Der Zufall entscheidet erst, wenn alle gesetzt haben. Die Auszahlung kommt nach der Anzeige.
 - Baccarat: 8 Decks, Punto Banco. Bank zahlt 1:1 ohne Provision, bei Sieg mit 6 die Hälfte. Unentschieden 8:1, Spieler und Bank bekommen dann ihren Einsatz zurück.
 - Pferderennen: 6 Pferde mit zufälliger Stärke, Quote inklusive Einsatz, 5 % bleiben beim Haus. Ergebnis und Zeiten gehen beim Start an alle, dann kann niemand mehr setzen.
@@ -210,6 +219,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Memeschmiede (`memes.ts`): ab 3 Personen, eigene Bilder statt fremder Vorlagen, bis 5 pro Person, mindestens so viele wie Personen. Bewertung 0 bis 2, Punkte sind der Durchschnitt mal 50.
 - Bilder laufen über `/api/photo` (`server/src/photos.ts`), nicht über den Socket. Der Client verkleinert auf 900 px und JPEG (`photos.ts`), dabei fallen Ort und Kameradaten weg. Der Server prüft Format, Maße und 300 KB, weist mit dem Token des Platzes aus und hält sie nur im Arbeitsspeicher, zusammen höchstens 96 MB. Der Spielzustand kennt nur Kennungen (`ctx.photos`, `takesPhotos`). Endet das Spiel oder verfällt die Lobby, sind sie weg.
 - Selbst geschriebene Karten (bis 5 pro Person, vom Host zuschaltbar) liegen nur im Spielzustand, kommen früh dran und verschwinden mit dem Spielende.
+- Spiele vorschlagen: `lobby:wish`, höchstens 3 Hände pro Person (`MAX_WISHES`), auch Zuschauer. Alle sehen sie, wählen kann weiter nur der Host. Mit dem Start fallen die Hände für dieses Spiel. Nicht an Turniertischen und nicht für abgeschaltete Spiele.
 - Die Spielauswahl gruppiert nach `GROUPS` in `screens/sheets.tsx`. Neue Spiele dort eintragen.
 - Wer im Zweierspiel die Lobby verlässt, verliert. Revanche tauscht die Seiten.
 - Brettfelder sind Mischungen aus `--muted`, `--surface` und `--table`, siehe `client/src/games/boards.css`.

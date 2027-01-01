@@ -69,6 +69,11 @@ export function outcomeOf({ game, view }: TableView): Outcome | null {
       return many(view);
     case 'lock':
       return view.mode === 'daily' ? null : many(view);
+    case 'watten':
+    case 'skat':
+    case 'canasta':
+      // Geht jemand mittendrin, endet die Partie ohne Wertung.
+      return { players: ids(view.seats), end: view.phase === 'done' ? (view.winners.length ? { winners: view.winners } : 'void') : null };
     case 'whoami':
       return { players: ids(view.seats), end: view.phase === 'done' ? { winners: ids(view.seats.filter((s) => s.place === 1)) } : null };
     case 'clues':

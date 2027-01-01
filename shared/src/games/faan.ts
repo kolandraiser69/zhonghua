@@ -33,7 +33,7 @@ interface Shape {
   sets: Set3[];
 }
 
-function countKinds(tiles: Tile[]): number[] {
+export function countKinds(tiles: Tile[]): number[] {
   const counts = Array<number>(34).fill(0);
   for (const tile of tiles) counts[indexOf(tile)]!++;
   return counts;
@@ -68,13 +68,13 @@ export function shapes(tiles: Tile[]): Shape[] {
   });
 }
 
-function isThirteenOrphans(tiles: Tile[]): boolean {
+export function isThirteenOrphans(tiles: Tile[]): boolean {
   if (tiles.length !== 14) return false;
   const counts = countKinds(tiles);
   return ORPHANS.every((i) => counts[i]! > 0) && ORPHANS.reduce((n, i) => n + counts[i]!, 0) === 14;
 }
 
-function isNineGates(tiles: Tile[]): boolean {
+export function isNineGates(tiles: Tile[]): boolean {
   if (tiles.length !== 14) return false;
   const counts = countKinds(tiles);
   const suit = Math.floor(indexOf(tiles[0]!) / 9);

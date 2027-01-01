@@ -4,6 +4,7 @@ export * from './beans.ts';
 export * from './boards.ts';
 export * from './device.ts';
 export * from './fleet.ts';
+export * from './cardgames.ts';
 export * from './jade.ts';
 export * from './lock.ts';
 export * from './mist.ts';

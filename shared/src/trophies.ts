@@ -48,7 +48,7 @@ export const winsEach = (need: number): number => Math.ceil(need / 3);
 const set = (...games: GameId[]): ReadonlySet<GameId> => new Set(games);
 export const TROPHY_GAMES = {
   thinker: set('chess', 'go', 'shogi', 'xiangqi', 'checkers', 'mill', 'backgammon', 'lantern', 'connect', 'tictactoe'),
-  shark: set('poker', 'lastcard', 'beans', 'blanks', 'mahjong'),
+  shark: set('poker', 'lastcard', 'beans', 'blanks', 'mahjong', 'watten', 'skat', 'canasta'),
   detective: set('jade', 'impostor', 'wolves', 'clues', 'whoami', 'code', 'lock', 'sudoku'),
 };
 /** Hier gewinnt man gegen das Haus. Das zählt als gespielt, nie als Sieg. */
@@ -78,4 +78,6 @@ export interface TrophyState {
   /** Mit wie vielen anderen Konten schon gespielt wurde. */
   people: number;
   look: Look;
+  /** Admins dürfen alles tragen, auch was sie nicht verdient haben. */
+  all: boolean;
 }

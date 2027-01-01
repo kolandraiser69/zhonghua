@@ -135,16 +135,16 @@ export class Trophies {
     return fresh;
   }
 
-  async state(id: string, look: Look): Promise<TrophyState> {
+  async state(id: string, look: Look, all = false): Promise<TrophyState> {
     const db = await this.open();
     const [won, measured] = [await this.won(db, id), await this.measure(db, id)];
-    return { won, ...measured, look };
+    return { won, ...measured, look, all };
   }
 
-  /** `false`: nicht verdient. */
-  async wear(id: string, look: Look): Promise<boolean> {
+  /** `false`: nicht verdient. Admins (`all`) dürfen jede Zier tragen, verdient ist sie damit nicht. */
+  async wear(id: string, look: Look, all = false): Promise<boolean> {
     const db = await this.open();
-    if (!mayWear(look, Object.keys(await this.won(db, id)) as TrophyId[])) return false;
+    if (!all && !mayWear(look, Object.keys(await this.won(db, id)) as TrophyId[])) return false;
     await db.updateTable('user').set(look).where('id', '=', id).execute();
     return true;
   }

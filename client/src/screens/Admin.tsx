@@ -47,7 +47,7 @@ export function AdminSheet({ onBack, onClose }: { onBack: () => void; onClose: (
   const props = { go: setPage, sure: setSure };
   return (
     <>
-      <Sheet title={title} onClose={onClose}>
+      <Sheet admin title={title} onClose={onClose}>
         <Quiet icon={ArrowLeft} label={t('back')} onClick={back} />
         {page.at === 'home' &&
           SECTIONS.map(([at, label]) => (

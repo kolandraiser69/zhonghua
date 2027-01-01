@@ -91,7 +91,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  height: clamp(44px, 7dvh, 60px);
+  height: clamp(44px, calc(var(--view) * 0.07), 60px);
   padding: 0 var(--space-3) 0 52px;
   border-radius: var(--radius-tile);
   background: var(--surface);
@@ -129,7 +129,7 @@
   gap: var(--space-3);
 }
 .piles > * {
-  width: clamp(64px, 12dvh, 100px);
+  width: clamp(64px, calc(var(--view) * 0.12), 100px);
 }
 .direction {
   display: flex;
@@ -202,7 +202,7 @@
 
 /* Backgammon */
 .arena > .backgammonBoard {
-  width: min(100%, calc((100dvh - 372px) * 1.2));
+  width: min(100%, calc((var(--view) - 372px) * 1.2));
 }
 .backgammonBoard {
   --spike: var(--square-light);
@@ -247,7 +247,7 @@
   cursor: pointer;
 }
 
-@media (max-height: 740px) {
+@media (max-height: 784px) {
   .stakes {
     flex-wrap: nowrap;
     gap: var(--space-2);
@@ -307,7 +307,7 @@
 .player iframe {
   width: 100%;
   min-height: 200px;
-  max-height: 42dvh;
+  max-height: calc(var(--view) * 0.42);
   aspect-ratio: 16 / 9;
   border: 0;
   border-radius: var(--radius-card);
@@ -363,11 +363,11 @@ button.song .title {
 }
 .arena > .worldMap {
   --rest: 412px;
-  width: min(100%, calc((100dvh - var(--rest)) * 0.896));
+  width: min(100%, calc((var(--view) - var(--rest)) * 0.896));
   min-width: 0;
 }
 /* Niedrige Handys: die Karte macht nur Platz, wenn der Regler da ist. */
-@media (max-height: 740px) {
+@media (max-height: 784px) {
   .arena > .worldMap {
     --rest: 356px;
   }

@@ -11,6 +11,7 @@ import {
   MAX_CHIP_GIFT,
   MAX_PLAYERS,
   MAX_SPECTATORS,
+  MAX_WISHES,
   NUDGE_AFTER_MS,
   NUDGE_ANSWER_MS,
   NUDGE_EXCUSES,
@@ -67,6 +68,8 @@ export interface Member extends Profile {
   player: string | null;
   /** Zier aus Trophäen, gehört zum Konto. */
   look: Look;
+  admin: boolean;
+  wishes: GameId[];
 }
 
 /** Gehört ein Tisch zu einem Abend, steht hier alles, was er dafür wissen muss. */
@@ -91,6 +94,7 @@ export interface Visitor {
   device?: string;
   from?: string;
   look?: Look;
+  admin?: boolean;
 }
 
 /** Auf wen das Spiel wartet und wie oft schon nachgefragt wurde. */
@@ -209,7 +213,7 @@ export class Lobbies {
     let member = lobby.members.find((m) => m.player === player) ?? lobby.members.find((m) => m.player === null && same(m));
     const how = member ? 'same' : 'new';
     const match = lobby.event?.match;
-    if (member) Object.assign(member, { ...profile, connected: true, account: visitor.account ?? null, look: visitor.look ?? PLAIN, device: visitor.device ?? '', player });
+    if (member) Object.assign(member, { ...profile, connected: true, account: visitor.account ?? null, look: visitor.look ?? PLAIN, admin: visitor.admin ?? false, device: visitor.device ?? '', player });
     else {
       const role = match ? (plays ? 'player' : 'spectator') : (['player', 'spectator'] as const).find((r) => hasRoom(lobby, r));
       if (!role || !hasRoom(lobby, role)) return fail('lobbyFull');
@@ -255,7 +259,7 @@ export class Lobbies {
     const same = (m: Member) => (!!visitor.account && m.account === visitor.account) || (!!visitor.device && m.device === visitor.device);
     const seated = lobby.members.find(same);
     if (seated) {
-      Object.assign(seated, { ...profile, connected: true, account: visitor.account ?? null, look: visitor.look ?? PLAIN, device: visitor.device ?? '' });
+      Object.assign(seated, { ...profile, connected: true, account: visitor.account ?? null, look: visitor.look ?? PLAIN, admin: visitor.admin ?? false, device: visitor.device ?? '' });
       this.changed(lobby);
       return { ok: true, data: { lobby, member: seated, how: 'same' } };
     }
@@ -272,7 +276,7 @@ export class Lobbies {
     return { ok: true, data: { lobby, member, how: before ? 'back' : 'new' } };
   }
 
-  resume(code: string, token: string, { account = null, device = '', look = PLAIN }: Visitor = {}): Result<Entry> {
+  resume(code: string, token: string, { account = null, device = '', look = PLAIN, admin = false }: Visitor = {}): Result<Entry> {
     const lobby = this.byCode.get(code);
     if (!lobby) return fail('lobbyNotFound');
     const member = lobby.members.find((m) => m.token === token);
@@ -285,6 +289,7 @@ export class Lobbies {
     member.connected = true;
     member.account = account;
     member.look = look;
+    member.admin = admin;
     member.device = device;
     this.changed(lobby);
     this.beginMatch(lobby);
@@ -345,7 +350,23 @@ export class Lobbies {
   startGame(lobby: Lobby, byId: string, input: unknown): Result {
     if (lobby.hostId !== byId || lobby.table || !lobby.game) return fail('notAllowed');
     if (this.off().includes(lobby.game)) return fail('switchedOff');
-    return this.openGame(lobby, input);
+    const result = this.openGame(lobby, input);
+    // Der Wunsch ist erfüllt, die anderen Hände bleiben oben.
+    if (result.ok) for (const member of lobby.members) member.wishes = member.wishes.filter((g) => g !== lobby.game);
+    return result;
+  }
+
+  /** Hand heben für ein Spiel. Nur ein Hinweis, wählen kann weiter nur der Host. */
+  wish(lobby: Lobby, byId: string, game: GameId, on: boolean): Result {
+    const member = lobby.members.find((m) => m.id === byId);
+    if (!member) return fail('seatLost');
+    if (lobby.event?.match) return fail('notAllowed');
+    if (on && this.off().includes(game)) return fail('switchedOff');
+    const rest = member.wishes.filter((g) => g !== game);
+    if (on && rest.length >= MAX_WISHES) return fail('tooManyWishes');
+    member.wishes = on ? [...rest, game] : rest;
+    lobby.version++;
+    return done;
   }
 
   private openGame(lobby: Lobby, input: unknown): Result {
@@ -778,7 +799,7 @@ export class Lobbies {
       canGiveChips: isOwner,
       effects: this.effectsView(lobby, memberId),
       off: this.off(),
-      members: lobby.members.map(({ id, name, avatar, role, connected, chips, look }) => {
+      members: lobby.members.map(({ id, name, avatar, role, connected, chips, look, admin, wishes }) => {
         const wait = lobby.table?.waits.get(id);
         return {
           id,
@@ -792,6 +813,8 @@ export class Lobbies {
           mustMove: !!wait && this.mustMove(lobby, wait),
           title: look.title,
           frame: look.frame,
+          admin,
+          wishes,
         };
       }),
     };
@@ -851,7 +874,7 @@ export class Lobbies {
     for (const lobby of this.byCode.values()) this.closeTable(lobby);
   }
 
-  private newMember({ name, avatar }: Profile, role: Role, { account = null, device = '', from = '', look = PLAIN }: Visitor): Member {
+  private newMember({ name, avatar }: Profile, role: Role, { account = null, device = '', from = '', look = PLAIN, admin = false }: Visitor): Member {
     return {
       id: newId(),
       token: newToken(),
@@ -869,6 +892,8 @@ export class Lobbies {
       effectAt: -Infinity,
       player: null,
       look,
+      admin,
+      wishes: [],
     };
   }
 

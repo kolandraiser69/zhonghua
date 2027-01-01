@@ -3,7 +3,7 @@
 Verbindlich für jede Änderung an der Oberfläche. Bei Konflikten gilt diese Datei.
 
 ## Produkt
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede, Laternenlauf, Nebelpfad, Wortschloss, Sudoku, Jadedieb.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede, Laternenlauf, Nebelpfad, Wortschloss, Sudoku, Jadedieb, Watten, Skat, Canasta.
 Lobbycode, Konto freiwillig, kein Echtgeld. Handy (Hochformat) zuerst, dann PC.
 
 ## Leitidee
@@ -110,7 +110,12 @@ Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, 
 - Text auf `--accent` ist `--ink`, weil `--text` dort nur 2,0:1 Kontrast hat.
 - Zusätzliche Spielfarben, nur auf Spielstücken: `--blue` #33658F, `--green` #3B7350, `--yellow` #D8AB45, dazu `--red`. Schrift darauf ist `--piece`, auf Gelb `--ink`. Jede Farbe trägt zusätzlich ein eigenes Zeichen.
 - Weltkarte: Jeder Platz hat Farbe und Form (roter Kreis, blaues Quadrat, gelbe Raute, grünes Sechseck, heller Schild, schwarzes Haus), neutral ist `--muted`. Länder sind Mischungen aus `--muted` und `--table`, was antippbar ist, ist heller.
-- Spielauswahl: drei Gruppen (Um Chips, In der Runde, Zu zweit), zweispaltige Liste.
+- Spielauswahl: drei Gruppen (Um Chips, In der Runde, Zu zweit). Am Handy eine zweispaltige Liste, am PC ein breites Blatt mit bis zu fünf Spalten. Die Seite „An einem Gerät“ ebenso.
+- Spiele vorschlagen: Alle sehen dieselbe Auswahl. Eine gehobene Hand ist ein Phosphor-Zeichen mit Zahl an der Zeile, in der Lobby stehen die Vorschläge beim Host.
+- Name eines Admins: davor 中华 als zwei rote Ziegel, der Name läuft langsam durch die Regenbogenfarben. Ausdrücklicher Wunsch und einzige Ausnahme von „Regenbogenfarben“ und „Nur als Antwort auf eine Aktion“, auch bei „Animationen aus“ farbig, dann ohne Bewegung.
+- Watten mit deutschem Blatt: Eichel, Laub, Herz und Schelln sind eigene Zeichnungen in den Spielfarben. Skat und Canasta nutzen das französische Blatt. Canastas haben einen gelben Ring, gesperrt liegt der Haufen schräg. Am Handy liegt die Hand in zwei Reihen.
+- Skat: Die Ansage zeigt sechs Spiele als helle Felder mit ihrem Wert, was unter dem Gebot liegt, ist blass.
+- Mahjong Riichi: Jede Person hat eine eigene Abwurfreihe, der Ziegel mit Riichi liegt quer. Sichuan: Die abgewählte Farbe steht bei jeder Person, das Ergebnis ist eine Zeile pro Person. Nach der Hand liegt die eigene am Handy klein in einer Reihe.
 - Schiffe versenken: Felder ab 29 px, Zielfeld groß, eigenes Feld klein daneben. Kombiraten: Farben tragen die Formen der Weltkarte, volle Punkte und Ringe als Hinweis, Zeilen ab 35 px. Fünf Würfel: Zeilen auf niedrigen Handys 40 px, darüber 44 px.
 - Vier gewinnt: Stein fällt 180 bis 320 ms je nach Höhe. Würfel rollen 320 ms aus.
 - Roulette: Das Tuch hat 6 Spalten statt 3 oder 12, damit die Felder am Handy breit genug sind (45 px, auf niedrigen Handys 29 px hoch). Am Handy zeigt der Screen beim Setzen das Tuch, danach das Rad. Rad und Kugel starten dort, wo sie zuletzt lagen, und laufen 6,6 s aus. Die Kugel läuft gegen das Rad, fällt ins Fach, springt zweimal auf und fährt mit dem Rad aus.
@@ -133,12 +138,12 @@ Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, 
 - An einem Gerät: Das Menü darf scrollen. „Weiter an …“ steht oben statt des Titels, damit es weder Hand noch Aktionen verdeckt. Statt „Du“ steht dort der Name.
 - Konto: ein Blatt im Zahnrad, jede Unterseite mit „Zurück“ an derselben Stelle. Die Statistik ist eine schlichte Tabelle ohne Diagramme. Löschen verlangt das Passwort.
 - Anstupsen: Im Spielmenü steht bei der Person statt der Chips „Wartet seit …“. Die Frage „Bist du noch da?“ ist ein Blatt mit einer einzigen Aktion und zählt herunter.
-- Chat: ein Zeichen ohne sichtbaren Text links neben dem Zahnrad, in Lobby und Spiel, mit der Zahl neuer Nachrichten. Das Blatt zeigt oben sechs Zurufe (Phosphor-Zeichen mit Text), dann den Verlauf, Empfänger und Eingabe. Geflüstertes steht auf einer eigenen Fläche.
-- Zurufe stehen 2,6 s am Avatar, der eigene über der eigenen Hand. Neue Nachrichten stehen 4 s unter dem Chatzeichen, immer nur die neueste. Beides fängt keine Tipper ab.
+- Chat: ein runder Knopf unten rechts in der Ecke, in Lobby und Spiel, mit der Zahl neuer Nachrichten. Ein Klick klappt darüber ein kleines Fenster auf, am Handy fast so breit wie der Screen. Es verdunkelt nichts, das Spiel bleibt bedienbar. Oben sechs Zurufe (Phosphor-Zeichen mit Text), dann Verlauf, Empfänger und Eingabe. Geflüstertes steht auf einer eigenen Fläche. Am Handy gehört dem Knopf ein Streifen von 44 px, in dem kein Spiel etwas zeigt.
+- Zurufe stehen 2,6 s am Avatar, der eigene über der eigenen Hand. Neue Nachrichten stehen 4 s über dem Chatknopf, immer nur die neueste. Beides fängt keine Tipper ab.
 - Emotes von Twitch sind neben den Fotos der Memeschmiede die zweite Ausnahme von den Farben. Animationen aus: Sie stehen still.
 - Spieleabende: vierter Knopf auf der Startseite. Die Seite eines Abends darf scrollen, unten stehen höchstens drei Aktionen. Ein Spiel ist eine Fläche mit zwei Zeilen, das eigene hat einen Ring. Den Turnierbaum zeigt das Handy rundenweise, der PC als Ganzes mit feinen Linien.
 - Verwaltung: ein Blatt im Zahnrad unter Konto, fünf Unterseiten mit „Zurück“ an derselben Stelle, der Chat steht beim Tisch. Aktionen erscheinen erst, wenn man die Person oder den Abend antippt. Sperren, Entfernen, Schließen und Löschen fragen nach. Schalter sind schlichte Zeilen, „Aus“ ist fett.
-- Zuschauer-Effekte: Sobald der Host etwas erlaubt, steht im Spiel bei allen ein drittes Zeichen ohne Text links neben dem Chat. Regen und Laternen laufen hinter dem Spiel, nichts verdeckt Karten oder Knöpfe oder fängt Tipper ab. Animationen aus: nur eine kurze Notiz oben rechts.
+- Zuschauer-Effekte: Sobald der Host etwas erlaubt, steht im Spiel bei allen ein zweites Zeichen ohne Text links neben dem Zahnrad. Regen und Laternen laufen hinter dem Spiel, nichts verdeckt Karten oder Knöpfe oder fängt Tipper ab. Animationen aus: nur eine kurze Notiz oben rechts.
 - Laternen nutzen `--red` und `--yellow`, die Tischfarben ändern nur `--table` (`data-tint` in `tokens.css`, vier ruhige Töne je Modus). Text bleibt darauf über 4,5:1.
 - Trophäen: eine Seite im Konto, oben Vorschau und Auswahl, darunter die Liste. Jede Trophäe ist ein heller Ziegel mit rotem Zeichen, noch nicht verdiente sind nur ein Umriss. Neue stehen 6 s oben in der Mitte und fangen keine Tipper ab. Animationen aus: kein Hereingleiten.
 - Rahmen: in den Spielfarben, flach, innen im Avatar und nur ab 40 px. Der Ring außen gehört weiter allein dem Zug. Titel stehen nur in der Lobby und im Spielmenü.

@@ -21,7 +21,9 @@ export function Trophies({ avatar }: { avatar: string }) {
   );
   if (!state) return problem || <p className="muted">{t('accLoading')}</p>;
 
-  const { won, have, people, look } = state;
+  const { won, have, people, look, all } = state;
+  /** Was man tragen darf. */
+  const open = all ? TROPHY_IDS : TROPHY_IDS.filter((id) => id in won);
   const mine = TROPHY_IDS.filter((id) => id in won);
   const wear = (change: Partial<Look>) => {
     const next = { ...look, ...change };
@@ -42,21 +44,22 @@ export function Trophies({ avatar }: { avatar: string }) {
         options={[{ value: '', label: t('trNone') }, ...options]}
       />
     );
-  const rewards = mine.map(rewardOf);
+  const rewards = open.map(rewardOf);
   const extra = (id: TrophyId) => {
     const { frame, felt } = rewardOf(id);
     return frame ? `${t('trFrame')} ${t(`frame.${frame}`)}` : felt ? `${t('trCloth')} ${t(`felt.${felt}`)}` : null;
   };
   return (
     <>
-      {mine.length > 0 && (
+      {open.length > 0 && (
         <>
           <div className="trophyLook">
             <Avatar seed={avatar} frame={look.frame} size={88} />
             <span>{look.title ? t(`trophy.${look.title}`) : ' '}</span>
           </div>
-          {pick('title', t('trName'), mine.map((id) => ({ value: id, label: t(`trophy.${id}`) })))}
+          {pick('title', t('trName'), open.map((id) => ({ value: id, label: t(`trophy.${id}`) })))}
           {pick('frame', t('trFrame'), rewards.flatMap(({ frame }) => (frame ? [{ value: frame, label: t(`frame.${frame}`) }] : [])))}
+          {all && <p className="small muted">{t('trAdmin')}</p>}
           {pick('felt', t('trFelt'), rewards.flatMap(({ felt }) => (felt ? [{ value: felt, label: t(`felt.${felt}`) }] : [])))}
         </>
       )}

@@ -39,7 +39,7 @@ export async function accountRoute(req: IncomingMessage, res: ServerResponse, ac
   const { cookie } = req.headers;
 
   if (req.method === 'GET' && action === '') {
-    const state: AccountState = { enabled: accounts.enabled, offline: false, owner: owner.check(cookie), account: null, stats: [], look: PLAIN };
+    const state: AccountState = { enabled: accounts.enabled, offline: false, owner: owner.check(cookie) && !accounts.enabled, account: null, stats: [], look: PLAIN };
     if (!accounts.enabled) return json(res, 200, state);
     if (!(await accounts.reachable())) return json(res, 200, { ...state, offline: true });
     const me = await accounts.of(cookie);
@@ -108,11 +108,11 @@ export async function accountRoute(req: IncomingMessage, res: ServerResponse, ac
     await accounts.setProfile(me.id, profile);
     return json(res, 200, { ok: true });
   }
-  if (action === 'trophies') return json(res, 200, await deps.trophies.state(me.id, me.look));
+  if (action === 'trophies') return json(res, 200, await deps.trophies.state(me.id, me.look, me.role === 'admin'));
   if (action === 'look') {
     const look = parseLook(body);
     if (!look) return fail(400, 'invalid');
-    if (!(await deps.trophies.wear(me.id, look))) return fail(403, 'notEarned');
+    if (!(await deps.trophies.wear(me.id, look, me.role === 'admin'))) return fail(403, 'notEarned');
     deps.onLook(me.id, look);
     return json(res, 200, { ok: true });
   }

@@ -6,6 +6,8 @@ const STAR = 'M60 4 77 32H109L93 60 109 88H77L60 116 43 88H11L27 60 11 32H43Z';
 
 const SPADE = 'M0-11C4-6 11-2 11 4 11 9 5 11 1.5 7 2 10 3 12 5 13H-5C-3 12-2 10-1.5 7-5 11-11 9-11 4-11-2-4-6 0-11Z';
 const HEART = 'M0 12C-5 7-12 2-12-4-12-11-3-12 0-6 3-12 12-11 12-4 12 2 5 7 0 12Z';
+const CLUB = 'M0-12A5.800 5.800 0 0 1 4.800-3 5.800 5.800 0 1 1 1.600 6.500C2 10 3 12 5 13H-5C-3 12-2 10-1.600 6.500A5.800 5.800 0 1 1-4.800-3 5.800 5.800 0 0 1 0-12Z';
+const JOKER = 'M0-13 3.800-4.500 13-4 5.800 2 8.200 11.500 0 6.300-8.200 11.500-5.800 2-13-4-3.800-4.500Z';
 const DIAMOND = 'M0-13 10 0 0 13-10 0Z';
 
 interface CardProps {
@@ -457,6 +459,34 @@ const PIECES: Record<GameId, ReactElement> = {
       <rect x="10" y="10" width="100" height="100" rx="10" fill="var(--piece)" className="cut" strokeWidth="3" />
       <path d="M10 38V20A10 10 0 0 1 20 10H100A10 10 0 0 1 110 20V38Z" fill="var(--green)" />
       <path d="M32 98V70L60 50 88 70V98H68V80H52V98Z" fill="var(--red)" />
+    </>
+  ),
+  watten: (
+    <>
+      <Card rank="K" suit={HEART} red transform="translate(8 16) rotate(-6)" />
+      <g transform="translate(48 10) rotate(6)">
+        <rect width="66" height="92" rx="8" fill="var(--piece)" className="cut" strokeWidth="3" />
+        <text x="9" y="29" fontSize="25" fontWeight="600" fill="var(--ink)">
+          7
+        </text>
+        <g transform="translate(36 60) scale(1.700)">
+          <path d="M-7-1H7C7 6 3 10 0 13-3 10-7 6-7-1Z" fill="var(--yellow)" stroke="var(--ink)" strokeWidth="1.2" />
+          <path d="M-9.500-1C-9.500-8-4-9-1.200-9V-13H1.200V-9C4-9 9.500-8 9.500-1Z" fill="var(--ink)" />
+        </g>
+      </g>
+    </>
+  ),
+  skat: (
+    <>
+      <Card rank="J" suit={CLUB} transform="translate(10 18) rotate(-8)" />
+      <Card rank="J" suit={DIAMOND} red transform="translate(46 10) rotate(6)" />
+    </>
+  ),
+  canasta: (
+    <>
+      <Card rank="A" suit={HEART} red transform="translate(8 24) rotate(-14)" />
+      <Card rank="A" suit={SPADE} transform="translate(27 14)" />
+      <Card rank="" suit={JOKER} red transform="translate(48 8) rotate(14)" />
     </>
   ),
   pairs: (

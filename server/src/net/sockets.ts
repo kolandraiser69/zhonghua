@@ -17,6 +17,8 @@ import * as parse from './parse.ts';
 export interface SocketData {
   /** Darf Chips vergeben: Passwort des Besitzers oder Konto mit der Rolle Admin. */
   isOwner: boolean;
+  /** Angemeldet mit einem Konto, das Admin ist. */
+  admin: boolean;
   account: string | null;
   look: Look;
   code?: string;
@@ -45,6 +47,7 @@ const INPUTS: Record<keyof ClientEvents, 0 | 1> = {
   'lobby:profile': 1,
   'lobby:role': 1,
   'lobby:game': 1,
+  'lobby:wish': 1,
   'game:start': 1,
   'game:move': 1,
   'game:end': 0,
@@ -204,7 +207,9 @@ export function attachSockets(
       socket.data.account = account?.id ?? null;
       socket.data.look = account?.look ?? PLAIN;
       const isOwner = owner.check(cookie);
-      socket.data.isOwner = isOwner || (account?.role === 'admin' && !account.blocked);
+      socket.data.admin = account?.role === 'admin' && !account.blocked;
+      // Mit Datenbank hängt die Verwaltung allein am Konto. Ohne sie gibt es keine Konten, dann genügt das Passwort.
+      socket.data.isOwner = socket.data.admin || (isOwner && !accounts.enabled);
       if (!isOwner && (account?.blocked || bans.has(deviceOf(socket.request)))) return next(new Error('blocked'));
       next();
     });
@@ -217,7 +222,7 @@ export function attachSockets(
   io.on('connection', (socket) => {
     const from = addressOf(socket.request, behindProxy);
     const { account } = socket.data;
-    const visitor = { account, from, device: deviceOf(socket.request), get look() { return socket.data.look; } };
+    const visitor = { account, from, device: deviceOf(socket.request), admin: socket.data.admin, get look() { return socket.data.look; } };
     socketsFrom.set(from, (socketsFrom.get(from) ?? 0) + 1);
     socket.on('disconnect', () => {
       const left = (socketsFrom.get(from) ?? 1) - 1;
@@ -363,6 +368,11 @@ export function attachSockets(
     socket.on('lobby:game', guard((input, ack) => {
       const game = parse.game(input);
       change(ack, (lobby, id) => (game ? lobbies.setGame(lobby, id, game) : reject('invalid')));
+    }));
+
+    socket.on('lobby:wish', guard((input, ack) => {
+      const wish = parse.wish(input);
+      change(ack, (lobby, id) => (wish ? lobbies.wish(lobby, id, wish.game, wish.on) : reject('invalid')));
     }));
 
     socket.on('game:start', guard((input, ack) => {
