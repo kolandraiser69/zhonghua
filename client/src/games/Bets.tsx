@@ -6,6 +6,7 @@ import { Button, Round } from '../ui/controls.tsx';
 import { Seat } from './Seat.tsx';
 import { Status, useTable } from './useTable.tsx';
 import { Press } from '../ui/Press.tsx';
+import { ChipFace } from './Chip.tsx';
 
 const CHIPS = [10, 50, 100, 500];
 
@@ -108,7 +109,7 @@ export function BetControls({ view, bets, note, chip, onChip }: BetControlsProps
                 aria-pressed={onChip && value === chip}
                 onClick={() => (onChip ? onChip(value) : bets.add(value))}
               >
-                {value}
+                <ChipFace value={value} />
               </Press>
             ))}
           </div>

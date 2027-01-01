@@ -76,6 +76,14 @@ Umsetzung mit Motion (motion.dev). Kein Einblenden beim Seitenladen.
 
 Keine fremden Kartenbilder, Themes, Avatare oder Logos übernehmen.
 
+## Am PC
+Gilt ab 1100 px Breite und 600 px Höhe. Das Handy bleibt davon unberührt.
+- Schriftgrößen 15, 18, 24, 38. Icons 18 bis 28 px, runde Aktionen 60 px, auf niedrigen Laptops 48 px.
+- Spiele nutzen die Breite der Seite, höchstens 1880 px. Bretter: links die Personen, rechts Hinweis und Aktionen, das Brett füllt die Höhe. Rechts unten bleibt Platz für das Chatfenster.
+- Kartentische bleiben von oben nach unten, mit größeren Karten.
+- Mietshaie: Das Brett füllt die Seite, jedes Feld zeigt Name, Preis oder Miete, Besitz und Häuser. In der Mitte liegen Personen, Würfel, Verlauf und Aktionen. Figuren gehen in 170 ms pro Feld um das Brett und stehen auf der Kante zur Mitte, damit der Name lesbar bleibt. Animationen aus: Sie stehen sofort am Ziel.
+- Weltkarte: Länder tragen die Farbe ihres Besitzers, das Meer ist ein ruhiges Blau. Der eigene Auftrag ist eine helle Karte mit Fortschritt, seine Kontinente sind auf der Karte unterstrichen. Ziehende Truppen laufen in 620 ms, ein Angriff stößt in 520 ms vor und zurück.
+
 ## Spielspezifisch
 - Karten: große Rangzahl und Farbe oben links, eigene schlichte Rückseite.
 - Go: 9×9 und 13×13 auf dem Handy; 19×19 mit Zoom. Zug erst antippen, dann bestätigen.
@@ -162,6 +170,6 @@ Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, 
 - Lange Spielnamen im Kopf werden abgeschnitten, sie brechen nie um.
 - Turniertisch: „Zum Abend“ steht nach dem Spiel oben statt des Titels, „Nochmal“ gibt es dort nicht.
 - Am Handy stehen „Verlassen“ und „Einladen“ in der Lobby ohne Zeichen, weil sonst der Platz fehlt.
-- Einsatzchips stehen in einer Reihe, der gewählte hat einen Ring.
+- Einsatzchips stehen in einer Reihe, der gewählte hat einen Ring. Ein Chip hat einen farbigen Rand mit sechs hellen Kerben und den Wert in der Mitte: 10 rot, 20 grau, 50 blau, 100 grün, 200 schwarz, 500 gelb. Gesetztes zeigt zusätzlich einen kleinen Stapel, die genaue Zahl steht immer daneben.
 - Marke: „中华“ als zwei Mahjong-Ziegel, 中 in `--red`, 华 in `--ink`.
 - Bedienelemente auf Glas nutzen `--table` als Fläche, auf dem Tisch `--surface`.

@@ -89,22 +89,6 @@ export function allInSpot(old: Scene | null, next: Scene): { seat: number } | 'b
   return old.seats.some((s) => s.allIn) && next.board.length > old.board.length ? 'board' : null;
 }
 
-export const CHIP_VALUES = [1000, 500, 100, 50, 10, 5, 1] as const;
-/** Zerlegt einen Betrag in höchstens `max` Chips, große zuerst. Die genaue Zahl steht immer daneben. */
-export function chipsFor(amount: number, max: number): number[] {
-  const chips: number[] = [];
-  let rest = Math.max(0, Math.floor(amount));
-  for (const value of CHIP_VALUES) {
-    // Ein einzelner großer Chip sähe nach wenig aus, darum lieber zwei kleinere.
-    if (value > 1 && amount < value * 2) continue;
-    while (rest >= value && chips.length < max) {
-      chips.push(value);
-      rest -= value;
-    }
-  }
-  return chips;
-}
-
 export const SEATS_R = 5;
 /** Winkel der Plätze, von vorn links herum. Zuschauer sehen alle Plätze im Bogen gegenüber. */
 export function seatAngle(index: number, count: number, front: boolean): number {

@@ -7,7 +7,8 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { calm } from '../theme.ts';
 import { cardBack, cardFace, token, wood } from './paint.ts';
-import { allInSpot, chipsFor, seatAngle, SEATS_R, type Scene, type SceneSeat } from './scene.ts';
+import { CHIP_COLORS, chipsFor } from '../games/chipValues.ts';
+import { allInSpot, seatAngle, SEATS_R, type Scene, type SceneSeat } from './scene.ts';
 
 export type Level = 'low' | 'medium' | 'high';
 const LEVELS = {
@@ -29,7 +30,6 @@ const CARD_H = 1.96;
 const THICK = 0.025;
 const CHIP_R = 0.27;
 const CHIP_H = 0.085;
-const COLORS: Record<number, string> = { 1000: '--ink', 500: '--yellow', 100: '--green', 50: '--blue', 10: '--red', 5: '--muted', 1: '--muted' };
 
 const out = (k: number) => 1 - (1 - k) ** 3;
 const smooth = (k: number) => k * k * (3 - 2 * k);
@@ -479,7 +479,7 @@ export class Stage {
       at.makeTranslation((tower - (towers - 1) / 2) * CHIP_R * 2.15 + sway, (level + 0.5) * CHIP_H + 0.005, Math.cos(i * 7.7) * 0.018 + (towers === 3 && tower === 1 ? -0.2 : 0));
       body.setMatrixAt(i, at);
       mark.setMatrixAt(i, at);
-      body.setColorAt(i, new Color(token(COLORS[value]!)));
+      body.setColorAt(i, new Color(token(CHIP_COLORS[value]!)));
     });
     body.castShadow = true;
     body.receiveShadow = mark.receiveShadow = true;

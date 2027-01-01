@@ -4,6 +4,7 @@ import { useI18n } from '../i18n/index.ts';
 import { Seat } from './Seat.tsx';
 import { useTable } from './useTable.tsx';
 import { Press } from '../ui/Press.tsx';
+import { ChipFace } from './Chip.tsx';
 
 const STAKES = [10, 20, 50, 100, 200, 500];
 
@@ -63,7 +64,7 @@ export function StakeBar({ solo }: { solo: Solo }) {
           disabled={!mine || mine.fixed || mine.busy || value > chips}
           onClick={() => setStake(value)}
         >
-          {value}
+          <ChipFace value={value} />
         </Press>
       ))}
     </div>

@@ -211,10 +211,36 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: var(--piece);
-  box-shadow: inset 0 0 0 1px var(--edge);
-  color: var(--ink);
+}
+.chipFace {
+  display: block;
+  width: 100%;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.chipFace text {
+  fill: var(--ink);
+}
+.chipStack {
+  display: inline-block;
+  flex: none;
+  height: auto;
+  margin-right: 6px;
+  vertical-align: -0.1em;
+}
+.amount .chipStack {
+  display: block;
+  margin: 0 auto 4px;
+}
+.spot .chipStack {
+  display: block;
+  margin: 0 auto 2px;
+}
+.wager:has(.chipStack) {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  white-space: nowrap;
 }
 .chip:disabled {
   opacity: 0.35;

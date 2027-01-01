@@ -3,6 +3,7 @@ import { useI18n } from '../i18n/index.ts';
 import { BetControls, BetSeats, useBets } from './Bets.tsx';
 import { PlayingCard } from './PlayingCard.tsx';
 import { Press } from '../ui/Press.tsx';
+import { ChipStack } from './Chip.tsx';
 
 const SPOTS = [
   { key: 'bacPlayer', odds: '1:1', hint: null },
@@ -51,7 +52,10 @@ export function Baccarat({ view }: { view: BaccaratView }) {
           >
             <span>{t(key)}</span>
             <span className="small muted tabular">{hint ? t(hint) : odds}</span>
-            <strong className="tabular">{bets.bets[i] ? number(bets.bets[i]) : ''}</strong>
+            <strong className="tabular">
+              <ChipStack amount={bets.bets[i] ?? 0} />
+              {bets.bets[i] ? number(bets.bets[i]) : ''}
+            </strong>
           </Press>
         ))}
       </div>

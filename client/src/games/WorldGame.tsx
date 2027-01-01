@@ -1,17 +1,6 @@
 import { Cards, FastForward, SkipForward, Sword } from '@phosphor-icons/react';
 import { useEffect, useState, type KeyboardEvent } from 'react';
-import {
-  CONTINENT_IDS,
-  CONTINENTS,
-  LANDS,
-  neighbours,
-  reachable,
-  SEA_ROUTES,
-  type ContinentId,
-  type LandId,
-  type Mission,
-  type WorldView,
-} from 'shared';
+import { CONTINENT_IDS, CONTINENTS, LANDS, neighbours, reachable, SEA_ROUTES, type ContinentId, type LandId, type Mission, type WorldView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { Button, Round } from '../ui/controls.tsx';
 import { Die } from './Die.tsx';
@@ -19,6 +8,8 @@ import { Seat } from './Seat.tsx';
 import { Status, useTable } from './useTable.tsx';
 import { SHAPES } from './worldShapes.ts';
 import { Sign, Token } from './WorldToken.tsx';
+import { WorldTable } from './WorldTable.tsx';
+import { useWide } from '../ui/wide.ts';
 
 export function WorldGame({ view }: { view: WorldView }) {
   const { t, number } = useI18n();
@@ -41,13 +32,7 @@ export function WorldGame({ view }: { view: WorldView }) {
   const canLeave = (id: LandId) => isMine(id) && lands[id].troops > 1;
   const source = from && (!myTurn || (phase === 'place' ? isMine(from) : canLeave(from))) ? from : null;
   const targets: readonly LandId[] =
-    !myTurn || !source
-      ? []
-      : phase === 'attack'
-        ? neighbours(source).filter((id) => !isMine(id))
-        : phase === 'move'
-          ? reachable(source, isMine)
-          : [];
+    !myTurn || !source ? [] : phase === 'attack' ? neighbours(source).filter((id) => !isMine(id)) : phase === 'move' ? reachable(source, isMine) : [];
   const target = to && targets.includes(to) ? to : null;
 
   const usable = (id: LandId): boolean => {
@@ -70,8 +55,7 @@ export function WorldGame({ view }: { view: WorldView }) {
 
   // Beim Einrücken zeigt die Karte schon die gewählte Aufteilung.
   const entering = occupy ? (myTurn ? amount : occupy.min) : 0;
-  const troopsOn = (id: LandId) =>
-    lands[id].troops + (id === occupy?.to ? entering : id === occupy?.from ? -entering : 0);
+  const troopsOn = (id: LandId) => lands[id].troops + (id === occupy?.to ? entering : id === occupy?.from ? -entering : 0);
 
   const ownNote = () => {
     if (phase === 'place') {
@@ -110,39 +94,12 @@ export function WorldGame({ view }: { view: WorldView }) {
     return `${head}. ${mission ? missionText(mission) : t('wmLast')}`;
   }
 
+  const wide = useWide();
   const players = members.filter((m) => m.role === 'player' && m.connected).length;
   const canRestart = view.result && memberOf(you)?.role === 'player' && players >= 3 && players <= 6;
 
-  return (
+  const duty = (
     <>
-      <ul className="members compact">
-        {view.seats.map((s, i) => (
-          <Seat key={s.id} id={s.id} active={view.turn === s.id} faded={s.out}>
-            <span className="holds tabular">
-              <svg viewBox="-16 -16 32 32" aria-hidden>
-                <Token seat={i} />
-              </svg>
-              {number(s.lands)}
-            </span>
-          </Seat>
-        ))}
-      </ul>
-      <div className="arena top">
-        {view.mission && !view.result && (
-          <p className="small muted worldInfo">
-            {missionText(view.mission)}
-            {view.cards.length > 0 && (
-              <span role="img" aria-label={`${t('wmCards')}: ${view.cards.map((c) => t(`sign.${c}`)).join(', ')}`}>
-                {view.cards.map((sign, i) => (
-                  <Sign key={i} sign={sign} />
-                ))}
-              </span>
-            )}
-          </p>
-        )}
-        <WorldMap view={view} source={source} target={target} open={open} troopsOn={troopsOn} onTap={tap} />
-      </div>
-
       {myTurn && (phase === 'occupy' || (phase === 'move' && target)) && max > min && (
         <label className="field howMany">
           <span className="tabular">{t('wmTroops', { n: number(amount) })}</span>
@@ -188,19 +145,8 @@ export function WorldGame({ view }: { view: WorldView }) {
               <Round icon={SkipForward} label={t('wmEndAttack')} busy={busy} onClick={() => send({ type: 'endAttack' })} />
               {target && (
                 <>
-                  <Round
-                    icon={Sword}
-                    label={t('wmOnce')}
-                    busy={busy}
-                    onClick={() => send({ type: 'attack', from: source, to: target, all: false })}
-                  />
-                  <Round
-                    icon={FastForward}
-                    label={t('wmAll')}
-                    main
-                    busy={busy}
-                    onClick={() => send({ type: 'attack', from: source, to: target, all: true })}
-                  />
+                  <Round icon={Sword} label={t('wmOnce')} busy={busy} onClick={() => send({ type: 'attack', from: source, to: target, all: false })} />
+                  <Round icon={FastForward} label={t('wmAll')} main busy={busy} onClick={() => send({ type: 'attack', from: source, to: target, all: true })} />
                 </>
               )}
             </>
@@ -226,6 +172,54 @@ export function WorldGame({ view }: { view: WorldView }) {
       )}
     </>
   );
+  if (wide) {
+    return (
+      <WorldTable
+        view={view}
+        source={source}
+        target={target}
+        open={open}
+        troopsOn={troopsOn}
+        onTap={tap}
+        mission={view.mission && !view.result ? missionText(view.mission) : null}
+      >
+        {duty}
+      </WorldTable>
+    );
+  }
+  return (
+    <>
+      <ul className="members compact">
+        {view.seats.map((s, i) => (
+          <Seat key={s.id} id={s.id} active={view.turn === s.id} faded={s.out}>
+            <span className="holds tabular">
+              <svg viewBox="-16 -16 32 32" aria-hidden>
+                <Token seat={i} />
+              </svg>
+              {number(s.lands)}
+            </span>
+          </Seat>
+        ))}
+      </ul>
+      <div className="arena top">
+        {view.mission && !view.result && (
+          <p className="small muted worldInfo">
+            {missionText(view.mission)}
+            {view.cards.length > 0 && (
+              <span role="img" aria-label={`${t('wmCards')}: ${view.cards.map((c) => t(`sign.${c}`)).join(', ')}`}>
+                {view.cards.map((sign, i) => (
+                  <Sign key={i} sign={sign} />
+                ))}
+              </span>
+            )}
+          </p>
+        )}
+        <WorldMap view={view} source={source} target={target} open={open} troopsOn={troopsOn} onTap={tap} />
+      </div>
+
+      {duty}
+    </>
+  );
 }
 
 /** Extratruppen neben jedem Kontinent, damit man weiß, was sich lohnt. */
@@ -238,7 +232,7 @@ const BONUS_AT: Record<ContinentId, [number, number]> = {
   oceania: [368, 312],
 };
 
-interface MapProps {
+export interface MapProps {
   view: WorldView;
   source: LandId | null;
   target: LandId | null;

@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import type { BlackjackView, PokerView } from 'shared';
-import { allInSpot, blackjackScene, chipsFor, pokerScene, seatAngle } from './scene.ts';
+import { allInSpot, blackjackScene, pokerScene, seatAngle } from './scene.ts';
+import { chipsFor } from '../games/chipValues.ts';
 
 const seat = (id: string, more: Partial<PokerView['seats'][number]> = {}): PokerView['seats'][number] => ({
   id, stack: 900, bet: 0, folded: false, cards: [null, null], rank: null, won: 0, ...more,
@@ -50,6 +51,7 @@ it('zeigt Blackjack mit geteilten Händen', () => {
 it('zerlegt Beträge in wenige Chips', () => {
   expect(chipsFor(1660, 20)).toEqual([500, 500, 500, 100, 50, 10]);
   expect(chipsFor(0, 20)).toEqual([]);
+  expect(chipsFor(10, 20, false)).toEqual([10]);
   expect(chipsFor(999_999, 12)).toHaveLength(12);
 });
 

@@ -10,6 +10,7 @@ import { Press } from '../ui/Press.tsx';
 import { blackjackScene, fromYou } from '../three/scene.ts';
 import { Table3D } from '../three/Table3D.tsx';
 import { useThree } from '../three/three.ts';
+import { ChipFace, ChipStack } from './Chip.tsx';
 
 const ICONS: Record<BlackjackAction, Icon> = { hit: Plus, stand: HandPalm, double: Coins, split: ArrowsSplit };
 const CHIPS = [10, 50, 100, 500];
@@ -61,6 +62,7 @@ export function Blackjack({ view }: { view: BlackjackView }) {
             {others.map((seat) => (
               <Seat key={seat.id} id={seat.id} active={view.turn === seat.id} faded={seat.bet === 0}>
                 <span className="muted tabular">
+                  {seat.bet ? <ChipStack amount={seat.bet} /> : null}
                   {seat.bet === 0 ? t('satOut') : number(seat.bet ?? memberOf(seat.id)?.chips ?? 0)}
                 </span>
                 {seat.hands.map((hand, h) => (
@@ -154,7 +156,10 @@ function Bet({ view, chips }: { view: BlackjackView; chips: number }) {
     <>
       <section className="bet">
         <p className="small muted">{t('betAmount')}</p>
-        <p className="amount tabular">{number(amount)}</p>
+        <p className="amount tabular">
+          <ChipStack amount={amount} />
+          {number(amount)}
+        </p>
         <div className="chips">
           {CHIPS.map((value) => (
             <Press
@@ -165,7 +170,7 @@ function Bet({ view, chips }: { view: BlackjackView; chips: number }) {
               aria-label={`+${number(value)}`}
               onClick={() => setAmount(amount + value)}
             >
-              {value}
+              <ChipFace value={value} />
             </Press>
           ))}
         </div>

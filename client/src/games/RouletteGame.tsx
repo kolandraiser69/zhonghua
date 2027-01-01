@@ -11,6 +11,7 @@ import { useI18n } from '../i18n/index.ts';
 import { BetControls, BetSeats, useBets } from './Bets.tsx';
 import { Press } from '../ui/Press.tsx';
 import { calm } from '../theme.ts';
+import { ChipFace, chipOf } from './Chip.tsx';
 
 /** Zahlen und Dutzende oben, die einfachen Chancen darunter. */
 const NUMBERS = Array.from({ length: ROULETTE_NUMBERS + 3 }, (_, spot) => spot);
@@ -54,7 +55,11 @@ export function RouletteGame({ view }: { view: RouletteView }) {
         onClick={() => bets.put(spot, chip)}
       >
         {inside ? spot : label(spot)}
-        {bet > 0 && <span className="stack tabular">{bet < 10_000 ? bet : `${Math.floor(bet / 1000)}k`}</span>}
+        {bet > 0 && (
+          <span className="stack">
+            <ChipFace value={chipOf(bet)} text={bet < 10_000 ? bet : `${Math.floor(bet / 1000)}k`} />
+          </span>
+        )}
       </Press>
     );
   };

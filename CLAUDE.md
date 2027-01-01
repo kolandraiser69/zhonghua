@@ -23,6 +23,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Watten, Skat, Canasta, Mahjong nach Riichi und Sichuan, Spiele vorschlagen per Handheben, Chat als Fenster unten in der Ecke, Verwaltung am Konto, breite Spielauswahl am PC: live.
 - Sportwetten, Kugelfall, Watten zu dritt, 46 Trophäen, Titel „Developer“ und Trollmodus: live. Offen: `ODDS_API_KEY` auf Render, die echte Quotenquelle ist ungetestet.
 - Wünsche vom 1.1.2027 in drei Runden. Runde 1 (Freunde markieren, Profilbild für Admins, Drachenstich): live. Runde 2 (Kurzschluss, Phantomjagd): live. Runde 3 (Lebenslauf, Inselreich mit vier Varianten, immer nur eine auf einmal): live, auf echten Handys ungetestet. Alle mit eigenen Namen, Brettern und Karten.
+- Wünsche vom 1.1.2027, zweite Liste, in sechs Runden, nach jeder stoppen. Runde 1 (breite PC-Ansicht, neue Bretter am PC für Mietshaie und Weltkarte, Chip-Zeichen): live, auf echten Handys ungetestet. Offen: 2 Bayerisch als Sprache, eigenes Aussehen für „Doitsu für Noah“, Mahjong zu zweit. 3 Partyspiele: Prinzip von Gartic Phone, Geschichten weiterschreiben, „Songpostor“ (Impostor mit YouTube-Links). 4 Quiz: Flaggen (nur echte und historische, wählbar) und Runeterra (eigene Fragen, keine Bilder von Riot). 5 „Pablo Spezial“ (Prinzip von Ohne Furcht und Adel) und ein Spiel nach dem Prinzip von Balatro als Wettrennen (alle dieselben Karten und derselbe Laden, auch allein). 6 Ein Zivilisationsspiel nach dem Prinzip von Tapestry.
 - Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede).
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
@@ -80,6 +81,11 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - `sound.ts` erzeugt alle Töne mit WebAudio, ohne Dateien.
 - Avatar: 16 Zeichen, eines pro Merkmal (`ui/avatarDrawing.ts`). Merkmale und Auswahllisten nur hinten ergänzen, sonst ändern sich bestehende Avatare. Ältere, kürzere Codes ergeben ein festes Zufallsbild.
 - Spielregeln: `i18n/rules/`, sechs Sprachen mit gleich vielen Abschnitten. Ändert sich eine Regel, dort mitziehen.
+
+- PC-Ansicht: `games/wide.css`, gilt ab 1100 px Breite und 600 px Höhe und lädt als letztes Stylesheet. Bretter haben links die Personen und rechts Hinweis und Aktionen, Kartentische bleiben von oben nach unten und werden nur größer. Unter 780 px Höhe (niedrige Laptops) gilt ein eigener Abschnitt am Ende. Ein neues Spiel dort in die passende Liste eintragen. Am Handy ändert die Datei nichts.
+- Mietshaie und Weltkarte haben am PC einen eigenen Aufbau (`StreetsTable.tsx`, `WorldTable.tsx`), umgeschaltet mit `useWide()` aus `ui/wide.ts`, dieselbe Grenze wie in `wide.css`. Hinweis und Aktionen sind für beide Ansichten dieselben.
+- `worldCoast.ts` zieht die Karte fürs Handy in die Breite und macht die Küsten unruhig. Der Versatz folgt nur aus der Kante, darum passen Nachbarn genau aneinander. Wer `worldShapes.ts` ändert, ändert beide Karten.
+- Chips zeichnet `Chip.tsx` (`ChipFace` von oben, `ChipStack` von der Seite). Werte und Farben stehen in `chipValues.ts`, auch für den 3D-Tisch.
 
 - Jeder Knopf ist ein `Press` mit `kind` (`ui/Press.tsx`, Bewegung in `ui/press.css`), nie ein nacktes `<button>`. `Button`, `Quiet`, `Round`, `Choice` und `Toggle` bauen darauf auf, Auswahlreihen auf `Option`. `data-down` zeigt den Druck schon beim Berühren und mindestens 90 ms, der Klick wartet nie darauf.
 - `Press` legt für den Ton ein `::before` über den Knopf. Eigene Marken auf Knöpfen darum mit `::after`, Verschiebungen mit `translate` statt `transform`.

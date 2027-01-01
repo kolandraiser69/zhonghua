@@ -11,6 +11,7 @@ import { Press } from '../ui/Press.tsx';
 import { fromYou, pokerScene } from '../three/scene.ts';
 import { Table3D } from '../three/Table3D.tsx';
 import { useThree } from '../three/three.ts';
+import { ChipStack } from './Chip.tsx';
 
 export function Poker({ view }: { view: PokerView }) {
   const { t, number } = useI18n();
@@ -78,7 +79,10 @@ export function Poker({ view }: { view: PokerView }) {
                     {/* Verdeckte Karten sagen nichts aus, gezeigte schon. */}
                     {seat.cards.map((card, i) => card && <PlayingCard key={`${view.hand}-${i}`} card={card} order={i} />)}
                     {seat.bet > 0 && view.phase === 'play' && (
-                      <span className="wager tabular">{number(seat.bet)}</span>
+                      <span className="wager tabular">
+                        <ChipStack amount={seat.bet} />
+                        {number(seat.bet)}
+                      </span>
                     )}
                   </span>
                 )}
@@ -96,7 +100,8 @@ export function Poker({ view }: { view: PokerView }) {
                 </span>
               ))}
             </div>
-            <p className="muted tabular">
+            <p className="muted tabular potLine">
+              <ChipStack amount={view.pot} />
               {t('pot')} <Tick>{number(view.pot)}</Tick>
             </p>
           </section>
@@ -117,7 +122,12 @@ export function Poker({ view }: { view: PokerView }) {
             <p className="tabular">
               <strong><Tick>{number(mine.stack)}</Tick></strong> <span className="muted">{t('chips')}</span>
               {view.button === you && <span className="mark inline">D</span>}
-              {mine.bet > 0 && view.phase === 'play' && <span className="wager">{number(mine.bet)}</span>}
+              {mine.bet > 0 && view.phase === 'play' && (
+                <span className="wager">
+                  <ChipStack amount={mine.bet} />
+                  {number(mine.bet)}
+                </span>
+              )}
             </p>
           </div>
         )}

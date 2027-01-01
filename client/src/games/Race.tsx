@@ -6,6 +6,7 @@ import { serverNow } from '../lobby.ts';
 import { BetControls, BetSeats, useBets } from './Bets.tsx';
 import { SHAPES } from './chessPieces.tsx';
 import { Press } from '../ui/Press.tsx';
+import { ChipStack } from './Chip.tsx';
 
 /** Farbe und Schriftfarbe pro Startnummer. */
 const COLORS = [
@@ -65,7 +66,12 @@ export function Race({ view }: { view: RaceView }) {
               {done && places ? `${places.indexOf(i) + 1}. ` : ''}
               {horse.name}
             </span>
-            {bets.bets[i]! > 0 && <strong className="wager tabular">{number(bets.bets[i]!)}</strong>}
+            {bets.bets[i]! > 0 && (
+              <strong className="wager tabular">
+                <ChipStack amount={bets.bets[i]!} />
+                {number(bets.bets[i]!)}
+              </strong>
+            )}
             <span className="odds muted tabular">× {number(horse.odds)}</span>
           </Press>
         ))}

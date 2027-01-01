@@ -1,34 +1,15 @@
-import { Briefcase, Handshake, LockKey, Question, Lightning, Drop, Train, Receipt, Tree, Siren, FlagCheckered } from '@phosphor-icons/react';
+import { Briefcase, Handshake, LockKey } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
-import {
-  BAIL, cityRent, groupOf, HOTEL, housePrice, LOTS, pledgeOf, priceOf, redeemOf, stationRent, type StreetsDeal, type StreetsView,
-} from 'shared';
+import { BAIL, cityRent, groupOf, HOTEL, housePrice, LOTS, pledgeOf, priceOf, redeemOf, stationRent, type StreetsDeal, type StreetsView } from 'shared';
 import { useI18n, type MessageKey } from '../i18n/index.ts';
 import { Button, Choice, Round, Sheet } from '../ui/controls.tsx';
 import { Press } from '../ui/Press.tsx';
-import { Die } from './Die.tsx';
+import { useWide } from '../ui/wide.ts';
+import { Dice, GROUP_COLORS, iconOf, place, useLotName } from './StreetsParts.tsx';
+import { StreetsTable } from './StreetsTable.tsx';
 import { RoundNext, TurnSeats, useRoundNote } from './TurnGame.tsx';
 import { Status, useTable } from './useTable.tsx';
 import { Token } from './WorldToken.tsx';
-
-const GROUP_COLORS = ['var(--green)', 'var(--yellow)', 'var(--red)', 'var(--blue)', 'var(--muted)', 'var(--ink)'];
-const ICONS = { start: FlagCheckered, jail: LockKey, park: Tree, toJail: Siren, event: Question, tax: Receipt } as const;
-
-/** Lage auf dem Ring, 9 × 9. Start unten rechts, dann im Uhrzeigersinn. */
-function place(at: number): { column: number; row: number } {
-  if (at <= 8) return { column: 9 - at, row: 9 };
-  if (at <= 16) return { column: 1, row: 17 - at };
-  if (at <= 24) return { column: at - 15, row: 1 };
-  return { column: 9, row: at - 23 };
-}
-
-export function useLotName() {
-  const { t } = useI18n();
-  return (at: number): string => {
-    const lot = LOTS[at]!;
-    return t((lot.type === 'city' || lot.type === 'station' || lot.type === 'works' ? `st.${at}` : `st.${lot.type}`) as MessageKey);
-  };
-}
 
 export function StreetsGame({ view }: { view: StreetsView }) {
   const { t, number } = useI18n();
@@ -37,6 +18,7 @@ export function StreetsGame({ view }: { view: StreetsView }) {
   const roundNote = useRoundNote(view, view.winners);
   const [open, setOpen] = useState<number | 'deal' | 'mine' | 'broke' | null>(null);
   const { phase, turn } = view;
+  const wide = useWide();
   const mine = view.seats.find((s) => s.id === you && !s.out);
   const myTurn = turn === you;
   const current = view.seats.find((s) => s.id === turn);
@@ -71,63 +53,8 @@ export function StreetsGame({ view }: { view: StreetsView }) {
                   ? t('stInJail', { n: current!.jail })
                   : null);
 
-  return (
+  const duty = (
     <>
-      <TurnSeats
-        seats={view.seats}
-        turn={turn}
-        winners={view.winners}
-        mark={(seat) => (seat.out ? t('stOut') : number(phase === 'done' ? seat.worth : seat.cash))}
-        token={(seat) => seat.token}
-      />
-      <div className="arena">
-        <div className="streetBoard">
-          {LOTS.map((lot, i) => {
-            const deed = view.deeds.find((d) => d.at === i);
-            const owner = deed && view.seats.find((s) => s.id === deed.owner);
-            const here = view.seats.filter((s) => !s.out && s.at === i);
-            const Symbol = lot.type === 'station' ? Train : lot.type === 'works' ? (lot.code === 'W' ? Drop : Lightning) : lot.type === 'city' ? null : ICONS[lot.type];
-            const { column, row } = place(i);
-            return (
-              <Press
-                kind="field"
-                key={i}
-                className={`lot side${Math.floor(i / 8)}${i % 8 === 0 ? ' corner' : ''}${deed?.pledged ? ' pledged' : ''}${phase !== 'done' && i === at ? ' here' : ''}`}
-                style={{ gridColumn: column, gridRow: row }}
-                aria-label={`${lotName(i)}${owner ? `, ${nameOf(owner.id)}` : ''}${here.length ? `, ${here.map((s) => nameOf(s.id)).join(', ')}` : ''}`}
-                onClick={() => setOpen(i)}
-              >
-                {lot.type === 'city' && <span className="strip" style={{ background: GROUP_COLORS[lot.group] }} />}
-                {Symbol ? <Symbol size={18} aria-hidden /> : lot.type === 'city' && <span className="code">{lot.code}</span>}
-                {owner && (
-                  <svg className="ownerMark" viewBox="-17 -17 34 34" aria-hidden>
-                    <Token seat={owner.token} />
-                    {deed.houses > 0 && (
-                      <text y="6.5" textAnchor="middle" fontSize="19" fontWeight="600" fill={owner.token === 2 || owner.token === 4 ? 'var(--ink)' : 'var(--piece)'}>
-                        {deed.houses === HOTEL ? 'H' : deed.houses}
-                      </text>
-                    )}
-                  </svg>
-                )}
-              </Press>
-            );
-          })}
-          <Pawns view={view} />
-          <div className="streetCentre">
-            {view.dice && (
-              <Dice key={view.rolls} dice={view.dice} />
-            )}
-            <p className="small muted tabular">{view.limit > 0 ? t('ctRound', { n: view.round, of: view.limit }) : t('stRound', { n: view.round })}</p>
-            <ol className="streetLog" aria-label={t('stLogTitle')}>
-              {view.log.slice(-3).map((entry) => (
-                <li key={entry.n} className={entry === last ? '' : 'muted'}>
-                  {say(entry)}
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </div>
       {offers.length > 0 && (
         <ul className="offers">
           {offers.map((offer) => (
@@ -156,7 +83,9 @@ export function StreetsGame({ view }: { view: StreetsView }) {
               {t('roll')}
             </Button>
           )}
-          {myTurn && phase === 'roll' && mine.jail > 0 && <Round icon={LockKey} label={t('stBail', { n: BAIL })} busy={busy} off={mine.cash < BAIL} onClick={() => void send({ type: 'bail' })} />}
+          {myTurn && phase === 'roll' && mine.jail > 0 && (
+            <Round icon={LockKey} label={t('stBail', { n: BAIL })} busy={busy} off={mine.cash < BAIL} onClick={() => void send({ type: 'bail' })} />
+          )}
           {myTurn && phase === 'buy' && (
             <>
               <Button main busy={busy || mine.cash < priceOf(at)} onClick={() => void send({ type: 'buy' })}>
@@ -178,6 +107,79 @@ export function StreetsGame({ view }: { view: StreetsView }) {
         </div>
       )}
       <RoundNext done={phase === 'done'} />
+    </>
+  );
+
+  return (
+    <>
+      {wide ? (
+        <StreetsTable view={view} at={at} say={say} onOpen={setOpen}>
+          {duty}
+        </StreetsTable>
+      ) : (
+        <>
+          <TurnSeats
+            seats={view.seats}
+            turn={turn}
+            winners={view.winners}
+            mark={(seat) => (seat.out ? t('stOut') : number(phase === 'done' ? seat.worth : seat.cash))}
+            token={(seat) => seat.token}
+          />
+          <div className="arena">
+            <div className="streetBoard">
+              {LOTS.map((lot, i) => {
+                const deed = view.deeds.find((d) => d.at === i);
+                const owner = deed && view.seats.find((s) => s.id === deed.owner);
+                const here = view.seats.filter((s) => !s.out && s.at === i);
+                const Symbol = iconOf(i);
+                const { column, row } = place(i);
+                return (
+                  <Press
+                    kind="field"
+                    key={i}
+                    className={`lot side${Math.floor(i / 8)}${i % 8 === 0 ? ' corner' : ''}${deed?.pledged ? ' pledged' : ''}${phase !== 'done' && i === at ? ' here' : ''}`}
+                    style={{ gridColumn: column, gridRow: row }}
+                    aria-label={`${lotName(i)}${owner ? `, ${nameOf(owner.id)}` : ''}${here.length ? `, ${here.map((s) => nameOf(s.id)).join(', ')}` : ''}`}
+                    onClick={() => setOpen(i)}
+                  >
+                    {lot.type === 'city' && <span className="strip" style={{ background: GROUP_COLORS[lot.group] }} />}
+                    {Symbol ? <Symbol size={18} aria-hidden /> : lot.type === 'city' && <span className="code">{lot.code}</span>}
+                    {owner && (
+                      <svg className="ownerMark" viewBox="-17 -17 34 34" aria-hidden>
+                        <Token seat={owner.token} />
+                        {deed.houses > 0 && (
+                          <text
+                            y="6.5"
+                            textAnchor="middle"
+                            fontSize="19"
+                            fontWeight="600"
+                            fill={owner.token === 2 || owner.token === 4 ? 'var(--ink)' : 'var(--piece)'}
+                          >
+                            {deed.houses === HOTEL ? 'H' : deed.houses}
+                          </text>
+                        )}
+                      </svg>
+                    )}
+                  </Press>
+                );
+              })}
+              <Pawns view={view} />
+              <div className="streetCentre">
+                {view.dice && <Dice key={view.rolls} dice={view.dice} />}
+                <p className="small muted tabular">{view.limit > 0 ? t('ctRound', { n: view.round, of: view.limit }) : t('stRound', { n: view.round })}</p>
+                <ol className="streetLog" aria-label={t('stLogTitle')}>
+                  {view.log.slice(-3).map((entry) => (
+                    <li key={entry.n} className={entry === last ? '' : 'muted'}>
+                      {say(entry)}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          </div>
+          {duty}
+        </>
+      )}
       {typeof open === 'number' && <LotSheet at={open} view={view} onClose={() => setOpen(null)} />}
       {open === 'mine' && <Mine view={view} onPick={setOpen} onClose={() => setOpen(null)} />}
       {open === 'deal' && <DealSheet view={view} onClose={() => setOpen(null)} />}
@@ -188,20 +190,6 @@ export function StreetsGame({ view }: { view: StreetsView }) {
         </Sheet>
       )}
     </>
-  );
-}
-
-function Dice({ dice }: { dice: [number, number] }) {
-  const { lively } = useTable();
-  const [fresh] = useState(lively);
-  return (
-    <span className="streetDice" role="img" aria-label={dice.join(' + ')}>
-      {dice.map((value, i) => (
-        <svg key={i} className={fresh ? 'rolled' : ''} viewBox="0 0 26 26">
-          <Die value={value} x={0} y={0} />
-        </svg>
-      ))}
-    </span>
   );
 }
 
@@ -290,7 +278,11 @@ function LotSheet({ at, view, onClose }: { at: number; view: StreetsView; onClos
           {manage && (
             <>
               {lot.type === 'city' && !debt && (
-                <Button main busy={busy || !whole || deed.houses >= HOTEL || cash < housePrice(at) || group.some((d) => d?.pledged)} onClick={() => act('build')}>
+                <Button
+                  main
+                  busy={busy || !whole || deed.houses >= HOTEL || cash < housePrice(at) || group.some((d) => d?.pledged)}
+                  onClick={() => act('build')}
+                >
                   {t(deed.houses === 4 ? 'stBuildHotel' : 'stBuild', { n: housePrice(at) })}
                 </Button>
               )}
@@ -358,10 +350,12 @@ function DealText({ offer }: { offer: StreetsView['offers'][number] }) {
   const { t, number } = useI18n();
   const { nameOf } = useTable();
   const lotName = useLotName();
-  const text = (deal: StreetsDeal) => [...(deal.cash > 0 ? [t('stCash', { n: number(deal.cash) })] : []), ...deal.lots.map(lotName)].join(', ') || t('bnNothing');
+  const text = (deal: StreetsDeal) =>
+    [...(deal.cash > 0 ? [t('stCash', { n: number(deal.cash) })] : []), ...deal.lots.map(lotName)].join(', ') || t('bnNothing');
   return (
     <span className="dealText">
-      <strong>{nameOf(offer.from)}</strong> {text(offer.give)} <span className="muted">{t('bnFor')}</span> <strong>{nameOf(offer.to)}</strong> {text(offer.want)}
+      <strong>{nameOf(offer.from)}</strong> {text(offer.give)} <span className="muted">{t('bnFor')}</span> <strong>{nameOf(offer.to)}</strong>{' '}
+      {text(offer.want)}
     </span>
   );
 }
@@ -376,7 +370,8 @@ function DealSheet({ view, onClose }: { view: StreetsView; onClose: () => void }
   const [give, setGive] = useState<StreetsDeal>({ cash: 0, lots: [] });
   const [want, setWant] = useState<StreetsDeal>({ cash: 0, lots: [] });
   useEffect(() => setWant({ cash: 0, lots: [] }), [to]);
-  const lotsOf = (id: string) => view.deeds.filter((d) => d.owner === id && groupOf(d.at).every((at) => !view.deeds.find((x) => x.at === at)?.houses)).map((d) => d.at);
+  const lotsOf = (id: string) =>
+    view.deeds.filter((d) => d.owner === id && groupOf(d.at).every((at) => !view.deeds.find((x) => x.at === at)?.houses)).map((d) => d.at);
   const cashOf = (id: string) => view.seats.find((s) => s.id === id)?.cash ?? 0;
   const half = (title: string, id: string, deal: StreetsDeal, set: (deal: StreetsDeal) => void) => (
     <fieldset className="dealHalf">
@@ -404,7 +399,11 @@ function DealSheet({ view, onClose }: { view: StreetsView; onClose: () => void }
       {half(t('bnYouGive'), you, give, setGive)}
       {half(t('stTheyGive', { name: nameOf(to) }), to, want, setWant)}
       {problem && <p role="alert">{t('stBad')}</p>}
-      <Button main busy={busy || give.cash + give.lots.length + want.cash + want.lots.length === 0} onClick={() => void send({ type: 'offer', to, give, want }).then((result) => result || onClose())}>
+      <Button
+        main
+        busy={busy || give.cash + give.lots.length + want.cash + want.lots.length === 0}
+        onClick={() => void send({ type: 'offer', to, give, want }).then((result) => result || onClose())}
+      >
         {t('bnSend')}
       </Button>
     </Sheet>

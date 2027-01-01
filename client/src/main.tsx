@@ -23,6 +23,7 @@ import './games/riddles.css';
 import './games/feedback.css';
 import './ui/looks.css';
 import './three/three.css';
+import './games/wide.css';
 
 applyTheme();
 applyMotion();
