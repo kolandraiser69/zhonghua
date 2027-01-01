@@ -341,4 +341,19 @@ export const it: Rules = {
     ['Chi prende', 'Vince sempre il primo drago. Altrimenti l\'atout più alto, altrimenti la carta più alta del seme d\'uscita. Le rane perdono: solo se tutti giocano rane vince la prima.'],
     ['Punti', 'Centrato: 20 punti più 10 per ogni presa. Mancato: 10 punti in meno per ogni presa in più o in meno. La partita breve salta un round su due. Se qualcuno esce, la partita finisce senza punteggio.'],
   ],
+  wires: [
+    ['Obiettivo', 'Giocate insieme. Tagliate tutti i fili blu e gialli senza toccarne uno rosso. Ognuno vede solo i propri fili.'],
+    ['Fili', 'I fili blu vanno da 1 a 12, quattro per numero, ordinati dal più piccolo al più grande. I gialli e i rossi stanno tra due numeri. In alto vedi dove possono essere e cosa resta.'],
+    ['Etichette', 'All\'inizio ognuno mostra a tutti un filo blu, due se siete almeno in cinque.'],
+    ['Il tuo turno', 'Scegli un filo altrui e uno tuo che pensi uguale. Se è giusto, sono tagliati entrambi. Altrimenti è un errore e il filo altrui riceve un\'etichetta. Se era rosso, avete perso. Se hai tutti i fili rimasti di un numero, li tagli insieme.'],
+    ['Aiuti', 'La presa doppia vale una volta a testa: indica due fili, ne basta uno giusto. Gli attrezzi si sbloccano quando due fili del loro numero sono tagliati. La lampada etichetta un tuo filo, il fusibile cancella un errore, il tester dice se due vicini sono uguali.'],
+    ['Fine', 'Troppi errori: avete perso. Chi ha solo fili rossi li mette in sicurezza da solo. Quando è tutto tagliato vincono tutti. Non dite quali fili avete.'],
+  ],
+  chase: [
+    ['Obiettivo', 'Una persona è il fantasma e fugge invisibile per la città. Tutti gli altri la cercano insieme. Nel round successivo fugge la persona dopo.'],
+    ['Viaggiare', 'Tocca una fermata con l\'anello e scegli il mezzo. Le strade gialle sono taxi, le linee blu tram, quelle rosse tratteggiate metro. Le fermate con bordo blu o rosso hanno tram o metro. In ogni fermata sta una sola pedina della caccia.'],
+    ['La caccia', 'Ogni pedina ha 10 biglietti taxi, 7 tram e 3 metro. In due una persona guida tre pedine, in tre due persone ne guidano due a testa. Chi arriva alla fermata del fantasma lo prende. Parlatevi.'],
+    ['Il fantasma', 'Non ha bisogno di biglietti. Tutti vedono il mezzo, ma non la destinazione. Nei viaggi con l\'occhio si mostra. «Nascosto» non rivela il mezzo e vale anche per il traghetto punteggiato. «Doppia» sono due viaggi di fila.'],
+    ['Fine', 'La caccia vince se prende il fantasma o se questo non può più muoversi. Se resiste fino all\'ultimo viaggio, vince lui: 13 viaggi con tre pedine, 11 con quattro, 8 con cinque. Se un cacciatore esce, gli altri ne guidano le pedine.'],
+  ],
 };

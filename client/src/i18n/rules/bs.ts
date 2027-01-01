@@ -341,4 +341,19 @@ export const bs: Rules = {
     ['Ko nosi štih', 'Prvi zmaj uvijek dobija. Inače najviši adut, inače najviša karta prve boje. Žabe gube, a ako svi igraju žabe, dobija prva.'],
     ['Bodovi', 'Tačno pogođeno: 20 bodova i 10 za svaki štih. Promašeno: 10 bodova manje za svaki štih viška ili manjka. Kratka partija preskače svaku drugu rundu. Ako neko ode, partija završava bez bodovanja.'],
   ],
+  wires: [
+    ['Cilj', 'Igrate zajedno. Presijecite sve plave i žute žice, a da ne pogodite crvenu. Svako vidi samo svoje žice.'],
+    ['Žice', 'Plave žice nose brojeve od 1 do 12, svaki četiri puta. Kod svih su poredane od manjeg ka većem. Žute i crvene su između dva broja. Gore vidiš gdje mogu biti i šta je ostalo.'],
+    ['Oznake', 'Na početku svako svima pokaže jednu plavu žicu, a od pet osoba dvije.'],
+    ['Tvoj potez', 'Izaberi tuđu žicu i svoju za koju misliš da je jednaka. Ako je tačno, obje su presječene. Inače je greška i tuđa žica dobija oznaku. Ako je bila crvena, partija je izgubljena. Ako imaš sve preostale žice jednog broja, presiječeš ih odjednom.'],
+    ['Pomoć', 'Dvostruki hvat vrijedi jednom po osobi: pokaži dvije žice, jedna mora odgovarati. Alati se otključaju kad su presječene dvije žice njihovog broja. Lampa daje oznaku tvojoj žici, osigurač briše grešku, mjerač kaže jesu li dvije susjedne iste.'],
+    ['Kraj', 'Previše grešaka: izgubili ste. Ko ima samo crvene žice, automatski ih osigura. Kad je sve gotovo, svi pobjeđuju. Ne govorite koje žice imate.'],
+  ],
+  chase: [
+    ['Cilj', 'Jedna osoba je fantom i nevidljivo bježi kroz grad. Svi ostali je zajedno love. U sljedećoj rundi bježi sljedeća osoba.'],
+    ['Vožnja', 'Dodirni stanicu s prstenom i izaberi vozilo. Žute ulice su taksi, plave linije tramvaj, crvene isprekidane metro. Stanice s plavim ili crvenim rubom imaju tramvaj ili metro. Na jednoj stanici stoji samo jedna figura lovaca.'],
+    ['Lovci', 'Svaka figura ima 10 karata za taksi, 7 za tramvaj i 3 za metro. Udvoje jedna osoba vodi tri figure, utroje dvije osobe vode po dvije. Ko stane na stanicu fantoma, hvata ga. Dogovarajte se.'],
+    ['Fantom', 'Ne treba karte. Svi vide čime je putovao, ali ne i kuda. U vožnjama s okom se pokazuje. „Skriveno“ ne otkriva vozilo i važi i za tačkasti trajekt. „Duplo“ su dvije vožnje zaredom.'],
+    ['Kraj', 'Lovci pobjeđuju ako uhvate fantoma ili on više ne može dalje. Ako izdrži do posljednje vožnje, pobjeđuje on: 13 vožnji kod tri figure, 11 kod četiri, 8 kod pet. Ako neko od lovaca ode, ostali preuzimaju figure.'],
+  ],
 };

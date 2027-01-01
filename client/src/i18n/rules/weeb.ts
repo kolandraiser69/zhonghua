@@ -342,4 +342,19 @@ export const weeb: Rules = {
     ['Wer den Stich bekommt', 'Der erste Drache gewinnt immer. Sonst der höchste Trumpf, sonst die höchste Karte der ausgespielten Farbe. Frösche verlieren, nur wenn alle Frösche legen, gewinnt der erste.'],
     ['Punkte', 'Genau getroffen: 20 Punkte und 10 für jeden Stich. Daneben: 10 Punkte Abzug für jeden Stich zu viel oder zu wenig. Die kurze Partie lässt jede zweite Runde aus. Geht jemand, endet die Partie ohne Wertung.'],
   ],
+  wires: [
+    ['Ziel', 'Ihr spielt zusammen. Schneidet alle blauen und gelben Drähte durch, ohne einen roten zu treffen. Jede Person sieht nur ihre eigenen Drähte.'],
+    ['Drähte', 'Blaue Drähte tragen 1 bis 12, jede Zahl gibt es viermal. Bei allen sind sie von klein nach groß sortiert. Gelbe und rote stecken zwischen zwei Zahlen. Oben siehst du, wo sie sein können, und was noch steckt.'],
+    ['Zettel', 'Zu Beginn zeigt jede Person allen einen blauen Draht, ab fünf Personen zwei.'],
+    ['Dein Zug', 'Wähle einen fremden Draht und einen eigenen, der gleich sein soll. Stimmt es, sind beide durch. Sonst ist das ein Fehler, und der fremde Draht bekommt einen Zettel. War er rot, ist die Partie verloren. Hast du alle übrigen Drähte einer Zahl selbst, schneidest du sie auf einmal.'],
+    ['Hilfen', 'Der Doppelgriff geht einmal pro Person: Zeig auf zwei Drähte, einer muss passen. Werkzeuge werden frei, sobald zwei Drähte ihrer Zahl durch sind. Die Lampe gibt einem eigenen Draht einen Zettel, die Sicherung streicht einen Fehler, das Messgerät sagt, ob zwei Nachbarn gleich sind.'],
+    ['Ende', 'Zu viele Fehler: verloren. Wer nur noch rote Drähte hat, sichert sie von selbst. Ist alles durch, gewinnen alle. Redet nicht darüber, welche Drähte ihr habt.'],
+  ],
+  chase: [
+    ['Ziel', 'Eine Person ist das Phantom und flieht unsichtbar durch die Stadt. Alle anderen jagen sie gemeinsam. Nach „Nächste Runde“ flieht die nächste Person.'],
+    ['Fahren', 'Tippe eine Haltestelle mit Ring an und wähle das Fahrzeug. Gelbe Straßen sind Taxi, blaue Linien Tram, rote gestrichelte Metro. Haltestellen mit blauem oder rotem Rand haben Tram oder Metro. Auf ein Feld passt nur eine Figur der Jagd.'],
+    ['Die Jagd', 'Jede Figur hat 10 Taxi-, 7 Tram- und 3 Metro-Fahrscheine. Zu zweit führt eine Person drei Figuren, zu dritt führen zwei je zwei. Wer auf der Haltestelle des Phantoms landet, fasst es. Sprecht euch ab.'],
+    ['Das Phantom', 'Es braucht keine Fahrscheine. Alle sehen, womit es fuhr, aber nicht wohin. In den Fahrten mit Auge zeigt es sich. „Verdeckt“ verrät das Fahrzeug nicht und gilt auch für die gepunktete Fähre. „Doppelt“ sind zwei Fahrten direkt nacheinander.'],
+    ['Ende', 'Die Jagd gewinnt, wenn sie das Phantom fasst oder es nicht mehr weiterkann. Hält es bis zur letzten Fahrt durch, gewinnt es: 13 Fahrten bei drei Figuren, 11 bei vier, 8 bei fünf. Geht jemand aus der Jagd, übernehmen die anderen die Figuren.'],
+  ],
 };

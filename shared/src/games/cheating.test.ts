@@ -23,7 +23,7 @@ const PLAYERS = ['ana', 'ben', 'cem', 'dia', 'eli'];
 const [A, B] = PLAYERS as [string, string];
 const WATCHER = 'zuschauer';
 const STRANGER = 'fremd';
-const COUNT: Partial<Record<GameId, number>> = { mahjong: 4, mist: 4, ludo: 4, watten: 4, skat: 3, canasta: 4, drakes: 4 };
+const COUNT: Partial<Record<GameId, number>> = { mahjong: 4, mist: 4, ludo: 4, watten: 4, skat: 3, canasta: 4, drakes: 4, wires: 4, chase: 4 };
 const TWO = new Set<GameId>(['chess', 'backgammon', 'go', 'shogi', 'checkers', 'connect', 'tictactoe', 'ships', 'mill', 'xiangqi', 'lantern']);
 const OPTIONS: Partial<Record<GameId, unknown[]>> = {
   chess: [{ white: A, black: B, minutes: 5, increment: 0 }],
@@ -44,6 +44,8 @@ const OPTIONS: Partial<Record<GameId, unknown[]>> = {
   jade: [{}],
   watten: [{ goal: 11 }, { goal: 15, partner: B }],
   skat: [{ rounds: 1 }, { rounds: 4 }],
+  wires: [{ level: 'easy' }, { level: 'medium' }, { level: 'hard' }],
+  chase: [{ phantom: A }, { phantom: null }],
   drakes: [{ length: 'short' }, { length: 'full' }],
   canasta: [{ goal: 1500 }, { goal: 5000, partner: B }],
 };
@@ -143,6 +145,20 @@ const SHAPES: Partial<Record<GameId, (r: Rnd, view: Any, who: string) => unknown
   watten: (r, v) => some<unknown>(r, [
     { type: 'rank', rank: some(r, ['7', 'K', 'O']) }, { type: 'suit', suit: some(r, ['E', 'H']) }, ...[0, 1, 2, 3].map(() => ({ type: 'play', card: some(r, v.hand) })), { type: some(r, ['raise', 'accept', 'fold', 'next']) },
   ]),
+  wires(r, v, who) {
+    const me = v.seats.find((x: Any) => x.id === who);
+    const mine = some(r, me.wires.map((_: Any, i: number) => i).filter((i: number) => !me.wires[i].cut));
+    const other = some<Any>(r, v.seats.filter((x: Any) => x.id !== who));
+    const at = r(other.wires.length);
+    // Meist richtig geraten, sonst wäre nach wenigen Zügen Schluss.
+    if (v.phase === 'hint') return { type: 'hint', at: mine };
+    return some<unknown>(r, [{ type: 'cut', id: other.id, at: [at], mine }, { type: 'cut', id: other.id, at: [at, at + 1], mine }, { type: 'solo', mine }, { type: 'solo', mine }, { type: 'solo', mine }, { type: 'next' }, { type: 'lamp', at: mine }, { type: 'fuse' }, { type: 'meter', id: other.id, at }]);
+  },
+  chase(r, v) {
+    if (!v.legal.length) return { type: 'next' };
+    const o = some<Any>(r, v.legal);
+    return { type: 'go', to: o.to, by: some(r, o.by), twice: r(4) === 0 };
+  },
   drakes: (r, v) => some<unknown>(r, [{ type: 'bid', n: r(v.cards + 1) }, { type: 'trump', suit: some(r, ['r', 'b', 'g', 'y']) }, { type: 'next' }, ...[0, 1, 2].map(() => ({ type: 'play', card: some(r, v.hand) }))]),
   skat: (r, v) => some<unknown>(r, [
     { type: 'bid' }, { type: r(3) ? 'bid' : 'pass' }, { type: 'take' }, { type: 'next' }, ...[0, 1, 2].map(() => ({ type: 'play', card: some(r, v.hand) })),
@@ -243,6 +259,16 @@ const HIDE: Partial<Record<GameId, (s: Any, v: string, r: Rnd) => void>> = {
   },
   watten(s, v) {
     for (const seat of s.seats) if (seat.id !== v) seat.hand = seat.hand.map(() => 'E7');
+  },
+  wires(s, v) {
+    if (s.phase === 'done') return;
+    for (const seat of s.seats) if (seat.id !== v) for (const w of seat.wires) if (!w.cut && !w.hint) Object.assign(w, { name: 99, after: null });
+  },
+  chase(s, v) {
+    if (s.phase === 'done' || v === s.ids[0]) return;
+    const last = s.log.length;
+    s.path = s.path.map((at: number, i: number) => (i > 0 && s.shows.includes(i) ? at : 0));
+    if (!s.shows.includes(last)) s.at = s.pieces.some((p: Any) => p.at === 0) ? 1 : 0;
   },
   drakes(s, v) {
     for (const seat of s.seats) if (seat.id !== v) seat.hand = seat.hand.map(() => 'r1');

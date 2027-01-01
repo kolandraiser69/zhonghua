@@ -341,4 +341,19 @@ export const gsw: Rules = {
     ['Wer de Stich überchunt', 'De erscht Drache günnt immer. Susch de höchscht Trumpf, susch di höchscht Charte vo de usgspillte Farb. Frösch verlüüred, nur wänn alli Frösch legged, günnt de erscht.'],
     ['Pünkt', 'Gnau troffe: 20 Pünkt und 10 für jede Stich. Denäbet: 10 Pünkt Abzug für jede Stich z vil oder z wenig. Di churz Partie laat jedi zweiti Rundi us. Gaht öpper, isch d Partie ohni Wertig fertig.'],
   ],
+  wires: [
+    ['Ziil', 'Ihr spilled zäme. Schniided alli blaue und gääle Dräht dure, ohni en rote z träffe. Jedi Person gseht nur ihri eigene Dräht.'],
+    ['Dräht', 'Blaui Dräht träged 1 bis 12, jedi Zahl git s viermal. Bi allne sind si vo chlii nach gross sortiert. Gääli und roti stecked zwüsche zwei Zahle. Obe gsehsch, wo si chönd sii, und was no steckt.'],
+    ['Zettel', 'Am Aafang zeigt jedi Person allne en blaue Draht, ab foif Persone zwei.'],
+    ['Din Zug', 'Wähl en frömde Draht und en eigene, wo gliich söll sii. Stimmt s, sind beidi dure. Susch isch das en Fähler, und de frömd Draht überchunt en Zettel. Isch er rot gsi, isch d Partie verlore. Häsch alli übrige Dräht vonere Zahl sälber, schniidsch si uf eimal.'],
+    ['Hilfe', 'De Doppelgriff gaht eimal pro Person: Zeig uf zwei Dräht, eine muess passe. Werkzüüg werded frei, sobald zwei Dräht vo ihrere Zahl dure sind. D Lampe git emene eigene Draht en Zettel, d Sicherig striicht en Fähler, s Mässgrät seit, öb zwei Nachbere gliich sind.'],
+    ['Ändi', 'Z vil Fähler: verlore. Wer nur no roti Dräht hät, sicheret si vo sälber. Isch alles dure, günned alli. Reded nöd drüber, weli Dräht ihr händ.'],
+  ],
+  chase: [
+    ['Ziil', 'Ei Person isch s Phantom und flüchtet unsichtbar dur d Stadt. Alli andere jaged si zäme. Nach „Nächsti Rundi“ flüchtet di nächscht Person.'],
+    ['Fahre', 'Tipp e Haltestell mit Ring aa und wähl s Fahrzüüg. Gääli Strasse sind Taxi, blaui Linie Tram, roti gstrichleti Metro. Haltestelle mit blauem oder rotem Rand händ Tram oder Metro. Uf es Fäld passt nur ei Figur vo de Jagd.'],
+    ['D Jagd', 'Jedi Figur hät 10 Taxi-, 7 Tram- und 3 Metro-Billett. Zu zweit füert ei Person drü Figure, zu dritt füered zwei je zwei. Wer uf de Haltestell vom Phantom landet, fasst es. Reded mitenand.'],
+    ['S Phantom', 'Es bruucht kei Billett. Alli gsehnd, mit was es gfahre isch, aber nöd wohi. I de Fahrte mit Aug zeigt s sich. „Verdeckt“ verrated s Fahrzüüg nöd und gilt au für di pünktlet Fähri. „Dopplet“ sind zwei Fahrte grad nachenand.'],
+    ['Ändi', 'D Jagd günnt, wänn si s Phantom fasst oder s nüme wiiterchan. Haltet s bis zur letschte Fahrt dure, günnt s: 13 Fahrte bi drü Figure, 11 bi vier, 8 bi foif. Gaht öpper us de Jagd, übernämed di andere d Figure.'],
+  ],
 };

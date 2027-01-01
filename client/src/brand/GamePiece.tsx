@@ -509,6 +509,27 @@ const PIECES: Record<GameId, ReactElement> = {
       </g>
     </>
   ),
+  wires: (
+    <>
+      <rect x="12" y="14" width="96" height="92" rx="14" fill="var(--piece)" className="cut" strokeWidth="3" />
+      <path d="M34 14V106" stroke="var(--blue)" strokeWidth="11" />
+      <path d="M60 14V46l-9 9M60 106V76l9-8" stroke="var(--red)" strokeWidth="11" strokeLinejoin="round" fill="none" />
+      <path d="M86 14V106" stroke="var(--yellow)" strokeWidth="11" />
+    </>
+  ),
+  chase: (
+    <>
+      <rect x="12" y="12" width="96" height="96" rx="14" fill="var(--piece)" className="cut" strokeWidth="3" />
+      <path d="M12 84 44 62 72 90 108 58M44 62 38 12" stroke="var(--yellow)" strokeWidth="6" fill="none" strokeLinejoin="round" />
+      <circle cx="44" cy="62" r="9" fill="var(--blue)" />
+      <circle cx="72" cy="90" r="9" fill="var(--red)" />
+      <g transform="translate(76 42)">
+        <circle r="25" fill="var(--ink)" />
+        <path d="M-17-5H17M-9-7C-9-19 9-19 9-7Z" fill="var(--piece)" stroke="var(--piece)" strokeWidth="4" strokeLinecap="round" />
+        <path d="M-7 7h.1M7 7h.1" stroke="var(--piece)" strokeWidth="7" strokeLinecap="round" />
+      </g>
+    </>
+  ),
   canasta: (
     <>
       <Card rank="A" suit={HEART} red transform="translate(8 24) rotate(-14)" />

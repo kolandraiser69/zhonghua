@@ -534,6 +534,8 @@ export const weeb: Messages = {
   btTitle: 'Sportwetten, ganbatte!',
   'trophy.friend': 'Tomodachi',
   'game.drakes': 'Drachenstich, gao',
+  'game.wires': 'Kurzschluss, bzzt',
+  'game.chase': 'Phantomjagd, nin nin',
   'error.invalid': 'Gomen, das hat nicht geklappt. Prüfe deine Eingabe.',
   'error.nameNeeded': 'Kimi no Na wa? Gib einen Namen ein.',
   'error.lobbyNotFound': 'Nani? Zu diesem Code gibt es keine Lobby.',

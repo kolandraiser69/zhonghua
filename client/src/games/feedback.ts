@@ -299,6 +299,29 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
       if (what === 'raise' || what === 'canasta' || what === 'call') sound('call');
     }
     if (before && v.phase === 'done' && before.phase !== 'done' && v.winners.length > 0 && v.seats.some((s) => s.id === you)) sound(v.winners.includes(you) ? 'win' : 'lose');
+  } else if (old?.game === 'wires' && next.game === 'wires') {
+    const [before, v] = [old.view, next.view];
+    if (before.round === v.round && before.step !== v.step) {
+      const { last } = v;
+      if (last && last.kind !== 'tool') {
+        const n = last.name;
+        say(last.by, typeof n === 'number' ? 'wrSayNumber' : 'wrSayYellow', typeof n === 'number' ? { values: { n } } : {});
+        if (last.kind === 'miss') say(last.id, 'wrSayNo');
+      }
+      if (v.phase === 'done') {
+        if (v.result !== 'left' && v.seats.some((s) => s.id === you)) sound(v.result === 'won' ? 'win' : 'lose');
+      } else if (before.phase === 'play') sound(last?.kind === 'miss' ? 'caught' : last?.kind === 'tool' ? 'chip' : 'flip');
+      else sound('place');
+    }
+  } else if (old?.game === 'chase' && next.game === 'chase') {
+    const [before, v] = [old.view, next.view];
+    if (before.round === v.round && before.step !== v.step) {
+      const ride = v.log.length > before.log.length ? v.log.at(-1)! : null;
+      if (ride) say(v.phantom, `phRide.${ride.ride}`);
+      if (v.phase === 'done') {
+        if (v.winners.length > 0 && v.seats.some((s) => s.id === you)) sound(v.winners.includes(you) ? 'win' : 'lose');
+      } else sound(ride && v.shows.includes(v.log.length) ? 'call' : 'place');
+    }
   } else if (old?.game === 'pairs' && next.game === 'pairs') {
     const [before, v] = [old.view, next.view];
     const shown = (view: typeof v) => view.cards.filter((c) => c.motif !== null).length;

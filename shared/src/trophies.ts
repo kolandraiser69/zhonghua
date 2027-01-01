@@ -91,7 +91,7 @@ const set = (...games: GameId[]): ReadonlySet<GameId> => new Set(games);
 export const TROPHY_GAMES = {
   thinker: set('chess', 'go', 'shogi', 'xiangqi', 'checkers', 'mill', 'backgammon', 'lantern', 'connect', 'tictactoe'),
   shark: set('poker', 'lastcard', 'beans', 'blanks', 'mahjong', 'watten', 'skat', 'canasta', 'drakes'),
-  detective: set('jade', 'impostor', 'wolves', 'clues', 'whoami', 'code', 'lock', 'sudoku'),
+  detective: set('jade', 'impostor', 'wolves', 'clues', 'whoami', 'code', 'lock', 'sudoku', 'wires', 'chase'),
   general: set('chess', 'shogi', 'xiangqi'),
   puzzler: set('code', 'lock', 'sudoku'),
   dragon: set('mahjong'),

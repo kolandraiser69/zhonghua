@@ -31,6 +31,8 @@ export const GAMES = [
   'sudoku',
   'songs',
   'jade',
+  'wires',
+  'chase',
   'clues',
   'impostor',
   'wolves',

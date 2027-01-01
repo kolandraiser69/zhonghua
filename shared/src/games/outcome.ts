@@ -83,6 +83,11 @@ export function outcomeOf({ game, view }: TableView): Outcome | null {
         players: ids(view.teams),
         end: view.phase === 'done' ? { winners: ids(view.teams.filter((s) => s.team === view.winner)) } : null,
       };
+    case 'wires':
+      // Alle gegen die Bombe: Entweder gewinnen alle oder niemand.
+      return { players: ids(view.seats), end: view.phase !== 'done' ? null : view.result === 'left' ? 'void' : { winners: view.result === 'won' ? ids(view.seats) : [] } };
+    case 'chase':
+      return { players: ids(view.seats), end: view.phase !== 'done' ? null : view.result === 'left' ? 'void' : { winners: view.winners } };
     case 'impostor': {
       const players = ids(view.seats);
       if (view.phase !== 'done') return { players, end: null };

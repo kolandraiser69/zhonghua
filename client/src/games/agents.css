@@ -1,0 +1,360 @@
+/* Kurzschluss */
+.wires {
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+}
+.wireBoard {
+  display: grid;
+  gap: var(--space-1);
+  width: min(100%, 460px);
+  margin-inline: auto;
+}
+.wirePlan {
+  display: block;
+  width: 100%;
+}
+.wireTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.wireTool {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 44px;
+  padding-inline: 4px;
+  white-space: nowrap;
+  border-radius: var(--radius-tile);
+  color: var(--muted);
+}
+.wireTool[data-state='ready'] {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+.wireTool[data-state='used'] {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+.wireLives {
+  display: inline-flex;
+  gap: 4px;
+  vertical-align: -1px;
+}
+.wireLives i {
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+}
+.wireLives i[data-state='lost'] {
+  border-color: var(--red);
+  background: var(--red);
+}
+.wireSeats {
+  display: grid;
+  align-content: space-evenly;
+  gap: var(--space-1) var(--space-4);
+  width: min(100%, 460px);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.wireSeats .member {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: center;
+  justify-items: stretch;
+  width: auto;
+  gap: 0 4px;
+}
+.wireWho {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+.wireWho .name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wireHas {
+  justify-self: start;
+  grid-column: 2;
+  line-height: 16px;
+}
+.wireSeats .member.active .avatar {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.wireWho .bubble {
+  top: 26px;
+  bottom: auto;
+  left: 50%;
+}
+.wireRow {
+  display: grid;
+  --wide: 38px;
+  grid-auto-columns: minmax(0, var(--wide));
+  grid-auto-flow: column;
+  justify-content: start;
+}
+.wireRow[data-long] {
+  grid-template-columns: repeat(9, minmax(0, var(--wide)));
+  grid-auto-flow: row;
+}
+.wireRow[data-long='7'] {
+  grid-template-columns: repeat(7, minmax(0, var(--wide)));
+}
+/* Rechts neben sieben Drähten ist Platz für den Vermerk. */
+.wireRow[data-long='7'] + .wireHas {
+  justify-self: end;
+  margin-top: -20px;
+}
+@media (max-width: 999px) {
+  .wireRow[data-long='7'] {
+    --wide: 32px;
+  }
+}
+@media (max-width: 999px) and (max-height: 700px) {
+  .wireRow[data-long='7'] {
+    --wide: 30px;
+  }
+}
+.wireOwn .wireRow {
+  justify-content: center;
+}
+.wireOwn > p,
+.wireFacts {
+  margin: 2px 0 0;
+  text-align: center;
+}
+.wireSpot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 1px;
+  border-radius: 6px;
+}
+.wireSpot .wire {
+  display: block;
+  width: 100%;
+  max-width: 34px;
+}
+.wireSpot.gone .wire {
+  opacity: 0.45;
+}
+.wireSpot.picked {
+  background: var(--surface);
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.wireSpot.fresh:not(.picked) {
+  outline: 2px solid var(--muted);
+  outline-offset: -1px;
+}
+.wirePair {
+  position: absolute;
+  top: 12%;
+  right: -8px;
+  z-index: 1;
+  width: 16px;
+  border-radius: 8px;
+  background: var(--strong);
+  color: var(--on-strong);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}
+@media (max-height: 700px) {
+  .wireRow {
+    --wide: 33px;
+  }
+}
+@media (min-width: 1000px) {
+  .wireBoard {
+    width: 560px;
+  }
+  .wireSeats {
+    grid-template-columns: repeat(2, 400px);
+    justify-content: center;
+    width: auto;
+  }
+}
+
+/* Phantomjagd */
+.game > .cityRides {
+  display: grid;
+  grid-auto-columns: minmax(0, 76px);
+  grid-auto-flow: column;
+  gap: 0;
+  max-width: 100%;
+  padding-inline: 4px;
+}
+.cityRides .round {
+  width: auto;
+  min-width: 0;
+  padding-inline: 0;
+  white-space: nowrap;
+}
+.chase {
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+}
+.cityTeam {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  height: 20px;
+}
+.cityTeam .cityPiece {
+  width: 20px;
+}
+.cityLog {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cityLog li {
+  display: grid;
+  flex: 0 1 30px;
+  min-width: 0;
+  justify-items: center;
+  font-size: 13px;
+  line-height: 16px;
+}
+.cityLog li > span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+}
+.cityLog li[data-state='show'] > span {
+  outline: 1.5px solid var(--muted);
+  outline-offset: -1.5px;
+}
+.cityLog li[data-ride] > span {
+  color: var(--piece);
+}
+.cityLog li[data-ride='taxi'] > span {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.cityLog li[data-ride='tram'] > span {
+  background: var(--blue);
+}
+.cityLog li[data-ride='metro'] > span {
+  background: var(--red);
+}
+.cityLog li[data-ride='hidden'] > span {
+  background: var(--strong);
+  color: var(--on-strong);
+}
+.cityLog small {
+  min-height: 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.cityStage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.cityMap {
+  width: min(100%, var(--view) - 352px, 720px);
+  min-width: min(100%, 300px);
+}
+.cityWater,
+.cityStreet,
+.cityTram,
+.cityMetro,
+.cityFerry,
+.cityPath {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cityWater {
+  stroke: color-mix(in srgb, var(--blue) 24%, var(--table));
+}
+.cityLake {
+  fill: color-mix(in srgb, var(--blue) 24%, var(--table));
+}
+.cityStreet {
+  stroke: color-mix(in srgb, var(--yellow) 85%, var(--table));
+  stroke-width: 2;
+}
+.cityTram {
+  stroke: color-mix(in srgb, var(--blue) 80%, var(--text));
+  stroke-width: 2.6;
+}
+.cityMetro {
+  stroke: color-mix(in srgb, var(--red) 85%, var(--text));
+  stroke-width: 3;
+  stroke-dasharray: 7 5;
+}
+.cityFerry {
+  stroke: var(--text);
+  stroke-width: 2.4;
+  stroke-dasharray: 0.1 6;
+}
+.cityPath {
+  stroke: var(--text);
+  stroke-width: 4;
+  opacity: 0.8;
+}
+.cityStop svg,
+.cityMan svg {
+  display: block;
+  width: 100%;
+}
+.cityStop .stopFace {
+  fill: var(--piece);
+  stroke: var(--edge);
+}
+.cityStop text {
+  fill: var(--ink);
+}
+.cityStop .ringTram {
+  fill: var(--blue);
+}
+.cityStop .ringMetro {
+  fill: var(--red);
+}
+.cityStop.can {
+  outline: 2.5px solid var(--accent);
+  outline-offset: -1px;
+}
+.cityStop.can.picked {
+  outline: 4px solid var(--strong);
+}
+.cityStop.lastSeen::after {
+  position: absolute;
+  inset: -3px;
+  border: 2.5px dashed var(--text);
+  border-radius: 50%;
+  content: '';
+}
+.cityMan {
+  z-index: 1;
+  pointer-events: none;
+}
+.cityMan.moving {
+  outline: 3px solid var(--accent);
+  outline-offset: -2px;
+}
+@media (min-width: 1000px) {
+  .cityMap {
+    width: min(100%, var(--view) - 380px, 720px);
+  }
+}

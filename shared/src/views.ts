@@ -4,6 +4,8 @@ import type { WolfExtra, WolfRole, WordCategory, WordLanguage } from './words.ts
 import type { SlotRound } from './slots.ts';
 import type { Ship } from './fleet.ts';
 import type { DrakesView } from './drakes.ts';
+import type { ChaseView } from './chase.ts';
+import type { WiresView } from './wires.ts';
 import type { JadeView } from './jade.ts';
 import type { LockView } from './lock.ts';
 import type { SudokuView } from './sudoku.ts';
@@ -64,6 +66,8 @@ export type TableView = { key: string } & (
   | { game: 'lock'; view: LockView }
   | { game: 'sudoku'; view: SudokuView }
   | { game: 'jade'; view: JadeView }
+  | { game: 'wires'; view: WiresView }
+  | { game: 'chase'; view: ChaseView }
 );
 
 export type BlackjackAction = 'hit' | 'stand' | 'double' | 'split';
