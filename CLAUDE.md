@@ -19,7 +19,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Laternenlauf (eigenes Zweierspiel, Wunsch „Shogun“ in klein): live.
 - Spielen an einem Gerät (30 Spiele, auch ohne Internet) und Pixelschachtel als Ladeanimation: live.
 - Nebelpfad (eigenes Rollenspiel, Wunsch „Dungeons & Dragons“), Schritt 1 mit Helden, Proben, Karte und Kämpfen: live. Drei Abenteuer für die Leitung: live. Spielstand auf dem Gerät der Leitung: live. Offen: Abenteuer in weiteren Sprachen.
-- Großer Ausbau in Phasen (Wunsch vom 31.12.2026): 0 Absturz und Lobby-Limit: live. 1 Konten: live (Neon, Frankfurt). 2 Cheat-Schutz: live. 3 Chat, Flüstern, Zurufe und Emotes: live, Emotes mit echten Twitch-Schlüsseln ungetestet. 4 Spieleabende und Turniere: live. 5 Adminpanel und Zuschauer-Effekte: live. 6 neue Spiele (Wortschloss, Sudoku, Jadedieb): live. 7 Trophäen: fertig, noch nicht live. Danach 8 3D. Nach jeder Phase stoppen, Commit erst nach OK.
+- Großer Ausbau in Phasen (Wunsch vom 31.12.2026): 0 Absturz und Lobby-Limit: live. 1 Konten: live (Neon, Frankfurt). 2 Cheat-Schutz: live. 3 Chat, Flüstern, Zurufe und Emotes: live, Emotes mit echten Twitch-Schlüsseln ungetestet. 4 Spieleabende und Turniere: live. 5 Adminpanel und Zuschauer-Effekte: live. 6 neue Spiele (Wortschloss, Sudoku, Jadedieb): live. 7 Trophäen: live. Danach 8 3D. Nach jeder Phase stoppen, Commit erst nach OK.
 - Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede).
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
