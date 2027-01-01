@@ -1,10 +1,10 @@
-import { ArrowsClockwise, GearSix, PaintBrush } from '@phosphor-icons/react';
+import { ArrowsClockwise, GearSix, PaintBrush, UserCircle } from '@phosphor-icons/react';
 import { lazy, Suspense, useState } from 'react';
 import { cleanName, NAME_MAX } from 'shared';
 import { LANGUAGE_IDS, LANGUAGES, useI18n, type Language } from '../i18n/index.ts';
 import { setProfile, useProfile } from '../profile.ts';
 import { setSound, soundOn } from '../sound.ts';
-import { randomSeed, savedMotion, savedTheme, type Motion, type Theme } from '../storage.ts';
+import { randomSeed, savedMotion, savedProfile, savedTheme, type Motion, type Theme } from '../storage.ts';
 import { setMotion, setTheme } from '../theme.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Choice, Quiet, Sheet } from '../ui/controls.tsx';
@@ -12,6 +12,8 @@ import { Press } from '../ui/Press.tsx';
 
 /** Kommt mit dem Zeichner, damit der Start klein bleibt. */
 const AvatarEditor = lazy(() => import('../ui/AvatarEditor.tsx').then((f) => ({ default: f.AvatarEditor })));
+
+const AccountSheet = lazy(() => import('./Account.tsx').then((f) => ({ default: f.AccountSheet })));
 
 /** Das Zahnrad oben rechts, auf jedem Screen an derselben Stelle. */
 export function SettingsButton() {
@@ -33,6 +35,7 @@ function Settings({ onClose }: { onClose: () => void }) {
   const { name, avatar } = useProfile();
   const [text, setText] = useState(name);
   const [editing, setEditing] = useState(false);
+  const [inAccount, setInAccount] = useState(false);
   const [theme, pickTheme] = useState(savedTheme);
   const [motion, pickMotion] = useState(savedMotion);
   const [sound, pickSound] = useState(soundOn);
@@ -44,6 +47,18 @@ function Settings({ onClose }: { onClose: () => void }) {
       </Suspense>
     );
   }
+  if (inAccount) {
+    return (
+      <Suspense>
+        <AccountSheet
+          onClose={() => {
+            setText(savedProfile().name);
+            setInAccount(false);
+          }}
+        />
+      </Suspense>
+    );
+  }
   return (
     <Sheet title={t('settings')} onClose={onClose}>
       <div className="profile">
@@ -51,6 +66,7 @@ function Settings({ onClose }: { onClose: () => void }) {
         <div>
           <Quiet icon={ArrowsClockwise} label={t('otherAvatar')} onClick={() => setProfile({ avatar: randomSeed() })} />
           <Quiet icon={PaintBrush} label={t('avatarEdit')} onClick={() => setEditing(true)} />
+          <Quiet icon={UserCircle} label={t('account')} onClick={() => setInAccount(true)} />
         </div>
       </div>
       <label className="field">

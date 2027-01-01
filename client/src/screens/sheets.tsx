@@ -99,6 +99,7 @@ function OwnerAccount() {
               onChange={(event) => setPassword(event.target.value)}
             />
           </label>
+          <p className="small muted">{t('ownerAdmin')}</p>
           <Button submit>{t('signIn')}</Button>
         </form>
       )}

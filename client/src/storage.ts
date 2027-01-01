@@ -24,6 +24,10 @@ export const saveProfile = ({ name, avatar }: { name: string; avatar: string }) 
   write('zh:avatar', avatar);
 };
 
+/** Nur ein Merker, ob sich Nachfragen lohnt. Die Anmeldung selbst steckt in einem Cookie, das kein Skript lesen kann. */
+export const savedAccount = () => read('zh:account') === '1';
+export const saveAccount = (on: boolean) => write('zh:account', on ? '1' : null);
+
 export const savedToken = (code: string) => read(`zh:seat:${code}`);
 export const saveToken = (code: string, token: string | null) => write(`zh:seat:${code}`, token);
 

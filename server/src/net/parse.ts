@@ -1,7 +1,7 @@
 import { cleanName, GAMES, parseCode, type GameId, type Profile, type Role } from 'shared';
 
 /** Nachrichten kommen aus fremden Browsern. Alles gilt als unbekannt, bis es hier geprüft ist. */
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+export const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 
 export function profile(v: unknown): Profile | null {
   if (!isRecord(v) || typeof v.name !== 'string' || v.name.length > 200) return null;

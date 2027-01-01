@@ -20,5 +20,6 @@ export function network(ip: string): string {
   const blocks = (part: string) => (part ? part.split(':') : []);
   const [first, last] = [blocks(head), blocks(tail ?? '')];
   const gap = Array<string>(8 - first.length - last.length).fill('0');
-  return [...first, ...gap, ...last].slice(0, 4).join(':');
+  // Mit `::` bleibt es eine gültige Adresse. Better Auth wirft sonst alle in einen Topf.
+  return `${[...first, ...gap, ...last].slice(0, 4).join(':')}::`;
 }

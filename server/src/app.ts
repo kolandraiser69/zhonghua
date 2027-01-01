@@ -1,6 +1,9 @@
 import { existsSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import sirv from 'sirv';
+import { Accounts } from './account/accounts.ts';
+import { accountRoute } from './account/route.ts';
+import { json, readJson } from './http.ts';
 import { Lobbies } from './lobby/lobbies.ts';
 import { attachSockets } from './net/sockets.ts';
 import { Owner } from './owner.ts';
@@ -11,6 +14,9 @@ export interface AppOptions {
   clientDir: string;
   ownerPassword: string | undefined;
   production: boolean;
+  /** Ohne Datenbank gibt es keine Konten, nur Gäste. */
+  database?: string | undefined;
+  authSecret?: string | undefined;
 }
 
 const HEADERS = {
@@ -22,7 +28,12 @@ const HEADERS = {
   'X-Zhonghua': '1',
 };
 
-export function createApp(options: AppOptions): Server {
+export interface App extends Server {
+  /** Schreibt offene Chipstände weg, bevor der Server endet. */
+  finish: () => Promise<void>;
+}
+
+export function createApp(options: AppOptions): App {
   const songs = new Songs();
   const owner = new Owner(options.ownerPassword, options.production);
   // Bei lokaler Entwicklung liefert Vite den Client, dann fehlt der Build.
@@ -37,7 +48,15 @@ export function createApp(options: AppOptions): Server {
       })
     : (_req: IncomingMessage, res: ServerResponse) => json(res, 404, { error: 'notBuilt' });
 
-  const lobbies = new Lobbies();
+  const accounts = new Accounts({ database: options.database, secret: options.authSecret, production: options.production });
+  const writing = new Set<Promise<void>>();
+  const lobbies = new Lobbies(Date.now, (match) => {
+    const write = accounts
+      .record(match)
+      .catch((error: unknown) => console.error('Partie nicht gespeichert:', error))
+      .finally(() => writing.delete(write));
+    writing.add(write);
+  });
   const failed = (res: ServerResponse) => (error: unknown) => {
     console.error(error);
     if (!res.headersSent) json(res, 500, { error: 'invalid' });
@@ -47,7 +66,12 @@ export function createApp(options: AppOptions): Server {
     for (const [name, value] of Object.entries(HEADERS)) res.setHeader(name, value);
     const path = (req.url ?? '/').split('?')[0];
     if (path === '/healthz') return void res.end('ok');
-    if (path === '/api/owner') return void ownerRoute(req, res, owner, options.production).catch(failed(res));
+    if (path === '/api/owner') return void ownerRoute(req, res, owner, accounts, options.production).catch(failed(res));
+    const account = path?.match(/^\/api\/account(?:\/([a-z]{1,10}))?$/);
+    if (account) {
+      const deps = { accounts, owner, behindProxy: options.production };
+      return void accountRoute(req, res, account[1] ?? '', deps).catch(failed(res));
+    }
     if (path === '/api/song' && req.method === 'GET') {
       const id = new URLSearchParams(req.url?.split('?')[1]).get('id');
       return void songs.info(id).then((info) => json(res, 200, info));
@@ -57,12 +81,17 @@ export function createApp(options: AppOptions): Server {
     if (path?.startsWith('/api/')) return json(res, 404, { error: 'notFound' });
     files(req, res);
   });
-  const sockets = attachSockets(http, lobbies, owner, options.production);
-  return http;
+  const sockets = attachSockets(http, lobbies, owner, accounts, options.production);
+  const finish = async () => {
+    lobbies.closeAll();
+    await Promise.all(writing);
+    await accounts.close();
+  };
+  return Object.assign(http, { finish });
 }
 
 /** GET: Status, POST: anmelden, DELETE: abmelden. */
-async function ownerRoute(req: IncomingMessage, res: ServerResponse, owner: Owner, secure: boolean) {
+async function ownerRoute(req: IncomingMessage, res: ServerResponse, owner: Owner, accounts: Accounts, secure: boolean) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET') {
     return json(res, 200, { enabled: owner.enabled, owner: owner.check(req.headers.cookie) });
@@ -75,33 +104,15 @@ async function ownerRoute(req: IncomingMessage, res: ServerResponse, owner: Owne
   if (req.method !== 'POST' || !req.headers['content-type']?.startsWith('application/json')) {
     return json(res, 405, { error: 'invalid' });
   }
-  const password = await readPassword(req);
-  if (password === null) return json(res, 400, { error: 'invalid' });
+  const password = (await readJson(req))?.password;
+  if (typeof password !== 'string') return json(res, 400, { error: 'invalid' });
   const result = owner.login(password);
   if (!result.ok) {
     return json(res, { off: 503, wrong: 401, wait: 429 }[result.reason], { error: result.reason });
   }
+  // Wer das Passwort des Besitzers kennt und angemeldet ist, wird mit diesem Konto Admin.
+  const account = await accounts.of(req.headers.cookie);
+  if (account) await accounts.setRole(account.id, 'admin');
   res.setHeader('Set-Cookie', owner.cookie(result.session, secure));
   json(res, 200, { owner: true });
-}
-
-async function readPassword(req: IncomingMessage): Promise<string | null> {
-  try {
-    let body = '';
-    for await (const chunk of req) {
-      body += String(chunk);
-      if (body.length > 1_000) return null;
-    }
-    const data: unknown = JSON.parse(body);
-    if (typeof data !== 'object' || data === null || !('password' in data)) return null;
-    return typeof data.password === 'string' ? data.password : null;
-  } catch {
-    return null;
-  }
-}
-
-function json(res: ServerResponse, status: number, data: unknown): void {
-  res.statusCode = status;
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.end(JSON.stringify(data));
 }

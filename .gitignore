@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .env
+.data/
 *.log
 .claude/settings.local.json
 server/*.tmp.mjs

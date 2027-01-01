@@ -1,6 +1,6 @@
 # 中华
 
-Private Spiele-Lobby für Freunde. Keine Accounts, keine Bots, kein Echtgeld.
+Private Spiele-Lobby für Freunde. Konten sind freiwillig, keine Bots, kein Echtgeld.
 
 ```
 pnpm install

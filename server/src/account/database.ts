@@ -1,0 +1,110 @@
+import { Kysely, PGliteDialect, PostgresDialect, sql } from 'kysely';
+import { Migrator, type Migration } from 'kysely/migration';
+import type { MatchReport } from '../lobby/matches.ts';
+
+export type AccountRole = 'player' | 'admin';
+
+/** Nur die Spalten, die wir selbst lesen. Die übrigen gehören Better Auth. */
+export interface Tables {
+  user: { id: string; email: string; name: string; username: string; avatar: string; role: AccountRole; createdAt: Date };
+  match: { id: string; game: string; players: number; startedAt: Date; endedAt: Date };
+  matchPlayer: { matchId: string; userId: string; result: MatchReport['people'][number]['result']; change: number | null };
+}
+export type Database = Kysely<Tables>;
+
+/** `pglite:Ordner` ist eine Datenbank im eigenen Prozess für Entwicklung und Tests. `pglite:` allein liegt im Arbeitsspeicher. */
+export async function open(url: string): Promise<Database> {
+  if (url.startsWith('pglite:')) {
+    const { PGlite } = await import('@electric-sql/pglite');
+    const folder = url.slice('pglite:'.length);
+    return new Kysely<Tables>({ dialect: new PGliteDialect({ pglite: new PGlite(folder || undefined) }) });
+  }
+  const { default: pg } = await import('pg');
+  // Kurze Leerlaufzeit, damit Neon schlafen kann und das freie Kontingent reicht.
+  const pool = new pg.Pool({ connectionString: url, max: 5, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 8_000 });
+  // Neon trennt ruhende Verbindungen. Ohne Zuhörer würde das den Server beenden.
+  pool.on('error', (error) => console.error('Datenbank:', error.message));
+  return new Kysely<Tables>({ dialect: new PostgresDialect({ pool }) });
+}
+
+/** Nie ändern, was schon live war. Neues kommt als neuer Eintrag dazu. */
+const MIGRATIONS: Record<string, Migration> = {
+  '001_accounts': {
+    async up(db: Kysely<unknown>) {
+      const now = sql`now()`;
+      await db.schema
+        .createTable('user')
+        .addColumn('id', 'text', (c) => c.primaryKey())
+        .addColumn('name', 'text', (c) => c.notNull())
+        .addColumn('email', 'text', (c) => c.notNull().unique())
+        .addColumn('emailVerified', 'boolean', (c) => c.notNull())
+        .addColumn('image', 'text')
+        .addColumn('username', 'text', (c) => c.notNull().unique())
+        .addColumn('avatar', 'text', (c) => c.notNull())
+        .addColumn('role', 'text', (c) => c.notNull().defaultTo('player'))
+        .addColumn('createdAt', 'timestamptz', (c) => c.notNull().defaultTo(now))
+        .addColumn('updatedAt', 'timestamptz', (c) => c.notNull().defaultTo(now))
+        .execute();
+      await db.schema
+        .createTable('session')
+        .addColumn('id', 'text', (c) => c.primaryKey())
+        .addColumn('token', 'text', (c) => c.notNull().unique())
+        .addColumn('userId', 'text', (c) => c.notNull().references('user.id').onDelete('cascade'))
+        .addColumn('expiresAt', 'timestamptz', (c) => c.notNull())
+        .addColumn('ipAddress', 'text')
+        .addColumn('userAgent', 'text')
+        .addColumn('createdAt', 'timestamptz', (c) => c.notNull().defaultTo(now))
+        .addColumn('updatedAt', 'timestamptz', (c) => c.notNull())
+        .execute();
+      await db.schema
+        .createTable('account')
+        .addColumn('id', 'text', (c) => c.primaryKey())
+        .addColumn('accountId', 'text', (c) => c.notNull())
+        .addColumn('providerId', 'text', (c) => c.notNull())
+        .addColumn('userId', 'text', (c) => c.notNull().references('user.id').onDelete('cascade'))
+        .addColumn('accessToken', 'text')
+        .addColumn('refreshToken', 'text')
+        .addColumn('idToken', 'text')
+        .addColumn('accessTokenExpiresAt', 'timestamptz')
+        .addColumn('refreshTokenExpiresAt', 'timestamptz')
+        .addColumn('scope', 'text')
+        .addColumn('password', 'text')
+        .addColumn('createdAt', 'timestamptz', (c) => c.notNull().defaultTo(now))
+        .addColumn('updatedAt', 'timestamptz', (c) => c.notNull())
+        .execute();
+      await db.schema
+        .createTable('verification')
+        .addColumn('id', 'text', (c) => c.primaryKey())
+        .addColumn('identifier', 'text', (c) => c.notNull())
+        .addColumn('value', 'text', (c) => c.notNull())
+        .addColumn('expiresAt', 'timestamptz', (c) => c.notNull())
+        .addColumn('createdAt', 'timestamptz', (c) => c.notNull().defaultTo(now))
+        .addColumn('updatedAt', 'timestamptz', (c) => c.notNull().defaultTo(now))
+        .execute();
+      await db.schema
+        .createTable('match')
+        .addColumn('id', 'text', (c) => c.primaryKey())
+        .addColumn('game', 'text', (c) => c.notNull())
+        .addColumn('players', 'integer', (c) => c.notNull())
+        .addColumn('startedAt', 'timestamptz', (c) => c.notNull())
+        .addColumn('endedAt', 'timestamptz', (c) => c.notNull())
+        .execute();
+      await db.schema
+        .createTable('matchPlayer')
+        .addColumn('matchId', 'text', (c) => c.notNull().references('match.id').onDelete('cascade'))
+        .addColumn('userId', 'text', (c) => c.notNull().references('user.id').onDelete('cascade'))
+        .addColumn('result', 'text', (c) => c.notNull())
+        .addColumn('change', 'integer')
+        .addPrimaryKeyConstraint('matchPlayer_pk', ['matchId', 'userId'])
+        .execute();
+      for (const [table, column] of [['session', 'userId'], ['account', 'userId'], ['verification', 'identifier'], ['matchPlayer', 'userId']] as const) {
+        await db.schema.createIndex(`${table}_${column}`).on(table).column(column).execute();
+      }
+    },
+  },
+};
+
+export async function migrate(db: Database): Promise<void> {
+  const { error } = await new Migrator({ db, provider: { getMigrations: async () => MIGRATIONS } }).migrateToLatest();
+  if (error) throw error;
+}

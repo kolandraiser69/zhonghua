@@ -5,14 +5,19 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=../.env src/index.ts",
-    "build": "esbuild src/index.ts --bundle --platform=node --target=node22 --format=esm --external:socket.io --external:sirv --external:chessops --external:shogiops --external:@sabaki/go-board --external:pokersolver --outfile=dist/index.js"
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node22 --format=esm --external:better-auth --external:kysely --external:pg --external:@electric-sql/pglite --external:socket.io --external:sirv --external:chessops --external:shogiops --external:@sabaki/go-board --external:pokersolver --outfile=dist/index.js"
   },
   "dependencies": {
+    "better-auth": "^1.7.32",
+    "kysely": "^0.29.10",
+    "pg": "^8.23.1",
     "shared": "workspace:*",
     "sirv": "^3.0.2",
     "socket.io": "^4.8.4"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/pg": "^8.23.1",
     "esbuild": "^0.28.2",
     "socket.io-client": "^4.8.4",
     "tsx": "^4.23.18"

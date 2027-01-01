@@ -2,12 +2,16 @@ import type { Server as HttpServer } from 'node:http';
 import { Server, type Socket } from 'socket.io';
 import type { ClientEvents, EndReason, ErrorCode, Result, ServerEvents } from 'shared';
 import type { Lobbies, Lobby, Member } from '../lobby/lobbies.ts';
+import type { Accounts } from '../account/accounts.ts';
 import type { Owner } from '../owner.ts';
 import { addressOf } from './address.ts';
+import { sameOrigin } from './origin.ts';
 import * as parse from './parse.ts';
 
 interface SocketData {
+  /** Darf Chips vergeben: Passwort des Besitzers oder Konto mit der Rolle Admin. */
   isOwner: boolean;
+  account: string | null;
   code?: string;
   memberId?: string;
 }
@@ -52,15 +56,13 @@ export function attachSockets(
   http: HttpServer,
   lobbies: Lobbies,
   owner: Owner,
+  accounts: Accounts,
   behindProxy: boolean,
 ): { broadcast: (lobby: Lobby) => void } {
   const io: Io = new Server(http, {
     maxHttpBufferSize: 10_000,
     serveClient: false,
-    allowRequest: (req, done) => {
-      const { origin, host } = req.headers;
-      done(null, !origin || (URL.canParse(origin) && new URL(origin).host === host));
-    },
+    allowRequest: (req, done) => done(null, !req.headers.origin || sameOrigin(req)),
   });
 
   /** Genau eine Verbindung pro Platz. */
@@ -110,9 +112,22 @@ export function attachSockets(
     seats.set(member.id, socket);
   };
 
+  io.use((socket, next) => {
+    const { cookie } = socket.handshake.headers;
+    void accounts.of(cookie).then((account) => {
+      socket.data.account = account?.id ?? null;
+      socket.data.isOwner = owner.check(cookie) || account?.role === 'admin';
+      next();
+    });
+  });
+  // Ist ein Konto weg oder sein Passwort neu, melden sich alle seine Geräte neu. Der Client verbindet von selbst wieder.
+  accounts.onRevoked = (id) => {
+    for (const socket of io.sockets.sockets.values()) if (socket.data.account === id) socket.conn.close();
+  };
+
   io.on('connection', (socket) => {
     const from = addressOf(socket.request, behindProxy);
-    socket.data.isOwner = owner.check(socket.handshake.headers.cookie);
+    const { account } = socket.data;
 
     let budget = BURST;
     let last = Date.now();
@@ -151,7 +166,7 @@ export function attachSockets(
       const profile = parse.profile(input);
       if (!profile) return ack(reject('invalid'));
       if (!profile.name) return ack(reject('nameNeeded'));
-      const result = lobbies.create(profile, from);
+      const result = lobbies.create(profile, from, account);
       if (!result.ok) return ack(result);
       leaveCurrent();
       sit(socket, result.data);
@@ -166,7 +181,7 @@ export function attachSockets(
       if (!code) return ack(reject('lobbyNotFound'));
       if (!profile.name) return ack(reject('nameNeeded'));
       if (socket.data.code === code) return ack(reject('invalid'));
-      const result = lobbies.join(code, profile);
+      const result = lobbies.join(code, profile, account);
       if (!result.ok) return ack(result);
       leaveCurrent();
       sit(socket, result.data);
@@ -178,7 +193,7 @@ export function attachSockets(
       const code = parse.code(input);
       const token = parse.token(input);
       if (!code || !token) return ack(reject('invalid'));
-      const result = lobbies.resume(code, token);
+      const result = lobbies.resume(code, token, account);
       if (!result.ok) return ack(result);
       if (socket.data.memberId && socket.data.memberId !== result.data.member.id) leaveCurrent();
       sit(socket, result.data);

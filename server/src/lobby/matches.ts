@@ -1,0 +1,81 @@
+import type { GameId, TableView } from 'shared';
+import { CHIP_GAMES, outcomeOf } from 'shared/games';
+
+/** Eine beendete Partie, nur mit den Personen, die ein Konto haben. */
+export interface MatchReport {
+  game: GameId;
+  /** Wie viele mitgespielt haben, auch Gäste. */
+  players: number;
+  startedAt: number;
+  endedAt: number;
+  people: { account: string; result: 'win' | 'loss' | 'draw'; change: number | null }[];
+}
+
+/** Führt an einem Tisch mit, wer spielt und wie es ausgeht. Kennt nur Ergebnisse, nie Karten. */
+export class Scorer {
+  /** Platz zu Konto. Bleibt, wenn jemand geht, sonst entginge man so der Niederlage. */
+  private readonly accounts = new Map<string, string>();
+  private readonly players = new Set<string>();
+  private readonly changes = new Map<string, number>();
+  private over = false;
+
+  constructor(
+    private readonly game: GameId,
+    private since: number,
+  ) {}
+
+  /** Nach jeder Änderung am Spiel. Liefert einen Bericht, sobald eine Partie gerade zu Ende ging. */
+  follow(
+    members: readonly { id: string; account: string | null }[],
+    view: () => TableView,
+    payouts: Record<string, number>,
+    now: number,
+  ): MatchReport | null {
+    for (const { id, account } of members) if (account && !this.accounts.has(id)) this.accounts.set(id, account);
+    for (const [id, change] of Object.entries(payouts)) this.changes.set(id, (this.changes.get(id) ?? 0) + change);
+    if (CHIP_GAMES.has(this.game)) return null;
+    const outcome = outcomeOf(view());
+    if (!outcome) return null;
+    if (!outcome.end) {
+      if (this.over) {
+        this.players.clear();
+        this.since = now;
+        this.over = false;
+      }
+      for (const id of outcome.players) this.players.add(id);
+      return null;
+    }
+    if (this.over) return null;
+    this.over = true;
+    for (const id of outcome.players) this.players.add(id);
+    const { end } = outcome;
+    if (end === 'void' || this.players.size < 2) return null;
+    return this.report([...this.players], now, (id) => ({
+      result: end === 'draw' ? 'draw' : end.winners.includes(id) ? 'win' : 'loss',
+      change: null,
+    }));
+  }
+
+  /** Der Tisch schließt. Bei Spielen um Chips zählt jetzt, was übrig ist. */
+  close(now: number): MatchReport | null {
+    if (!CHIP_GAMES.has(this.game)) return null;
+    const report = this.report([...this.changes.keys()], now, (id) => {
+      const change = this.changes.get(id)!;
+      return { result: change > 0 ? 'win' : change < 0 ? 'loss' : 'draw', change };
+    });
+    this.changes.clear();
+    this.since = now;
+    return report;
+  }
+
+  private report(ids: string[], now: number, rate: (id: string) => Omit<MatchReport['people'][number], 'account'>): MatchReport | null {
+    const seen = new Set<string>();
+    const people = ids.flatMap((id) => {
+      const account = this.accounts.get(id);
+      if (!account || seen.has(account)) return [];
+      seen.add(account);
+      return [{ account, ...rate(id) }];
+    });
+    return people.length ? { game: this.game, players: ids.length, startedAt: this.since, endedAt: now, people } : null;
+  }
+}

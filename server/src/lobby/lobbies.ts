@@ -13,6 +13,7 @@ import {
   type TableView,
 } from 'shared';
 import { GAME_MODULES, type Ctx, type Step } from 'shared/games';
+import { Scorer, type MatchReport } from './matches.ts';
 import { newCode, newId, newPhotoId, newToken, random } from '../random.ts';
 
 /** So lange darf der Host kurz weg sein, bevor jemand nachrückt. */
@@ -28,6 +29,8 @@ export const MAX_PHOTO_BYTES = 96_000_000;
 export interface Member extends Profile {
   id: string;
   token: string;
+  /** Konto dieser Person, `null` bei Gästen. Geht nicht an andere. */
+  account: string | null;
   role: Role;
   chips: number;
   connected: boolean;
@@ -42,7 +45,7 @@ export interface Lobby {
   hostId: string;
   game: GameId | null;
   /** Laufendes Spiel. Den Zustand deutet nur das Spielmodul. */
-  table: { game: GameId; state: unknown } | null;
+  table: { game: GameId; state: unknown; scorer: Scorer } | null;
   /** In Beitrittsreihenfolge. */
   members: Member[];
   emptySince: number | null;
@@ -57,18 +60,21 @@ const done: Result = { ok: true, data: null };
 export class Lobbies {
   private readonly byCode = new Map<string, Lobby>();
 
-  constructor(private readonly now: () => number = Date.now) {}
+  constructor(
+    private readonly now: () => number = Date.now,
+    private readonly report: (match: MatchReport) => void = () => undefined,
+  ) {}
 
   get(code: string): Lobby | undefined {
     return this.byCode.get(code);
   }
 
-  create(profile: Profile, from: string): Result<{ lobby: Lobby; member: Member }> {
+  create(profile: Profile, from: string, account: string | null = null): Result<{ lobby: Lobby; member: Member }> {
     const mine = [...this.byCode.values()].filter((l) => l.from === from).length;
     if (this.byCode.size >= MAX_LOBBIES || mine >= MAX_LOBBIES_EACH) return fail('lobbyFull');
     let code = newCode();
     while (this.byCode.has(code)) code = newCode();
-    const member = this.newMember(profile, 'player');
+    const member = this.newMember(profile, 'player', account);
     const lobby: Lobby = {
       code,
       from,
@@ -85,23 +91,24 @@ export class Lobbies {
   }
 
   /** Setzt an den Tisch, solange Platz ist, sonst zu den Zuschauern. */
-  join(code: string, profile: Profile): Result<{ lobby: Lobby; member: Member }> {
+  join(code: string, profile: Profile, account: string | null = null): Result<{ lobby: Lobby; member: Member }> {
     const lobby = this.byCode.get(code);
     if (!lobby) return fail('lobbyNotFound');
     const role = (['player', 'spectator'] as const).find((r) => hasRoom(lobby, r));
     if (!role) return fail('lobbyFull');
-    const member = this.newMember(profile, role);
+    const member = this.newMember(profile, role, account);
     lobby.members.push(member);
     this.changed(lobby);
     return { ok: true, data: { lobby, member } };
   }
 
-  resume(code: string, token: string): Result<{ lobby: Lobby; member: Member }> {
+  resume(code: string, token: string, account: string | null = null): Result<{ lobby: Lobby; member: Member }> {
     const lobby = this.byCode.get(code);
     if (!lobby) return fail('lobbyNotFound');
     const member = lobby.members.find((m) => m.token === token);
     if (!member) return fail('seatLost');
     member.connected = true;
+    member.account = account;
     this.changed(lobby);
     return { ok: true, data: { lobby, member } };
   }
@@ -152,7 +159,7 @@ export class Lobbies {
     if (!module || !options) return fail('cannotStart');
     const step = module.start(options, this.ctx(lobby));
     if (!step) return fail('cannotStart');
-    lobby.table = { game: lobby.game, state: null };
+    lobby.table = { game: lobby.game, state: null, scorer: new Scorer(lobby.game, this.now()) };
     this.apply(lobby, step);
     lobby.version++;
     return done;
@@ -178,6 +185,7 @@ export class Lobbies {
     const { game, state } = lobby.table;
     const payouts = GAME_MODULES[game]?.close?.(state);
     if (payouts) this.apply(lobby, { state, payouts });
+    this.closeTable(lobby);
     lobby.table = null;
     lobby.photos.clear();
     this.changed(lobby);
@@ -262,7 +270,10 @@ export class Lobbies {
     const updated: Lobby[] = [];
     for (const lobby of this.byCode.values()) {
       if (lobby.emptySince !== null) {
-        if (now - lobby.emptySince >= EMPTY_LOBBY_MS) this.byCode.delete(lobby.code);
+        if (now - lobby.emptySince >= EMPTY_LOBBY_MS) {
+          this.closeTable(lobby);
+          this.byCode.delete(lobby.code);
+        }
         continue;
       }
       const host = lobby.members.find((m) => m.id === lobby.hostId);
@@ -322,12 +333,26 @@ export class Lobbies {
       const member = lobby.members.find((m) => m.id === id);
       if (member) member.chips += change;
     }
+    const { scorer } = lobby.table;
+    const match = scorer.follow(lobby.members, () => this.tableView(lobby, '')!, step.payouts ?? {}, this.now());
+    if (match) this.report(match);
   }
 
-  private newMember({ name, avatar }: Profile, role: Role): Member {
+  /** Meldet, was an Chips gewonnen und verloren wurde. Auch beim Herunterfahren des Servers. */
+  private closeTable(lobby: Lobby): void {
+    const match = lobby.table?.scorer.close(this.now());
+    if (match) this.report(match);
+  }
+
+  closeAll(): void {
+    for (const lobby of this.byCode.values()) this.closeTable(lobby);
+  }
+
+  private newMember({ name, avatar }: Profile, role: Role, account: string | null): Member {
     return {
       id: newId(),
       token: newToken(),
+      account,
       name,
       avatar,
       role,
@@ -340,6 +365,7 @@ export class Lobbies {
   private remove(lobby: Lobby, memberId: string): void {
     lobby.members = lobby.members.filter((m) => m.id !== memberId);
     if (lobby.members.length === 0) {
+      this.closeTable(lobby);
       this.byCode.delete(lobby.code);
       return;
     }

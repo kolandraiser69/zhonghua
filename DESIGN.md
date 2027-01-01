@@ -4,7 +4,7 @@ Verbindlich für jede Änderung an der Oberfläche. Bei Konflikten gilt diese Da
 
 ## Produkt
 Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede, Laternenlauf, Nebelpfad.
-Lobbycode, keine Accounts, kein Echtgeld. Handy (Hochformat) zuerst, dann PC.
+Lobbycode, Konto freiwillig, kein Echtgeld. Handy (Hochformat) zuerst, dann PC.
 
 ## Leitidee
 Ein ruhiger Tisch, helle Spielstücke. Karten, Steine und Ziegel sind das einzige Helle auf dem Screen. Alles andere tritt zurück.
@@ -128,6 +128,7 @@ Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, 
 - Lügenquiz: Die Frage ist dunkel wie beim Lückenfüller, die Antworten sind hell. Bei der Auflösung bleibt nur die richtige hell und bekommt einen Ring. Ab sechs Personen darf die Liste am Handy scrollen.
 - Memeschmiede: Spruch und Bild liegen auf einer hellen Karte, der Spruch steht über dem Bild und verdeckt nichts. Fotos der Personen sind die einzige Ausnahme von den Farben.
 - An einem Gerät: Das Menü darf scrollen. „Weiter an …“ steht oben statt des Titels, damit es weder Hand noch Aktionen verdeckt. Statt „Du“ steht dort der Name.
+- Konto: ein Blatt im Zahnrad, jede Unterseite mit „Zurück“ an derselben Stelle. Die Statistik ist eine schlichte Tabelle ohne Diagramme. Löschen verlangt das Passwort.
 - Einsatzchips stehen in einer Reihe, der gewählte hat einen Ring.
 - Marke: „中华“ als zwei Mahjong-Ziegel, 中 in `--red`, 华 in `--ink`.
 - Bedienelemente auf Glas nutzen `--table` als Fläche, auf dem Tisch `--surface`.

@@ -1,4 +1,5 @@
 export * from './protocol.ts';
+export * from './account.ts';
 export * from './beans.ts';
 export * from './boards.ts';
 export * from './device.ts';

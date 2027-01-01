@@ -42,6 +42,7 @@ import { world } from './world.ts';
 import { xiangqi } from './xiangqi.ts';
 
 export type { Ctx, GameModule, SeatInfo, Step } from './module.ts';
+export { CHIP_GAMES, outcomeOf, type Outcome } from './outcome.ts';
 export { DeviceTable, type DeviceState } from './device.ts';
 
 /** Zustand, Zug und Einstellungen sind nach außen undurchsichtig. Nur das Modul selbst deutet sie. */

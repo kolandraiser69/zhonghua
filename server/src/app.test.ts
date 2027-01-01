@@ -1,4 +1,4 @@
-import type { AddressInfo } from 'node:net';
+import { isIP, type AddressInfo } from 'node:net';
 import type { IncomingMessage } from 'node:http';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -152,7 +152,8 @@ describe('über echte Verbindungen', () => {
     expect(addressOf(req(), true)).toBe('10.0.0.1');
     expect(network('2001:db8:1:2:3:4:5:6')).toBe(network('2001:DB8:1:2::9'));
     expect(network('2001:db8:1:2::1')).not.toBe(network('2001:db8:1:3::1'));
-    expect([network('::1'), network('2001:db8::1'), network('')]).toEqual(['0:0:0:0', '2001:db8:0:0', '']);
+    expect([network('::1'), network('2001:db8::1'), network('')]).toEqual(['0:0:0:0::', '2001:db8:0:0::', '']);
+    expect([network('::1'), network('2001:db8::1'), network('::ffff:10.0.0.1')].map(isIP)).toEqual([6, 6, 4]);
   });
 
   it('bremst zu viele Nachrichten', async () => {

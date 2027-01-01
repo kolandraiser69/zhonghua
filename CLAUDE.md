@@ -19,6 +19,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Laternenlauf (eigenes Zweierspiel, Wunsch „Shogun“ in klein): live.
 - Spielen an einem Gerät (30 Spiele, auch ohne Internet) und Pixelschachtel als Ladeanimation: live.
 - Nebelpfad (eigenes Rollenspiel, Wunsch „Dungeons & Dragons“), Schritt 1 mit Helden, Proben, Karte und Kämpfen: live. Drei Abenteuer für die Leitung: live. Spielstand auf dem Gerät der Leitung: live. Offen: Abenteuer in weiteren Sprachen.
+- Großer Ausbau in Phasen (Wunsch vom 31.12.2026): 0 Absturz und Lobby-Limit: live. 1 Konten: gebaut, noch nicht live. Danach 2 Cheat-Schutz, 3 Chat, 4 Turniere, 5 Adminpanel, 6 neue Spiele, 7 Trophäen, 8 3D. Nach jeder Phase stoppen, Commit erst nach OK.
 - Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede).
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
@@ -33,6 +34,15 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - `shared`: Protokoll zwischen Client und Server, dazu die Sichten (`views.ts`) und Spielmodule (`games/`). Der Client importiert nur `shared`, nie `shared/games`. Einzige Ausnahme ist `deviceRules.ts`
 - `server`: Lobbys im Arbeitsspeicher (`lobby/`), Socket.IO und Eingabeprüfung (`net/`), Besitzer-Login (`owner.ts`)
 - `client`: React. `lobby.ts` hält Verbindung und Zustand, `i18n/` die Texte, `ui/` die Bausteine, `games/` die Spieloberflächen. `games/load.ts` lädt jedes Spiel erst, wenn die Lobby es wählt
+
+## Konten
+- `server/src/account/`: `accounts.ts` (Better Auth und Statistik), `database.ts` (Tabellen und Migrationen mit Kysely), `route.ts` (alles unter `/api/account`). Better Auth selbst ist von außen nicht erreichbar, neue Wege nur in `route.ts`.
+- `DATABASE_URL` und `AUTH_SECRET` (mind. 32 Zeichen). Fehlt eines, gibt es nur Gäste. Lokal und im Test läuft PGlite (`pglite:Ordner`), live Postgres bei Neon. Antwortet die Datenbank nicht, spielen alle als Gast weiter.
+- Migrationen laufen beim Start. Eine Migration, die live war, nie ändern, sondern eine neue anhängen. `database.test.ts` prüft, ob Better Auth alle Spalten findet.
+- Keine E-Mail: Better Auth verlangt eine, darum steht dort eine erfundene unter `konto.invalid`. Ein neues Passwort gibt es über einen Einmal-Link vom Admin (`/#reset=…`, 24 Stunden). Adresse und Browser speichern wir nicht.
+- Rollen: Spieler und Admin am Konto, Host gilt pro Lobby. Admin wird, wer angemeldet ist und das Passwort des Besitzers eingibt. Der Besitzer darf auch ohne Konto Links erzeugen.
+- Statistik: `outcomeOf` in `shared/src/games/outcome.ts` deutet das Ergebnis jedes Spiels, neue Spiele dort eintragen. `Scorer` in `lobby/matches.ts` zählt mit. Wer mitten in der Partie geht, verliert. Um Chips zählt der ganze Tisch als eine Partie (`CHIP_GAMES`). Songbattle, Glücksrad und Nebelpfad haben keinen Sieger.
+- Im Client: `account.ts`, Blatt `screens/Account.tsx` über das Zahnrad. `zh:account` merkt nur, ob sich Nachfragen lohnt.
 
 ## An einem Gerät
 - Startseite, „An einem Gerät“: `screens/Device.tsx`, Zustand in `device.ts`, Leitung in `shared/src/games/device.ts` (`DeviceTable`). Die Regeln laufen dann im Browser, `deviceRules.ts` lädt sie als eigene Datei.
@@ -72,7 +82,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Der Server entscheidet alles. Jede Person bekommt nur ihre eigene Sicht, verdeckte Daten und Tokens verlassen den Server nie.
 - Spielmodule sind reine Funktionen (Startzustand, erlaubte Züge, Zug anwenden, Sicht pro Person). Zufall und Uhrzeit werden übergeben.
 - 8 Spieler und 4 Zuschauer pro Lobby. Start mit 1.000 Chips, gemeinsam für Blackjack und Poker.
-- Einziges Konto ist der Besitzer der Website (`OWNER_PASSWORD`, mind. 12 Zeichen). Nur er vergibt Chips, der Host nicht.
+- Konten sind freiwillig, Gäste können alles spielen. Chips gelten pro Lobby und beginnen bei 1.000, das Konto speichert nur die Statistik. Chips vergeben nur der Besitzer (`OWNER_PASSWORD`, mind. 12 Zeichen) und Admins, der Host nicht.
 - Fällt der Host weg, rückt nach 20 Sekunden jemand nach. Der alte Host bekommt die Rolle nicht automatisch zurück.
 - Abbruch im Spiel: warten, der Host kann den Platz freigeben. Poker mit Timer schiebt oder passt automatisch.
 - Pro Anschluss höchstens 10 offene Lobbys (`from` in `Lobby`). Die Adresse kommt in Produktion aus `CF-Connecting-IP` (`net/address.ts`), bei IPv6 zählt das /64.
@@ -145,6 +155,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - React Bits steht unter MIT mit Commons Clause, dieses Repo unter GPL-3.0. Darum keinen Code von dort übernehmen, nur Ideen selbst nachbauen, bis das geklärt ist.
 
 ## Bibliotheken
+- Better Auth, Kysely und pg stehen unter MIT, PGlite (nur Entwicklung) unter Apache 2.0. Kein `drizzle-kit`: Es bringt ein altes esbuild mit, dessen Installation scheitert.
 - YouTube läuft als reiner Rahmen (`youtube-nocookie.com`) ohne fremdes Skript. YouTube verlangt einen Referer (sonst Fehler 153), darum hat nur der Rahmen `strict-origin-when-cross-origin`. Der Player muss mind. 200 × 200 px groß sein, nichts darf ihn verdecken.
 - Songtitel holt der Server über YouTubes oEmbed ohne Schlüssel (`server/src/songs.ts`). Fällt das aus, spielt der Song ohne Titel mit.
 - Auf dem Entwicklungs-PC prüft Avast TLS mit eigenem Zertifikat, darum startet die Vorschau Node mit `--use-system-ca`.

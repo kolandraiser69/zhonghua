@@ -13,3 +13,7 @@ services:
         value: production
       - key: OWNER_PASSWORD
         sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: AUTH_SECRET
+        sync: false
