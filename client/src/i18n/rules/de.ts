@@ -273,5 +273,6 @@ export const de: Rules = {
     ['Fähigkeit und Fallen', 'Deine Fähigkeit geht zweimal pro Kampf. Wer kein Leben mehr hat, liegt am Boden, bis jemand daneben ihm mit einem Tippen aufhilft. Nach dem Kampf stehen alle wieder auf.'],
     ['Leitung', 'Du siehst die ganze Karte, die anderen nur die aufgedeckten Teile. Du setzt Gegner, verlangst Proben, deckst auf und führst die Gegner im Kampf. Tippst du eine Figur an, kannst du sie versetzen oder ihr Leben ändern.'],
     ['Abenteuer', 'Drei Abenteuer liegen bereit, mit Text zum Vorlesen, geheimen Notizen und fertigen Gegnern. Alles steht unter „Szene“, nur die Leitung sieht es. Ihr könnt auch ganz frei erzählen.'],
+    ['Spielstand', 'Unter „Karte“, „Spielstände“ sichert die Leitung den Abend auf ihrem Gerät. Vor dem Beenden daran denken, von selbst passiert es nicht. In einer neuen Lobby lädt sie ihn, und jede Person übernimmt wieder ihren Helden.'],
   ],
 };

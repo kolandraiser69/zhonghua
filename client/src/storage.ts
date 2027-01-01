@@ -69,3 +69,11 @@ export const readDevice = () => read('zh:device');
 export const writeDevice = (text: string) => write('zh:device', text);
 export const savedTurning = () => read('zh:turning') === '1';
 export const saveTurning = (on: boolean) => write('zh:turning', on ? '1' : null);
+
+/** Spielstände von Nebelpfad. Sie enthalten Geheimes der Leitung und bleiben auf ihrem Gerät. */
+export const readMistSaves = () => read('zh:mist');
+/** Meldet, ob es geklappt hat. Im privaten Modus oder bei vollem Speicher geht es schief. */
+export function writeMistSaves(text: string): boolean {
+  write('zh:mist', text);
+  return read('zh:mist') === text;
+}

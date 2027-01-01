@@ -236,4 +236,58 @@ describe('Nebelpfad', () => {
     const { s: fight } = battle('shield', 'light');
     expect(go({ ...fight, tale: { id: 'bell', at: 0 } }, 'gm', { type: 'scene', scene: 1 })).toBeNull();
   });
+
+  const saved = (over: Record<string, unknown> = {}) => ({
+    v: 1, place: 'wood', open: [1, 2], tale: { id: 'bell', at: 1 },
+    heroes: [{ name: 'Mia', role: 'shield', stats: MIST_ROLES.shield.start, life: 4, at: 56 }, { name: 'Bo', role: 'light', stats: MIST_ROLES.light.start, life: 2, at: 57 }],
+    foes: [{ foe: 'wolf', at: 35, life: 3 }, { foe: 'wisp', at: 14, life: 1 }],
+    ...over,
+  });
+  const load = (s: MistState) => must(go(s, 'gm', mist.parseMove({ type: 'load', save: saved() })!));
+
+  it('lädt einen Spielstand, und jede Person übernimmt ihren Helden', () => {
+    const s = load(party());
+    expect(s).toMatchObject({ place: 'wood', open: [1, 2], tale: { id: 'bell', at: 1 } });
+    expect(s.units.map((u) => [u.kind, u.at, u.life])).toEqual([['foe', 35, 3], ['foe', 14, 1]]);
+    // Der verdeckte Gegner bleibt auch nach dem Laden geheim.
+    expect(mist.view(s, 'a').units).toHaveLength(1);
+    expect(mist.view(s, 'a').scene).toBeNull();
+    const [mia, bo] = mist.view(s, 'a').waiting;
+    const one = must(go(s, 'a', { type: 'take', id: mia!.id }));
+    expect(one.units.at(-1)).toMatchObject({ id: 'a', name: 'Mia', life: 4, at: 56, max: mia!.max });
+    expect(go(one, 'b', { type: 'take', id: mia!.id })).toBeNull();
+    expect(go(one, 'a', { type: 'take', id: bo!.id })).toBeNull();
+    expect(go(one, 'gm', { type: 'take', id: bo!.id })).toBeNull();
+    const both = must(go(one, 'b', { type: 'take', id: bo!.id }));
+    expect(both.waiting).toHaveLength(0);
+    expect(mist.view(both, 'gm').seats.every((p) => p.ready)).toBe(true);
+  });
+
+  it('lädt nur für die Leitung und nie im Kampf', () => {
+    const move = mist.parseMove({ type: 'load', save: saved() })!;
+    expect(go(party(), 'a', move)).toBeNull();
+    expect(go(battle('shield', 'light').s, 'gm', move)).toBeNull();
+  });
+
+  it('weist unmögliche Spielstände ab', () => {
+    const hero = saved().heroes[0]!;
+    const bad: Record<string, unknown>[] = [
+      { v: 2 }, { place: 'mond' }, { open: [2] }, { open: [1, 1] }, { open: [1, 9] }, { tale: { id: 'bell', at: 5 } }, { tale: { id: 'toString', at: 0 } }, { heroes: [] },
+      { heroes: Array(9).fill(hero) }, { heroes: [{ ...hero, life: 99 }] }, { heroes: [{ ...hero, life: 0 }] }, { heroes: [{ ...hero, role: 'x' }] },
+      { heroes: [{ ...hero, stats: { might: 3, nimble: 3, wit: 3, heart: 3 } }] }, { heroes: [{ ...hero, name: ' ' }] }, { heroes: [{ ...hero, at: 64 }] },
+      { foes: [{ foe: 'wolf', at: 0, life: 1 }] }, { foes: [{ foe: 'wolf', at: 35, life: 99 }] }, { foes: Array(2).fill({ foe: 'wolf', at: 35, life: 1 }) }, { foes: Array(11).fill({ foe: 'rat', at: 35, life: 1 }) },
+    ];
+    expect(mist.parseMove({ type: 'load', save: saved() })).not.toBeNull();
+    for (const over of bad) expect([over, mist.parseMove({ type: 'load', save: saved(over) })]).toEqual([over, null]);
+    for (const save of [null, [], 'x', {}]) expect(mist.parseMove({ type: 'load', save })).toBeNull();
+  });
+
+  it('hebt den Helden auf, wenn jemand geht', () => {
+    const s = party();
+    s.units.find((u) => u.id === 'a')!.life = 3;
+    const gone = mist.sync(s, ctx(undefined, ['gm', 'b'])).state;
+    expect(gone.waiting).toMatchObject([{ name: 'a', role: 'shield', life: 3 }]);
+    const back = mist.sync(gone, ctx(undefined, ['gm', 'b', 'neu'])).state;
+    expect(must(go(back, 'neu', { type: 'take', id: back.waiting[0]!.id })).units.at(-1)).toMatchObject({ id: 'neu', name: 'a', life: 3 });
+  });
 });

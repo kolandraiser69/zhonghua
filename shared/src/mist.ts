@@ -110,6 +110,26 @@ export const MIST_TALE_IDS = ['bell', 'ferry', 'giant'] as const;
 export type MistTaleId = (typeof MIST_TALE_IDS)[number];
 export const isMistTale = (x: unknown): x is MistTaleId => MIST_TALE_IDS.includes(x as MistTaleId);
 
+/** Ein Held, den gerade niemand spielt: aus einem Spielstand oder weil jemand gegangen ist. */
+export interface MistSavedHero {
+  name: string;
+  role: MistRoleId;
+  stats: StatValues;
+  life: number;
+  at: number;
+}
+/** Liegt auf dem Gerät der Leitung. Der Server prüft beim Laden jeden Wert. */
+export interface MistSave {
+  v: 1;
+  place: MistPlaceId;
+  open: number[];
+  tale: { id: MistTaleId; at: number } | null;
+  heroes: MistSavedHero[];
+  foes: { foe: MistFoeId; at: number; life: number }[];
+}
+/** So viele Helden ohne Spieler hebt ein Spiel höchstens auf. */
+export const MIST_WAITING = 8;
+
 /** Königsschritte: Schräg zählt wie gerade. */
 export const mistDistance = (a: number, b: number) =>
   Math.max(Math.abs((a % MIST_SIZE) - (b % MIST_SIZE)), Math.abs(Math.floor(a / MIST_SIZE) - Math.floor(b / MIST_SIZE)));

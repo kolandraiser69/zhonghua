@@ -270,5 +270,6 @@ export const bs: Rules = {
     ['Vještina i pad', 'Vještinu možeš koristiti dva puta po borbi. Ko ostane bez života, leži dok ga neko pored njega dodirom ne podigne. Poslije borbe svi ustaju.'],
     ['Voditelj', 'Ti vidiš cijelu mapu, ostali samo otkrivene dijelove. Postavljaš neprijatelje, tražiš provjere, otkrivaš dijelove i vodiš neprijatelje u borbi. Kad dodirneš figuru, možeš je premjestiti ili joj promijeniti život.'],
     ['Avanture', 'Spremne su tri avanture, s tekstom za čitanje, tajnim bilješkama i gotovim neprijateljima. Sve je pod „Scena“ i vidi ga samo voditelj. Možete pričati i potpuno slobodno.'],
+    ['Sačuvana igra', 'Pod „Mapa“, „Sačuvane igre“ voditelj čuva večer na svom uređaju. Sjetite se toga prije kraja, ne događa se samo. U novom lobiju je učita i svako preuzima svog junaka.'],
   ],
 };

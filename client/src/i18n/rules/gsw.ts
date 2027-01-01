@@ -270,5 +270,6 @@ export const gsw: Rules = {
     ['Fähigkeit und Falle', 'Dini Fähigkeit gaht zweimal pro Kampf. Wer kei Läbe meh hät, liit am Bode, bis öpper dernäbe em mit eme Tippe ufhilft. Nach em Kampf stönd alli wider uuf.'],
     ['Leitig', 'Du gsehsch di ganz Charte, di andere nu di ufdeckte Teil. Du setzisch Gägner, verlangsch Probe, decksch uf und füehrsch d Gägner im Kampf. Tippsch e Figur aa, chasch si versetze oder ires Läbe ändere.'],
     ['Abentüür', 'Drü Abentüür sind parat, mit Text zum Vorläse, gheime Notize und fertige Gägner. Alles staht under „Szene“, nume d Leitig gseht s. Ihr chönd au ganz frei verzelle.'],
+    ['Spielstand', 'Under „Charte“, „Spielständ“ sicheret d Leitig de Abig uf irem Grät. Vor em Beände dra dänke, vo sälber passiert s nöd. I de ne neue Lobby ladt si en, und jedi Person übernimmt wider ire Held.'],
   ],
 };

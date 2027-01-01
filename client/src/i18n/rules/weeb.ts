@@ -271,5 +271,6 @@ export const weeb: Rules = {
     ['Special Move und Fallen', 'Deine Fähigkeit geht zweimal pro Kampf. Wer kein Leben mehr hat, liegt am Boden, bis ein Nakama daneben ihm mit einem Tippen aufhilft. Nach dem Kampf stehen alle wieder auf.'],
     ['Sensei (Leitung)', 'Du siehst die ganze Karte, die anderen nur die aufgedeckten Teile. Du setzt Gegner, verlangst Proben, deckst auf und führst die Gegner im Kampf. Tippst du eine Figur an, kannst du sie versetzen oder ihr Leben ändern.'],
     ['Story-Arcs', 'Drei Abenteuer liegen bereit, mit Text zum Vorlesen, himitsu Notizen und fertigen Gegnern. Alles steht unter „Szene“, nur der Sensei sieht es. Ihr könnt auch ganz frei erzählen.'],
+    ['Save Point', 'Unter „Karte“, „Spielstände“ sichert der Sensei den Abend auf seinem Gerät. Vor dem Beenden daran denken, von selbst passiert es nicht. In einer neuen Lobby lädt er ihn, und jeder übernimmt wieder seinen Helden.'],
   ],
 };

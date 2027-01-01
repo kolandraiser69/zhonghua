@@ -3,7 +3,7 @@ import type { WolfExtra, WolfRole, WordCategory, WordLanguage } from './words.ts
 import type { SlotRound } from './slots.ts';
 import type { Ship } from './fleet.ts';
 import type { ContinentId, LandId } from './worldmap.ts';
-import type { MistFoeId, MistPlaceId, MistRoleId, MistTaleId, MistTile, Stat, StatValues } from './mist.ts';
+import type { MistFoeId, MistPlaceId, MistRoleId, MistSave, MistSavedHero, MistTaleId, MistTile, Stat, StatValues } from './mist.ts';
 
 /** Was der Client von einem Spiel zu sehen bekommt. Verdeckte Karten sind immer `null`. */
 
@@ -1073,6 +1073,8 @@ export interface StreetsView {
 /** Nebelpfad. */
 export type MistMove =
   | { type: 'hero'; name: string; role: MistRoleId; stats: StatValues }
+  /** Übernimmt einen wartenden Helden. */
+  | { type: 'take'; id: string }
   | { type: 'walk'; at: number }
   | { type: 'attack' | 'skill' | 'help'; id: string }
   | { type: 'roll' }
@@ -1085,6 +1087,7 @@ export type MistMove =
   /** `null`: frei erzählen. */
   | { type: 'tale'; tale: MistTaleId | null }
   | { type: 'scene'; scene: number }
+  | { type: 'load'; save: MistSave }
   | { type: 'foe'; foe: MistFoeId; at: number }
   | { type: 'put'; id: string; at: number }
   | { type: 'remove'; id: string }
@@ -1162,4 +1165,6 @@ export interface MistView {
   } | null;
   over: 'won' | 'lost' | 'stopped' | null;
   scene: MistSceneView | null;
+  /** Helden, die jemand übernehmen kann. */
+  waiting: (MistSavedHero & { id: string; max: number })[];
 }

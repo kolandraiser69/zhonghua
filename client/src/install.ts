@@ -13,6 +13,8 @@ const setOffer = (next: InstallPrompt | null) => {
 window.addEventListener('beforeinstallprompt', (event) => setOffer(event as InstallPrompt));
 window.addEventListener('appinstalled', () => setOffer(null));
 
+/** Safari leert den Speicher nicht installierter Seiten nach sieben Tagen ohne Besuch. */
+export const forgets = () => apple && !installed;
 const installed = matchMedia('(display-mode: standalone)').matches;
 /** iPads melden sich als Mac, haben aber einen Touchscreen. */
 const apple = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);

@@ -1,21 +1,24 @@
-import { BookOpenText, CaretLeft, CaretRight, Check, Scroll, DiceFive, Ghost, Heart, HeartBreak, MapTrifold, Sparkle, Trash, X } from '@phosphor-icons/react';
+import { BookOpenText, CaretLeft, FloppyDisk, CaretRight, Check, Scroll, DiceFive, Ghost, Heart, HeartBreak, MapTrifold, Sparkle, Trash, X } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import {
   CHECKS, cleanText, lifeOf, MIST_FOE_IDS, MIST_FOES, MIST_NAME, MIST_PLACE_IDS, MIST_ROLE_IDS, MIST_ROLES, MIST_SIZE, MIST_TALE_IDS, mistDanger, mistZone, STAT_MAX, STAT_POINTS, STATS, statsFit,
   type MistCheck, type MistFoeId, type MistRoleId, type MistSceneView, type MistTaleId, type MistUnit, type MistView, type Stat, type StatValues,
 } from 'shared';
-import { useI18n } from '../i18n/index.ts';
+import { LANGUAGES, useI18n } from '../i18n/index.ts';
 import { Avatar } from '../ui/Avatar.tsx';
+import { forgets } from '../install.ts';
+import type { Problem } from '../lobby.ts';
 import { Button, Choice, Round, Sheet } from '../ui/controls.tsx';
 import { Press } from '../ui/Press.tsx';
 import { Die } from './Die.tsx';
 import { Glide } from './Fly.tsx';
+import { addMistSave, dropMistSave, mistSaves, SAVES_MAX, type SavedMist } from './mistSaves.ts';
 import { FoeFigure, TileFigure } from './MistFigures.tsx';
 import { Seat } from './Seat.tsx';
 import { Status, useTable } from './useTable.tsx';
 
 type Ask = { stat: Stat; need: number };
-type Open = 'map' | 'check' | 'foes' | 'scene' | { hero: string } | { ask: Ask } | null;
+type Open = 'map' | 'check' | 'foes' | 'scene' | 'saves' | { hero: string } | { ask: Ask } | null;
 
 export function MistGame({ view }: { view: MistView }) {
   const { t, number } = useI18n();
@@ -46,6 +49,8 @@ export function MistGame({ view }: { view: MistView }) {
   const foes = view.units.filter((u) => u.foe && view.open.includes(mistZone(view.place, u.at)));
   const danger = leads && !fight ? dangerOf(heroes, foes) : null;
   const waiting = view.seats.filter((s) => !s.ready);
+  /** Zu Beginn liegt das Laden gleich in der Leiste. */
+  const canLoad = leads && heroes.length === 0 && view.waiting.length === 0 && mistSaves().length > 0;
 
   const tap = (at: number) => {
     const unit = view.units.find((u) => u.at === at);
@@ -125,7 +130,7 @@ export function MistGame({ view }: { view: MistView }) {
         })}
       </ul>
       {makes ? (
-        <HeroForm />
+        <HeroForm waiting={view.waiting} />
       ) : view.check ? (
         <CheckCard check={view.check} heroes={heroes} />
       ) : (
@@ -198,9 +203,15 @@ export function MistGame({ view }: { view: MistView }) {
                       {t(acts ? 'mistEnd' : 'mistSkip')}
                     </Button>
                   )
-                : danger && (
+                : danger
+                  ? (
                     <Button main busy={busy} onClick={() => void send({ type: 'fight' })}>
                       {t('mistFight')}
+                    </Button>
+                  )
+                  : canLoad && (
+                    <Button main onClick={() => setOpen('saves')}>
+                      {t('mistLoadGame')}
                     </Button>
                   )}
             </>
@@ -224,7 +235,8 @@ export function MistGame({ view }: { view: MistView }) {
           </div>
         )
       )}
-      {open === 'map' && <MapSheet view={view} onClose={() => setOpen(null)} />}
+      {open === 'map' && <MapSheet view={view} onSaves={() => setOpen('saves')} onClose={() => setOpen(null)} />}
+      {open === 'saves' && <SaveSheet view={view} onClose={() => setOpen(null)} />}
       {open === 'check' && <CheckSheet heroes={heroes} onClose={() => setOpen(null)} />}
       {open && typeof open === 'object' && 'ask' in open && <CheckSheet key="ask" ask={open.ask} heroes={heroes} onClose={() => setOpen(null)} />}
       {open === 'scene' && view.scene && (
@@ -440,8 +452,34 @@ function RoleText({ role, life }: { role: MistRoleId; life: string }) {
   );
 }
 
+/** Wartende Helden zuerst, ein neuer geht immer. */
+function HeroForm({ waiting }: { waiting: MistView['waiting'] }) {
+  const { t } = useI18n();
+  const { send, busy } = useTable();
+  const [fresh, setFresh] = useState(false);
+  if (waiting.length === 0 || fresh) return <NewHero {...(waiting.length > 0 ? { onBack: () => setFresh(false) } : {})} />;
+  return (
+    <section className="heroForm">
+      <h2>{t('mistTake')}</h2>
+      <p className="muted">{t('mistTakeText')}</p>
+      <div className="heroPick">
+        {waiting.map((h) => (
+          <Press key={h.id} kind="side" className="choice" disabled={busy} onClick={() => void send({ type: 'take', id: h.id })}>
+            <span>
+              <strong>{h.name}</strong>
+              <span className="small muted tabular">{t('mistTakeLine', { role: t(`mistRole.${h.role}`), n: h.life, of: h.max })}</span>
+            </span>
+            <CaretRight size={18} aria-hidden />
+          </Press>
+        ))}
+      </div>
+      <Button onClick={() => setFresh(true)}>{t('mistNew')}</Button>
+    </section>
+  );
+}
+
 /** Der eigene Held. Die Punkte sind schon sinnvoll verteilt, man kann also gleich anfangen. */
-function HeroForm() {
+function NewHero({ onBack }: { onBack?: () => void }) {
   const { t, number } = useI18n();
   const { you, memberOf, send, busy } = useTable();
   const [name, setName] = useState(() => memberOf(you)?.name ?? '');
@@ -487,11 +525,12 @@ function HeroForm() {
       <Button main busy={busy || !statsFit(stats) || !cleanText(name, MIST_NAME)} onClick={() => void send({ type: 'hero', name, role, stats })}>
         {t('mistReady')}
       </Button>
+      {onBack && <Button onClick={onBack}>{t('mistBack')}</Button>}
     </section>
   );
 }
 
-function MapSheet({ view, onClose }: { view: MistView; onClose: () => void }) {
+function MapSheet({ view, onSaves, onClose }: { view: MistView; onSaves: () => void; onClose: () => void }) {
   const { t } = useI18n();
   const { send, busy } = useTable();
   const fight = view.phase === 'fight';
@@ -500,9 +539,12 @@ function MapSheet({ view, onClose }: { view: MistView; onClose: () => void }) {
     <Sheet title={t('mistMap')} onClose={onClose}>
       <p className="muted">{t('mistMapText')}</p>
       {fight ? (
+        <>
         <Button busy={busy} onClick={() => act({ type: 'stop' })}>
           {t('mistStop')}
         </Button>
+          <p className="small muted">{t('mistSaveFight')}</p>
+        </>
       ) : (
         <>
           <Choice label={t('mistPlaces')} value={view.place} onChange={(place) => act({ type: 'place', place })} options={MIST_PLACE_IDS.map((id) => ({ value: id, label: t(`mistPlace.${id}`) }))} />
@@ -515,7 +557,88 @@ function MapSheet({ view, onClose }: { view: MistView; onClose: () => void }) {
           <Button busy={busy} onClick={() => act({ type: 'rest' })}>
             {t('mistRest')}
           </Button>
+          <Button onClick={onSaves}>
+            <FloppyDisk size={22} aria-hidden /> {t('mistSaves')}
+          </Button>
         </>
+      )}
+    </Sheet>
+  );
+}
+
+/** Sichern und Laden. Alles liegt auf dem Gerät der Leitung, der Server prüft beim Laden nach. */
+function SaveSheet({ view, onClose }: { view: MistView; onClose: () => void }) {
+  const { t, language } = useI18n();
+  const { send, busy } = useTable();
+  const [list, setList] = useState(mistSaves);
+  const [picked, setPicked] = useState<SavedMist | null>(null);
+  const [sure, setSure] = useState(false);
+  const [note, setNote] = useState<'mistSaved' | 'mistSaveFailed' | 'mistLoadFailed' | `error.${Problem}` | null>(null);
+  const date = new Intl.DateTimeFormat(LANGUAGES[language].numbers, { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const nameOf = ({ save }: SavedMist) => (save.tale ? `${t(`mistTale.${save.tale.id}`)}, ${t('mistScene')} ${save.tale.at + 1}` : t(`mistPlace.${save.place}`));
+  const inPlay = view.units.some((u) => u.hero);
+  const empty = !inPlay && view.waiting.length === 0;
+  const pick = (next: SavedMist | null) => {
+    setPicked(next);
+    setSure(false);
+    setNote(null);
+  };
+  const failed = note && note !== 'mistSaved' && <p role="alert">{t(note)}</p>;
+
+  if (picked)
+    return (
+      <Sheet title={nameOf(picked)} onClose={onClose}>
+        <p className="small muted tabular">{date.format(picked.at)}</p>
+        <p>{picked.save.heroes.map((h) => h.name).join(', ')}</p>
+        <p className="muted">{t('mistLoadText')}</p>
+        {!empty && <p>{t('mistLoadOver')}</p>}
+        {failed}
+        <Button main busy={busy} onClick={() => void send({ type: 'load', save: picked.save }).then((problem) => (problem ? setNote(problem === 'illegal' ? 'mistLoadFailed' : `error.${problem}`) : onClose()))}>
+          {t('mistLoad')}
+        </Button>
+        <Button
+          onClick={() => {
+            if (!sure) return setSure(true);
+            const gone = dropMistSave(picked.at);
+            setList(mistSaves());
+            pick(null);
+            if (!gone) setNote('mistSaveFailed');
+          }}
+        >
+          {t(sure ? 'mistDeleteSure' : 'mistDelete')}
+        </Button>
+        <Button onClick={() => pick(null)}>{t('mistBack')}</Button>
+      </Sheet>
+    );
+  const full = list.length >= SAVES_MAX;
+  return (
+    <Sheet title={t('mistSaves')} onClose={onClose}>
+      <p className="muted">{t('mistSaveText')}</p>
+      {forgets() && <p>{t('mistSaveInstall')}</p>}
+      <Button
+        main={!empty}
+        busy={empty || full || note === 'mistSaved'}
+        onClick={() => {
+          setNote(addMistSave(view) ? 'mistSaved' : 'mistSaveFailed');
+          setList(mistSaves());
+        }}
+      >
+        {t(note === 'mistSaved' ? 'mistSaved' : 'mistSave')}
+      </Button>
+      {failed}
+      {(empty || full) && note !== 'mistSaved' && <p className="small muted">{t(empty ? 'mistSaveEmpty' : 'mistSaveFull', { n: SAVES_MAX })}</p>}
+      {list.length > 0 && (
+        <div className="heroPick">
+          {list.map((s) => (
+            <Press key={s.at} kind="side" className="choice" onClick={() => pick(s)}>
+              <span>
+                <strong>{nameOf(s)}</strong>
+                <span className="small muted tabular">{`${date.format(s.at)}, ${s.save.heroes.map((h) => h.name).join(', ')}`}</span>
+              </span>
+              <CaretRight size={18} aria-hidden />
+            </Press>
+          ))}
+        </div>
       )}
     </Sheet>
   );
