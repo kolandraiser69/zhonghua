@@ -22,7 +22,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Großer Ausbau in Phasen (Wunsch vom 31.12.2026): 0 Absturz und Lobby-Limit: live. 1 Konten: live (Neon, Frankfurt). 2 Cheat-Schutz: live. 3 Chat, Flüstern, Zurufe und Emotes: live, Emotes mit echten Twitch-Schlüsseln ungetestet. 4 Spieleabende und Turniere: live. 5 Adminpanel und Zuschauer-Effekte: live. 6 neue Spiele (Wortschloss, Sudoku, Jadedieb): live. 7 Trophäen: live. 8 3D-Tisch für Poker und Blackjack: live, auf echten Handys ungetestet. Nach jeder Phase stoppen, Commit erst nach OK.
 - Watten, Skat, Canasta, Mahjong nach Riichi und Sichuan, Spiele vorschlagen per Handheben, Chat als Fenster unten in der Ecke, Verwaltung am Konto, breite Spielauswahl am PC: live.
 - Sportwetten, Kugelfall, Watten zu dritt, 46 Trophäen, Titel „Developer“ und Trollmodus: live. Offen: `ODDS_API_KEY` auf Render, die echte Quotenquelle ist ungetestet.
-- Wünsche vom 1.1.2027 in drei Runden. Runde 1 (Freunde markieren, Profilbild für Admins, Drachenstich): live. Runde 2 (Kurzschluss, Phantomjagd): live. Runde 3 (Lebenslauf, Inselreich mit vier Varianten, immer nur eine auf einmal): gebaut, noch nicht live. Alle mit eigenen Namen, Brettern und Karten.
+- Wünsche vom 1.1.2027 in drei Runden. Runde 1 (Freunde markieren, Profilbild für Admins, Drachenstich): live. Runde 2 (Kurzschluss, Phantomjagd): live. Runde 3 (Lebenslauf, Inselreich mit vier Varianten, immer nur eine auf einmal): live, auf echten Handys ungetestet. Alle mit eigenen Namen, Brettern und Karten.
 - Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede).
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
