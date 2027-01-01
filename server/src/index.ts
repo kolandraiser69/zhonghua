@@ -7,6 +7,8 @@ const app = createApp({
   ownerPassword: process.env.OWNER_PASSWORD,
   database: process.env.DATABASE_URL,
   authSecret: process.env.AUTH_SECRET,
+  twitchId: process.env.TWITCH_CLIENT_ID,
+  twitchSecret: process.env.TWITCH_CLIENT_SECRET,
   production: process.env.NODE_ENV === 'production',
 });
 

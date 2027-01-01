@@ -1,7 +1,7 @@
 import type { GameId } from 'shared';
 
 export type AuditKind =
-  | 'start' | 'end' | 'chips' | 'released' | 'nudged' | 'idle' | 'returned' | 'sameSeat' | 'sameNetwork'
+  | 'whisper' | 'start' | 'end' | 'chips' | 'released' | 'nudged' | 'idle' | 'returned' | 'sameSeat' | 'sameNetwork'
   | 'rejected' | 'denied' | 'flood' | 'codeGuessing'
   | 'ownerLogin' | 'ownerWrong' | 'ownerBlocked' | 'admin' | 'link' | 'loginBlocked';
 

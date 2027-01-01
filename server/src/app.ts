@@ -5,6 +5,7 @@ import { Accounts } from './account/accounts.ts';
 import { accountRoute } from './account/route.ts';
 import { Audit } from './audit.ts';
 import { json, readJson } from './http.ts';
+import { Emotes } from './emotes.ts';
 import { Lobbies } from './lobby/lobbies.ts';
 import { addressOf } from './net/address.ts';
 import { Limiter } from './net/limits.ts';
@@ -20,11 +21,14 @@ export interface AppOptions {
   /** Ohne Datenbank gibt es keine Konten, nur Gäste. */
   database?: string | undefined;
   authSecret?: string | undefined;
+  /** Ohne beide Werte gibt es keine Emotes. */
+  twitchId?: string | undefined;
+  twitchSecret?: string | undefined;
 }
 
 const HEADERS = {
   'Content-Security-Policy':
-    "default-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "default-src 'self'; img-src 'self' data: https://static-cdn.jtvnw.net; connect-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
   // Daran erkennt sw.js unsere Seiten, denn Render zeigt beim Aufwachen eine eigene.
@@ -38,6 +42,7 @@ export interface App extends Server {
 
 export function createApp(options: AppOptions): App {
   const songs = new Songs();
+  const emotes = new Emotes(options.twitchId, options.twitchSecret);
   const owner = new Owner(options.ownerPassword, options.production);
   // Bei lokaler Entwicklung liefert Vite den Client, dann fehlt der Build.
   const files = existsSync(options.clientDir)
@@ -84,6 +89,10 @@ export function createApp(options: AppOptions): App {
       if (!songRequests.take(from)) return json(res, 200, { status: 'unknown' });
       const id = new URLSearchParams(req.url?.split('?')[1]).get('id');
       return void songs.info(id).then((info) => json(res, 200, info));
+    }
+    if (path === '/api/emotes' && req.method === 'GET') {
+      res.setHeader('Cache-Control', 'private, max-age=3600');
+      return void emotes.list().then((list) => json(res, 200, { emotes: list })).catch(failed(res));
     }
     const photo = path?.match(/^\/api\/photo(?:\/([\w-]{1,40}))?$/);
     if (photo) return void photoRoute(req, res, photo[1] ?? '', lobbies, sockets.broadcast).catch(failed(res));

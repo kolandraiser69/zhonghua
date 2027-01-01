@@ -105,9 +105,21 @@
     padding-inline: var(--space-1);
   }
 }
-@media (max-width: 374px) {
-  .lobby > header .invite svg {
+/* Mit Chat und Zahnrad reicht der Platz am Handy nur für die Wörter. */
+@media (max-width: 420px) {
+  .lobby > header > .quiet:not(.gear) svg {
     display: none;
+  }
+}
+@media (max-width: 359px) {
+  .lobby > header > .quiet:not(.gear) {
+    padding-inline: 0;
+    font-size: var(--size-s);
+  }
+  .lobby > header .code {
+    margin-left: var(--space-1);
+    font-size: var(--size-m);
+    letter-spacing: 0.04em;
   }
 }
 .lobby > header .code {

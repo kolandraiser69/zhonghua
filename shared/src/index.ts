@@ -15,4 +15,5 @@ export * from './youtube.ts';
 export * from './streets.ts';
 export * from './views.ts';
 export * from './waiting.ts';
+export * from './chat.ts';
 export * from './words.ts';

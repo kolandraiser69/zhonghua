@@ -4,6 +4,7 @@ import type { LobbyView, MemberView, TableView } from 'shared';
 import { device as local } from '../device.ts';
 import { useI18n } from '../i18n/index.ts';
 import { lobby, serverNow, type DeviceInfo } from '../lobby.ts';
+import { ChatButton } from '../screens/ChatButton.tsx';
 import { SettingsButton } from '../screens/Settings.tsx';
 import { Button, Quiet, Sheet } from '../ui/controls.tsx';
 import { Loading } from '../ui/Loading.tsx';
@@ -48,6 +49,7 @@ export function GameScreen({ view, table, connected, fresh, device }: GameScreen
                 : t(`game.${table.game}`)}
           </p>
           )}
+          {!device && <ChatButton view={view} />}
           <SettingsButton />
         </header>
         <Suspense fallback={<Loading text={t('loadingGame')} />}>

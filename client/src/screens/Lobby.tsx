@@ -8,6 +8,7 @@ import { useI18n } from '../i18n/index.ts';
 import { lobby } from '../lobby.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Quiet, Round } from '../ui/controls.tsx';
+import { ChatButton } from './ChatButton.tsx';
 import { RulesSheet } from './RulesSheet.tsx';
 import { SettingsButton } from './Settings.tsx';
 import { GameSheet, LeaveSheet, MemberSheet } from './sheets.tsx';
@@ -56,6 +57,7 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
           <UserPlus size={22} aria-hidden />
           {t('invite')} <span className="code">{view.code}</span>
         </Press>
+        <ChatButton view={view} />
         <SettingsButton />
       </header>
 
@@ -137,7 +139,7 @@ function Player({ member, you, host, onOpen }: SeatProps) {
   const className = member.connected ? 'member' : 'member away';
   const content = (
     <>
-      <span className="seat">
+      <span className="seat" data-at={member.id}>
         <Avatar seed={member.avatar} size={56} />
         {host && <span className="mark">{t('host')}</span>}
       </span>
@@ -159,7 +161,9 @@ function Watcher({ member, you, host, onOpen }: SeatProps) {
   const className = member.connected ? 'watcher' : 'watcher away';
   const content = (
     <>
-      <Avatar seed={member.avatar} size={24} />
+      <span className="seat" data-at={member.id}>
+        <Avatar seed={member.avatar} size={24} />
+      </span>
       {you ? t('you') : member.name}
       {host && ` (${t('host')})`}
     </>

@@ -126,10 +126,14 @@ Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, 
 - Bohnenhandel: Jede Bohnensorte hat Farbe und Muster. Die Hand scrollt seitlich in ihrer eigenen Reihe. Ab sechs Personen darf die Seite auf niedrigen Handys scrollen.
 - Mietshaie: 32 Felder rund um das Brett, am Handy rund 36 px, mit Kürzel wie am Flughafen. Tippen zeigt den vollen Namen und die Miete. Jedes Land hat eine eigene Farbkante, der Besitz trägt die Zeichen der Weltkarte.
 - Lügenquiz: Die Frage ist dunkel wie beim Lückenfüller, die Antworten sind hell. Bei der Auflösung bleibt nur die richtige hell und bekommt einen Ring. Ab sechs Personen darf die Liste am Handy scrollen.
-- Memeschmiede: Spruch und Bild liegen auf einer hellen Karte, der Spruch steht über dem Bild und verdeckt nichts. Fotos der Personen sind die einzige Ausnahme von den Farben.
+- Memeschmiede: Spruch und Bild liegen auf einer hellen Karte, der Spruch steht über dem Bild und verdeckt nichts. Fotos der Personen sind eine Ausnahme von den Farben.
 - An einem Gerät: Das Menü darf scrollen. „Weiter an …“ steht oben statt des Titels, damit es weder Hand noch Aktionen verdeckt. Statt „Du“ steht dort der Name.
 - Konto: ein Blatt im Zahnrad, jede Unterseite mit „Zurück“ an derselben Stelle. Die Statistik ist eine schlichte Tabelle ohne Diagramme. Löschen verlangt das Passwort.
 - Anstupsen: Im Spielmenü steht bei der Person statt der Chips „Wartet seit …“. Die Frage „Bist du noch da?“ ist ein Blatt mit einer einzigen Aktion und zählt herunter.
+- Chat: ein Zeichen ohne sichtbaren Text links neben dem Zahnrad, in Lobby und Spiel, mit der Zahl neuer Nachrichten. Das Blatt zeigt oben sechs Zurufe (Phosphor-Zeichen mit Text), dann den Verlauf, Empfänger und Eingabe. Geflüstertes steht auf einer eigenen Fläche.
+- Zurufe stehen 2,6 s am Avatar, der eigene über der eigenen Hand. Neue Nachrichten stehen 4 s unter dem Chatzeichen, immer nur die neueste. Beides fängt keine Tipper ab.
+- Emotes von Twitch sind neben den Fotos der Memeschmiede die zweite Ausnahme von den Farben. Animationen aus: Sie stehen still.
+- Am Handy stehen „Verlassen“ und „Einladen“ in der Lobby ohne Zeichen, weil sonst der Platz fehlt.
 - Einsatzchips stehen in einer Reihe, der gewählte hat einen Ring.
 - Marke: „中华“ als zwei Mahjong-Ziegel, 中 in `--red`, 华 in `--ink`.
 - Bedienelemente auf Glas nutzen `--table` als Fläche, auf dem Tisch `--surface`.

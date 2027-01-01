@@ -1,0 +1,173 @@
+/* Chatknopf links neben dem Zahnrad. */
+.screen > header .chatButton {
+  flex: none;
+  margin-inline: var(--space-1) 0;
+}
+.screen > header .chatButton + .gear {
+  flex: none;
+  margin-left: 0;
+}
+.chatButton .unread {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  padding-inline: 4px;
+  border-radius: 9px;
+  background: var(--strong);
+  color: var(--on-strong);
+  font-size: var(--size-s);
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* Zurufe und neue Nachrichten. Sie liegen über allem und fangen keine Tipper ab. */
+.shout {
+  position: fixed;
+  top: calc(max(var(--space-2), env(safe-area-inset-top)) + 56px);
+  right: var(--space-3);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(300px, calc(100vw - 32px));
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: var(--strong);
+  color: var(--on-strong);
+  font-size: var(--size-s);
+  font-weight: 600;
+  outline: 2px solid var(--table);
+  pointer-events: none;
+  animation: shoutIn 180ms var(--ease-out);
+}
+.shout.note {
+  align-items: baseline;
+  font-weight: 400;
+}
+.shout strong {
+  flex: none;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shout .words {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.shout em {
+  font-style: normal;
+  font-weight: 600;
+}
+.shout .emote {
+  height: 20px;
+}
+@keyframes shoutIn {
+  from {
+    scale: 0.9;
+    opacity: 0;
+  }
+}
+:root[data-calm] .shout {
+  animation: none;
+}
+
+.reactions {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+.reactions button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-2) 0;
+  font-size: var(--size-s);
+}
+.reactions button:disabled {
+  opacity: 0.4;
+}
+.chatLog {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  height: min(32dvh, 340px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.chatLog.short {
+  height: min(20dvh, 340px);
+}
+.chatLog p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.chatLog .whisper {
+  padding: 6px 10px;
+  border-radius: var(--radius-tile);
+  background: var(--control);
+}
+.emote {
+  display: inline-block;
+  width: auto;
+  height: 28px;
+  vertical-align: middle;
+}
+.chatForm {
+  display: grid;
+  grid-template-columns: 1fr 48px;
+  gap: var(--space-2);
+}
+.chatForm select {
+  grid-column: 1 / -1;
+  height: 44px;
+}
+.chatForm input {
+  min-width: 0;
+  height: 48px;
+}
+.chatForm :is(select, input) {
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-button);
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+}
+.chatForm .send {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+.chatForm .send:disabled {
+  opacity: 0.4;
+}
+.emotePicker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  max-height: 180px;
+  overflow-y: auto;
+}
+.emotePicker p {
+  grid-column: 1 / -1;
+}
+.emotePicker button {
+  display: grid;
+  place-items: center;
+  height: 44px;
+}
+.emotePicker .emote {
+  max-width: 40px;
+  object-fit: contain;
+}
+.chatTools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}

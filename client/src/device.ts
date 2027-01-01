@@ -55,6 +55,8 @@ function view(): LobbyView {
     table: table?.view() ?? null,
     now: Date.now(),
     canGiveChips: false,
+    whisperInRound: false,
+    muted: [],
     members: saved.people.map(({ id, avatar }, i) => ({
       id,
       name: nameAt(i),

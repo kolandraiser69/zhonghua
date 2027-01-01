@@ -1,6 +1,6 @@
 import type { IncomingMessage, Server as HttpServer } from 'node:http';
 import { Server, type Socket } from 'socket.io';
-import type { ClientEvents, EndReason, ErrorCode, Result, ServerEvents } from 'shared';
+import { REACTION_MS, type ClientEvents, type EndReason, type ErrorCode, type Result, type ServerEvents } from 'shared';
 import type { Audit, AuditEntry, AuditKind } from '../audit.ts';
 import type { Entry, Lobbies, Lobby, Member } from '../lobby/lobbies.ts';
 import type { Accounts } from '../account/accounts.ts';
@@ -46,6 +46,10 @@ const INPUTS: Record<keyof ClientEvents, 0 | 1> = {
   'lobby:nudge': 1,
   'lobby:here': 0,
   'lobby:chips': 1,
+  'chat:say': 1,
+  'chat:react': 1,
+  'chat:mute': 1,
+  'chat:whisper': 1,
 };
 const inputsOf = new Map<string, number>(Object.entries(INPUTS));
 const LOBBY_GONE: Result = { ok: false, error: 'seatLost' };
@@ -75,6 +79,8 @@ export function attachSockets(
   const connects = new Limiter(80, 1);
   const messages = new Limiter(160, 40);
   /** Nur Fehlversuche zählen. Bei 28 Millionen Codes dauert Raten damit Jahrzehnte. */
+  const says = new Limiter(6, 0.5);
+  const reacts = new Limiter(1, 1_000 / REACTION_MS);
   const wrongCodes = new Limiter(30, 1 / 20);
 
   const io: Io = new Server(http, {
@@ -145,7 +151,11 @@ export function attachSockets(
     socket.data.code = lobby.code;
     socket.data.memberId = member.id;
     seats.set(member.id, socket);
+    remember(lobby, member);
   };
+
+  const remember = (lobby: Lobby, member: Member) =>
+    seats.get(member.id)?.emit('chat:history', lobby.chat.filter((m) => lobbies.hears(member, m)));
 
   io.use((socket, next) => {
     const { cookie } = socket.handshake.headers;
@@ -371,6 +381,46 @@ export function attachSockets(
         if (!gift) return reject('invalid');
         const result = lobbies.giveChips(lobby, socket.data.isOwner, gift.memberId, gift.amount);
         if (result.ok) note('chips', lobby, { by: nameOf(lobby, id)!, to: nameOf(lobby, gift.memberId)!, detail: { amount: gift.amount } });
+        return result;
+      });
+    }));
+
+    socket.on('chat:say', guard((input, ack) => {
+      const words = parse.say(input);
+      const seat = current();
+      if (!seat) return ack(LOBBY_GONE);
+      if (!words) return ack(reject('invalid'));
+      if (!says.take(seat.id)) return ack(reject('tooFast'));
+      const result = lobbies.say(seat.lobby, seat.id, words.text, words.to);
+      if (!result.ok) return ack(result);
+      for (const member of seat.lobby.members) if (lobbies.hears(member, result.data)) seats.get(member.id)?.emit('chat:message', result.data);
+      ack({ ok: true, data: null });
+    }));
+
+    socket.on('chat:react', guard((input, ack) => {
+      const reaction = parse.reaction(input);
+      const seat = current();
+      if (!seat) return ack(LOBBY_GONE);
+      if (!reaction) return ack(reject('invalid'));
+      if (lobbies.silent(seat.lobby, seat.id)) return ack(reject('hushed'));
+      if (!reacts.take(seat.id)) return ack(reject('tooFast'));
+      for (const { id, muted } of seat.lobby.members) if (!muted.includes(seat.id)) seats.get(id)?.emit('chat:reaction', { from: seat.id, reaction });
+      ack({ ok: true, data: null });
+    }));
+
+    socket.on('chat:mute', guard((input, ack) => {
+      const wish = parse.mute(input);
+      change(ack, (lobby, id) => {
+        const result = wish ? lobbies.mute(lobby, id, wish.memberId, wish.on) : reject('invalid');
+        if (result.ok) remember(lobby, nameOf(lobby, id)!);
+        return result;
+      });
+    }));
+
+    socket.on('chat:whisper', guard((input: unknown, ack) => {
+      change(ack, (lobby, id) => {
+        const result = typeof input === 'boolean' ? lobbies.allowWhisper(lobby, id, input) : reject('invalid');
+        if (result.ok) note('whisper', lobby, { by: nameOf(lobby, id)!, detail: { allowed: input === true } });
         return result;
       });
     }));

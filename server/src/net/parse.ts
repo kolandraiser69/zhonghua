@@ -1,4 +1,4 @@
-import { cleanName, GAMES, parseCode, type GameId, type Profile, type Role } from 'shared';
+import { CHAT_MAX, cleanName, cleanText, GAMES, parseCode, REACTIONS, type GameId, type Profile, type Reaction, type Role } from 'shared';
 
 /** Nachrichten kommen aus fremden Browsern. Alles gilt als unbekannt, bis es hier geprüft ist. */
 export const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
@@ -20,6 +20,21 @@ export const game = (v: unknown): GameId | null => GAMES.find((g) => g === v) ??
 
 export const memberId = (v: unknown): string | null =>
   typeof v === 'string' && v.length <= 32 ? v : null;
+
+export function say(v: unknown): { text: string; to: string | null } | null {
+  if (!isRecord(v) || typeof v.text !== 'string' || v.text.length > 1_000) return null;
+  const text = cleanText(v.text, CHAT_MAX);
+  const to = v.to === null ? null : memberId(v.to);
+  return text && (v.to === null || to) ? { text, to } : null;
+}
+
+export const reaction = (v: unknown): Reaction | null => REACTIONS.find((r) => r === v) ?? null;
+
+export function mute(v: unknown): { memberId: string; on: boolean } | null {
+  if (!isRecord(v) || typeof v.on !== 'boolean') return null;
+  const id = memberId(v.memberId);
+  return id ? { memberId: id, on: v.on } : null;
+}
 
 export const key = (v: unknown): string | null =>
   isRecord(v) && typeof v.key === 'string' && v.key.length <= 64 ? v.key : null;

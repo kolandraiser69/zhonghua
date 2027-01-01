@@ -1,4 +1,8 @@
 import {
+  CHAT_KEEP,
+  hushed,
+  mayWhisper,
+  type ChatMessage,
   MAX_CHIP_GIFT,
   MAX_PLAYERS,
   MAX_SPECTATORS,
@@ -42,6 +46,7 @@ export interface Member extends Profile {
   /** Browser und Anschluss, um denselben Menschen wiederzuerkennen. Verlassen den Server nie. */
   device: string;
   from: string;
+  muted: string[];
 }
 
 /** Wer gerade an die Tür klopft. */
@@ -80,6 +85,9 @@ export interface Lobby {
   members: Member[];
   /** Wer gegangen ist. Kommt dieselbe Person zurück, gelten ihre alten Chips. */
   gone: Member[];
+  /** Nur im Arbeitsspeicher, endet mit der Lobby. */
+  chat: ChatMessage[];
+  whisperInRound: boolean;
   emptySince: number | null;
   /** Bilder zum laufenden Spiel, nur im Arbeitsspeicher. */
   photos: Map<string, { by: string; data: Buffer }>;
@@ -125,6 +133,8 @@ export class Lobbies {
       table: null,
       members: [member],
       gone: [],
+      chat: [],
+      whisperInRound: false,
       emptySince: null,
       photos: new Map(),
     };
@@ -151,7 +161,7 @@ export class Lobbies {
     const fresh = this.newMember(profile, role, visitor);
     const before = lobby.gone.find(same);
     // Kennung und Chips bleiben, damit Gehen und Wiederkommen nichts einbringt. Das Token ist neu.
-    const member = before ? { ...fresh, id: before.id, chips: before.chips } : fresh;
+    const member = before ? { ...fresh, id: before.id, chips: before.chips, muted: before.muted } : fresh;
     lobby.gone = lobby.gone.filter((m) => m !== before);
     lobby.members.push(member);
     this.changed(lobby);
@@ -274,6 +284,41 @@ export class Lobbies {
     if (!wait || wait.until === null) return done;
     if (this.mustMove(lobby, wait)) return fail('notAllowed');
     Object.assign(wait, { since: this.now(), excuses: wait.excuses + 1, until: null });
+    lobby.version++;
+    return done;
+  }
+
+  /** Wer die Nachricht liest, entscheidet `hears`. Auch wer stummgeschaltet wurde, erfährt davon nichts. */
+  say(lobby: Lobby, byId: string, text: string, toId: string | null): Result<ChatMessage> {
+    const by = lobby.members.find((m) => m.id === byId);
+    const to = toId === null ? null : lobby.members.find((m) => m.id === toId);
+    if (!by || to === undefined || to === by) return fail('invalid');
+    const table = this.tableView(lobby, byId);
+    if (hushed(table, byId)) return fail('hushed');
+    if (to && !mayWhisper(table, lobby.whisperInRound, by, to)) return fail('noWhisper');
+    const message = { id: newId(), at: this.now(), from: by.id, name: by.name, to: to && { id: to.id, name: to.name }, text };
+    lobby.chat = [...lobby.chat, message].slice(-CHAT_KEEP);
+    return { ok: true, data: message };
+  }
+
+  silent(lobby: Lobby, memberId: string): boolean {
+    return hushed(this.tableView(lobby, memberId), memberId);
+  }
+
+  hears({ id, muted }: Member, message: ChatMessage): boolean {
+    return !muted.includes(message.from) && (!message.to || message.from === id || message.to.id === id);
+  }
+
+  mute(lobby: Lobby, byId: string, memberId: string, on: boolean): Result {
+    const by = lobby.members.find((m) => m.id === byId);
+    if (!by || byId === memberId || !lobby.members.some((m) => m.id === memberId)) return fail('invalid');
+    by.muted = [...by.muted.filter((id) => id !== memberId), ...(on ? [memberId] : [])];
+    return done;
+  }
+
+  allowWhisper(lobby: Lobby, byId: string, allowed: boolean): Result {
+    if (lobby.hostId !== byId) return fail('notAllowed');
+    lobby.whisperInRound = allowed;
     lobby.version++;
     return done;
   }
@@ -438,6 +483,8 @@ export class Lobbies {
       hostId: lobby.hostId,
       game: lobby.game,
       table: this.tableView(lobby, memberId),
+      whisperInRound: lobby.whisperInRound,
+      muted: lobby.members.find((m) => m.id === memberId)?.muted ?? [],
       now: this.now(),
       canGiveChips: isOwner,
       members: lobby.members.map(({ id, name, avatar, role, connected, chips }) => {
@@ -512,6 +559,7 @@ export class Lobbies {
       disconnectedAt: 0,
       device,
       from,
+      muted: [],
     };
   }
 

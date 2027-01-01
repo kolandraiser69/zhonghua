@@ -2,12 +2,14 @@ import { io, type Socket } from 'socket.io-client';
 import { useSyncExternalStore } from 'react';
 import {
   parseCode,
+  type ChatMessage,
   type ClientEvents,
   type EndReason,
   type ErrorCode,
   type GameId,
   type LobbyView,
   type Profile,
+  type Reaction,
   type Result,
   type Role,
   type Seat,
@@ -189,6 +191,17 @@ export function onRelay(listen: (key: string, data: unknown) => void): () => voi
   return () => void socket.off('game:relay', relay);
 }
 
+/** Chat und Zurufe laufen an der Sicht vorbei, damit sie das Spiel nicht neu zeichnen. */
+export function onChat(listen: {
+  history: (messages: ChatMessage[]) => void;
+  message: (message: ChatMessage) => void;
+  reaction: (data: { from: string; reaction: Reaction }) => void;
+}): void {
+  socket.on('chat:history', listen.history);
+  socket.on('chat:message', listen.message);
+  socket.on('chat:reaction', listen.reaction);
+}
+
 socket.on('lobby:ended', (reason) => {
   if (reason === 'released' && state.code) saveToken(state.code, null);
   set({ phase: reason, view: null });
@@ -287,6 +300,10 @@ export const lobby = {
   here: () => askSeated((ack) => socket.emit('lobby:here', ack)),
   giveChips: (memberId: string, amount: number) =>
     askSeated((ack) => socket.emit('lobby:chips', { memberId, amount }, ack)),
+  say: (text: string, to: string | null) => askSeated((ack) => socket.emit('chat:say', { text, to }, ack)),
+  react: (reaction: Reaction) => askSeated((ack) => socket.emit('chat:react', reaction, ack)),
+  mute: (memberId: string, on: boolean) => askSeated((ack) => socket.emit('chat:mute', { memberId, on }, ack)),
+  allowWhisper: (allowed: boolean) => askSeated((ack) => socket.emit('chat:whisper', allowed, ack)),
   /** Bilder gehen nicht über den Socket, damit sie das Spiel nicht aufhalten. */
   addPhoto: async (image: Blob) => photo('POST', '', image),
   dropPhoto: async (id: string) => photo('DELETE', `/${id}`),

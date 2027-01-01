@@ -1,3 +1,4 @@
+import type { ChatMessage, Reaction } from './chat.ts';
 import type { TableView } from './views.ts';
 
 export const GAMES = [
@@ -85,6 +86,10 @@ export interface LobbyView {
   members: MemberView[];
   /** Nur beim angemeldeten Besitzer der Website wahr. */
   canGiveChips: boolean;
+  /** Der Host erlaubt Flüstern auch während einer Runde. Das sehen alle. */
+  whisperInRound: boolean;
+  /** Wen diese Person stummgeschaltet hat. Niemand sonst erfährt es. */
+  muted: string[];
 }
 
 export interface Profile {
@@ -105,7 +110,9 @@ export type ErrorCode =
   | 'illegal'
   | 'stale'
   | 'handRunning'
-  | 'tooFast';
+  | 'tooFast'
+  | 'hushed'
+  | 'noWhisper';
 
 export type Result<T = null> = { ok: true; data: T } | { ok: false; error: ErrorCode };
 export type Ack<T = null> = (result: Result<T>) => void;
@@ -133,12 +140,21 @@ export interface ClientEvents {
   /** Antwort darauf: Ich bin da. */
   'lobby:here': (ack: Ack) => void;
   'lobby:chips': (input: { memberId: string; amount: number }, ack: Ack) => void;
+  /** Ohne `to` lesen alle mit. */
+  'chat:say': (input: { text: string; to: string | null }, ack: Ack) => void;
+  'chat:react': (reaction: Reaction, ack: Ack) => void;
+  'chat:mute': (input: { memberId: string; on: boolean }, ack: Ack) => void;
+  'chat:whisper': (allowed: boolean, ack: Ack) => void;
 }
 
 export type EndReason = 'released' | 'elsewhere';
 
 export interface ServerEvents {
   'lobby:state': (view: LobbyView) => void;
+  /** Alles, was diese Person lesen darf. Kommt beim Betreten und nach jedem Stummschalten. */
+  'chat:history': (messages: ChatMessage[]) => void;
+  'chat:message': (message: ChatMessage) => void;
+  'chat:reaction': (data: { from: string; reaction: Reaction }) => void;
   'lobby:ended': (reason: EndReason) => void;
   /** Kleine Nachträge zum Spielstand, zum Beispiel neue Striche beim Zeichnen. */
   'game:relay': (data: { key: string; data: unknown }) => void;

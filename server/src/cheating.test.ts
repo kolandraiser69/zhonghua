@@ -191,6 +191,70 @@ describe('Grenzen', () => {
   });
 });
 
+describe('Chat', () => {
+  const say = (p: Person, text: unknown, to: unknown = null) => p.socket.emitWithAck('chat:say', { text, to }) as Promise<Result>;
+  const got = (p: Person) => sent.get(p.socket)!.join('');
+
+  it('bringt Geflüstertes nur zu den beiden, auch nicht in den Verlauf anderer', async () => {
+    const host = await enter('lobby:create', { name: 'Host' });
+    const guest = await enter('lobby:join', { code: host.seat.code, name: 'Gast' });
+    const third = await enter('lobby:join', { code: host.seat.code, name: 'Dritte' });
+    expect(await say(host, 'hallo zusammen')).toMatchObject({ ok: true });
+    expect(await say(host, 'nur fuer dich', guest.view().youId)).toMatchObject({ ok: true });
+    await settle();
+    expect(got(guest)).toContain('nur fuer dich');
+    expect(got(third)).toContain('hallo zusammen');
+    const late = await enter('lobby:join', { code: host.seat.code, name: 'Spät' });
+    await settle();
+    expect(got(late)).toContain('hallo zusammen');
+    for (const p of [third, late]) expect(got(p)).not.toContain('nur fuer dich');
+  });
+
+  it('sperrt Flüstern unter Mitspielenden in der Runde, bis der Host es erlaubt', async () => {
+    const { host, guest, watcher } = await pokerTable();
+    expect(await say(guest, 'x', host.view().youId)).toEqual({ ok: false, error: 'noWhisper' });
+    expect(await say(guest, 'x', watcher.view().youId)).toMatchObject({ ok: true });
+    expect(await guest.socket.emitWithAck('chat:whisper', true)).toEqual({ ok: false, error: 'notAllowed' });
+    expect(await host.socket.emitWithAck('chat:whisper', 'ja')).toMatchObject({ ok: false });
+    expect(await host.socket.emitWithAck('chat:whisper', true)).toMatchObject({ ok: true });
+    await settle();
+    expect(watcher.view().whisperInRound).toBe(true);
+    expect(await say(guest, 'x', host.view().youId)).toMatchObject({ ok: true });
+  });
+
+  it('schaltet stumm, ohne dass es die andere Person erfährt', async () => {
+    const host = await enter('lobby:create', { name: 'Host' });
+    const guest = await enter('lobby:join', { code: host.seat.code, name: 'Gast' });
+    await say(guest, 'vorher');
+    await host.socket.emitWithAck('chat:mute', { memberId: guest.view().youId, on: true });
+    sent.set(host.socket, []);
+    expect(await say(guest, 'nachher')).toMatchObject({ ok: true });
+    expect(await guest.socket.emitWithAck('chat:react', 'bravo')).toMatchObject({ ok: true });
+    await settle();
+    expect(got(host)).not.toMatch(/nachher|bravo/);
+    expect(guest.view().muted).toEqual([]);
+    expect(host.view().muted).toEqual([guest.view().youId]);
+    await host.socket.emitWithAck('chat:mute', { memberId: guest.view().youId, on: false });
+    await settle();
+    expect(got(host)).toContain('nachher');
+  });
+
+  it('weist Unsinn, fremde Absender und Fluten ab', async () => {
+    const host = await enter('lobby:create', { name: 'Host' });
+    const guest = await enter('lobby:join', { code: host.seat.code, name: 'Gast' });
+    for (const text of ['', '  \u200b ', 5, null, 'x'.repeat(2_000)]) expect(await say(guest, text)).toEqual({ ok: false, error: 'invalid' });
+    expect(await say(guest, 'x', 'fremd')).toEqual({ ok: false, error: 'invalid' });
+    expect(await guest.socket.emitWithAck('chat:react', 'gibt-es-nicht')).toMatchObject({ ok: false });
+    await guest.socket.emitWithAck('chat:say', { text: 'getarnt', to: null, from: host.view().youId, name: 'Host' });
+    await settle();
+    expect(got(host)).toContain(`"from":"${guest.view().youId}","name":"Gast","to":null,"text":"getarnt"`);
+    expect(await guest.socket.emitWithAck('chat:react', 'bravo')).toMatchObject({ ok: true });
+    expect(await guest.socket.emitWithAck('chat:react', 'bravo')).toEqual({ ok: false, error: 'tooFast' });
+    const answers = await Promise.all(Array.from({ length: 8 }, () => say(guest, 'flut')));
+    expect(answers.some((a) => !a.ok && a.error === 'tooFast')).toBe(true);
+  });
+});
+
 describe('Protokoll', () => {
   it('hält Start und abgewiesene Rechte fest, ohne Karten und Adressen', async () => {
     const { host, guest } = await pokerTable();
