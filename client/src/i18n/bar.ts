@@ -978,7 +978,7 @@ export const bar: Messages = {
   stWorth: 'Geid: {cash}. Vermögn: {worth}.',
   stNothing: 'Dir ghert no nix.',
   'game.bluff': 'Lugnquiz',
-  'game.memes': 'Memeschmiedn',
+  'game.memes': 'Meme­schmiedn',
   blGerman: 'De Frong gibts fürs Erste bloß auf Deitsch.',
   blWrite: 'Dafind a foische Antwort, de echt klingt',
   blKnew: 'Des is de richtige Antwort! Denk da a foische aus',
