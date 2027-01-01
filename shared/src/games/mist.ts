@@ -1,9 +1,10 @@
 import {
-  CHECKS, isMistFoe, isMistPlace, isMistRole, lifeOf, MIST_FOES, MIST_FOES_MAX, MIST_MAX, MIST_NAME, MIST_ROLES, MIST_SIZE, MIST_ZONES, mistDistance, mistTile, mistZone,
-  SKILL_USES, STATS, statsFit, type MistFoeId, type MistPlaceId, type MistRoleId, type Stat, type StatValues,
+  CHECKS, isMistFoe, isMistPlace, isMistRole, isMistTale, lifeOf, MIST_FOES, MIST_FOES_MAX, MIST_MAX, MIST_NAME, MIST_ROLES, MIST_SIZE, MIST_ZONES, mistDistance, mistTile, mistZone,
+  SKILL_USES, STATS, statsFit, type MistFoeId, type MistPlaceId, type MistRoleId, type MistTaleId, type Stat, type StatValues,
 } from '../mist.ts';
 import { cleanText } from '../protocol.ts';
 import type { MistCheck, MistMove, MistStrike, MistView } from '../views.ts';
+import { MIST_TALES } from './misttales.ts';
 import { copy, isRecord, type Ctx, type GameModule } from './module.ts';
 
 const CELLS = MIST_SIZE * MIST_SIZE;
@@ -52,6 +53,7 @@ export interface MistState {
   check: MistCheck | null;
   last: MistView['last'];
   over: MistView['over'];
+  tale: { id: MistTaleId; at: number } | null;
 }
 
 const playersOf = (ctx: Ctx) => ctx.seats.filter((s) => s.role === 'player').map((s) => s.id);
@@ -127,6 +129,29 @@ function freeSpot(state: MistState): number | null {
     if (mistZone(state.place, at) === 1 && floor(state, at) && !state.units.some((u) => u.at === at)) return at;
   for (let at = CELLS - 1; at >= 0; at--) if (seen(state, at) && floor(state, at) && !state.units.some((u) => u.at === at)) return at;
   return null;
+}
+
+/** Neuer Ort: Die Helden ziehen um, alles andere bleibt zurück. */
+function travel(state: MistState, place: MistPlaceId): void {
+  const heroes = state.units.filter((u) => u.kind === 'hero');
+  Object.assign(state, { place, open: [1], units: [], over: null, last: null });
+  for (const hero of heroes) state.units.push({ ...hero, at: freeSpot(state)! });
+  state.step++;
+}
+
+const newFoe = (foe: MistFoeId, at: number, ctx: Ctx): Foe => ({
+  // Zufällige Kennung, damit niemand an ihr verdeckte Gegner zählen kann.
+  id: `f${ctx.random(1_000_000_000)}`, kind: 'foe', foe, at, life: MIST_FOES[foe].life, max: MIST_FOES[foe].life, burn: 0, ward: null,
+});
+
+/** Baut eine Szene auf. Wie viele Gegner warten, hängt von der Zahl der Helden ab. */
+function stage(state: MistState, id: MistTaleId, at: number, ctx: Ctx): void {
+  const scene = MIST_TALES[id][at]!;
+  state.tale = { id, at };
+  travel(state, scene.place);
+  for (const [foe, x, y, from] of scene.foes) if (from <= state.seats.length) state.units.push(newFoe(foe, y * MIST_SIZE + x, ctx));
+  // Gegen einen einzelnen Helden ist der Riese schon müde.
+  if (state.seats.length === 1) for (const u of state.units) if (u.kind === 'foe' && u.foe === 'giant') u.life = Math.ceil(u.max / 4);
 }
 
 function finish(state: MistState, over: NonNullable<MistState['over']>): void {
@@ -242,6 +267,12 @@ function act(state: MistState, unit: Hero | Foe, move: Extract<MistMove, { type:
   return true;
 }
 
+function sceneOf({ tale }: MistState): MistView['scene'] {
+  if (!tale) return null;
+  const { title, read, notes, checks } = MIST_TALES[tale.id][tale.at]!;
+  return { tale: tale.id, at: tale.at, of: MIST_TALES[tale.id].length, title, read, notes, checks };
+}
+
 const isAt = (x: unknown): x is number => Number.isInteger(x) && (x as number) >= 0 && (x as number) < CELLS;
 
 function parseStats(input: unknown): StatValues | null {
@@ -250,18 +281,22 @@ function parseStats(input: unknown): StatValues | null {
   return statsFit(stats) ? stats : null;
 }
 
-export const mist: GameModule<MistState, MistMove, { lead: string }, MistView> = {
-  parseOptions: (input) => (isRecord(input) && typeof input.lead === 'string' ? { lead: input.lead } : null),
+export const mist: GameModule<MistState, MistMove, { lead: string; tale: MistTaleId | null }, MistView> = {
+  parseOptions(input) {
+    if (!isRecord(input) || typeof input.lead !== 'string') return null;
+    const tale = input.tale ?? null;
+    return tale === null || isMistTale(tale) ? { lead: input.lead, tale } : null;
+  },
 
-  start({ lead }, ctx) {
+  start({ lead, tale }, ctx) {
     const players = playersOf(ctx);
     if (players.length < 2 || players.length > MIST_MAX || !players.includes(lead)) return null;
-    return {
-      state: {
+    const state: MistState = {
         lead, phase: 'free', place: 'wood', open: [1], seats: players.filter((id) => id !== lead), units: [], order: [], turn: null, steps: 0, acted: false, round: 0, step: 0,
-        check: null, last: null, over: null,
-      },
+        check: null, last: null, over: null, tale: null,
     };
+    if (tale) stage(state, tale, 0, ctx);
+    return { state };
   },
 
   parseMove(input) {
@@ -291,6 +326,10 @@ export const mist: GameModule<MistState, MistMove, { lead: string }, MistView> =
         return Number.isInteger(input.zone) && (input.zone as number) > 1 && (input.zone as number) <= MIST_ZONES ? { type, zone: input.zone as number } : null;
       case 'place':
         return isMistPlace(input.place) ? { type, place: input.place } : null;
+      case 'tale':
+        return input.tale === null || isMistTale(input.tale) ? { type, tale: input.tale } : null;
+      case 'scene':
+        return Number.isInteger(input.scene) && (input.scene as number) >= 0 && (input.scene as number) < 20 ? { type, scene: input.scene as number } : null;
       case 'check': {
         const { stat, need, who } = input;
         if (!STATS.includes(stat as Stat) || !CHECKS.includes(need as 6) || !(who === null || typeof who === 'string')) return null;
@@ -388,19 +427,22 @@ export const mist: GameModule<MistState, MistMove, { lead: string }, MistView> =
         state.open.push(move.zone);
         enlist(state);
         return ok();
-      case 'place': {
+      case 'place':
         if (fight || state.check) return null;
-        const heroes = state.units.filter((u) => u.kind === 'hero');
-        Object.assign(state, { place: move.place, open: [1], units: [], over: null, last: null });
-        for (const hero of heroes) state.units.push({ ...hero, at: freeSpot(state)! });
+        travel(state, move.place);
         return ok();
-      }
+      case 'tale':
+        if (fight || state.check) return null;
+        if (move.tale) stage(state, move.tale, 0, ctx);
+        else state.tale = null;
+        return ok();
+      case 'scene':
+        if (fight || state.check || !state.tale || !MIST_TALES[state.tale.id][move.scene]) return null;
+        stage(state, state.tale.id, move.scene, ctx);
+        return ok();
       case 'foe':
         if (!free(move.at) || state.units.filter((u) => u.kind === 'foe').length >= MIST_FOES_MAX) return null;
-        // Zufällige Kennung, damit niemand an ihr verdeckte Gegner zählen kann.
-        state.units.push({
-          id: `f${ctx.random(1_000_000_000)}`, kind: 'foe', foe: move.foe, at: move.at, life: MIST_FOES[move.foe].life, max: MIST_FOES[move.foe].life, burn: 0, ward: null,
-        });
+        state.units.push(newFoe(move.foe, move.at, ctx));
         enlist(state);
         return ok();
       case 'put': {
@@ -515,6 +557,7 @@ export const mist: GameModule<MistState, MistMove, { lead: string }, MistView> =
       check: state.check,
       last: state.last,
       over: state.over,
+      scene: leads ? sceneOf(state) : null,
     };
   },
 };

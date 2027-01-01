@@ -54,7 +54,14 @@ const offline = (): Plugin => ({
   },
 });
 
+/** Die Abenteuer mit ihren Notizen kennt nur der Server. Die Datei für ein Gerät enthält sonst alle Regeln und läge bei jedem auf dem Handy. */
+const secrets = (): Plugin => ({
+  name: 'secrets',
+  enforce: 'pre',
+  load: (id) => (id.split('?')[0]!.endsWith('/misttales.ts') ? 'export const MIST_TALES = {};' : null),
+});
+
 export default defineConfig({
-  plugins: [react(), theme(), shell(), offline()],
+  plugins: [secrets(), react(), theme(), shell(), offline()],
   server: { proxy: { '/api': server, '/socket.io': { target: server, ws: true } } },
 });

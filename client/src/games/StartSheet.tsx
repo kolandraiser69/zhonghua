@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BEAN_LENGTHS, BLANK_GOALS, cleanText, HALMA_MAX, LAST_CARD_RULES, LUDO_MAX, MIST_MAX, PAIR_COUNTS, STREET_ROUNDS, STREETS_MAX, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type WordLanguage } from 'shared';
+import { BEAN_LENGTHS, BLANK_GOALS, cleanText, HALMA_MAX, LAST_CARD_RULES, LUDO_MAX, MIST_MAX, MIST_TALE_IDS, PAIR_COUNTS, STREET_ROUNDS, STREETS_MAX, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type MistTaleId, type WordLanguage } from 'shared';
 import { LANGUAGES, useI18n, wordsOf, type MessageKey } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
 import { savedRoles, savedRules, saveRoles, saveRules } from '../storage.ts';
@@ -67,6 +67,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const oneDevice = view.code === '';
   const extras = WOLF_EXTRAS.filter((role) => roles.includes(role));
   const [lead, setLead] = useState(view.hostId);
+  const [tale, setTale] = useState<MistTaleId | ''>('bell');
   const [problem, setProblem] = useState<Problem | null>(null);
 
   // Wer schon auf einem anderen Platz sitzt, tauscht.
@@ -114,7 +115,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     memes: party,
     beans: { length: beanLength },
     streets: { rounds: streetRounds },
-    mist: { lead },
+    mist: { lead, tale: tale || null },
   }[game];
   const players = people.filter((m) => m.role === 'player' && m.connected).length;
   const needed: MessageKey | null =
@@ -294,6 +295,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
         />
       )}
       {game === 'mist' && !tooFew && (
+        <>
         <label className="field">
           <span>{t('mistWhoLeads')}</span>
           <select value={lead} onChange={(e) => setLead(e.target.value)}>
@@ -306,6 +308,15 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
               ))}
           </select>
         </label>
+        <Choice
+          label={t('mistTale')}
+          value={tale}
+          onChange={setTale}
+          options={[...MIST_TALE_IDS.map((id) => ({ value: id, label: t(`mistTale.${id}`) })), { value: '' as const, label: t('mistTale.none') }]}
+        />
+        <p className="muted">{t(`mistTaleText.${tale || 'none'}`)}</p>
+        {tale && wordsOf(language) !== 'de' && <p>{t('mistGerman')}</p>}
+        </>
       )}
       {game === 'pairs' && !tooFew && (
         <Choice

@@ -269,5 +269,6 @@ export const it: Rules = {
     ['Combattimento', 'Nel tuo turno puoi muoverti e agire una volta, nell\'ordine che vuoi. Un attacco colpisce se due dadi più il tuo valore raggiungono la difesa. Due 6 raddoppiano il danno.'],
     ['Abilità e cadute', 'La tua abilità si usa due volte per scontro. Chi resta senza vita è a terra finché qualcuno accanto lo tocca per rialzarlo. Dopo lo scontro tutti si rialzano.'],
     ['Chi conduce', 'Tu vedi tutta la mappa, gli altri solo le parti scoperte. Metti i nemici, chiedi le prove, scopri le zone e guidi i nemici negli scontri. Toccando una pedina puoi spostarla o cambiarne la vita.'],
+    ['Avventure', 'Ci sono tre avventure pronte, con testo da leggere, appunti segreti e nemici già disposti. Tutto è sotto «Scena» e lo vede solo chi conduce. Potete anche raccontare liberamente.'],
   ],
 };

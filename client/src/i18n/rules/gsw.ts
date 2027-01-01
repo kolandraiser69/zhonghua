@@ -269,5 +269,6 @@ export const gsw: Rules = {
     ['Kampf', 'I dim Zug dörfsch laufe und eimal handle, i beliebiger Reihefolg. En Aagriff trifft, wänn zwei Würfel plus din Wert d Deckig erreiched. Zwei Sächs verdopplet de Schade.'],
     ['Fähigkeit und Falle', 'Dini Fähigkeit gaht zweimal pro Kampf. Wer kei Läbe meh hät, liit am Bode, bis öpper dernäbe em mit eme Tippe ufhilft. Nach em Kampf stönd alli wider uuf.'],
     ['Leitig', 'Du gsehsch di ganz Charte, di andere nu di ufdeckte Teil. Du setzisch Gägner, verlangsch Probe, decksch uf und füehrsch d Gägner im Kampf. Tippsch e Figur aa, chasch si versetze oder ires Läbe ändere.'],
+    ['Abentüür', 'Drü Abentüür sind parat, mit Text zum Vorläse, gheime Notize und fertige Gägner. Alles staht under „Szene“, nume d Leitig gseht s. Ihr chönd au ganz frei verzelle.'],
   ],
 };

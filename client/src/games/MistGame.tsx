@@ -1,8 +1,8 @@
-import { BookOpenText, Check, DiceFive, Ghost, Heart, HeartBreak, MapTrifold, Sparkle, Trash, X } from '@phosphor-icons/react';
+import { BookOpenText, CaretLeft, CaretRight, Check, Scroll, DiceFive, Ghost, Heart, HeartBreak, MapTrifold, Sparkle, Trash, X } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import {
-  CHECKS, cleanText, lifeOf, MIST_FOE_IDS, MIST_FOES, MIST_NAME, MIST_PLACE_IDS, MIST_ROLE_IDS, MIST_ROLES, MIST_SIZE, mistDanger, mistZone, STAT_MAX, STAT_POINTS, STATS, statsFit,
-  type MistCheck, type MistFoeId, type MistRoleId, type MistUnit, type MistView, type Stat, type StatValues,
+  CHECKS, cleanText, lifeOf, MIST_FOE_IDS, MIST_FOES, MIST_NAME, MIST_PLACE_IDS, MIST_ROLE_IDS, MIST_ROLES, MIST_SIZE, MIST_TALE_IDS, mistDanger, mistZone, STAT_MAX, STAT_POINTS, STATS, statsFit,
+  type MistCheck, type MistFoeId, type MistRoleId, type MistSceneView, type MistTaleId, type MistUnit, type MistView, type Stat, type StatValues,
 } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { Avatar } from '../ui/Avatar.tsx';
@@ -14,7 +14,8 @@ import { FoeFigure, TileFigure } from './MistFigures.tsx';
 import { Seat } from './Seat.tsx';
 import { Status, useTable } from './useTable.tsx';
 
-type Open = 'map' | 'check' | 'foes' | { hero: string } | null;
+type Ask = { stat: Stat; need: number };
+type Open = 'map' | 'check' | 'foes' | 'scene' | { hero: string } | { ask: Ask } | null;
 
 export function MistGame({ view }: { view: MistView }) {
   const { t, number } = useI18n();
@@ -31,7 +32,7 @@ export function MistGame({ view }: { view: MistView }) {
     setPlacing(null);
     setSelected(null);
     setZone(null);
-  }, [view.phase, view.place]);
+  }, [view.phase, view.place, view.scene?.at, view.scene?.tale]);
 
   const leads = view.lead === you;
   const fight = view.phase === 'fight';
@@ -98,12 +99,14 @@ export function MistGame({ view }: { view: MistView }) {
                     ? t('mistWaiting', { names: waiting.length > 2 ? number(waiting.length) : waiting.map((s) => nameOf(s.id)).join(', ') })
                     : danger
                       ? t(`mistDanger.${danger}`)
-                      : t('mistLead')
+                      : view.scene
+                        ? t('mistSceneNow', { n: view.scene.at + 1, of: view.scene.of, title: view.scene.title })
+                        : t('mistLead')
                   : mine
                     ? t('mistWalk')
                     : null;
 
-  const shownHero = open && typeof open === 'object' ? view.units.find((u) => u.id === open.hero) : undefined;
+  const shownHero = open && typeof open === 'object' && 'hero' in open ? view.units.find((u) => u.id === open.hero) : undefined;
   return (
     <>
       <ul className="members compact">
@@ -185,8 +188,9 @@ export function MistGame({ view }: { view: MistView }) {
             </>
           ) : (
             <>
+              {view.scene && <Round icon={Scroll} label={t('mistScene')} onClick={() => setOpen('scene')} />}
               <Round icon={MapTrifold} label={t('mistMap')} onClick={() => setOpen('map')} />
-              {!fight && <Round icon={DiceFive} label={t('mistCheck')} off={heroes.length === 0} onClick={() => setOpen('check')} />}
+              {!fight && !view.scene && <Round icon={DiceFive} label={t('mistCheck')} off={heroes.length === 0} onClick={() => setOpen('check')} />}
               <Round icon={Ghost} label={t('mistFoes')} onClick={() => setOpen('foes')} />
               {fight
                 ? (acts || (view.who && !memberOf(view.who)?.connected)) && (
@@ -222,6 +226,10 @@ export function MistGame({ view }: { view: MistView }) {
       )}
       {open === 'map' && <MapSheet view={view} onClose={() => setOpen(null)} />}
       {open === 'check' && <CheckSheet heroes={heroes} onClose={() => setOpen(null)} />}
+      {open && typeof open === 'object' && 'ask' in open && <CheckSheet key="ask" ask={open.ask} heroes={heroes} onClose={() => setOpen(null)} />}
+      {open === 'scene' && view.scene && (
+        <SceneSheet key={view.scene.at} scene={view.scene} fight={fight} ready={heroes.length > 0} onAsk={(ask) => setOpen(ask ? { ask } : 'check')} onClose={() => setOpen(null)} />
+      )}
       {open === 'foes' && (
         <Sheet title={t('mistFoes')} onClose={() => setOpen(null)}>
           <p className="muted">{t('mistFoesText')}</p>
@@ -498,6 +506,12 @@ function MapSheet({ view, onClose }: { view: MistView; onClose: () => void }) {
       ) : (
         <>
           <Choice label={t('mistPlaces')} value={view.place} onChange={(place) => act({ type: 'place', place })} options={MIST_PLACE_IDS.map((id) => ({ value: id, label: t(`mistPlace.${id}`) }))} />
+          <Choice
+            label={t('mistTale')}
+            value={view.scene?.tale ?? ''}
+            onChange={(tale: MistTaleId | '') => act({ type: 'tale', tale: tale || null })}
+            options={[{ value: '' as const, label: t('mistTale.none') }, ...MIST_TALE_IDS.map((id) => ({ value: id, label: t(`mistTale.${id}`) }))]}
+          />
           <Button busy={busy} onClick={() => act({ type: 'rest' })}>
             {t('mistRest')}
           </Button>
@@ -507,11 +521,65 @@ function MapSheet({ view, onClose }: { view: MistView; onClose: () => void }) {
   );
 }
 
-function CheckSheet({ heroes, onClose }: { heroes: readonly MistUnit[]; onClose: () => void }) {
+/** Die Szene des Abenteuers. Der Server schickt sie nur der Leitung. */
+function SceneSheet({ scene, fight, ready, onAsk, onClose }: { scene: MistSceneView; fight: boolean; ready: boolean; onAsk: (ask: Ask | null) => void; onClose: () => void }) {
   const { t } = useI18n();
   const { send, busy } = useTable();
-  const [stat, setStat] = useState<Stat>('might');
-  const [need, setNeed] = useState<number>(8);
+  const go = (at: number) => void send({ type: 'scene', scene: at }).then((problem) => problem || onClose());
+  return (
+    <Sheet title={scene.title} onClose={onClose}>
+      <p className="small muted tabular">{t('mistSceneOf', { n: scene.at + 1, of: scene.of })}</p>
+      <h3 className="sceneHead">{t('mistRead')}</h3>
+      <p className="sceneRead" lang="de">
+        {scene.read}
+      </p>
+      <h3 className="sceneHead">{t('mistNotes')}</h3>
+      <ul className="sceneNotes" lang="de">
+        {scene.notes.map((note) => (
+          <li key={note}>{note}</li>
+        ))}
+      </ul>
+      <h3 className="sceneHead">{t('mistChecks')}</h3>
+      {scene.checks.map((check) => (
+        <div key={check.what} className="sceneCheck">
+          <div lang="de">
+            <p>
+              <strong>{check.what}</strong>
+            </p>
+            <p className="small muted">{`${t(`mistStat.${check.stat}`)}, ${t(`mistNeed.${check.need as 6}`)}`}</p>
+            <p>{`${t('mistGood')}: ${check.good}`}</p>
+            <p>{`${t('mistBad')}: ${check.bad}`}</p>
+          </div>
+          <Button busy={busy || fight || !ready} onClick={() => onAsk({ stat: check.stat, need: check.need })}>
+            {t('mistAsk')}
+          </Button>
+        </div>
+      ))}
+      <Button busy={busy || fight || !ready} onClick={() => onAsk(null)}>
+        {t('mistOwnCheck')}
+      </Button>
+      <p className="small muted">{t(fight ? 'mistSceneFight' : 'mistSceneText')}</p>
+      <div className="sceneTurn">
+        {scene.at > 0 && (
+          <Button busy={busy || fight} onClick={() => go(scene.at - 1)}>
+            <CaretLeft size={18} aria-hidden /> {t('mistScenePrev')}
+          </Button>
+        )}
+        {scene.at + 1 < scene.of && (
+          <Button main busy={busy || fight} onClick={() => go(scene.at + 1)}>
+            {t('mistSceneNext')} <CaretRight size={18} aria-hidden />
+          </Button>
+        )}
+      </div>
+    </Sheet>
+  );
+}
+
+function CheckSheet({ heroes, ask, onClose }: { heroes: readonly MistUnit[]; ask?: Ask; onClose: () => void }) {
+  const { t } = useI18n();
+  const { send, busy } = useTable();
+  const [stat, setStat] = useState<Stat>(ask?.stat ?? 'might');
+  const [need, setNeed] = useState<number>(ask?.need ?? 8);
   const [who, setWho] = useState('');
   return (
     <Sheet title={t('mistCheck')} onClose={onClose}>

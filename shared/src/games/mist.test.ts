@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { MIST_PLACE_IDS, MIST_ROLES, MIST_SIZE, mistDanger, mistTile, mistZone, statsFit, type MistFoeId, type MistRoleId } from '../mist.ts';
+import { MIST_FOES, MIST_PLACE_IDS, MIST_ROLES, MIST_TALE_IDS, MIST_SIZE, mistDanger, mistTile, mistZone, statsFit, type MistFoeId, type MistRoleId } from '../mist.ts';
 import type { MistMove } from '../views.ts';
+import { MIST_TALES } from './misttales.ts';
 import { mist, type Hero, type MistState } from './mist.ts';
 import type { Ctx } from './module.ts';
 import { rng } from './testing.ts';
@@ -17,7 +18,7 @@ const must = (s: MistState | null) => {
   return s!;
 };
 const hero = (s: MistState, id: string, role: MistRoleId) => must(go(s, id, { type: 'hero', name: id, role, stats: MIST_ROLES[role].start }));
-const party = (a: MistRoleId = 'shield', b: MistRoleId = 'light') => hero(hero(mist.start({ lead: 'gm' }, ctx())!.state, 'a', a), 'b', b);
+const party = (a: MistRoleId = 'shield', b: MistRoleId = 'light') => hero(hero(mist.start({ lead: 'gm', tale: null }, ctx())!.state, 'a', a), 'b', b);
 /** Kampf auf freiem Feld, `a` ist am Zug. */
 function battle(a: MistRoleId, b: MistRoleId, foe: MistFoeId = 'root', at = 63) {
   const s = must(go(party(a, b), 'gm', { type: 'place', place: 'ruin' }));
@@ -172,5 +173,67 @@ describe('Nebelpfad', () => {
     expect(mistDanger([h, h, h], [{ life: 4, guard: 7, attack: 1, damage: 2 }])).toBe('easy');
     expect(mistDanger([h], [{ life: 26, guard: 9, attack: 3, damage: 6 }])).toBe('deadly');
     expect(mistDanger([h], [])).toBeNull();
+  });
+
+  it('hat Abenteuer, deren Gegner auf freien, verdeckten Feldern stehen', () => {
+    for (const tale of MIST_TALE_IDS) {
+      expect(MIST_TALES[tale]).toHaveLength(5);
+      for (const scene of MIST_TALES[tale]) {
+        const spots = scene.foes.map(([, x, y]) => y * MIST_SIZE + x);
+        expect([scene.title, new Set(spots).size]).toEqual([scene.title, spots.length]);
+        for (const at of spots) expect([scene.title, at, mistTile(scene.place, at), mistZone(scene.place, at) > 1]).toEqual([scene.title, at, '.', true]);
+        expect(`${scene.read}${scene.notes.join('')}`).not.toMatch(/[—–]/);
+        for (const check of scene.checks) expect(mist.parseMove({ type: 'check', stat: check.stat, need: check.need, who: null })).not.toBeNull();
+      }
+    }
+  });
+
+  it('macht kein Abenteuer zu gefährlich, und jedes Finale fordert', () => {
+    const roles = Object.values(MIST_ROLES);
+    const names = ['easy', 'fair', 'hard', 'deadly'];
+    for (const tale of MIST_TALE_IDS)
+      for (const [i, scene] of MIST_TALES[tale].entries())
+        for (let n = 1; n <= 5; n++) {
+          const ratings = roles.map((_, k) => {
+            const heroes = Array.from({ length: n }, (_, j) => roles[(j + k) % 6]!).map((r) => ({ life: r.life + r.start.heart, guard: r.guard, damage: r.damage, attack: 3 }));
+            const foes = scene.foes.filter((f) => f[3] <= n).map(([id]) => ({ ...MIST_FOES[id], life: n === 1 && id === 'giant' ? 7 : MIST_FOES[id].life }));
+            return names.indexOf(mistDanger(heroes, foes)!);
+          });
+          expect([tale, i, n, Math.max(...ratings) < 3]).toEqual([tale, i, n, true]);
+          if (i === 0) expect([tale, n, Math.max(...ratings)]).toEqual([tale, n, 0]);
+          if (i === 4) expect([tale, n, ratings.filter((r) => r > 0).length >= 3]).toEqual([tale, n, true]);
+        }
+  });
+
+  it('schickt Abenteuer nur an die Leitung', () => {
+    const s = mist.start({ lead: 'gm', tale: 'ferry' }, ctx())!.state;
+    const scene = MIST_TALES.ferry[0]!;
+    expect(mist.view(s, 'gm').scene).toMatchObject({ tale: 'ferry', at: 0, of: 5, title: scene.title });
+    for (const id of ['a', 'zuschauer']) {
+      const view = mist.view(s, id);
+      expect(view.scene).toBeNull();
+      expect(view.units).toHaveLength(0);
+      for (const secret of [scene.title, scene.read, ...scene.notes]) expect(JSON.stringify(view)).not.toContain(secret);
+    }
+    // Gibt jemand die Leitung ab, sieht nur die neue Person die Notizen.
+    const handed = mist.sync(s, { ...ctx(), seats: ctx(undefined, ['b', 'a']).seats }).state;
+    expect(mist.view(handed, 'b').scene).not.toBeNull();
+    expect(mist.view(handed, 'a').scene).toBeNull();
+  });
+
+  it('wechselt Szenen nur durch die Leitung und behält die Helden', () => {
+    const s = must(go(party(), 'gm', { type: 'tale', tale: 'bell' }));
+    s.units.find((u) => u.id === 'a')!.life = 5;
+    expect(go(s, 'a', { type: 'scene', scene: 1 })).toBeNull();
+    expect(go(s, 'gm', { type: 'scene', scene: 5 })).toBeNull();
+    const next = must(go(s, 'gm', { type: 'scene', scene: 1 }));
+    expect(next).toMatchObject({ place: 'wood', open: [1], tale: { id: 'bell', at: 1 } });
+    expect(next.units.find((u) => u.id === 'a')!.life).toBe(5);
+    expect(next.units.filter((u) => u.kind === 'foe')).toHaveLength(3);
+    const free = must(go(next, 'gm', { type: 'tale', tale: null }));
+    expect(mist.view(free, 'gm').scene).toBeNull();
+    expect(go(free, 'gm', { type: 'scene', scene: 0 })).toBeNull();
+    const { s: fight } = battle('shield', 'light');
+    expect(go({ ...fight, tale: { id: 'bell', at: 0 } }, 'gm', { type: 'scene', scene: 1 })).toBeNull();
   });
 });

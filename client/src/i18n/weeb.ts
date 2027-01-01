@@ -491,6 +491,8 @@ export const weeb: Messages = {
   mistBad: 'yabai',
   'mistDanger.deadly': 'Dieser Kampf wäre maji de abunai',
   'mistOver.won': 'Gewonnen, yatta! Alle stehen wieder auf',
+  mistTale: 'Abenteuer-Arc',
+  mistNotes: 'Geheime Notizen, himitsu',
   'error.invalid': 'Gomen, das hat nicht geklappt. Prüfe deine Eingabe.',
   'error.nameNeeded': 'Kimi no Na wa? Gib einen Namen ein.',
   'error.lobbyNotFound': 'Nani? Zu diesem Code gibt es keine Lobby.',

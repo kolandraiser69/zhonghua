@@ -105,6 +105,11 @@ export const mistTile = (place: MistPlaceId, at: number) => MIST_PLACES[place].t
 export const mistZone = (place: MistPlaceId, at: number) => Number(MIST_PLACES[place].zones[Math.floor(at / MIST_SIZE)]![at % MIST_SIZE]);
 export const MIST_ZONES = 4;
 
+/** Fertige Abenteuer. Ihre Texte stehen in `games/misttales.ts` und gehen nur an die Leitung. */
+export const MIST_TALE_IDS = ['bell', 'ferry', 'giant'] as const;
+export type MistTaleId = (typeof MIST_TALE_IDS)[number];
+export const isMistTale = (x: unknown): x is MistTaleId => MIST_TALE_IDS.includes(x as MistTaleId);
+
 /** Königsschritte: Schräg zählt wie gerade. */
 export const mistDistance = (a: number, b: number) =>
   Math.max(Math.abs((a % MIST_SIZE) - (b % MIST_SIZE)), Math.abs(Math.floor(a / MIST_SIZE) - Math.floor(b / MIST_SIZE)));

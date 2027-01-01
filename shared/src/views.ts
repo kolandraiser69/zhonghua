@@ -3,7 +3,7 @@ import type { WolfExtra, WolfRole, WordCategory, WordLanguage } from './words.ts
 import type { SlotRound } from './slots.ts';
 import type { Ship } from './fleet.ts';
 import type { ContinentId, LandId } from './worldmap.ts';
-import type { MistFoeId, MistPlaceId, MistRoleId, MistTile, Stat, StatValues } from './mist.ts';
+import type { MistFoeId, MistPlaceId, MistRoleId, MistTaleId, MistTile, Stat, StatValues } from './mist.ts';
 
 /** Was der Client von einem Spiel zu sehen bekommt. Verdeckte Karten sind immer `null`. */
 
@@ -1082,6 +1082,9 @@ export type MistMove =
   | { type: 'close' | 'fight' | 'stop' | 'rest' }
   | { type: 'open'; zone: number }
   | { type: 'place'; place: MistPlaceId }
+  /** `null`: frei erzählen. */
+  | { type: 'tale'; tale: MistTaleId | null }
+  | { type: 'scene'; scene: number }
   | { type: 'foe'; foe: MistFoeId; at: number }
   | { type: 'put'; id: string; at: number }
   | { type: 'remove'; id: string }
@@ -1115,6 +1118,17 @@ export interface MistUnit {
   foe: MistFoeId | null;
   hero: { name: string; role: MistRoleId; stats: StatValues; uses: number } | null;
 }
+/** Eine Szene des Abenteuers. Nur die Leitung bekommt sie. */
+export interface MistSceneView {
+  tale: MistTaleId;
+  /** Ab 0. */
+  at: number;
+  of: number;
+  title: string;
+  read: string;
+  notes: readonly string[];
+  checks: readonly { stat: Stat; need: number; what: string; good: string; bad: string }[];
+}
 export interface MistView {
   phase: 'free' | 'fight';
   lead: string;
@@ -1147,4 +1161,5 @@ export interface MistView {
     healed: { id: string; amount: number } | null;
   } | null;
   over: 'won' | 'lost' | 'stopped' | null;
+  scene: MistSceneView | null;
 }

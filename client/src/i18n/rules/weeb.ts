@@ -270,5 +270,6 @@ export const weeb: Rules = {
     ['Kampf, dattebayo', 'Im eigenen Zug darfst du gehen und einmal handeln, in beliebiger Reihenfolge. Ein Angriff trifft, wenn zwei Würfel plus dein Wert die Deckung erreichen. Zwei Sechsen verdoppeln den Schaden.'],
     ['Special Move und Fallen', 'Deine Fähigkeit geht zweimal pro Kampf. Wer kein Leben mehr hat, liegt am Boden, bis ein Nakama daneben ihm mit einem Tippen aufhilft. Nach dem Kampf stehen alle wieder auf.'],
     ['Sensei (Leitung)', 'Du siehst die ganze Karte, die anderen nur die aufgedeckten Teile. Du setzt Gegner, verlangst Proben, deckst auf und führst die Gegner im Kampf. Tippst du eine Figur an, kannst du sie versetzen oder ihr Leben ändern.'],
+    ['Story-Arcs', 'Drei Abenteuer liegen bereit, mit Text zum Vorlesen, himitsu Notizen und fertigen Gegnern. Alles steht unter „Szene“, nur der Sensei sieht es. Ihr könnt auch ganz frei erzählen.'],
   ],
 };
