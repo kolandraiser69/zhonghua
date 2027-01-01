@@ -14,6 +14,7 @@ export interface Tables {
   };
   event: { code: string; hostId: string | null; startsAt: Date; status: string; data: string };
   switchedOff: { name: string; at: Date };
+  daily: { userId: string; key: string; tries: string; at: Date };
   eventPlayer: { eventCode: string; userId: string; place: number | null };
   matchPlayer: { matchId: string; userId: string; result: MatchReport['people'][number]['result']; change: number | null };
 }
@@ -156,6 +157,18 @@ const MIGRATIONS: Record<string, Migration> = {
         .createTable('switchedOff')
         .addColumn('name', 'text', (c) => c.primaryKey())
         .addColumn('at', 'timestamptz', (c) => c.notNull())
+        .execute();
+    },
+  },
+  '005_daily': {
+    async up(db: Kysely<unknown>) {
+      await db.schema
+        .createTable('daily')
+        .addColumn('userId', 'text', (c) => c.notNull().references('user.id').onDelete('cascade'))
+        .addColumn('key', 'text', (c) => c.notNull())
+        .addColumn('tries', 'text', (c) => c.notNull())
+        .addColumn('at', 'timestamptz', (c) => c.notNull())
+        .addPrimaryKeyConstraint('daily_pk', ['userId', 'key'])
         .execute();
     },
   },

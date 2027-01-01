@@ -30,6 +30,7 @@ import {
 import { GAME_MODULES, type Ctx, type Step } from 'shared/games';
 import { Scorer, type MatchReport } from './matches.ts';
 import { newCode, newId, newPhotoId, newToken, random } from '../random.ts';
+import { Diary } from './diary.ts';
 
 /** So lange darf der Host kurz weg sein, bevor jemand nachrückt. */
 export const HOST_GRACE_MS = 20_000;
@@ -152,6 +153,7 @@ export class Lobbies {
     private readonly report: (match: MatchReport) => void = () => undefined,
     /** Hat ein Admin das abgeschaltet? */
     private readonly off: () => Switch[] = () => [],
+    private readonly diary = new Diary(),
   ) {}
 
   get(code: string): Lobby | undefined {
@@ -791,12 +793,18 @@ export class Lobbies {
       host: id === lobby.hostId,
     }));
     const photos = [...lobby.photos].map(([id, { by }]) => ({ id, by }));
-    return { now: this.now(), random, seats, photos };
+    const diary = (id: string, key: string) => {
+      const member = lobby.members.find((m) => m.id === id);
+      return member ? this.diary.read(member, key) : null;
+    };
+    return { now: this.now(), random, seats, photos, diary, fixed: this.diary.fixed };
   }
 
   private apply(lobby: Lobby, step: Step<unknown>): void {
     if (!lobby.table) return;
     lobby.table.state = step.state;
+    const page = GAME_MODULES[lobby.table.game].diary?.(step.state);
+    for (const member of page ? lobby.members : []) this.diary.write(member, page!.key, page!.tries[member.id] ?? []);
     for (const [id, change] of Object.entries(step.payouts ?? {})) {
       // Auch wer gegangen ist, zahlt noch, was auf dem Tisch lag.
       const member = lobby.members.find((m) => m.id === id) ?? lobby.gone.find((m) => m.id === id);

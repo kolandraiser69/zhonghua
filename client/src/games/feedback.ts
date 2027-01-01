@@ -210,6 +210,48 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
         sound(v.winners.includes(you) ? 'win' : 'lose');
       }
     }
+  } else if (old?.game === 'lock' && next.game === 'lock') {
+    const [before, v] = [old.view, next.view];
+    if (before.round === v.round) {
+      for (const seat of v.seats) {
+        const was = before.seats.find((s) => s.id === seat.id);
+        if (seat.id === you && was && seat.marks.length > was.marks.length) sound('flip');
+        if (seat.solved && was && !was.solved) say(seat.id, 'lkOpen');
+      }
+      const mine = (view: typeof v) => view.seats.find((s) => s.id === you);
+      if (v.mode === 'daily') {
+        if (mine(v)?.finished && mine(before)?.finished === false) sound(mine(v)!.solved ? 'win' : 'lose');
+      } else if (v.phase === 'done' && before.phase !== 'done' && mine(v)) sound(v.winners.includes(you) ? 'win' : 'lose');
+    }
+  } else if (old?.game === 'sudoku' && next.game === 'sudoku') {
+    const [before, v] = [old.view, next.view];
+    if (before.round === v.round) {
+      for (const seat of v.seats) {
+        if (seat.time === null || before.seats.find((s) => s.id === seat.id)?.time !== null) continue;
+        say(seat.id, 'sdDone');
+        sound('call');
+      }
+      if (v.phase === 'done' && before.phase !== 'done' && v.seats.some((s) => s.id === you)) sound(v.winners.includes(you) ? 'win' : 'lose');
+    }
+  } else if (old?.game === 'jade' && next.game === 'jade') {
+    const [before, v] = [old.view, next.view];
+    const entry = v.log.at(-1);
+    if (before.round === v.round) {
+      if (v.phase === 'done') {
+        if (before.phase !== 'done' && v.seats.some((s) => s.id === you)) sound(v.winner === you ? 'win' : 'lose');
+      } else if (entry && entry.n !== before.log.at(-1)?.n) {
+        if (entry.kind === 'accuse') {
+          say(entry.by, 'jdWrong');
+          sound('caught');
+        } else {
+          for (const id of entry.passed) say(id, 'jdSayNone');
+          sound(v.shower === you ? 'turn' : 'place');
+        }
+      } else if (entry?.shower && before.step === 'show') {
+        say(entry.shower, 'jdSayShow');
+        sound('flip');
+      }
+    }
   } else if (old?.game === 'fives' && next.game === 'fives') {
     const [before, v] = [old.view, next.view];
     if (v.rolls > 0 && v.rolls !== before.rolls) sound('dice');

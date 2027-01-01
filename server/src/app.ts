@@ -11,6 +11,7 @@ import { Events } from './events/events.ts';
 import { EventStore } from './events/store.ts';
 import { json, readJson } from './http.ts';
 import { Emotes } from './emotes.ts';
+import { Diary } from './lobby/diary.ts';
 import { Lobbies } from './lobby/lobbies.ts';
 import { addressOf } from './net/address.ts';
 import { Limiter } from './net/limits.ts';
@@ -68,13 +69,17 @@ export function createApp(options: AppOptions): App {
   const bans = new Bans();
   const switches = new Switches(accounts);
   const writing = new Set<Promise<void>>();
+  const diary = new Diary(
+    options.authSecret,
+    accounts.enabled ? { load: () => accounts.loadDaily(), save: (row) => accounts.saveDaily(row) } : null,
+  );
   const lobbies = new Lobbies(Date.now, (match) => {
     const write = accounts
       .record(match)
       .catch((error: unknown) => console.error('Partie nicht gespeichert:', error))
       .finally(() => writing.delete(write));
     writing.add(write);
-  }, switches.off);
+  }, switches.off, diary);
   const events = new Events(lobbies, accounts.enabled ? new EventStore(() => accounts.db()) : null);
   accounts.onDelete = (id) => events.forget(id);
   const failed = (res: ServerResponse) => (error: unknown) => {
@@ -119,6 +124,7 @@ export function createApp(options: AppOptions): App {
     switches.close();
     lobbies.closeAll();
     await Promise.all(writing);
+    await diary.close();
     await events.flush();
     await audit.close();
     await accounts.close();

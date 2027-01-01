@@ -274,4 +274,27 @@ export const bs: Rules = {
     ['Avanture', 'Spremne su tri avanture, s tekstom za čitanje, tajnim bilješkama i gotovim neprijateljima. Sve je pod „Scena“ i vidi ga samo voditelj. Možete pričati i potpuno slobodno.'],
     ['Sačuvana igra', 'Pod „Mapa“, „Sačuvane igre“ voditelj čuva večer na svom uređaju. Sjetite se toga prije kraja, ne događa se samo. U novom lobiju je učita i svako preuzima svog junaka.'],
   ],
+  lock: [
+    ['Cilj', 'Pronađite riječ od pet slova. Svako ima šest pokušaja, svi pogađaju istovremeno.'],
+    ['Znakovi', 'Puno polje znači: slovo je na pravom mjestu. Prsten znači: slovo je na drugom mjestu. Blijedo znači: slova nema. Dupla slova broje se samo onoliko puta koliko ih ima u riječi.'],
+    ['Utrka', 'Pobjeđuje manje pokušaja, a kod istog broja ko je bio brži. Kad neko otvori bravu, ostalima ostaje 90 sekundi.'],
+    ['Riječ dana', 'Jedna riječ dnevno po jeziku, ista za sve. Mijenja se u ponoć (Cirih). Tvojih šest pokušaja važi u svim lobijima zajedno. Nema pobjednika.'],
+    ['Riječi', 'Njemački sa Ä, Ö i Ü, bez riječi sa ß, ili engleski. Nepoznate riječi ne troše pokušaj.'],
+  ],
+  sudoku: [
+    ['Cilj', 'U svakom redu, koloni i kvadratu svaki broj od 1 do 9 stoji tačno jednom.'],
+    ['Utrka', 'Svi dobijaju isti sudoku. Ko ga prvi riješi, pobjeđuje. Ostali zatim imaju još 3 minute. Može i solo.'],
+    ['Bilješke', 'Uz „Bilješke“ upisuješ male brojeve u polje. Kad upišeš broj, nestaje iz bilješki oko njega.'],
+    ['Težina', 'Svaki sudoku ima tačno jedno rješenje i rješava se bez pogađanja. Za Lako i Srednje dovoljna su jednoznačna polja, za Teško pomažu bilješke i parovi.'],
+    ['Pomoć', 'Dupli brojevi su označeni. Igra ne kaže da li je broj tačan. Ostali vide samo koliko je tvojih polja popunjeno.'],
+  ],
+  jade: [
+    ['Slučaj', 'Na noćnoj pijaci ukraden je zmaj od žada. Otkrijte ko je to bio, čime i gdje je zmaj sakriven. Za 3 do 6 osoba.'],
+    ['Karte', 'Ima 7 osoba, 6 alata i 8 mjesta. Po jedna karta je tajno sklonjena, to je rješenje. Ostale se dijele ravnomjerno, a višak leži otvoren.'],
+    ['Tvoj potez', 'Idi na drugo mjesto, najviše dvije ulice dalje. Tamo pitaš za jednu osobu i jedan alat, a mjesto je uvijek ono na kojem si.'],
+    ['Pokazivanje karata', 'Redom, prva osoba koja ima jednu od tri karte pokazuje ti jednu. Koju, znate samo vas dvoje. Ako niko ne može ništa pokazati, to saznaju svi.'],
+    ['Optužba', 'U svom potezu smiješ jednom optužiti, s bilo kojeg mjesta. Ako je sve tačno, pobjeđuješ. Inače ispadaš i samo pokazuješ karte. Ako ostane jedna osoba, ona pobjeđuje.'],
+    ['Notes', 'Ono što je sigurno igra upisuje sama. U ostala polja dodirom stavljaš × (nema), ? (možda) ili ● (ima). Tvoje bilješke ne vidi niko.'],
+    ['Ako neko ode', 'Karte te osobe su otvorene i igra se nastavlja.'],
+  ],
 };

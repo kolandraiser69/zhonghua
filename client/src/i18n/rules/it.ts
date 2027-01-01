@@ -274,4 +274,27 @@ export const it: Rules = {
     ['Avventure', 'Ci sono tre avventure pronte, con testo da leggere, appunti segreti e nemici già disposti. Tutto è sotto «Scena» e lo vede solo chi conduce. Potete anche raccontare liberamente.'],
     ['Salvataggio', 'In «Mappa», «Salvataggi» chi conduce salva la serata sul proprio dispositivo. Ricordatevene prima di finire, non succede da solo. In una nuova lobby lo carica e ognuno riprende il proprio eroe.'],
   ],
+  lock: [
+    ['Scopo', 'Trovate la parola di cinque lettere. Ognuno ha sei tentativi e si gioca tutti insieme.'],
+    ['Indizi', 'Pieno: lettera al posto giusto. Anello: la lettera è in un altro posto. Sbiadito: non c\'è. Le lettere doppie contano solo quante volte compaiono nella parola.'],
+    ['Gara', 'Vince chi usa meno tentativi, a parità chi è più veloce. Quando qualcuno apre il lucchetto, agli altri restano 90 secondi.'],
+    ['Parola del giorno', 'Una parola al giorno per lingua, uguale per tutti. Cambia a mezzanotte (Zurigo). I tuoi sei tentativi valgono in tutte le lobby insieme. Non c\'è un vincitore.'],
+    ['Parole', 'Tedesco con Ä, Ö e Ü ma senza ß, oppure inglese. Le parole sconosciute non costano tentativi.'],
+  ],
+  sudoku: [
+    ['Scopo', 'In ogni riga, colonna e riquadro ogni numero da 1 a 9 compare una sola volta.'],
+    ['Gara', 'Tutti ricevono lo stesso sudoku. Vince chi lo risolve per primo, poi gli altri hanno ancora 3 minuti. Si può giocare anche da soli.'],
+    ['Note', 'Con «Note» scrivi numeri piccoli nella casella. Quando inserisci un numero, sparisce dalle note vicine.'],
+    ['Difficoltà', 'Ogni sudoku ha una sola soluzione e si risolve senza tirare a indovinare. Facile e Medio richiedono solo caselle univoche, per Difficile servono note e coppie.'],
+    ['Aiuto', 'I numeri doppi vengono segnati. Il gioco non dice se un numero è giusto. Gli altri vedono solo quante caselle hai riempito.'],
+  ],
+  jade: [
+    ['Il caso', 'Al mercato notturno è stato rubato il drago di giada. Scoprite chi è stato, con cosa e dove l\'ha nascosto. Da 3 a 6 persone.'],
+    ['Carte', 'Ci sono 7 persone, 6 attrezzi e 8 luoghi. Una carta per tipo è messa da parte in segreto: è la soluzione. Le altre si distribuiscono in parti uguali, quelle che avanzano sono scoperte.'],
+    ['Il tuo turno', 'Vai in un altro luogo, al massimo due vicoli più in là. Lì chiedi di una persona e di un attrezzo, il luogo è sempre quello in cui sei.'],
+    ['Mostrare le carte', 'A turno, la prima persona che ha una delle tre carte te ne mostra una. Quale sia lo sapete solo voi due. Se nessuno può mostrare nulla, lo sanno tutti.'],
+    ['Accusare', 'Nel tuo turno puoi accusare una volta, da qualsiasi luogo. Se è tutto giusto vinci. Altrimenti sei fuori e mostri solo le carte. Se resta una sola persona, vince lei.'],
+    ['Taccuino', 'Ciò che è certo lo segna il gioco. Nelle altre caselle tocchi × (non ce l\'ha), ? (forse) o ● (ce l\'ha). Le tue note non le vede nessuno.'],
+    ['Se qualcuno va via', 'Le sue carte vengono scoperte e si continua.'],
+  ],
 };

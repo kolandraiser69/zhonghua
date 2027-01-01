@@ -3,6 +3,7 @@ import { username } from 'better-auth/plugins';
 import { sql, type Kysely } from 'kysely';
 import { PASSWORD_MAX, PASSWORD_MIN, USERNAME, USERNAME_MAX, USERNAME_MIN, type AccountView, type AuditKind, type GameId, type GameStats, type LogRow, type Switch } from 'shared';
 import type { StoredEntry } from '../audit.ts';
+import { DIARY_MS, type DiaryRow } from '../lobby/diary.ts';
 import type { MatchReport } from '../lobby/matches.ts';
 import { newId } from '../random.ts';
 import { migrate, open, type AccountRole, type Database } from './database.ts';
@@ -158,6 +159,22 @@ export class Accounts {
 
   async loadSwitches(): Promise<string[]> {
     return (await (await this.db()).selectFrom('switchedOff').select('name').execute()).map((r) => r.name);
+  }
+
+  /** Eingaben zum Tageswort der letzten Tage. Ältere löscht das gleich mit. */
+  async loadDaily(): Promise<DiaryRow[]> {
+    const db = await this.db();
+    await db.deleteFrom('daily').where('at', '<', new Date(Date.now() - DIARY_MS)).execute();
+    return db.selectFrom('daily').select(['userId', 'key', 'tries']).execute();
+  }
+
+  async saveDaily(row: DiaryRow): Promise<void> {
+    const at = new Date();
+    await (await this.db())
+      .insertInto('daily')
+      .values({ ...row, at })
+      .onConflict((c) => c.columns(['userId', 'key']).doUpdateSet({ tries: row.tries, at }))
+      .execute();
   }
 
   async saveSwitch(name: Switch, on: boolean): Promise<void> {

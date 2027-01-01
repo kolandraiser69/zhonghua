@@ -59,7 +59,12 @@ export function waitingFor(table: TableView, chips: Record<string, number>): str
       return phase === 'done' ? [] : ids(teams.filter((s) => s.team === turn && s.spy === (phase === 'clue')));
     }
     case 'code':
+    case 'lock':
       return table.view.phase === 'done' ? [] : ids(table.view.seats.filter((s) => !s.finished));
+    case 'sudoku':
+      return table.view.phase === 'done' ? [] : ids(table.view.seats.filter((s) => s.time === null && !s.quit));
+    case 'jade':
+      return one(table.view.shower ?? table.view.turn);
     case 'streets': {
       const { phase, seats, turn, offers } = table.view;
       if (phase === 'done') return [];

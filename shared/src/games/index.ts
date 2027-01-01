@@ -16,10 +16,12 @@ import { fortune } from './fortune.ts';
 import { gems } from './gems.ts';
 import { go } from './go.ts';
 import { halma } from './halma.ts';
+import { jade } from './jade.ts';
 import { impostor } from './impostor.ts';
 import { lastcard } from './lastcard.ts';
 import { connect, tictactoe } from './lines.ts';
 import { lantern } from './lantern.ts';
+import { lock } from './lock.ts';
 import { ludo } from './ludo.ts';
 import { mahjong } from './mahjong.ts';
 import { mill } from './mill.ts';
@@ -36,6 +38,7 @@ import { songs } from './songs.ts';
 import { memes } from './memes.ts';
 import { mist } from './mist.ts';
 import { whoami } from './whoami.ts';
+import { sudoku } from './sudoku.ts';
 import { streets } from './streets.ts';
 import { wolves } from './wolves.ts';
 import { world } from './world.ts';
@@ -91,4 +94,7 @@ export const GAME_MODULES: Record<GameId, AnyGame> = {
   beans,
   streets,
   mist,
+  lock,
+  sudoku,
+  jade,
 };

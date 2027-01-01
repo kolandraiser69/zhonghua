@@ -18,6 +18,10 @@ export interface Ctx {
   seats: readonly SeatInfo[];
   /** Hochgeladene Bilder, ohne Inhalt. */
   photos?: readonly { id: string; by: string }[];
+  /** Immer dieselbe Zahl von 0 bis max - 1 zum selben Text. Ohne das Geheimnis des Servers lässt sie sich nicht vorhersagen. */
+  fixed?: (label: string, max: number) => number;
+  /** Was diese Person unter diesem Schlüssel schon eingegeben hat, auch in einer anderen Lobby. */
+  diary?: (id: string, key: string) => string[] | null;
 }
 
 export interface Step<S> {
@@ -43,6 +47,8 @@ export interface GameModule<S, M, O, V> {
   relay?(move: M): unknown;
   /** Züge, die man gefahrlos wiederholen kann, weil sie nur einen Stand ersetzen. Alle anderen gelten pro Sicht genau einmal. */
   repeatable?(move: M): boolean;
+  /** Eingaben, die der Server pro Person über die Lobby hinaus merkt, etwa zum Tageswort. */
+  diary?(state: S): { key: string; tries: Record<string, string[]> } | null;
   /** Mitten in der Hand darf der Host nicht beenden, sonst könnte er vor einem Verlust abbrechen. */
   locked?(state: S): boolean;
   /** Darf gerade jemand Bilder hochladen oder löschen? */

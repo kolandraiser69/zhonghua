@@ -54,11 +54,15 @@ const offline = (): Plugin => ({
   },
 });
 
-/** Die Abenteuer mit ihren Notizen kennt nur der Server. Die Datei für ein Gerät enthält sonst alle Regeln und läge bei jedem auf dem Handy. */
+/** Die Abenteuer mit ihren Notizen und die Wörter für das Wortschloss kennt nur der Server. Die Datei für ein Gerät enthält sonst alle Regeln und läge bei jedem auf dem Handy. */
 const secrets = (): Plugin => ({
   name: 'secrets',
   enforce: 'pre',
-  load: (id) => (id.split('?')[0]!.endsWith('/misttales.ts') ? 'export const MIST_TALES = {};' : null),
+  load(id) {
+    const file = id.split('?')[0]!;
+    if (file.endsWith('/misttales.ts')) return 'export const MIST_TALES = {};';
+    return file.endsWith('/lockwords.ts') ? 'export const ANSWERS = {}; export const ALLOWED = {};' : null;
+  },
 });
 
 export default defineConfig({

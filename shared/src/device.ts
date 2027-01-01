@@ -6,7 +6,7 @@ import type { TableView } from './views.ts';
 export const DEVICE_GAMES: Partial<Record<GameId, readonly [from: number, to: number]>> = {
   blackjack: [1, 8], poker: [2, 8], baccarat: [1, 8], race: [1, 8], roulette: [1, 8], gems: [1, 1], rings: [1, 1], chicken: [1, 1],
   lastcard: [2, 8], clues: [4, 8], impostor: [3, 8], blanks: [3, 8], world: [3, 6], code: [1, 8], fives: [1, 8], halma: [2, 6], ludo: [2, 4],
-  pairs: [2, 8], fortune: [1, 8], streets: [2, 6],
+  pairs: [2, 8], fortune: [1, 8], streets: [2, 6], sudoku: [1, 1], jade: [3, 6],
   chess: [2, 8], go: [2, 8], shogi: [2, 8], backgammon: [2, 8], checkers: [2, 8], connect: [2, 8], tictactoe: [2, 8], ships: [2, 8], mill: [2, 8], xiangqi: [2, 8], lantern: [2, 8],
 };
 /** Bretter, die liegen bleiben können, wenn die andere Seite zieht. Backgammon zählt die Felder pro Seite und dreht sich immer. */
@@ -31,6 +31,10 @@ export function nextUp(table: TableView, you: string, chips: Record<string, numb
     case 'lastcard':
     case 'world':
       return table.view.turn ? { id: table.view.turn, secret: true } : null;
+    case 'jade': {
+      const id = table.view.shower ?? table.view.turn;
+      return id ? { id, secret: true } : null;
+    }
     case 'ships': {
       const { phase, seas, turn } = table.view;
       return phase === 'place' ? among(ids(seas.filter((s) => !s.ready)), true) : turn ? { id: turn, secret: true } : null;

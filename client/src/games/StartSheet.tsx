@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BEAN_LENGTHS, BLANK_GOALS, cleanText, HALMA_MAX, LAST_CARD_RULES, LUDO_MAX, MIST_MAX, MIST_TALE_IDS, PAIR_COUNTS, STREET_ROUNDS, STREETS_MAX, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type MistTaleId, type WordLanguage } from 'shared';
+import { BEAN_LENGTHS, BLANK_GOALS, cleanText, HALMA_MAX, JADE_MAX, JADE_MIN, LOCK_LANGUAGES, LOCK_MODES, SUDOKU_LEVELS, LAST_CARD_RULES, LUDO_MAX, MIST_MAX, MIST_TALE_IDS, PAIR_COUNTS, STREET_ROUNDS, STREETS_MAX, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type LockLanguage, type LockMode, type MistTaleId, type SudokuLevel, type WordLanguage } from 'shared';
 import { LANGUAGES, useI18n, wordsOf, type MessageKey } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
 import { savedRoles, savedRules, saveRoles, saveRules } from '../storage.ts';
@@ -32,9 +32,9 @@ const SIDES = {
 const sidesOf = (game: GameId): readonly MessageKey[] => (game in SIDES ? SIDES[game as keyof typeof SIDES] : []);
 
 /** Spiele mit fester Mindestzahl. Zuschauer zählen nicht mit. */
-const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3, halma: 2, ludo: 2, pairs: 2, sketch: 2, city: 2, whoami: 2, bluff: 3, memes: 3, beans: 2, streets: 2, mist: 2 };
+const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3, halma: 2, ludo: 2, pairs: 2, sketch: 2, city: 2, whoami: 2, bluff: 3, memes: 3, beans: 2, streets: 2, mist: 2, jade: JADE_MIN };
 const isParty = (game: GameId): game is PartyGame => game === 'sketch' || game === 'city' || game === 'fortune' || game === 'bluff' || game === 'memes';
-const MAXIMUM: Partial<Record<GameId, number>> = { halma: HALMA_MAX, ludo: LUDO_MAX, streets: STREETS_MAX, mist: MIST_MAX };
+const MAXIMUM: Partial<Record<GameId, number>> = { halma: HALMA_MAX, ludo: LUDO_MAX, streets: STREETS_MAX, mist: MIST_MAX, jade: JADE_MAX };
 
 /** Einstellungen vor dem Start. Nur der Host sieht sie. */
 export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyView; onClose: () => void }) {
@@ -51,6 +51,9 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const [pairCount, setPairCount] = useState<number>(12);
   const [beanLength, setBeanLength] = useState<number>(2);
   const [streetRounds, setStreetRounds] = useState<number>(15);
+  const [lockMode, setLockMode] = useState<LockMode>('race');
+  const [lockWords, setLockWords] = useState<LockLanguage>('de');
+  const [level, setLevel] = useState<SudokuLevel>('easy');
   const [party, setParty] = useState<Record<string, unknown> | null>(null);
   const [size, setSize] = useState(9);
   const [komi, setKomi] = useState(7.5);
@@ -116,6 +119,9 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     beans: { length: beanLength },
     streets: { rounds: streetRounds },
     mist: { lead, tale: tale || null },
+    lock: { mode: lockMode, language: lockWords },
+    sudoku: { level },
+    jade: {},
   }[game];
   const players = people.filter((m) => m.role === 'player' && m.connected).length;
   const needed: MessageKey | null =
@@ -325,6 +331,16 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
           onChange={setPairCount}
           options={PAIR_COUNTS.map((n) => ({ value: n, label: number(n) }))}
         />
+      )}
+      {game === 'lock' && (
+        <>
+          <Choice label={t('lkMode')} value={lockMode} onChange={setLockMode} options={LOCK_MODES.map((id) => ({ value: id, label: t(`lkMode.${id}`) }))} />
+          <p className="muted">{t(lockMode === 'race' ? 'lkRaceText' : 'lkDailyText')}</p>
+          <Choice label={t('lkWords')} value={lockWords} onChange={setLockWords} options={LOCK_LANGUAGES.map((id) => ({ value: id, label: { de: 'Deutsch', en: 'English' }[id], lang: id }))} />
+        </>
+      )}
+      {game === 'sudoku' && (
+        <Choice label={t('sdLevel')} value={level} onChange={setLevel} options={SUDOKU_LEVELS.map((id) => ({ value: id, label: t(`sdLevel.${id}`) }))} />
       )}
       {game === 'code' && (
         <Choice

@@ -201,5 +201,11 @@ function Game({ table }: { table: TableView }) {
       return <Games.LudoGame view={table.view} />;
     case 'pairs':
       return <Games.PairsGame view={table.view} />;
+    case 'lock':
+      return <Games.LockGame view={table.view} />;
+    case 'sudoku':
+      return <Games.SudokuGame view={table.view} />;
+    case 'jade':
+      return <Games.JadeGame view={table.view} />;
   }
 }

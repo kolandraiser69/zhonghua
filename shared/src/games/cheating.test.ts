@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { GAMES, type GameId } from '../protocol.ts';
 import type { TableView } from '../views.ts';
 import { waitingFor } from '../waiting.ts';
+import { JADE_CARDS, JADE_PLACES, JADE_TOOLS, JADE_WHO } from '../jade.ts';
+import { markWord } from '../lock.ts';
 import { GAME_MODULES, type Ctx } from './index.ts';
+import { ALLOWED, ANSWERS } from './lockwords.ts';
 import { copy } from './module.ts';
 import { rng } from './testing.ts';
 
@@ -35,6 +38,9 @@ const OPTIONS: Partial<Record<GameId, unknown[]>> = {
   mist: [{ lead: A }],
   bluff: [{ rounds: 5, seconds: 45 }],
   beans: [{ length: 1 }],
+  lock: [{ mode: 'race', language: 'en' }, { mode: 'daily', language: 'de' }],
+  sudoku: [{ level: 'easy' }],
+  jade: [{}],
 };
 const GUESSES = [
   {}, { white: A, black: B, minutes: 0 }, { white: A, black: B }, { first: A, second: B }, { sente: A, gote: B }, { language: 'de' }, { rounds: 5 }, { count: 12 }, { count: 10 },
@@ -114,6 +120,21 @@ const spin = (moves: object[]) => (r: Rnd, v: Any) => ({
 });
 /** Wo wahlloses Raten zu selten trifft, stehen die Zugformen hier. */
 const SHAPES: Partial<Record<GameId, (r: Rnd, view: Any, who: string) => unknown>> = {
+  lock: (r, v) => (r(9) ? { type: 'guess', word: some(r, [...ALLOWED[v.language as 'de']]) } : { type: 'next' }),
+  sudoku(r, v) {
+    if (!r(60)) return { type: some(r, ['quit', 'next']) };
+    const cells = [...(v.mine?.cells ?? v.puzzle)];
+    const free = cells.map((_, i) => i).filter((i) => v.puzzle[i] === '0');
+    cells[some(r, r(9) ? free : [0, 40, 80])] = String(r(10));
+    return { type: 'save', cells: cells.join(''), notes: cells.map(() => r(512)) };
+  },
+  jade(r, v, who) {
+    const tip = { who: some(r, JADE_WHO), tool: some(r, JADE_TOOLS), place: some(r, JADE_PLACES) };
+    return some<unknown>(r, [
+      { type: 'ask', ...tip }, { type: 'ask', ...tip }, { type: 'show', card: some(r, v.mine?.choices.length ? v.mine.choices : JADE_CARDS) }, { type: 'end' }, { type: 'next' },
+      r(6) ? { type: 'notes', marks: { [some(r, PLAYERS)]: 'x?o'.padEnd(JADE_CARDS.length) } } : { type: 'accuse', ...tip }, { type: 'show', card: some(r, v.seats.find((x: Any) => x.id === who)?.count ? v.mine.hand : JADE_CARDS) },
+    ]);
+  },
   gems: spin([{ type: 'spin' }, { type: 'skip' }]),
   rings: spin([{ type: 'spin' }, { type: 'skip' }, { type: 'cash' }, { type: 'cash', ring: 0 }, { type: 'cash', ring: 1 }]),
   chicken: spin([{ type: 'go', level: 'easy' }, { type: 'go', level: 0 }, { type: 'step' }, { type: 'cash' }, { type: 'skip' }]),
@@ -254,6 +275,35 @@ const HIDE: Partial<Record<GameId, (s: Any, v: string, r: Rnd) => void>> = {
         }
       }
     }
+  },
+  lock(s, v) {
+    const me = s.seats.find((x: Any) => x.id === v);
+    if (s.mode === 'race' ? s.phase === 'done' : me && (me.tries.length >= 6 || me.tries.at(-1) === s.word)) return;
+    s.used = ['xxxxx'];
+    if (me) {
+      // Ein anderes Wort, das zu allen eigenen Hinweisen passt, darf nichts ändern. Fremde zeigen dazu nur Muster.
+      const same = (w: string) => s.seats.every((x: Any) => x.tries.every((t: string) => markWord(w, t).join('') === markWord(s.word, t).join('')));
+      s.word = ANSWERS[s.language as 'de'].find((w) => w !== s.word && same(w)) ?? s.word;
+      return;
+    }
+    // Für Zuschauer tauschen alle Wörter dieselben Buchstaben, das Muster bleibt gleich.
+    const turn = (w: string) => [...w].map((c) => String.fromCharCode(c.charCodeAt(0) + 1)).join('');
+    s.word = turn(s.word);
+    for (const seat of s.seats) seat.tries = seat.tries.map(turn);
+  },
+  sudoku(s, v) {
+    if (s.phase === 'done') return;
+    s.solution = '1'.repeat(81);
+    for (const seat of s.seats) if (seat.id !== v) Object.assign(seat, { cells: [...seat.cells].map((c, i) => (c === '0' || s.puzzle[i] !== '0' ? c : '5')).join(''), notes: [] });
+  },
+  jade(s, v) {
+    if (s.phase === 'done') return;
+    const others = s.seats.filter((x: Any) => x.id !== v);
+    const closed = [...Object.values(s.solution), ...others.flatMap((x: Any) => x.hand)] as string[];
+    closed.push(closed.shift()!);
+    s.solution = { who: closed[0], tool: closed[1], place: closed[2] };
+    let at = 3;
+    for (const x of others) Object.assign(x, { hand: x.hand.map(() => closed[at++]), seen: [{ from: A, card: 'tea', n: 1 }], marks: { [A]: 'x' } });
   },
   code(s, v) {
     if (s.phase === 'done') return;

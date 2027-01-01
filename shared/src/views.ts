@@ -2,6 +2,9 @@ import type { RingSign, RoadLevel } from './odds.ts';
 import type { WolfExtra, WolfRole, WordCategory, WordLanguage } from './words.ts';
 import type { SlotRound } from './slots.ts';
 import type { Ship } from './fleet.ts';
+import type { JadeView } from './jade.ts';
+import type { LockView } from './lock.ts';
+import type { SudokuView } from './sudoku.ts';
 import type { ContinentId, LandId } from './worldmap.ts';
 import type { MistFoeId, MistPlaceId, MistRoleId, MistSave, MistSavedHero, MistTaleId, MistTile, Stat, StatValues } from './mist.ts';
 
@@ -51,6 +54,9 @@ export type TableView = { key: string } & (
   | { game: 'bluff'; view: BluffView }
   | { game: 'memes'; view: MemesView }
   | { game: 'mist'; view: MistView }
+  | { game: 'lock'; view: LockView }
+  | { game: 'sudoku'; view: SudokuView }
+  | { game: 'jade'; view: JadeView }
 );
 
 export type BlackjackAction = 'hit' | 'stand' | 'double' | 'split';

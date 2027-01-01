@@ -274,4 +274,27 @@ export const gsw: Rules = {
     ['Abentüür', 'Drü Abentüür sind parat, mit Text zum Vorläse, gheime Notize und fertige Gägner. Alles staht under „Szene“, nume d Leitig gseht s. Ihr chönd au ganz frei verzelle.'],
     ['Spielstand', 'Under „Charte“, „Spielständ“ sicheret d Leitig de Abig uf irem Grät. Vor em Beände dra dänke, vo sälber passiert s nöd. I de ne neue Lobby ladt si en, und jedi Person übernimmt wider ire Held.'],
   ],
+  lock: [
+    ['Ziil', 'Finded s Wort mit foif Buechstabe. Jedi Person hät sächs Versüech, alli rated gliichziitig.'],
+    ['Hiiwiis', 'Usgfüllt heisst: richtig am Platz. En Ring heisst: De Buechstabe chunnt amene andere Ort vor. Blass heisst: Er chunnt nöd vor. Doppleti Buechstabe zelled nur so oft, wie si im Wort stönd.'],
+    ['Wettrenne', 'Weniger Versüech gwünned. Bi gliich vill gwünnt, wer schnäller gsi isch. Hät öpper s Schloss ufbracht, bliibed de andere 90 Sekunde.'],
+    ['Tageswort', 'Eis Wort pro Tag und Spraach, für alli gliich. Es wächslet um Mitternacht (Züri). Dini sächs Versüech gälted i jedere Lobby zäme. Es git kei Sieger.'],
+    ['Wörter', 'Tüütsch mit Ä, Ö und Ü, aber ohni Wörter mit ß. Oder Änglisch. Unbekannti Wörter choschted kei Versuech.'],
+  ],
+  sudoku: [
+    ['Ziil', 'I jedere Ziile, jedere Spalte und jedem vo de nün Chäschte staht jedi Zahl vo 1 bis 9 gnau eimal.'],
+    ['Wettrenne', 'Alli chömed s gliiche Sudoku über. Wer s zerscht löst, gwünnt. Di andere händ dänn no 3 Minute. Elei gaht s au.'],
+    ['Notize', 'Mit „Notize“ schriibsch chliini Zahle is Feld. Setzisch e Zahl, verschwindet si us de Notize drumume.'],
+    ['Schwierigkeit', 'Jedes Sudoku hät gnau ei Lösig und gaht ohni Rate uf. Liecht und Mittel bruuched nur eidüütigi Felder, für Schwer hälfed Notize und Päärli.'],
+    ['Hilf', 'Staht e Zahl doppelt, isch si markiert. Öb e Zahl stimmt, seit s Spiel nöd. Di andere gsehnd nur, wie vill Felder du gfüllt häsch.'],
+  ],
+  jade: [
+    ['De Fall', 'Uf em Nachtmärt isch de Jadedrache gstohle worde. Finded use, wer s gsi isch, wommit, und wo de Drache versteckt isch. Für 3 bis 6 Persone.'],
+    ['Charte', 'Es git 7 Persone, 6 Werkzüüg und 8 Ort. Je ei Charte liit gheim uf de Siite, das isch d Lösig. De Räscht chömed alli gliichmässig über, was übrig bliibt, liit offe.'],
+    ['Din Zug', 'Gang zumene andere Ort, höchschtens zwei Gasse wiit. Det frögsch nach ere Person und emene Werkzüüg, de Ort ghört immer dezue.'],
+    ['Charte zeige', 'De Reihe naa zeigt di erschti Person, wo eini vo de drü Charte hät, dir eini devo. Weli, gsehnd nur ihr zwei. Chan niemert öppis zeige, erfahred das alli.'],
+    ['Aachlage', 'I dim Zug dörfsch eimal aachlage, vo jedem Ort us. Stimmt alles, gwünnsch. Suscht bisch dusse und zeigsch nur no Charte. Bliibt ei Person übrig, gwünnt si.'],
+    ['Notizblock', 'Was sicher isch, treit s Spiel sälber ii. I di übrige Felder tippsch × (hät si nöd), ? (villicht) oder ● (hät si). Dini Notize gseht niemert.'],
+    ['Wänn öpper gaht', 'D Charte vo dere Person liged dänn offe, und ihr spieled wiiter.'],
+  ],
 };

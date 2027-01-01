@@ -240,6 +240,40 @@ const PIECES: Record<GameId, ReactElement> = {
       <path d="M84 60 90 49H102L108 60 102 71H90Z" fill="var(--green)" stroke="var(--piece)" strokeWidth="1.5" />
     </>
   ),
+  lock: (
+    <>
+      <path d="M36 50V34A24 24 0 0 1 84 34V50" fill="none" stroke="var(--back)" strokeWidth="11" />
+      <rect x="8" y="46" width="104" height="62" rx="12" fill="var(--ink)" stroke="var(--piece)" strokeWidth="2" />
+      {['A', 'H', 'A'].map((c, i) => (
+        <g key={i} transform={`translate(${18 + i * 29} 58)`}>
+          <rect width="26" height="38" rx="6" fill="var(--piece)" />
+          <text x="13" y="27" textAnchor="middle" fontSize="23" fontWeight="600" fill="var(--ink)">
+            {c}
+          </text>
+        </g>
+      ))}
+    </>
+  ),
+  sudoku: (
+    <>
+      <rect x="10" y="10" width="100" height="100" rx="10" fill="var(--piece)" className="cut" strokeWidth="3" />
+      <path d="M43 10V110M77 10V110M10 43H110M10 77H110" stroke="var(--ink)" strokeWidth="2.5" />
+      {[['5', 26, 37], ['9', 94, 37], ['3', 60, 71], ['7', 26, 104], ['1', 94, 104]].map(([d, x, y]) => (
+        <text key={d} x={x} y={y} textAnchor="middle" fontSize="28" fontWeight="600" fill={d === '3' ? 'var(--red)' : 'var(--ink)'}>
+          {d}
+        </text>
+      ))}
+    </>
+  ),
+  jade: (
+    <>
+      <circle cx="52" cy="50" r="40" fill="var(--piece)" stroke="var(--back)" strokeWidth="9" />
+      <path d="M82 80 108 108" stroke="var(--back)" strokeWidth="13" strokeLinecap="round" />
+      <path d="M32 68C52 74 70 64 60 52 50 44 38 46 42 34 48 24 64 26 72 34" fill="none" stroke="var(--green)" strokeWidth="10" strokeLinecap="round" />
+      <path d="M66 24 76 18 78 30 86 36 74 42Z" fill="var(--green)" />
+      <circle cx="74" cy="32" r="2.5" fill="var(--piece)" />
+    </>
+  ),
   fives: (
     <>
       <g transform="translate(8 44) rotate(-8 30 30)">

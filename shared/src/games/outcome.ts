@@ -14,7 +14,7 @@ export const CHIP_GAMES: ReadonlySet<GameId> = new Set([
   'blackjack', 'poker', 'baccarat', 'race', 'roulette', 'gems', 'rings', 'chicken', 'mahjong',
 ]);
 
-/** `null`: In diesem Spiel gewinnt niemand (Songbattle, Glücksrad, Nebelpfad) oder es geht um Chips. */
+/** `null`: In diesem Spiel gewinnt niemand (Songbattle, Glücksrad, Nebelpfad, Tageswort) oder es geht um Chips. */
 export function outcomeOf({ game, view }: TableView): Outcome | null {
   const ids = (seats: readonly { id: string }[]) => seats.map((s) => s.id);
   const duel = (players: string[], result: BoardResult | null): Outcome => ({
@@ -49,6 +49,7 @@ export function outcomeOf({ game, view }: TableView): Outcome | null {
     case 'lastcard':
     case 'halma':
     case 'ludo':
+    case 'jade':
       return one(ids(view.seats), view.phase === 'done', view.winner);
     case 'blanks':
       return view.phase === 'write' ? { players: [], end: null } : one(ids(view.seats), view.phase === 'done', view.winner);
@@ -64,7 +65,10 @@ export function outcomeOf({ game, view }: TableView): Outcome | null {
     case 'bluff':
     case 'beans':
     case 'streets':
+    case 'sudoku':
       return many(view);
+    case 'lock':
+      return view.mode === 'daily' ? null : many(view);
     case 'whoami':
       return { players: ids(view.seats), end: view.phase === 'done' ? { winners: ids(view.seats.filter((s) => s.place === 1)) } : null };
     case 'clues':

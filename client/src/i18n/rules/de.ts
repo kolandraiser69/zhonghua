@@ -277,4 +277,27 @@ export const de: Rules = {
     ['Abenteuer', 'Drei Abenteuer liegen bereit, mit Text zum Vorlesen, geheimen Notizen und fertigen Gegnern. Alles steht unter „Szene“, nur die Leitung sieht es. Ihr könnt auch ganz frei erzählen.'],
     ['Spielstand', 'Unter „Karte“, „Spielstände“ sichert die Leitung den Abend auf ihrem Gerät. Vor dem Beenden daran denken, von selbst passiert es nicht. In einer neuen Lobby lädt sie ihn, und jede Person übernimmt wieder ihren Helden.'],
   ],
+  lock: [
+    ['Ziel', 'Findet das Wort mit fünf Buchstaben. Jede Person hat sechs Versuche, alle raten gleichzeitig.'],
+    ['Hinweise', 'Ausgefüllt heißt: richtig am Platz. Ein Ring heißt: Der Buchstabe kommt an einer anderen Stelle vor. Blass heißt: Er kommt nicht vor. Doppelte Buchstaben zählen nur so oft, wie sie im Wort stehen.'],
+    ['Wettrennen', 'Weniger Versuche gewinnen. Bei gleich vielen gewinnt, wer schneller war. Hat jemand das Schloss geöffnet, bleiben den anderen 90 Sekunden.'],
+    ['Tageswort', 'Ein Wort pro Tag und Sprache, für alle gleich. Es wechselt um Mitternacht (Zürich). Deine sechs Versuche gelten in jeder Lobby zusammen. Es gibt keinen Sieger.'],
+    ['Wörter', 'Deutsch mit Ä, Ö und Ü, aber ohne Wörter mit ß. Oder Englisch. Unbekannte Wörter kosten keinen Versuch.'],
+  ],
+  sudoku: [
+    ['Ziel', 'In jeder Zeile, jeder Spalte und jedem der neun Kästen steht jede Zahl von 1 bis 9 genau einmal.'],
+    ['Wettrennen', 'Alle bekommen dasselbe Sudoku. Wer es zuerst löst, gewinnt. Die anderen haben danach noch 3 Minuten. Allein geht es auch.'],
+    ['Notizen', 'Mit „Notizen“ schreibst du kleine Zahlen ins Feld. Setzt du eine Zahl, verschwindet sie aus den Notizen ringsum.'],
+    ['Schwierigkeit', 'Jedes Sudoku hat genau eine Lösung und geht ohne Raten auf. Leicht und Mittel brauchen nur eindeutige Felder, für Schwer helfen Notizen und Paare.'],
+    ['Hilfe', 'Steht eine Zahl doppelt, ist sie markiert. Ob eine Zahl stimmt, sagt das Spiel nicht. Die anderen sehen nur, wie viele Felder du gefüllt hast.'],
+  ],
+  jade: [
+    ['Der Fall', 'Auf dem Nachtmarkt wurde der Jadedrache gestohlen. Findet heraus, wer es war, womit, und wo der Drache versteckt ist. Für 3 bis 6 Personen.'],
+    ['Karten', 'Es gibt 7 Personen, 6 Werkzeuge und 8 Orte. Je eine Karte liegt geheim beiseite, das ist die Lösung. Den Rest bekommen alle gleichmäßig, was übrig bleibt, liegt offen.'],
+    ['Dein Zug', 'Geh zu einem anderen Ort, höchstens zwei Gassen weit. Dort fragst du nach einer Person und einem Werkzeug, der Ort gehört immer dazu.'],
+    ['Karten zeigen', 'Reihum zeigt die erste Person, die eine der drei Karten hat, dir eine davon. Welche, seht nur ihr beide. Kann niemand etwas zeigen, erfahren das alle.'],
+    ['Anklagen', 'In deinem Zug darfst du einmal anklagen, von jedem Ort aus. Stimmt alles, gewinnst du. Sonst bist du raus und zeigst nur noch Karten. Bleibt eine Person übrig, gewinnt sie.'],
+    ['Notizblock', 'Was sicher ist, trägt das Spiel selbst ein. In die übrigen Felder tippst du × (hat sie nicht), ? (vielleicht) oder ● (hat sie). Deine Notizen sieht niemand.'],
+    ['Wenn jemand geht', 'Die Karten dieser Person liegen dann offen, und ihr spielt weiter.'],
+  ],
 };

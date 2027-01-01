@@ -17,6 +17,7 @@ const StandingSheet = lazy(() => import('../screens/Evening.tsx').then((f) => ({
 const OPEN: GameId[] = [
   'blackjack', 'poker', 'baccarat', 'race', 'roulette', 'gems', 'rings', 'chicken', 'lastcard', 'songs', 'clues', 'impostor', 'wolves', 'blanks',
   'code', 'fives', 'halma', 'ludo', 'pairs', 'sketch', 'city', 'whoami', 'bluff', 'memes', 'fortune', 'beans', 'streets', 'mist',
+  'lock', 'sudoku', 'jade',
 ];
 
 /** Alles, was nicht zum nächsten Zug gehört. */

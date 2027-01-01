@@ -43,6 +43,8 @@ export function hushed(table: TableView | null, id: string): boolean {
       return table.view.phase === 'draw' && table.view.known;
     case 'clues':
       return table.view.phase !== 'teams' && table.view.teams.some((m) => m.id === id && m.spy);
+    case 'lock':
+      return table.view.seats.some((s) => s.id === id && (s.solved || (s.finished && table.view.mode === 'daily')));
     case 'wolves':
       return table.view.me?.alive === false;
     default:

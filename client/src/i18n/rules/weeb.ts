@@ -275,4 +275,27 @@ export const weeb: Rules = {
     ['Story-Arcs', 'Drei Abenteuer liegen bereit, mit Text zum Vorlesen, himitsu Notizen und fertigen Gegnern. Alles steht unter „Szene“, nur der Sensei sieht es. Ihr könnt auch ganz frei erzählen.'],
     ['Save Point', 'Unter „Karte“, „Spielstände“ sichert der Sensei den Abend auf seinem Gerät. Vor dem Beenden daran denken, von selbst passiert es nicht. In einer neuen Lobby lädt er ihn, und jeder übernimmt wieder seinen Helden.'],
   ],
+  lock: [
+    ['Goal', 'Findet das Wort mit fünf Buchstaben. Jeder Nakama hat sechs Versuche, alle raten gleichzeitig.'],
+    ['Hints', 'Ausgefüllt heißt: perfekt am Platz. Ein Ring heißt: Der Buchstabe kommt woanders vor. Blass heißt: Nicht dabei, zannen. Doppelte Buchstaben zählen nur so oft, wie sie im Wort stehen.'],
+    ['Race Arc', 'Weniger Versuche gewinnen. Bei gleich vielen gewinnt, wer schneller war. Hat jemand das Schloss geöffnet, bleiben den anderen 90 Sekunden, hayaku!'],
+    ['Daily Quest', 'Ein Wort pro Tag und Sprache, für alle gleich. Es wechselt um Mitternacht (Zürich). Deine sechs Versuche gelten in jeder Lobby zusammen. Es gibt keinen Sieger.'],
+    ['Wörter', 'Doitsu mit Ä, Ö und Ü, aber ohne Wörter mit ß. Oder Eigo. Unbekannte Wörter kosten keinen Versuch.'],
+  ],
+  sudoku: [
+    ['Goal', 'In jeder Zeile, jeder Spalte und jedem der neun Kästen steht jede Zahl von 1 bis 9 genau einmal.'],
+    ['Race Arc', 'Alle bekommen dasselbe Sudoku. Wer es zuerst löst, gewinnt. Die anderen haben danach noch 3 Minuten. Solo Leveling geht auch.'],
+    ['Memo', 'Mit „Notizen“ schreibst du kleine Zahlen ins Feld. Setzt du eine Zahl, verschwindet sie aus den Notizen ringsum.'],
+    ['Power Level', 'Jedes Sudoku hat genau eine Lösung und geht ohne Raten auf. Leicht und Mittel brauchen nur eindeutige Felder, für Schwer helfen Notizen und Paare.'],
+    ['Support', 'Steht eine Zahl doppelt, ist sie markiert. Ob eine Zahl stimmt, sagt das Spiel nicht, himitsu. Die anderen sehen nur, wie viele Felder du gefüllt hast.'],
+  ],
+  jade: [
+    ['Der Fall, Conan-kun', 'Auf dem Nachtmarkt wurde der Jadedrache gestohlen. Findet heraus, wer es war, womit, und wo der Drache versteckt ist. Für 3 bis 6 Personen.'],
+    ['Cards', 'Es gibt 7 Personen, 6 Werkzeuge und 8 Orte. Je eine Karte liegt himitsu beiseite, das ist die Lösung. Den Rest bekommen alle gleichmäßig, was übrig bleibt, liegt offen.'],
+    ['Dein Zug', 'Geh zu einem anderen Ort, höchstens zwei Gassen weit. Dort fragst du nach einer Person und einem Werkzeug, der Ort gehört immer dazu.'],
+    ['Karten zeigen', 'Reihum zeigt die erste Person, die eine der drei Karten hat, dir eine davon. Welche, seht nur ihr beide. Kann niemand etwas zeigen, erfahren das alle.'],
+    ['Shinjitsu wa itsumo hitotsu', 'In deinem Zug darfst du einmal anklagen, von jedem Ort aus. Stimmt alles, gewinnst du. Sonst bist du raus und zeigst nur noch Karten. Bleibt eine Person übrig, gewinnt sie.'],
+    ['Death Note, nur nett', 'Was sicher ist, trägt das Spiel selbst ein. In die übrigen Felder tippst du × (hat sie nicht), ? (vielleicht) oder ● (hat sie). Deine Notizen sieht niemand.'],
+    ['Wenn jemand geht, sayonara', 'Die Karten dieser Person liegen dann offen, und ihr spielt weiter.'],
+  ],
 };

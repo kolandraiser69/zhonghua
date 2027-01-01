@@ -3,7 +3,7 @@
 Verbindlich für jede Änderung an der Oberfläche. Bei Konflikten gilt diese Datei.
 
 ## Produkt
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede, Laternenlauf, Nebelpfad.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede, Laternenlauf, Nebelpfad, Wortschloss, Sudoku, Jadedieb.
 Lobbycode, Konto freiwillig, kein Echtgeld. Handy (Hochformat) zuerst, dann PC.
 
 ## Leitidee
@@ -122,6 +122,9 @@ Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, 
 - Mühle, Halma, Ludo und Xiangqi: Punkte und Felder dürfen kleiner als 44 px sein. Kritzeln: Stifte ab 40 px.
 - Laternenlauf: Felder ab 43 px. Jedes Feld zeigt seine Zahl als Punkte, ein Bote trägt sie auf sich. Mögliche Ziele sind Ringe, damit die Punkte lesbar bleiben.
 - Nebelpfad: Karte 8 × 8, Felder ab 42 px. Helden sind die Avatare, Gegner dunkle Steine mit eigener Zeichnung. Nebel ist eine ruhige Fläche, die Leitung sieht ihn schraffiert. Die Leitung hat bis zu vier Aktionen. Der Heldenbau darf scrollen. Wartende Helden sind Zeilen zum Antippen, ein neuer Held steht darunter. Die Szene der Leitung ist ein Sheet und darf scrollen, der Text zum Vorlesen steht auf einer hellen Karte. Treffer stehen 1,4 s als Zahl an der Figur.
+- Wortschloss: Die Form trägt den Hinweis, keine Farbe. Ausgefüllt heißt richtig, Ring heißt woanders, blass heißt nicht dabei. Keine grünen oder gelben Felder. Tasten ab 44 px hoch, am Handy rund 30 px breit. Kacheln drehen sich in 280 ms, im Abstand von 80 ms.
+- Sudoku: Felder dürfen kleiner als 44 px sein, am Handy rund 35 px. Vorgaben sind fett auf einer Fläche, doppelte Zahlen unterringelt.
+- Jadedieb: Orte, Personen und Werkzeuge sind helle Karten mit eigenen Zeichnungen in den Spielfarben. Die Karten der Hand sind am Handy schmal, der Notizblock hat Zeilen ab 34 px, ist dort ein Sheet und darf scrollen. Am PC steht er neben der Karte.
 - Stadt Land Fluss: Der Vergleich der Antworten darf scrollen.
 - Bohnenhandel: Jede Bohnensorte hat Farbe und Muster. Die Hand scrollt seitlich in ihrer eigenen Reihe. Ab sechs Personen darf die Seite auf niedrigen Handys scrollen.
 - Mietshaie: 32 Felder rund um das Brett, am Handy rund 36 px, mit Kürzel wie am Flughafen. Tippen zeigt den vollen Namen und die Miete. Jedes Land hat eine eigene Farbkante, der Besitz trägt die Zeichen der Weltkarte.
