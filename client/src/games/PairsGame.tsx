@@ -10,7 +10,7 @@ import { Status, useTable } from './useTable.tsx';
 /** Motive sind die Zeichen der Spiele. Die Reihenfolge ist die Nummer vom Server. */
 const MOTIFS: readonly GameId[] = [
   'chess', 'go', 'shogi', 'mahjong', 'backgammon', 'race', 'lastcard', 'songs', 'impostor', 'wolves', 'world', 'connect',
-  'tictactoe', 'ships', 'code', 'fives', 'roulette', 'gems', 'rings', 'chicken', 'ludo', 'halma', 'mill', 'blackjack',
+  'tictactoe', 'ships', 'code', 'fives', 'roulette', 'gems', 'rings', 'chicken', 'pegs', 'ludo', 'halma', 'mill', 'blackjack',
 ];
 
 export function PairsGame({ view }: { view: PairsView }) {

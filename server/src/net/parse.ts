@@ -19,6 +19,8 @@ import {
   type Profile,
   type Reaction,
   type Role,
+  PRANKS,
+  type TrollWish,
 } from 'shared';
 
 /** Nachrichten kommen aus fremden Browsern. Alles gilt als unbekannt, bis es hier geprüft ist. */
@@ -130,4 +132,16 @@ export function gift(v: unknown): { memberId: string; amount: number } | null {
   if (!isRecord(v) || typeof v.amount !== 'number') return null;
   const id = memberId(v.memberId);
   return id === null ? null : { memberId: id, amount: v.amount };
+}
+
+export function troll(v: unknown): TrollWish | null {
+  if (!isRecord(v)) return null;
+  if (v.type === 'reveal') return { type: 'reveal' };
+  if (v.type === 'prank') {
+    const prank = PRANKS.find((p) => p === v.prank);
+    return prank ? { type: 'prank', prank } : null;
+  }
+  const to = memberId(v.to);
+  const luck = ([1, 0, -1] as const).find((n) => n === v.luck);
+  return v.type === 'luck' && to && luck !== undefined ? { type: 'luck', to, luck } : null;
 }

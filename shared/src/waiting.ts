@@ -18,6 +18,7 @@ export function waitingFor(table: TableView, chips: Record<string, number>): str
     case 'gems':
     case 'rings':
     case 'chicken':
+    case 'pegs':
     case 'fortune':
       return [];
     case 'wolves':

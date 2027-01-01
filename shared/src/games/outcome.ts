@@ -11,7 +11,7 @@ export interface Outcome {
 
 /** Hier zählen die Chips vom Start bis zum Ende des Tisches, nicht jede einzelne Runde. */
 export const CHIP_GAMES: ReadonlySet<GameId> = new Set([
-  'blackjack', 'poker', 'baccarat', 'race', 'roulette', 'gems', 'rings', 'chicken', 'mahjong',
+  'blackjack', 'poker', 'baccarat', 'race', 'roulette', 'gems', 'rings', 'chicken', 'pegs', 'mahjong',
 ]);
 
 /** `null`: In diesem Spiel gewinnt niemand (Songbattle, Glücksrad, Nebelpfad, Tageswort) oder es geht um Chips. */

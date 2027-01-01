@@ -8,6 +8,9 @@ import { Bans } from './admin/bans.ts';
 import { adminRoute } from './admin/route.ts';
 import { Switches } from './admin/switches.ts';
 import { Audit } from './audit.ts';
+import { Bets } from './bets/bets.ts';
+import { Feed } from './bets/feed.ts';
+import { betRoute } from './bets/route.ts';
 import { Events } from './events/events.ts';
 import { EventStore } from './events/store.ts';
 import { json, readJson } from './http.ts';
@@ -31,6 +34,10 @@ export interface AppOptions {
   /** Ohne beide Werte gibt es keine Emotes. */
   twitchId?: string | undefined;
   twitchSecret?: string | undefined;
+  /** The Odds API. Ohne Schlüssel gibt es keine Sportwetten. */
+  oddsKey?: string | undefined;
+  /** Andere Adresse statt der echten, nur zum Testen. */
+  oddsUrl?: string | undefined;
 }
 
 const HEADERS = {
@@ -79,6 +86,8 @@ export function createApp(options: AppOptions): App {
   const award = async (ids: string[]) => {
     for (const [id, won] of await trophies.check(ids)) sockets.won(id, won);
   };
+  const bets = new Bets(() => accounts.db(), new Feed(options.oddsKey, options.oddsUrl || undefined));
+  bets.onWon = (ids) => later(award(ids), 'Trophäen nicht geprüft:');
   const diary = new Diary(
     options.authSecret,
     accounts.enabled ? { load: () => accounts.loadDaily(), save: (row) => accounts.saveDaily(row) } : null,
@@ -104,9 +113,11 @@ export function createApp(options: AppOptions): App {
     if (path === '/api/owner') return void ownerRoute(req, res, owner, accounts, audit, from, options.production).catch(failed(res));
     const account = path?.match(/^\/api\/account(?:\/([a-z]{1,10}))?$/);
     if (account) {
-      const deps = { accounts, owner, audit, behindProxy: options.production, closed: () => switches.off().includes('signup'), trophies, onLook: sockets.wear };
+      const deps = { accounts, owner, audit, behindProxy: options.production, closed: () => switches.off().includes('signup'), trophies, onLook: sockets.wear, onVisit: () => bets.tick() };
       return void accountRoute(req, res, account[1] ?? '', deps).catch(failed(res));
     }
+    const bet = path?.match(/^\/api\/bets\/([a-z]{1,10})$/);
+    if (bet) return void betRoute(req, res, bet[1]!, { bets, accounts, closed: () => switches.off().includes('sport') }).catch(failed(res));
     const admin = path?.match(/^\/api\/admin\/([a-z]{1,10})$/);
     if (admin) {
       const deps = { accounts, owner, audit, lobbies, events, bans, switches, hands: sockets };

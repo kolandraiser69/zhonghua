@@ -310,6 +310,7 @@ export const it: Rules = {
     ['Il tuo turno', 'Puoi giocare qualsiasi carta. Solo se l’uscita è il colpo principale devi giocare briscola o una critica, se puoi. Se una critica lo batte, chi viene dopo è di nuovo libero.'],
     ['Alzare', 'Prima della tua carta puoi alzare di 1 punto. Il prossimo avversario ci sta o lascia, e allora prendete il valore vecchio. Poi può rialzare solo l’altra parte.'],
     ['In vista', 'Chi è a 2 punti o meno dall’obiettivo è «teso». La mano vale 3 punti e nessuno alza. La parte tesa può lasciare prima della sua prima carta e perde solo 2.'],
+    ['In tre', 'Chi sta a sinistra del mazziere gioca da solo e annuncia sia il valore sia la briscola, gli altri due giocano insieme. Ognuno raccoglie i propri punti. Se vincono i due, li prendono entrambi. Poi tocca alla persona successiva giocare da sola.'],
   ],
   skat: [
     ['Obiettivo', 'Uno gioca da solo contro due e deve fare 61 punti carta su 120. Alla fine vince chi ha più punti. In quattro chi dà le carte riposa.'],
@@ -326,5 +327,10 @@ export const it: Rules = {
     ['Prima calata', 'La prima calata della tua parte deve valere abbastanza: 50 punti, da 1500 punti totali 90, da 3000 120, in negativo 15. Più gruppi si sommano: preparali finché bastano. Jolly 50, asso e due 20, da K a 8 10, da 7 a 4 e tre neri 5.'],
     ['Prendere il pozzo', 'Servono due carte pure del valore di quella in cima. Se il pozzo non è bloccato e la tua parte ha già calato, basta una pura con una matta o una tua combinazione di quel valore. Una matta o un tre rosso nel pozzo lo blocca: la carta è storta. Un tre nero o una matta in cima non si può prendere.'],
     ['Chiusura e punti', 'Con una canasta (in due, con due) puoi liberarti dell’ultima carta. Canasta pulita 500, sporca 300, chiusura 100, tutto in un turno 200. I tre rossi si calano da soli: 100 l’uno, tutti e quattro 800, negativi senza calate. Le carte in mano si sottraggono. I tre neri si calano solo chiudendo. Se il mazzo finisce e nessuno può continuare, si conta.'],
+  ],
+  pegs: [
+    ['Obiettivo', 'Lascia cadere le palline tra i pioli. La casella in cui finiscono decide quanto ricevi.'],
+    ['Svolgimento', 'Scegli la puntata per pallina, il livello e 1, 3, 5 o 10 palline. A ognuno dei 12 pioli si va a caso a sinistra o a destra. Tutti giocano insieme, ognuno per sé.'],
+    ['Livelli', 'Calmo al centro restituisce quasi tutto, Audace quasi niente, ma ai bordi moltissimo. I bordi sono rari: all’estremità finisce circa una pallina su 2.000. Alla lunga il banco trattiene circa il 3 %.'],
   ],
 };

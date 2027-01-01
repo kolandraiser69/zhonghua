@@ -9,6 +9,8 @@ const app = createApp({
   authSecret: process.env.AUTH_SECRET,
   twitchId: process.env.TWITCH_CLIENT_ID,
   twitchSecret: process.env.TWITCH_CLIENT_SECRET,
+  oddsKey: process.env.ODDS_API_KEY,
+  oddsUrl: process.env.ODDS_API_URL,
   production: process.env.NODE_ENV === 'production',
 });
 

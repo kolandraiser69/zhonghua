@@ -1,0 +1,143 @@
+/* Sportwetten: Spiele, Wettschein, eigene Wetten, Rangliste. */
+.bets ul,
+.bets ol,
+.betLegs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bets h2 {
+  font-size: var(--size-m);
+}
+.bets > .options,
+.sheet .betLegs ~ .options {
+  flex-wrap: nowrap;
+}
+.bets > .options button,
+.sheet .betLegs ~ .options button {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline: var(--space-2);
+}
+.bets > .options legend {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+.bets .actions {
+  z-index: 2;
+}
+.betProblem {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+.betList li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+}
+.betTeams {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+.betSides {
+  display: grid;
+  grid-auto-columns: 56px;
+  grid-auto-flow: column;
+  gap: var(--space-1);
+}
+.betSide {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 52px;
+  border-radius: var(--radius-card);
+  background: var(--control);
+  line-height: 1.25;
+}
+.betSide .small {
+  color: var(--muted);
+}
+.betSide[aria-pressed='true'] {
+  background: var(--strong);
+  color: var(--on-strong);
+}
+.betSide[aria-pressed='true'] .small {
+  color: inherit;
+}
+.betLegs li,
+.betSlips li li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding-block: var(--space-1);
+  line-height: 1.3;
+}
+.betLegs .grow,
+.betSlips .grow {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.betSum {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+.betSum div,
+.betHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+}
+.betSum dd {
+  margin: 0;
+}
+.betSlips {
+  display: grid;
+  gap: var(--space-3);
+}
+.betSlips > li {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.betSlips > li[data-state='won'] {
+  box-shadow: inset 0 0 0 2px var(--strong);
+}
+.betSlips li li[data-state='lost'] .grow > :first-child {
+  text-decoration: line-through;
+}
+.betSlips li li > .small {
+  display: grid;
+  flex: none;
+  justify-items: end;
+}
+.betRanks li {
+  display: grid;
+  grid-template-columns: 24px 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 52px;
+}
+.betRanks .grow {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.betRanks .you {
+  font-weight: 600;
+}

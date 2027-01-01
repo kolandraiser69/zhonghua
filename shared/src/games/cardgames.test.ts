@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { canastaRank, canastaSuit, canastaValue, isRedThree, skatMatadors, skatWorth, type SkatCall, type WattenCard } from '../cardgames.ts';
+import type { WattenMove } from '../views.ts';
 import { canasta, meldOk } from './canasta.ts';
 import type { Ctx } from './module.ts';
 import { skat, skatLegal, skatWinner, type SkatState } from './skat.ts';
@@ -32,7 +33,6 @@ describe('Watten', () => {
   it('setzt zu viert die gewünschten Partner gegenüber', () => {
     const v = watten.view(watten.start({ goal: 11, partner: 'b' }, ctx(4))!.state, 'x');
     expect(v.seats.filter((s) => s.team === 0).map((s) => s.id).sort()).toEqual(['a', 'b']);
-    expect(watten.start({ goal: 11, partner: null }, ctx(3))).toBeNull();
   });
   it('lässt links vom Geber den Schlag und den Geber den Trumpf ansagen', () => {
     const s = { ...watten.start({ goal: 11, partner: null }, ctx(2))!.state, dealer: 0, turn: 1 };
@@ -55,6 +55,29 @@ describe('Watten', () => {
     expect(watten.view(s, 'a')).toMatchObject({ mayRaise: false, mayFold: true });
     expect(watten.move(s, 'a', { type: 'fold' }, ctx(2))!.state.points).toEqual([9, 6]);
     expect(watten.view({ ...s, turn: 1 }, 'b')).toMatchObject({ mayRaise: false, mayFold: false });
+  });
+  it('lässt zu dritt Vorhand ansagen und allein spielen, jede Person zählt für sich', () => {
+    const c = ctx(3);
+    let s = { ...watten.start({ goal: 11, partner: null }, c)!.state, dealer: 0, turn: 1 };
+    const go = (id: string, move: WattenMove) => (s = watten.move(s, id, move, c)!.state as typeof s);
+    go('b', { type: 'rank', rank: 'K' });
+    expect(watten.move(s, 'a', { type: 'suit', suit: 'E' }, c)).toBeNull();
+    go('b', { type: 'suit', suit: 'E' });
+    expect(watten.view(s, 'x')).toMatchObject({ phase: 'play', turn: 'b', seats: [{ team: 1 }, { team: 0 }, { team: 1 }] });
+    // Erhöht Vorhand, antwortet die nächste Person, und gibt sie auf, gehen die Punkte an Vorhand.
+    const alone = watten.move(watten.move(s, 'b', { type: 'raise' }, c)!.state, 'c', { type: 'fold' }, c)!.state;
+    expect(alone.points).toEqual([0, 2, 0]);
+    // Erhöht jemand aus dem Paar, antwortet Vorhand.
+    const raised = watten.move({ ...s, turn: 2 }, 'c', { type: 'raise' }, c)!.state;
+    expect(watten.view(raised, 'x').turn).toBe('b');
+    const pair = watten.move(raised, 'b', { type: 'fold' }, c)!.state;
+    expect(pair.points).toEqual([2, 0, 2]);
+    expect(watten.view(watten.move(pair, 'a', { type: 'next' }, c)!.state, 'x')).toMatchObject({ dealer: 'b', turn: 'c', seats: [{ team: 1 }, { team: 1 }, { team: 0 }] });
+  });
+  it('zu dritt gewinnt nur, wer das Ziel erreicht', () => {
+    const c = ctx(3);
+    const s = { ...watten.start({ goal: 11, partner: null }, c)!.state, dealer: 0, turn: 1, phase: 'raise' as const, back: 2, worth: 2, points: [10, 3, 8] };
+    expect(watten.view(watten.move(s, 'b', { type: 'fold' }, c)!.state, 'x')).toMatchObject({ phase: 'done', points: [12, 3, 10], winners: ['a'] });
   });
   it('beendet das Spiel nach drei Stichen', () => {
     let s = { ...play(), worth: 4 };

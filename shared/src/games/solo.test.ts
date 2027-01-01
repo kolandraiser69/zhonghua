@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { RINGS, RING_CHANCES, ROAD_LEVELS, roadFactor, ROADS, rouletteHits, ROULETTE_NUMBERS, ROULETTE_WHEEL } from '../odds.ts';
+import { PEG_RISKS, PEG_ROWS, pegSlot, PEGS, RINGS, RING_CHANCES, ROAD_LEVELS, roadFactor, ROADS, rouletteHits, ROULETTE_NUMBERS, ROULETTE_WHEEL } from '../odds.ts';
 import { slotFrames, tumble } from '../slots.ts';
 import { chicken } from './chicken.ts';
 import { clusters, gems, SLOT_MAX, slotRound } from './gems.ts';
 import type { Ctx } from './module.ts';
+import { pegs } from './pegs.ts';
 import { rings } from './rings.ts';
 import { roulette, rouletteChange } from './roulette.ts';
 import { rng, table } from './testing.ts';
@@ -132,6 +133,26 @@ describe('Drei Ringe', () => {
     }
     expect(gain).toBeGreaterThan(0.95);
     expect(gain).toBeLessThan(0.98);
+  });
+});
+
+describe('Kugelfall', () => {
+  it('lässt auf jeder Stufe rund drei Prozent beim Haus', () => {
+    for (const risk of PEG_RISKS) {
+      const back = Array.from({ length: 2 ** PEG_ROWS }, (_, path) => PEGS[risk][pegSlot(path)]!).reduce((a, b) => a + b, 0) / 2 ** PEG_ROWS;
+      expect(back).toBeGreaterThan(0.965);
+      expect(back).toBeLessThan(0.975);
+    }
+  });
+  it('kostet jede Kugel einzeln und zahlt nach dem Fall', () => {
+    const ctx = table({ a: 100 }, plan(0, 4095, 0b111111));
+    const state = pegs.start({}, ctx)!.state;
+    const drop = (balls: number, stake: number) => pegs.move(state, 'a', { n: 0, stake, move: { type: 'drop', risk: 'low', balls } }, ctx);
+    expect(pegs.parseMove({ type: 'drop', risk: 'low', balls: 2, n: 0, stake: 10 })).toBeNull();
+    expect(drop(3, 50)).toBeNull();
+    const step = pegs.move(state, 'a', { n: 0, stake: 10, move: { type: 'drop', risk: 'low', balls: 3 } }, { ...ctx, random: plan(0, 4095, 0b111111) })!;
+    expect(step.payouts).toEqual({ a: -30 });
+    expect(pegs.wake(step.state, { ...ctx, now: 1e6 }).payouts).toEqual({ a: 120 + 120 + 5 });
   });
 });
 

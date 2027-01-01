@@ -1,6 +1,6 @@
 # 中华 (zhonghua)
 
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede, Laternenlauf, Nebelpfad, Wortschloss, Sudoku, Jadedieb, Watten, Skat, Canasta.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede, Laternenlauf, Nebelpfad, Wortschloss, Sudoku, Jadedieb, Watten, Skat, Canasta, Kugelfall. Dazu Sportwetten mit Spielmünzen.
 
 @DESIGN.md
 
@@ -17,10 +17,11 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Runde 5 (Schach mit Tempo-Auswahl und Chess960, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie): live.
 - Runde 6 (Lügenquiz, Memeschmiede): live. Offen: Quizfragen in weiteren Sprachen.
 - Laternenlauf (eigenes Zweierspiel, Wunsch „Shogun“ in klein): live.
-- Spielen an einem Gerät (33 Spiele, auch ohne Internet) und Pixelschachtel als Ladeanimation: live.
+- Spielen an einem Gerät (37 Spiele, auch ohne Internet) und Pixelschachtel als Ladeanimation: live.
 - Nebelpfad (eigenes Rollenspiel, Wunsch „Dungeons & Dragons“), Schritt 1 mit Helden, Proben, Karte und Kämpfen: live. Drei Abenteuer für die Leitung: live. Spielstand auf dem Gerät der Leitung: live. Offen: Abenteuer in weiteren Sprachen.
 - Großer Ausbau in Phasen (Wunsch vom 31.12.2026): 0 Absturz und Lobby-Limit: live. 1 Konten: live (Neon, Frankfurt). 2 Cheat-Schutz: live. 3 Chat, Flüstern, Zurufe und Emotes: live, Emotes mit echten Twitch-Schlüsseln ungetestet. 4 Spieleabende und Turniere: live. 5 Adminpanel und Zuschauer-Effekte: live. 6 neue Spiele (Wortschloss, Sudoku, Jadedieb): live. 7 Trophäen: live. 8 3D-Tisch für Poker und Blackjack: live, auf echten Handys ungetestet. Nach jeder Phase stoppen, Commit erst nach OK.
 - Watten, Skat, Canasta, Mahjong nach Riichi und Sichuan, Spiele vorschlagen per Handheben, Chat als Fenster unten in der Ecke, Verwaltung am Konto, breite Spielauswahl am PC: live.
+- Sportwetten, Kugelfall, Watten zu dritt, 46 Trophäen, Titel „Developer“ und Trollmodus: gebaut, noch nicht live. Offen: `ODDS_API_KEY` auf Render, die echte Quotenquelle ist ungetestet.
 - Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede).
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
@@ -138,9 +139,23 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Eingriffe: `twist` im Spielmodul, bisher Letzte Karte (Kartenregen) und Fünf Würfel (Bonuswurf). Mehr als die Hälfte der verbundenen Zuschauer muss zustimmen, höchstens zweimal pro Runde. Die Runde zählt nicht für die Statistik (`Scorer.spoil`). Ein Eingriff trifft alle gleich und verrät nichts, `cheating.test.ts` löst ihn mit aus. Neue Spiele mit `twist` in `TWIST_GAMES` und die Texte `twist.…` eintragen.
 - An Turniertischen geht nichts davon, am Tisch eines offenen Abends nur das Harmlose.
 
+## Trollmodus
+- `shared/src/troll.ts` (Streiche, Arten), `server/src/lobby/troll.ts` (`steer`, `worth`), Ablauf in `lobbies.ts` (`unmask`), Nachricht `troll:act`, im Client `screens/Troll.tsx`. Nur Admins sehen `troll` in der Sicht, der Knopf steht im Spielmenü. Nicht an Tischen von Spieleabenden und nicht an einem Gerät.
+- Sieben Streiche zu je 20 Sekunden (`PRANKS`), rein optisch oder akustisch, am Spielzustand ändert sich nichts. Der Knopf weicht dreimal aus und bleibt dann stehen. Mit „Animationen aus“ bewegt sich nichts.
+- Gelenktes Glück nur in `LUCK_GAMES`: Der Server würfelt 24 echte Runden und nimmt die beste oder schlechteste. Admins sehen dabei nie Ergebnisse oder Karten.
+- Aufdecken zeigt allen, wer es war und was lief. Nach gelenktem Glück endet das Spiel und die Chips stehen wie davor. Geht die Person oder endet das Spiel, deckt der Server von selbst auf. Nichts davon zählt für Statistik und Trophäen, und jede Aktion steht im Protokoll (`troll`).
+
+## Sportwetten
+- `shared/src/bets.ts` (Ligen, Grenzen, Rechnung), `server/src/bets/`: `feed.ts` (The Odds API), `bets.ts` (Konten, Scheine, Abrechnung), `route.ts` (`/api/bets/<Aktion>`, nur POST). Im Client `bets.ts` und `screens/Bets.tsx`, erreichbar von der Startseite. Tabellen aus `007_bets`.
+- Eigenes Wettkonto am Konto: 1.000 Spielmünzen zum Start, 200 dazu beim ersten Besuch jeder Woche, getrennt von den Chips der Lobby. Kein Geldwert, kein Tausch. Ohne Konto keine Wetten.
+- Ligen: Bundesliga, 2. Bundesliga, Champions League, Premier League, NFL. Nur Sieg, Unentschieden, Niederlage, als Einzel- oder Kombiwette bis 8 Tipps. Die NFL kennt kein Unentschieden, endet ein Spiel so, zählt der Tipp nicht. Es gilt das Endergebnis der Quelle, in K.-o.-Spielen kann das die Verlängerung enthalten.
+- `ODDS_API_KEY` nur auf dem Server, ohne ihn gibt es keine Wetten. Die freie Stufe hat 500 Abfragen im Monat: Quoten höchstens alle 12 Stunden pro Liga und nur, wenn jemand hinsieht, Ergebnisse nur für Spiele mit offenen Scheinen. 120 Abfragen bleiben für Ergebnisse. Ohne Ergebnis nach 4 Tagen gibt es den Einsatz zurück.
+- `ODDS_API_URL` ist nur für Tests mit einem nachgestellten Server. Der Schlüssel steht in der Adresse, darum kommt sie nie in eine Meldung.
+- Schalter `sport` im Adminpanel schaltet alles ab.
+
 ## Trophäen
 - `shared/src/trophies.ts` (Liste, Grenzen, Belohnungen), `server/src/account/trophies.ts` (`progress` rechnet rein aus den Partien, `Trophies` vergibt), Wege `trophies` und `look` unter `/api/account`, Ereignis `trophy`. Tabelle `trophy` und Spalten aus der Migration `006_trophies`. Im Client `screens/Trophies.tsx`, `screens/TrophyNote.tsx`, `ui/looks.css`.
-- 15 Trophäen. Jede bringt den gleichnamigen Titel, neun dazu einen Rahmen oder Tischfilz. Reine Zier, nie Chips oder Vorteile. Einmal verdient bleibt verdient, mit dem Konto ist alles weg.
+- 46 Trophäen in Gruppen (`TROPHY_GROUPS`), 17 Rahmen, 8 Tischfilze. Jede bringt den gleichnamigen Titel, manche dazu einen Rahmen oder Tischfilz. Der Titel `developer` (`ADMIN_TITLE`) gehört nur Admins, `worn` nimmt ihn allen anderen ab. Reine Zier, nie Chips oder Vorteile. Einmal verdient bleibt verdient, mit dem Konto ist alles weg.
 - Gegen Farmen: Trophäen gibt es erst, wenn man mit 2 anderen Konten gespielt hat. Gäste zählen nie als Gegner. Pro Person zählen 10 Partien am Tag und ein Drittel der nötigen Siege (`winsEach`). Eine Partie zählt nur mit `fair`: mindestens 30 Sekunden und eigene Züge (zu zweit 3, sonst 1). Partien mit Eingriff der Zuschauer und das Tageswort zählen nicht. Mehrere echte Zweitkonten in verschiedenen Browsern lassen sich nicht ganz verhindern.
 - Spiele gegen das Haus (`HOUSE_GAMES`) zählen als gespielt, nie als Sieg. Neue Spiele in `HOUSE_GAMES` oder `TROPHY_GAMES` eintragen, wenn sie dazugehören.
 - „Champion“ braucht ein Turnier mit 4 Konten und 2 gespielte Siege darin, eingetragene Ergebnisse reichen nicht.
@@ -168,7 +183,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Mahjong Riichi (`riichi.ts`, `waits.ts`): 136 Ziegel, Yaku, Fu, Dora und Ura, Furiten. Eigene Festlegungen: 1 Chip sind 100 Punkte, Riichi kostet 10 Chips nur, wenn jemand anderes gewinnt, kein Kong nach Riichi, nur der nächste Gewinner zählt, keine roten Fünfen, kein Abbruch, mehrere Yakuman zählen als einer.
 - Mahjong Sichuan (`sichuan.ts`): 108 Ziegel, kein Chow, eine Farbe wird vor dem Spiel abgewählt (Phase `void`, geheim, bis alle gewählt haben). Gespielt wird bis zu drei Gewinnern, Kongs zahlen sofort, höchstens ×16. Bei leerer Mauer zahlt, wer die abgewählte Farbe noch hat oder nicht wartet. Ausstehendes Geld steht in `due`, `settle` verbucht es.
 - Watten, Skat und Canasta: Karten und Grenzen in `shared/src/cardgames.ts`, Stiche und Reihenfolge in `games/cardtable.ts`, alles ohne Chips. Karten zeichnet `DeckCard.tsx`, Stile in `cardgames.css`.
-- Watten: zu zweit oder zu viert mit Partner gegenüber, nicht zu dritt (`wtTwoOrFour`), bayerisch mit den drei Kritischen, Ziel 11 oder 15.
+- Watten: zu zweit, zu dritt oder zu viert mit Partner gegenüber. Zu dritt spielt die Person links vom Geber allein gegen die beiden anderen, sagt Schlag und Trumpf an, und jede Person sammelt eigene Punkte (gewinnen die zwei, bekommen beide). Bayerisch mit den drei Kritischen, Ziel 11 oder 15.
 - Skat: 3 oder 4 Personen (zu viert setzt der Geber aus), 1, 2 oder 4 Runden, Reizen und Werte nach der Skatordnung, Niederlage zählt doppelt. Kein Kontra, kein Ramsch: Passen alle, bekommt niemand Punkte.
 - Canasta: 2 bis 4 Personen, klassische Werte. Zu viert Partner gegenüber, zu dritt jede Person für sich, zu zweit zieht man zwei Karten und braucht zwei Canastas.
 - Baccarat und Pferderennen teilen sich die Setzrunde in `bets.ts`. Der Zufall entscheidet erst, wenn alle gesetzt haben. Die Auszahlung kommt nach der Anzeige.
@@ -185,7 +200,8 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Fünf Würfel (Yahtzee): 13 Felder, 35 Bonus ab 63, kein Zusatzbonus und kein Joker für weitere fünf Gleiche.
 - Quoten stehen in `shared/src/odds.ts` und `slots.ts`. Das Haus behält überall etwa 3 %, Tests rechnen das nach. Wer Quoten oder Häufigkeiten ändert, muss `solo.test.ts` und die Spielregeln mitziehen.
 - Roulette: eine Null, Setzrunde aus `bets.ts`. Setzbar sind Zahlen, Dutzende und einfache Chancen, keine Kolonnen und keine Felder zwischen Zahlen. Die Zahl geht erst raus, wenn niemand mehr setzen kann.
-- Steinregen, Drei Ringe und Hühnerlauf nutzen `solo.ts`: Alle spielen gleichzeitig für sich, `key` bleibt gleich, die Zugnummer `n` pro Person verhindert doppelte Züge. Beendet der Host, zahlt `close` aus, was offen ist. Kein Autoplay.
+- Kugelfall (`pegs.ts`, Plinko-Prinzip): 12 Reihen, drei Stufen, 1, 3, 5 oder 10 Kugeln, Faktoren in `odds.ts`. Der Server würfelt jeden Weg, der Client spielt ihn nur ab.
+- Steinregen, Drei Ringe, Hühnerlauf und Kugelfall nutzen `solo.ts`: Alle spielen gleichzeitig für sich, `key` bleibt gleich, die Zugnummer `n` pro Person verhindert doppelte Züge. Beendet der Host, zahlt `close` aus, was offen ist. Kein Autoplay.
 - Steinregen (Slots): 7×7, Gruppen ab 5. Der Server würfelt die ganze Runde auf einmal, `slotFrames` legt für beide Seiten die Dauer fest, das Geld kommt danach oder bei „Überspringen“. Der Faktor wächst pro Nachfallen, in Freispielen (ab 3 Bonus-Ziegeln, 6 bis 15) durchgehend. Höchstens 1.000-facher Einsatz.
 - Drei Ringe (Vortex-Prinzip, eigene Werte): Jede Drehung kostet den Einsatz, der fest bleibt, solange etwas in den Ringen liegt. Der Totenkopf nimmt jedem Ring ein Feld, volle Ringe zahlen ihr letztes Feld von selbst und gehen nur ein Feld zurück. Kein Bonusspiel.
 - Hühnerlauf (Chicken-Road-Prinzip, eigene Werte): vier Stufen, der Schritt entscheidet sich erst beim Gehen. Die letzte Spur zahlt von selbst aus.

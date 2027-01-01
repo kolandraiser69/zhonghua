@@ -46,8 +46,16 @@
 }
 /* Platz der Knöpfe, solange das Skript lädt. So springt die Marke nicht. */
 .shell .bottom::before {
-  height: 292px;
+  height: 356px;
   content: '';
+}
+@media (max-height: 720px) {
+  .simple .bottom .button {
+    min-height: 48px;
+  }
+  .shell .bottom::before {
+    height: 316px;
+  }
 }
 .simple .center .field {
   text-align: start;

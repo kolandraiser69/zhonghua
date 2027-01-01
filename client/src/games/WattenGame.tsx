@@ -28,6 +28,12 @@ export function WattenGame({ view }: { view: WattenView }) {
   const deal = `${view.round}-${view.deal}`;
   const { result } = view;
   const sides = mine?.team === 1 ? [1, 0] : [0, 1];
+  // Zu dritt zählt jede Person für sich, und jedes Mal spielt jemand anderes allein.
+  const three = view.seats.length === 3;
+  const alone = three ? view.seats.find((s) => s.team === 0)!.id : null;
+  const tally = three
+    ? [...view.seats.filter((s) => s.id === you), ...fromYou(view.seats, you)].map((s) => ({ key: s.id, name: nameOf(s.id), team: s.team, points: s.points, tight: s.points >= view.goal - 2 }))
+    : sides.map((team) => ({ key: String(team), name: teamName(team), team, points: view.points[team]!, tight: view.tight[team]! }));
   const ended = useRoundNote(view, view.winners);
   const rank = (r: string) => (r === 'X' ? '10' : r);
 
@@ -36,7 +42,7 @@ export function WattenGame({ view }: { view: WattenView }) {
     (result
       ? t(result.reason === 'fold' ? 'wtFolded' : 'wtWon', { name: teamName(result.team), n: result.worth })
       : view.phase === 'rank' && view.turn
-        ? t(myTurn ? 'wtRankAsk' : 'wtRankWait', { name: nameOf(view.turn) })
+        ? t(myTurn ? (three ? 'wtRankAlone' : 'wtRankAsk') : 'wtRankWait', { name: nameOf(view.turn) })
         : view.phase === 'suit' && view.turn
           ? t(myTurn ? 'wtSuitAsk' : 'wtSuitWait', { name: nameOf(view.turn) })
           : view.phase === 'raise' && myTurn
@@ -50,17 +56,17 @@ export function WattenGame({ view }: { view: WattenView }) {
       <ul className="members compact">
         {fromYou(view.seats, you).map((seat) => (
           <Seat key={seat.id} id={seat.id} active={view.turn === seat.id} mark={number(seat.count)}>
-            {view.dealer === seat.id && <span className="small muted">{t('dealer')}</span>}
+            {seat.id === alone ? <span className="small">{t('wtAlone')}</span> : view.dealer === seat.id && <span className="small muted">{t('dealer')}</span>}
           </Seat>
         ))}
       </ul>
       <section className="felt cardTable">
         <dl className="cardFacts tabular">
-          {sides.map((team) => (
-            <div key={team} className={view.tight[team] && view.phase !== 'done' ? 'tight' : ''}>
-              <dt>{teamName(team)}</dt>
+          {tally.map(({ key, name, team, points, tight }) => (
+            <div key={key} className={tight && view.phase !== 'done' ? 'tight' : ''}>
+              <dt>{name}</dt>
               <dd>
-                <strong>{number(view.points[team]!)}</strong>
+                <strong>{number(points)}</strong>
                 <span className="small muted">{t('wtTricks', { n: view.tricks[team]! })}</span>
               </dd>
             </div>

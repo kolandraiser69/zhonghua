@@ -317,6 +317,15 @@
 .arena:has(.quiet) > .goScroll {
   width: min(100%, calc(var(--view) - 400px));
 }
+/* Sehr niedrige Handys: Sonst verdeckt die Leiste, wer am Zug ist. */
+@media (max-height: 700px) {
+  .game > .actions {
+    padding-block: var(--space-1);
+  }
+  .arena > .xiangqiBoard {
+    min-width: min(100%, 288px);
+  }
+}
 
 .game .member {
   align-content: start;

@@ -98,7 +98,8 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
   } else if (
     (old?.game === 'gems' && next.game === 'gems') ||
     (old?.game === 'rings' && next.game === 'rings') ||
-    (old?.game === 'chicken' && next.game === 'chicken')
+    (old?.game === 'chicken' && next.game === 'chicken') ||
+    (old?.game === 'pegs' && next.game === 'pegs')
   ) {
     for (const seat of next.view.seats) {
       const was = old.view.seats.find((s) => s.id === seat.id);

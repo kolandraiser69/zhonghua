@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { rewardOf, TROPHY_IDS, TROPHY_PEOPLE, winsEach, type AccountError, type Look, type TrophyId, type TrophyState } from 'shared';
+import { ADMIN_TITLE, rewardOf, TROPHY_IDS, TROPHY_PEOPLE, winsEach, type AccountError, type Look, type Title, type TrophyId, type TrophyState } from 'shared';
 import { account } from '../account.ts';
 import { useI18n } from '../i18n/index.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Choice } from '../ui/controls.tsx';
+import { Press } from '../ui/Press.tsx';
 import { TrophyTile } from '../ui/TrophyTile.tsx';
 
 /** Alle Trophäen und was man davon trägt. Was zählt, entscheidet der Server. */
@@ -45,6 +46,7 @@ export function Trophies({ avatar }: { avatar: string }) {
       />
     );
   const rewards = open.map(rewardOf);
+  const frames = rewards.flatMap(({ frame }) => frame ?? []);
   const extra = (id: TrophyId) => {
     const { frame, felt } = rewardOf(id);
     return frame ? `${t('trFrame')} ${t(`frame.${frame}`)}` : felt ? `${t('trCloth')} ${t(`felt.${felt}`)}` : null;
@@ -57,8 +59,31 @@ export function Trophies({ avatar }: { avatar: string }) {
             <Avatar seed={avatar} frame={look.frame} size={88} />
             <span>{look.title ? t(`trophy.${look.title}`) : ' '}</span>
           </div>
-          {pick('title', t('trName'), open.map((id) => ({ value: id, label: t(`trophy.${id}`) })))}
-          {pick('frame', t('trFrame'), rewards.flatMap(({ frame }) => (frame ? [{ value: frame, label: t(`frame.${frame}`) }] : [])))}
+          <label className="field">
+            <span>{t('trName')}</span>
+            <select value={look.title ?? ''} onChange={(event) => wear({ title: (event.target.value || null) as Title | null })}>
+              <option value="">{t('trNone')}</option>
+              {all && <option value={ADMIN_TITLE}>{t(`trophy.${ADMIN_TITLE}`)}</option>}
+              {open.map((id) => (
+                <option key={id} value={id}>
+                  {t(`trophy.${id}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {frames.length > 0 && (
+            <fieldset className="options">
+              <legend>{t('trFrame')}</legend>
+              <div className="framePick">
+                {[null, ...frames].map((frame) => (
+                  <Press kind="side" key={frame} className="framed" aria-pressed={look.frame === frame} onClick={() => wear({ frame })}>
+                    <Avatar seed={avatar} frame={frame} size={56} />
+                    {t(frame ? `frame.${frame}` : 'trNone')}
+                  </Press>
+                ))}
+              </div>
+            </fieldset>
+          )}
           {all && <p className="small muted">{t('trAdmin')}</p>}
           {pick('felt', t('trFelt'), rewards.flatMap(({ felt }) => (felt ? [{ value: felt, label: t(`felt.${felt}`) }] : [])))}
         </>

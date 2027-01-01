@@ -90,6 +90,7 @@ export function Start() {
               {t('create')}
             </Button>
             <Button onClick={() => setStep('code')}>{t('enterCode')}</Button>
+            <Button onClick={lobby.bets}>{t('btTitle')}</Button>
             <Button onClick={evenings.browse}>{t('evTitle')}</Button>
             <Button onClick={() => device.open((n) => t('dvPerson', { n }))}>{t('dvTitle')}</Button>
           </>

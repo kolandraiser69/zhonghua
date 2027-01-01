@@ -27,6 +27,7 @@ import { mahjong } from './mahjong.ts';
 import { mill } from './mill.ts';
 import type { GameModule } from './module.ts';
 import { canasta } from './canasta.ts';
+import { pegs } from './pegs.ts';
 import { pairs } from './pairs.ts';
 import { skat } from './skat.ts';
 import { watten } from './watten.ts';
@@ -78,6 +79,7 @@ export const GAME_MODULES: Record<GameId, AnyGame> = {
   gems,
   rings,
   chicken,
+  pegs,
   clues,
   impostor,
   wolves,

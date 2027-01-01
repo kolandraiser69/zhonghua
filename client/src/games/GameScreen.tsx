@@ -6,6 +6,7 @@ import { useI18n } from '../i18n/index.ts';
 import { lobby, serverNow, type DeviceInfo } from '../lobby.ts';
 import { ChatButton } from '../screens/ChatButton.tsx';
 import { EffectsButton, EffectsLayer } from '../screens/Effects.tsx';
+import { PrankLayer } from '../screens/Troll.tsx';
 import { SettingsButton } from '../screens/Settings.tsx';
 import { setFelt } from '../theme.ts';
 import { Button, Quiet, Sheet } from '../ui/controls.tsx';
@@ -29,7 +30,7 @@ export function GameScreen({ view, table, connected, fresh, device }: GameScreen
   const [menu, setMenu] = useState(false);
   const state = useTableState(view, fresh, device?.flat);
   const duel = ['chess', 'go', 'shogi', 'backgammon', 'checkers', 'connect', 'tictactoe', 'ships', 'mill', 'xiangqi', 'lantern'].includes(table.game);
-  const bets = ['blackjack', 'baccarat', 'race', 'roulette', 'gems', 'rings', 'chicken'].includes(table.game);
+  const bets = ['blackjack', 'baccarat', 'race', 'roulette', 'gems', 'rings', 'chicken', 'pegs'].includes(table.game);
   const you = view.members.find((m) => m.id === view.youId);
   const match = view.event?.match;
   useEffect(() => {
@@ -74,6 +75,7 @@ export function GameScreen({ view, table, connected, fresh, device }: GameScreen
         </Suspense>
         {!device && <EffectsLayer view={view} />}
       </main>
+      {!device && <PrankLayer view={view} />}
       {you && you.nudgedUntil !== null && <StillThere key={you.nudgedUntil} you={you} until={you.nudgedUntil} />}
       {menu && <GameMenu view={view} device={device} onClose={() => setMenu(false)} />}
     </TableProvider>
@@ -176,6 +178,8 @@ function Game({ table }: { table: TableView }) {
       return <Games.RingsGame view={table.view} />;
     case 'chicken':
       return <Games.ChickenGame view={table.view} />;
+    case 'pegs':
+      return <Games.PegsGame view={table.view} />;
     case 'beans':
       return <Games.BeansGame view={table.view} />;
     case 'streets':

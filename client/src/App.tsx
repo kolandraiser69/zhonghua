@@ -6,10 +6,12 @@ import { useLobby } from './lobby.ts';
 import { Lobby } from './screens/Lobby.tsx';
 import { Device } from './screens/Device.tsx';
 import { Ended, Join, Resuming, Start } from './screens/Simple.tsx';
+import { RevealSheet } from './screens/Troll.tsx';
 import { TrophyNote } from './screens/TrophyNote.tsx';
 import { saveLanguage } from './storage.ts';
 
 const Evenings = lazy(() => import('./screens/Evenings.tsx').then((f) => ({ default: f.Evenings })));
+const Bets = lazy(() => import('./screens/Bets.tsx').then((f) => ({ default: f.Bets })));
 const Evening = lazy(() => import('./screens/Evening.tsx').then((f) => ({ default: f.Evening })));
 const ResetPassword = lazy(() => import('./screens/Account.tsx').then((f) => ({ default: f.ResetPassword })));
 
@@ -66,10 +68,21 @@ function Screen() {
       return <Resuming />;
     case 'lobby':
       if (!view) return <Resuming />;
-      return view.table ? (
-        <GameScreen key={view.table.game} view={view} table={view.table} connected={connected} fresh={waited.current} />
-      ) : (
-        <Lobby view={view} connected={connected} />
+      return (
+        <>
+          {view.table ? (
+            <GameScreen key={view.table.game} view={view} table={view.table} connected={connected} fresh={waited.current} />
+          ) : (
+            <Lobby view={view} connected={connected} />
+          )}
+          <RevealSheet view={view} />
+        </>
+      );
+    case 'bets':
+      return (
+        <Suspense>
+          <Bets />
+        </Suspense>
       );
     case 'events':
       return (

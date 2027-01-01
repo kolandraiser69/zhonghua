@@ -1,13 +1,13 @@
 import { expect, it } from 'vitest';
-import { PLAIN, TROPHIES, TROPHY_DAILY, TROPHY_IDS, type GameId } from 'shared';
+import { mayWear, PLAIN, TROPHIES, TROPHY_DAILY, TROPHY_IDS, type GameId } from 'shared';
 import { migrate, open, type Database } from './database.ts';
-import { parseLook, progress, Trophies, type Played } from './trophies.ts';
+import { parseLook, progress, Trophies, worn, type Played } from './trophies.ts';
 
 const DAY = 86_400_000;
 let clock = 0;
 const match = (more: Partial<Played> & { vs?: string[] } = {}): Played => {
   const { vs = ['b'], ...rest } = more;
-  return { game: 'chess', players: vs.length + 1, endedAt: (clock += DAY), event: null, won: true, others: vs.map((id) => ({ id, lost: true })), ...rest };
+  return { game: 'chess', players: vs.length + 1, endedAt: (clock += DAY), event: null, won: true, draw: false, change: null, others: vs.map((id) => ({ id, lost: true })), ...rest };
 };
 const many = (n: number, make: (i: number) => Played) => Array.from({ length: n }, (_, i) => make(i));
 
@@ -29,6 +29,30 @@ it('verteilt Siege auf die Besiegten', () => {
 it('zählt Spiele gegen das Haus nur als gespielt', () => {
   const { have } = progress([match({ game: 'roulette' }), match({ game: 'poker' }), match({ game: 'lock', won: false })]);
   expect(have).toMatchObject({ first: 3, winner: 1, shark: 1, detective: 0, curious: 3, allround: 1, nights: 3 });
+});
+
+it('kennt Serien, Comebacks, Remis und Erzrivalen', () => {
+  const lost = { won: false, others: [{ id: 'b', lost: false }] };
+  const three = (n: number) => many(n, (i) => match({ vs: [['b'], ['c'], ['d']][i % 3]! }));
+  expect(progress(many(9, () => match())).have).toMatchObject({ streak: 2, duel: 7, rival: 9 });
+  expect(progress([...three(6), match(lost), ...three(3)]).have).toMatchObject({ streak: 6, comeback: 0, brave: 1 });
+  expect(progress([match(lost), match(lost), match(lost), match()]).have).toMatchObject({ comeback: 1, brave: 3, streak: 1 });
+  expect(progress(['b', 'b', 'c'].map((id) => match({ won: false, draw: true, others: [{ id, lost: false }] }))).have).toMatchObject({ peace: 2, brave: 0 });
+  expect(progress([match({ game: 'watten' }), match({ game: 'mahjong', change: 1200 }), match({ game: 'pegs', change: 50 })]).have).toMatchObject({ stammtisch: 1, dragon: 1, jackpot: 1, gambler: 1 });
+});
+
+it('kennt Uhrzeit, Wochenende und Tage am Stück', () => {
+  // Samstag, 2. Januar 2027, in Zürich.
+  const at = (iso: string) => match({ endedAt: Date.parse(iso) });
+  const { have } = progress([at('2027-01-02T07:30:00+01:00'), at('2027-01-03T20:00:00+01:00'), at('2027-01-05T01:00:00+01:00'), at('2027-01-09T12:00:00+01:00')]);
+  expect(have).toMatchObject({ early: 1, weekend: 3, midnight: 1, faithful: 3, nights: 4 });
+});
+
+it('lässt den Titel der Verwaltung nur Admins', async () => {
+  const look = { ...PLAIN, title: 'developer' as const };
+  expect(parseLook(look)).toEqual(look);
+  expect(mayWear(look, [...TROPHY_IDS])).toBe(false);
+  expect([worn(look, true).title, worn(look, false).title]).toEqual(['developer', null]);
 });
 
 it('kennt volle Tische und eine lange Nacht', () => {

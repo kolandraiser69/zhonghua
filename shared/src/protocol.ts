@@ -1,9 +1,10 @@
 import type { ChatMessage, Reaction } from './chat.ts';
 import type { Switch } from './admin.ts';
 import type { EffectShown, EffectsView, EffectWish } from './effects.ts';
-import type { Felt, Frame, TrophyId } from './trophies.ts';
+import type { Felt, Frame, Title, TrophyId } from './trophies.ts';
 import type { EventAction, EventCard, EventInput, EventView, LobbyEvent } from './events.ts';
 import type { TableView } from './views.ts';
+import type { Prank, Reveal, TrollView, TrollWish } from './troll.ts';
 
 export const GAMES = [
   'blackjack',
@@ -14,6 +15,7 @@ export const GAMES = [
   'gems',
   'rings',
   'chicken',
+  'pegs',
   'mahjong',
   'lastcard',
   'watten',
@@ -83,7 +85,7 @@ export interface MemberView {
   /** „Ich bin da“ genügt nicht mehr, jetzt hilft nur ein Zug. */
   mustMove: boolean;
   /** Zier aus Trophäen, bei Gästen immer `null`. */
-  title: TrophyId | null;
+  title: Title | null;
   frame: Frame | null;
   /** Konto mit der Rolle Admin. Alle am Tisch sehen es am Namen. */
   admin: boolean;
@@ -114,6 +116,12 @@ export interface LobbyView {
   /** Gehört dieser Tisch zu einem Spieleabend? */
   event: LobbyEvent | null;
   effects: EffectsView;
+  /** Ein Streich, der gerade bei allen läuft. Wer dahintersteckt, steht hier nie. */
+  prank: { kind: Prank; until: number } | null;
+  /** Der letzte aufgedeckte Streich. */
+  reveal: Reveal | null;
+  /** Nur bei Admins und nur, wo der Trollmodus geht. */
+  troll: TrollView | null;
   /** Von Admins abgeschaltet, meistens leer. */
   off: Switch[];
 }
@@ -189,6 +197,8 @@ export interface ClientEvents {
   'effect:send': (wish: EffectWish, ack: Ack) => void;
   /** Zuschauer stimmen für oder gegen einen Eingriff ins Spiel. */
   'effect:vote': (yes: boolean, ack: Ack) => void;
+  /** Nur Admins. */
+  'troll:act': (wish: TrollWish, ack: Ack) => void;
   'event:create': (input: EventInput & { profile: Profile }, ack: Ack<{ code: string; token: string }>) => void;
   /** Eigene Abende, dazu die mit diesen Codes. */
   'event:list': (codes: string[], ack: Ack<EventCard[]>) => void;

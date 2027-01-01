@@ -62,6 +62,7 @@ const INPUTS: Record<keyof ClientEvents, 0 | 1> = {
   'effect:allow': 1,
   'effect:send': 1,
   'effect:vote': 1,
+  'troll:act': 1,
   'event:create': 1,
   'event:list': 1,
   'event:open': 1,
@@ -521,6 +522,20 @@ export function attachSockets(
           for (const m of lobby.members) seats.get(m.id)?.emit('effect', { type: 'twist', game: table.game });
         }
         return { ok: true, data: null };
+      });
+    }));
+
+    socket.on('troll:act', guard((input, ack) => {
+      const wish = parse.troll(input);
+      change(ack, (lobby, id) => {
+        const game = lobby.table?.game ?? null;
+        const result = wish ? lobbies.prankster(lobby, socket.data.isOwner, id, wish) : reject('invalid');
+        if (result.ok) {
+          const to = wish!.type === 'luck' ? nameOf(lobby, wish!.to) : undefined;
+          const what = wish!.type === 'prank' ? wish!.prank : wish!.type;
+          note('troll', lobby, { by: nameOf(lobby, id)!, game, ...(to ? { to } : {}), detail: { what } });
+        }
+        return result;
       });
     }));
 

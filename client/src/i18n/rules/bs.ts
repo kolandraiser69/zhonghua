@@ -310,6 +310,7 @@ export const bs: Rules = {
     ['Tvoj potez', 'Smiješ igrati bilo koju kartu. Samo ako je izašao glavni šlag, moraš dati adut ili kritičnu, ako imaš. Ako ga kritična nadjača, ostali su opet slobodni.'],
     ['Povisivanje', 'Prije svoje karte možeš povisiti za 1 bod. Sljedeća osoba protivnika prati ili odustaje, tada dobijate staru vrijednost. Poslije toga smije povisiti samo druga strana.'],
     ['Pred ciljem', 'Ko je najviše 2 boda do cilja, igra napeto. Tada igra vrijedi 3 boda i niko ne povisuje. Ta strana smije odustati prije svoje prve karte i gubi samo 2.'],
+    ['Utroje', 'Osoba lijevo od djelitelja igra sama i objavljuje i šlag i adut, druga dva igrača igraju zajedno. Svako skuplja svoje bodove. Ako pobijede dvoje, oboje dobijaju bodove. Zatim je sljedeća osoba sama.'],
   ],
   skat: [
     ['Cilj', 'Jedna osoba igra sama protiv dvije i treba 61 od 120 poena. Na kraju pobjeđuje ko ima najviše bodova. Učetvero pauzira onaj ko dijeli.'],
@@ -326,5 +327,10 @@ export const bs: Rules = {
     ['Prvo izlaganje', 'Prvo izlaganje tvoje strane mora vrijediti dovoljno: 50 bodova, od 1500 ukupno 90, od 3000 zatim 120, u minusu 15. Više grupa se sabira. Pripremi ih dok ne bude dosta. Džoker 50, as i dvica 20, K do 8 po 10, 7 do 4 i crne trice 5.'],
     ['Uzimanje gomile', 'Trebaju ti dvije prave karte iste vrijednosti kao gornja. Ako gomila nije zaključana i tvoja strana je već izlagala, dovoljna je i jedna prava s divljom ili vlastita grupa te vrijednosti. Divlja karta ili crvena trica u gomili je zaključava, karta tada stoji koso. Crnu tricu ili divlju na vrhu niko ne može uzeti.'],
     ['Izlaz i bodovi', 'S jednom kanastom (udvoje s dvije) smiješ se riješiti zadnje karte. Čista kanasta 500, miješana 300, izlaz 100, sve u jednom potezu 200. Crvene trice se same izlažu i vrijede 100, sve četiri 800, bez izlaganja u minusu. Karte u ruci se oduzimaju. Crne trice smiješ izložiti samo pri izlazu. Kad je špil prazan i niko ne može dalje, obračunava se.'],
+  ],
+  pegs: [
+    ['Cilj', 'Pusti kuglice kroz klinove. Pregrada u koju padne kuglica određuje koliko dobijaš.'],
+    ['Tok', 'Izaberi ulog po kuglici, nivo i 1, 3, 5 ili 10 kuglica. Na svakom od 12 klinova kuglica slučajno ide lijevo ili desno. Svi igraju istovremeno, svako za sebe.'],
+    ['Nivoi', 'Mirno u sredini vraća skoro sve, Divlje skoro ništa, ali na rubu vrlo mnogo. Rub je rijedak: sasvim vani padne oko jedna od 2.000 kuglica. Dugoročno kuća zadržava oko 3 %.'],
   ],
 };

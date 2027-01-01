@@ -18,7 +18,7 @@ export interface WattenState extends Options {
   deal: number;
   step: number;
   phase: WattenView['phase'];
-  /** In Zugreihenfolge. Gerade Plätze sind Team 0, ungerade Team 1. */
+  /** In Zugreihenfolge. Gerade Plätze sind Team 0, ungerade Team 1. Zu dritt spielt Vorhand allein (Team 0), jedes Mal jemand anderes. */
   seats: Seat[];
   dealer: number;
   turn: number;
@@ -30,7 +30,8 @@ export interface WattenState extends Options {
   worth: number;
   /** Wer zuletzt erhöht hat, darf nicht gleich noch einmal. */
   raiser: Team | null;
-  points: [number, number];
+  /** Pro Team. Zu dritt sammelt jede Person für sich. */
+  points: number[];
   /** Wer nach einer Antwort weiterspielt. */
   back: number;
   result: WattenView['result'];
@@ -39,7 +40,16 @@ export interface WattenState extends Options {
 }
 
 const DECK = WATTEN_SUITS.flatMap((s) => WATTEN_RANKS.map((r) => `${s}${r}` as WattenCard));
-const teamOf = (seat: number): Team => (seat % 2) as Team;
+type Table = Pick<WattenState, 'seats' | 'dealer'>;
+const teamOf = (s: Table, seat: number): Team => (s.seats.length === 3 ? (seat === (s.dealer + 1) % 3 ? 0 : 1) : ((seat % 2) as Team));
+/** Wessen Punkte ein Team gerade zählt. */
+const scoresOf = (s: Table, team: Team): number[] => (s.seats.length === 3 ? [0, 1, 2].filter((i) => teamOf(s, i) === team) : [team]);
+/** Die nächste Person der anderen Seite, sie antwortet aufs Erhöhen. */
+function answerer(s: Table, seat: number): number {
+  let next = (seat + 1) % s.seats.length;
+  while (teamOf(s, next) === teamOf(s, seat)) next = (next + 1) % s.seats.length;
+  return next;
+}
 const suitOf = (card: WattenCard) => card[0] as WattenSuit;
 const rankOf = (card: WattenCard) => card[1] as WattenRank;
 
@@ -61,7 +71,7 @@ export function wattenLegal(hand: readonly WattenCard[], state: Pick<WattenState
 }
 
 /** Zwei Punkte oder weniger vor dem Ziel. */
-const tight = (s: WattenState, team: Team) => s.points[team] >= s.goal - 2;
+const tight = (s: WattenState, team: Team) => scoresOf(s, team).some((i) => s.points[i]! >= s.goal - 2);
 
 function deal(state: WattenState, ctx: Ctx): void {
   const deck = shuffle([...DECK], ctx.random);
@@ -78,25 +88,27 @@ function begin(options: Options, round: number, order: string[], ctx: Ctx): Watt
   // In der nächsten Partie bleiben alle sitzen, wenn noch dieselben da sind.
   const same = order.length === here.length && order.every((id) => here.includes(id));
   const ids = same ? order : lineup(here, options.partner);
-  if (ids.length !== 2 && ids.length !== 4) return null;
+  if (ids.length < 2 || ids.length > 4) return null;
   const state: WattenState = {
     ...options, round, deal: 0, step: 0, phase: 'rank', seats: ids.map((id) => ({ id, hand: [] })), dealer: ctx.random(ids.length), turn: 0,
-    rank: null, suit: null, trick: [], last: null, tricks: [0, 0], worth: 2, raiser: null, points: [0, 0], back: 0, result: null, winners: [], said: null,
+    rank: null, suit: null, trick: [], last: null, tricks: [0, 0], worth: 2, raiser: null, points: ids.length === 3 ? [0, 0, 0] : [0, 0], back: 0, result: null, winners: [], said: null,
   };
   deal(state, ctx);
   return state;
 }
 
 function finish(state: WattenState, team: Team, worth: number, reason: 'tricks' | 'fold'): void {
-  state.points[team] += worth;
+  const scores = scoresOf(state, team);
+  for (const i of scores) state.points[i]! += worth;
   state.result = { team, worth, reason };
-  state.phase = state.points[team] >= state.goal ? 'done' : 'over';
-  if (state.phase === 'done') state.winners = state.seats.filter((_, i) => teamOf(i) === team).map((s) => s.id);
+  const there = scores.filter((i) => state.points[i]! >= state.goal);
+  state.phase = there.length ? 'done' : 'over';
+  if (there.length) state.winners = state.seats.filter((_, i) => (state.seats.length === 3 ? there.includes(i) : teamOf(state, i) === team)).map((s) => s.id);
 }
 
-const mayRaise = (s: WattenState, seat: number) => s.phase === 'play' && s.turn === seat && s.raiser !== teamOf(seat) && !tight(s, 0) && !tight(s, 1) && s.worth < s.goal;
+const mayRaise = (s: WattenState, seat: number) => s.phase === 'play' && s.turn === seat && s.raiser !== teamOf(s, seat) && !tight(s, 0) && !tight(s, 1) && s.worth < s.goal;
 /** Wer gespannt ist, kann vor der ersten eigenen Karte für 2 statt 3 Punkte aufgeben. */
-const mayFold = (s: WattenState, seat: number) => s.phase === 'play' && s.turn === seat && s.seats[seat]!.hand.length === 5 && tight(s, teamOf(seat)) && !tight(s, teamOf(seat + 1));
+const mayFold = (s: WattenState, seat: number) => s.phase === 'play' && s.turn === seat && s.seats[seat]!.hand.length === 5 && tight(s, teamOf(s, seat)) && !tight(s, teamOf(s, answerer(s, seat)));
 
 export const watten: GameModule<WattenState, WattenMove, Options, WattenView> = {
   parseOptions(input) {
@@ -149,12 +161,13 @@ export const watten: GameModule<WattenState, WattenMove, Options, WattenView> = 
     if (at < 0 || at !== state.turn) return null;
     const seat = state.seats[at]!;
     const count = state.seats.length;
-    const team = teamOf(at);
+    const team = teamOf(state, at);
     if (move.type === 'rank') {
       if (state.phase !== 'rank') return null;
       state.rank = move.rank;
       state.phase = 'suit';
-      state.turn = state.dealer;
+      // Zu dritt sagt Vorhand beides an und spielt allein.
+      if (count !== 3) state.turn = state.dealer;
       return { state };
     }
     if (move.type === 'suit') {
@@ -169,7 +182,7 @@ export const watten: GameModule<WattenState, WattenMove, Options, WattenView> = 
       state.raiser = team;
       state.phase = 'raise';
       state.back = at;
-      state.turn = (at + 1) % count;
+      state.turn = answerer(state, at);
       state.said = { id, what: 'raise', n: state.worth + 1 };
       return { state };
     }
@@ -184,7 +197,7 @@ export const watten: GameModule<WattenState, WattenMove, Options, WattenView> = 
     if (move.type === 'fold') {
       const given = state.phase === 'raise' ? state.worth : mayFold(state, at) ? 2 : 0;
       if (!given) return null;
-      finish(state, teamOf(at + 1), given, 'fold');
+      finish(state, teamOf(state, answerer(state, at)), given, 'fold');
       state.said = { id, what: 'fold' };
       return { state };
     }
@@ -201,7 +214,7 @@ export const watten: GameModule<WattenState, WattenMove, Options, WattenView> = 
     state.turn = state.seats.findIndex((s) => s.id === best);
     state.last = { cards: state.trick, winner: best };
     state.trick = [];
-    const winner = teamOf(state.turn);
+    const winner = teamOf(state, state.turn);
     if (++state.tricks[winner] === 3) finish(state, winner, state.worth, 'tricks');
     return { state };
   },
@@ -226,7 +239,7 @@ export const watten: GameModule<WattenState, WattenMove, Options, WattenView> = 
     const open = state.phase === 'over' || state.phase === 'done';
     return {
       phase: state.phase, round: state.round, deal: state.deal, step: state.step, goal: state.goal,
-      seats: state.seats.map((s, i) => ({ id: s.id, team: teamOf(i), count: s.hand.length })),
+      seats: state.seats.map((s, i) => ({ id: s.id, team: teamOf(state, i), count: s.hand.length, points: state.points[state.seats.length === 3 ? i : teamOf(state, i)]! })),
       dealer: state.seats[state.dealer]!.id,
       turn: open ? null : state.seats[state.turn]!.id,
       rank: state.rank, suit: state.suit, trick: state.trick, last: state.last, tricks: state.tricks, worth: state.worth, points: state.points, hand,

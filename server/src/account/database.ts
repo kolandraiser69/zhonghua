@@ -18,6 +18,10 @@ export interface Tables {
   eventPlayer: { eventCode: string; userId: string; place: number | null };
   matchPlayer: { matchId: string; userId: string; result: MatchReport['people'][number]['result']; change: number | null; fair: boolean };
   trophy: { userId: string; key: string; at: Date };
+  wallet: { userId: string; coins: number; week: number };
+  fixture: { id: string; league: string; home: string; away: string; startsAt: Date; odds: string; oddsAt: Date; status: string; homeScore: number | null; awayScore: number | null };
+  slip: { id: string; userId: string; placedAt: Date; stake: number; odds: number; picks: string; status: string; paid: number };
+  feed: { key: string; at: Date };
 }
 export type Database = Kysely<Tables>;
 
@@ -185,6 +189,49 @@ const MIGRATIONS: Record<string, Migration> = {
         .addColumn('key', 'text', (c) => c.notNull())
         .addColumn('at', 'timestamptz', (c) => c.notNull())
         .addPrimaryKeyConstraint('trophy_pk', ['userId', 'key'])
+        .execute();
+    },
+  },
+  '007_bets': {
+    async up(db: Kysely<unknown>) {
+      await db.schema
+        .createTable('wallet')
+        .addColumn('userId', 'text', (c) => c.primaryKey().references('user.id').onDelete('cascade'))
+        .addColumn('coins', 'integer', (c) => c.notNull())
+        .addColumn('week', 'integer', (c) => c.notNull())
+        .execute();
+      await db.schema
+        .createTable('fixture')
+        .addColumn('id', 'text', (c) => c.primaryKey())
+        .addColumn('league', 'text', (c) => c.notNull())
+        .addColumn('home', 'text', (c) => c.notNull())
+        .addColumn('away', 'text', (c) => c.notNull())
+        .addColumn('startsAt', 'timestamptz', (c) => c.notNull())
+        .addColumn('odds', 'text', (c) => c.notNull())
+        .addColumn('oddsAt', 'timestamptz', (c) => c.notNull())
+        .addColumn('status', 'text', (c) => c.notNull())
+        .addColumn('homeScore', 'integer')
+        .addColumn('awayScore', 'integer')
+        .execute();
+      await db.schema.createIndex('fixture_startsAt').on('fixture').column('startsAt').execute();
+      await db.schema
+        .createTable('slip')
+        .addColumn('id', 'text', (c) => c.primaryKey())
+        .addColumn('userId', 'text', (c) => c.notNull().references('user.id').onDelete('cascade'))
+        .addColumn('placedAt', 'timestamptz', (c) => c.notNull())
+        .addColumn('stake', 'integer', (c) => c.notNull())
+        .addColumn('odds', 'integer', (c) => c.notNull())
+        .addColumn('picks', 'text', (c) => c.notNull())
+        .addColumn('status', 'text', (c) => c.notNull())
+        .addColumn('paid', 'integer', (c) => c.notNull())
+        .execute();
+      await db.schema.createIndex('slip_userId').on('slip').column('userId').execute();
+      await db.schema.createIndex('slip_status').on('slip').column('status').execute();
+      // Wann welche Liga zuletzt abgefragt wurde, damit ein Neustart kein Kontingent kostet.
+      await db.schema
+        .createTable('feed')
+        .addColumn('key', 'text', (c) => c.primaryKey())
+        .addColumn('at', 'timestamptz', (c) => c.notNull())
         .execute();
     },
   },

@@ -109,8 +109,27 @@ const SOUNDS: Record<Sound, (ctx: AudioContext, at: number) => void> = {
   lose: (c, at) => [392, 330, 262].forEach((f, i) => tone(c, at + i * 0.16, f, f, 0.3, 0.09)),
 };
 
+/** Ein Streich: Jeder Ton wird zur Ente. Wer Töne aus hat, hört auch davon nichts. */
+let quacking = false;
+export const setQuack = (next: boolean): void => void (quacking = next);
+function quack(ctx: AudioContext, at: number): void {
+  const source = ctx.createOscillator();
+  const nose = ctx.createBiquadFilter();
+  source.type = 'sawtooth';
+  source.frequency.setValueAtTime(330, at);
+  source.frequency.exponentialRampToValueAtTime(190, at + 0.2);
+  nose.type = 'bandpass';
+  nose.Q.value = 4;
+  nose.frequency.setValueAtTime(1_250, at);
+  nose.frequency.exponentialRampToValueAtTime(760, at + 0.2);
+  source.connect(nose).connect(output(ctx, at, 0.2, 0.22));
+  source.start(at);
+  source.stop(at + 0.22);
+}
+
 /** `delay` in Sekunden, damit der Ton zur fliegenden Karte passt. */
 export function play(sound: Sound, delay = 0): void {
   if (!on || audio?.state !== 'running' || document.hidden) return;
+  if (quacking) return quack(audio, audio.currentTime + delay);
   SOUNDS[sound](audio, audio.currentTime + delay);
 }

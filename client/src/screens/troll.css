@@ -1,0 +1,80 @@
+/* Streiche. Sie laufen nur, solange `data-prank` am Dokument steht. */
+.trollPranks.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  padding: 0;
+  background: none;
+}
+.trollPrank {
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-button);
+  background: var(--table);
+}
+.trollPrank[aria-pressed='true'] {
+  background: var(--strong);
+  color: var(--on-strong);
+}
+.trollPranks:disabled .trollPrank:not([aria-pressed='true']) {
+  opacity: 0.5;
+}
+:root:not([data-calm]) .screen.game {
+  transition: rotate 600ms var(--ease-out);
+}
+:root[data-prank='flip'] .screen.game {
+  rotate: 180deg;
+}
+:root[data-prank='sway']:not([data-calm]) .screen.game > :not(header) {
+  animation: prankSway 260ms ease-in-out infinite alternate;
+}
+:root[data-prank='sway']:not([data-calm]) .screen.game > :nth-child(even) {
+  animation-delay: -130ms;
+}
+@keyframes prankSway {
+  from {
+    rotate: -0.9deg;
+  }
+  to {
+    rotate: 0.9deg;
+  }
+}
+.prankFlock {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+}
+.prankFlock span {
+  position: absolute;
+  left: -60px;
+  animation: prankRun var(--run) linear var(--wait) both;
+}
+.prankFlock .back {
+  right: -60px;
+  left: auto;
+  animation-name: prankRunBack;
+}
+.prankFlock svg {
+  display: block;
+  animation: prankHop 220ms ease-in-out infinite alternate;
+}
+.prankFlock .back svg {
+  scale: -1 1;
+}
+@keyframes prankRun {
+  to {
+    translate: calc(100vw + 120px) 0;
+  }
+}
+@keyframes prankRunBack {
+  to {
+    translate: calc(-100vw - 120px) 0;
+  }
+}
+@keyframes prankHop {
+  to {
+    translate: 0 -10px;
+  }
+}

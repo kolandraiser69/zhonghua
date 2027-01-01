@@ -340,6 +340,15 @@ const PIECES: Record<GameId, ReactElement> = {
       <circle cx="43" cy="17" r="2" fill="var(--ink)" />
     </g>
   ),
+  pegs: (
+    <>
+      <circle cx="60" cy="34" r="4" fill="var(--muted)" /><circle cx="48" cy="56" r="4" fill="var(--muted)" /><circle cx="72" cy="56" r="4" fill="var(--muted)" /><circle cx="36" cy="78" r="4" fill="var(--muted)" /><circle cx="60" cy="78" r="4" fill="var(--muted)" /><circle cx="84" cy="78" r="4" fill="var(--muted)" />
+      <circle cx="69" cy="17" r="10" fill="var(--red)" stroke="var(--piece)" strokeWidth="2" />
+      <path d="M10 96H42V116H10Z" fill="var(--piece)" />
+      <path d="M44 96H76V116H44Z" fill="var(--yellow)" />
+      <path d="M78 96H110V116H78Z" fill="var(--piece)" />
+    </>
+  ),
   mill: (
     <>
       <path d="M12 12H108V108H12ZM34 34H86V86H34ZM60 12V34M60 86V108M12 60H34M86 60H108" fill="none" stroke="var(--muted)" strokeWidth="2.5" />

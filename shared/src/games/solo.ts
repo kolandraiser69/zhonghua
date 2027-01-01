@@ -23,6 +23,8 @@ interface SoloSeat<T> {
 export interface SoloTurn {
   /** Kostet den Einsatz. */
   bet?: boolean;
+  /** So viele Einsätze auf einmal. Fehlt es, ist es einer. */
+  times?: number;
   /** Auszahlung samt Einsatz. Ohne sie bleibt die letzte stehen. */
   pay?: number;
   /** So lange läuft die Anzeige, danach kommt das Geld. */
@@ -97,10 +99,10 @@ export function soloGame<T, M, V>(
       if (seat.until !== null) return null;
       if (rules.running(seat.table) || rules.worth(seat.table, seat.stake) > 0) stake = seat.stake;
       const turn = rules.play(seat.table, move, stake, ctx);
-      if (!turn || (turn.bet && (info.role !== 'player' || info.chips < stake))) return null;
+      if (!turn || (turn.bet && (info.role !== 'player' || info.chips < stake * (turn.times ?? 1)))) return null;
       seat.stake = stake;
       seat.n++;
-      if (turn.bet) payouts[id] = -stake;
+      if (turn.bet) payouts[id] = -stake * (turn.times ?? 1);
       if (turn.pay !== undefined) {
         seat.owed = turn.pay;
         if (turn.wait) seat.until = ctx.now + turn.wait;

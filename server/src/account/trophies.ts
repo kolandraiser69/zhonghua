@@ -1,10 +1,11 @@
 import {
-  CHAMPION, FELTS, FRAMES, HOUSE_GAMES, mayWear, PARTY, PLAIN, TROPHIES, TROPHY_DAILY, TROPHY_GAMES, TROPHY_IDS, TROPHY_PEOPLE, winsEach,
+  ADMIN_TITLE, CHAMPION, COMEBACK_LOSSES, FELTS, FRAMES, HOUSE_GAMES, JACKPOT_CHIPS, mayWear, ORACLE_ODDS, PARTY, PLAIN, TROPHIES, TROPHY_DAILY, TROPHY_GAMES, TROPHY_GROUPS, TROPHY_IDS, TROPHY_PEOPLE, winsEach,
   type GameId, type Look, type TrophyId, type TrophyState,
 } from 'shared';
 import type { Database } from './database.ts';
 
 const DAY = 86_400_000;
+const HOUR = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', hour: 'numeric', hourCycle: 'h23' });
 
 /** Eine Partie aus der Sicht einer Person. Darin stehen nur Konten, die wirklich mitgespielt haben. */
 export interface Played {
@@ -13,6 +14,9 @@ export interface Played {
   endedAt: number;
   event: string | null;
   won: boolean;
+  draw: boolean;
+  /** Gewonnene minus verlorene Chips, `null` ohne Chips. */
+  change: number | null;
   others: { id: string; lost: boolean }[];
 }
 
@@ -23,6 +27,9 @@ export interface Played {
 export function progress(history: readonly Played[]): Pick<TrophyState, 'have' | 'people'> {
   const have = Object.fromEntries(TROPHY_IDS.map((id) => [id, 0])) as Record<TrophyId, number>;
   const [today, people, games, wonGames, days] = [new Map<string, number>(), new Set<string>(), new Set<GameId>(), new Set<GameId>(), new Set<number>()];
+  const [weekend, early, midnight, events] = [new Set<number>(), new Set<number>(), new Set<number>(), new Set<string>()];
+  const met = new Map<string, number>();
+  let [losses, run, last, best] = [0, 0, -Infinity, 0];
   const beaten = new Map<string, number>();
   /** Ein Sieg gilt der Person, gegen die bisher am wenigsten zählen. */
   const win = (trophy: TrophyId, losers: string[]) => {
@@ -38,20 +45,51 @@ export function progress(history: readonly Played[]): Pick<TrophyState, 'have' |
     const keys = match.others.map(({ id }) => `${day} ${id}`);
     if (!keys.some((key) => (today.get(key) ?? 0) < TROPHY_DAILY)) continue;
     for (const key of keys) today.set(key, (today.get(key) ?? 0) + 1);
-    for (const { id } of match.others) people.add(id);
-    have.first++;
-    have.regular++;
-    have.veteran++;
+    for (const { id } of match.others) {
+      people.add(id);
+      met.set(id, (met.get(id) ?? 0) + 1);
+    }
+    for (const trophy of ['first', 'regular', 'veteran', 'marathon', 'eternal'] as const) have[trophy]++;
     games.add(match.game);
+    if (day !== last) {
+      run = day === last + 1 ? run + 1 : 1;
+      last = day;
+      have.faithful = Math.max(have.faithful, run);
+    }
     days.add(day);
+    // Der 1. Januar 1970 war ein Donnerstag.
+    if ([2, 3].includes(day % 7)) weekend.add(day);
+    const hour = Number(HOUR.format(match.endedAt));
+    if (hour >= 5 && hour < 9) early.add(day);
+    if (hour < 4) midnight.add(day);
+    if (match.event) events.add(match.event);
+    if (HOUSE_GAMES.has(match.game)) have.gambler++;
+    if ((match.change ?? 0) >= JACKPOT_CHIPS) have.jackpot++;
     if (match.players >= PARTY.players && match.others.length >= PARTY.accounts) have.party++;
+    if (match.draw) win('peace', match.others.map((o) => o.id));
     const losers = match.others.filter((o) => o.lost).map((o) => o.id);
-    if (!match.won || losers.length === 0 || HOUSE_GAMES.has(match.game)) continue;
+    if (HOUSE_GAMES.has(match.game)) continue;
+    if (!match.won && !match.draw) {
+      have.brave++;
+      losses++;
+      best = Math.max(best, have.streak);
+      have.streak = 0;
+      for (const id of people) beaten.delete(`streak ${id}`);
+    }
+    if (!match.won || losers.length === 0) continue;
+    if (losses >= COMEBACK_LOSSES) have.comeback++;
+    losses = 0;
+    win('streak', losers);
+    if (match.players === 2) win('duel', losers);
+    if (match.players >= PARTY.players && match.others.length >= PARTY.accounts) have.king++;
     wonGames.add(match.game);
-    for (const trophy of ['winner', 'ten', 'fifty'] as const) win(trophy, losers);
-    for (const trophy of ['thinker', 'shark', 'detective'] as const) if (TROPHY_GAMES[trophy].has(match.game)) win(trophy, losers);
+    for (const trophy of ['winner', 'ten', 'fifty', 'hundred'] as const) win(trophy, losers);
+    for (const trophy of TROPHY_GROUPS) if (TROPHY_GAMES[trophy].has(match.game)) win(trophy, losers);
   }
-  Object.assign(have, { curious: games.size, allround: wonGames.size, circle: people.size, nights: days.size });
+  Object.assign(have, {
+    curious: games.size, tourist: games.size, allround: wonGames.size, master: wonGames.size, circle: people.size, crowd: people.size, nights: days.size,
+    weekend: weekend.size, early: early.size, midnight: midnight.size, evening: events.size, rival: Math.max(0, ...met.values()), streak: Math.max(best, have.streak),
+  });
   return { have, people: people.size };
 }
 
@@ -74,12 +112,12 @@ export class Trophies {
       .where('me.fair', '=', true)
       .where('other.fair', '=', true)
       .whereRef('other.userId', '!=', 'me.userId')
-      .select(['match.id', 'match.game', 'match.players', 'match.endedAt', 'match.event', 'me.result', 'other.userId as otherId', 'other.result as theirs'])
+      .select(['match.id', 'match.game', 'match.players', 'match.endedAt', 'match.event', 'me.result', 'me.change', 'other.userId as otherId', 'other.result as theirs'])
       .orderBy('match.endedAt')
       .execute();
     const matches = new Map<string, Played>();
     for (const row of rows) {
-      const match = matches.get(row.id) ?? { game: row.game as GameId, players: row.players, endedAt: row.endedAt.getTime(), event: row.event, won: row.result === 'win', others: [] };
+      const match = matches.get(row.id) ?? { game: row.game as GameId, players: row.players, endedAt: row.endedAt.getTime(), event: row.event, won: row.result === 'win', draw: row.result === 'draw', change: row.change, others: [] };
       match.others.push({ id: row.otherId, lost: row.theirs === 'loss' });
       matches.set(row.id, match);
     }
@@ -102,6 +140,8 @@ export class Trophies {
     const history = await this.history(db, id);
     const result = progress(history);
     if (await this.champion(db, id, history)) result.have.champion = 1;
+    const slips = await db.selectFrom('slip').select('odds').where('userId', '=', id).where('status', '=', 'won').execute();
+    Object.assign(result.have, { tipster: slips.length, oracle: slips.filter((s) => s.odds >= ORACLE_ODDS).length });
     return result;
   }
 
@@ -153,8 +193,13 @@ export class Trophies {
 /** Aus der Datenbank oder von außen. Unbekanntes wird zu `undefined`. */
 export function parseLook(input: { title?: unknown; frame?: unknown; felt?: unknown }): Look | null {
   const pick = <T extends string>(value: unknown, list: readonly T[]): T | null | undefined => (value === null ? null : list.find((v) => v === value));
-  const [title, frame, felt] = [pick(input.title, TROPHY_IDS), pick(input.frame, FRAMES), pick(input.felt, FELTS)];
+  const [title, frame, felt] = [pick(input.title, [...TROPHY_IDS, ADMIN_TITLE]), pick(input.frame, FRAMES), pick(input.felt, FELTS)];
   return title === undefined || frame === undefined || felt === undefined ? null : { title, frame, felt };
 }
 export const lookOf = (row: { title?: unknown; frame?: unknown; felt?: unknown }): Look =>
   parseLook({ title: row.title ?? null, frame: row.frame ?? null, felt: row.felt ?? null }) ?? PLAIN;
+/** Den Titel der Verwaltung trägt nur, wer gerade Admin ist. */
+export const worn = (row: Parameters<typeof lookOf>[0], admin: boolean): Look => {
+  const look = lookOf(row);
+  return look.title === ADMIN_TITLE && !admin ? { ...look, title: null } : look;
+};

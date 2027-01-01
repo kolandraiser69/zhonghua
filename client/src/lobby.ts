@@ -20,12 +20,12 @@ import {
   type Result,
   type Role,
   type Seat,
-  type ServerEvents, type TrophyId } from 'shared';
+  type ServerEvents, type TrollWish, type TrophyId } from 'shared';
 import { watchVersion } from './install.ts';
 import { savedEvents, savedEventToken, savedToken, saveEventToken, saveToken } from './storage.ts';
 
 export type Problem = ErrorCode | 'offline';
-export type Phase = 'start' | 'join' | 'resuming' | 'lobby' | 'device' | 'events' | 'event' | 'gone' | 'blocked' | EndReason;
+export type Phase = 'start' | 'join' | 'resuming' | 'lobby' | 'device' | 'bets' | 'events' | 'event' | 'gone' | 'blocked' | EndReason;
 
 /** Zusatz zur Sicht, wenn alle an diesem Gerät spielen. */
 export interface DeviceInfo {
@@ -268,7 +268,7 @@ socket.on('lobby:ended', (reason) => {
 window.addEventListener('popstate', () => {
   const next = fromAddress();
   if (next.code === state.code && next.eventCode === state.eventCode) {
-    if (state.phase === 'events') set({ phase: 'start' });
+    if (state.phase === 'events' || state.phase === 'bets') set({ phase: 'start' });
     return;
   }
   local = null;
@@ -342,6 +342,10 @@ export const lobby = {
     if (state.eventCode) socket.emit('event:close', () => undefined);
     set({ phase: 'start', code: null, view: null, eventCode: null, event: null, eventProblem: null });
   },
+  bets: () => {
+    lobby.home();
+    set({ phase: 'bets' });
+  },
   leave: async () => {
     const { code, view } = state;
     const problem = await askSeated((ack) => socket.emit('lobby:leave', ack));
@@ -374,6 +378,7 @@ export const lobby = {
   allowEffects: (calm: boolean, on: boolean) => askSeated((ack) => socket.emit('effect:allow', { calm, on }, ack)),
   sendEffect: (wish: EffectWish) => askSeated((ack) => socket.emit('effect:send', wish, ack)),
   vote: (yes: boolean) => askSeated((ack) => socket.emit('effect:vote', yes, ack)),
+  troll: (wish: TrollWish) => askSeated((ack) => socket.emit('troll:act', wish, ack)),
   /** Bilder gehen nicht über den Socket, damit sie das Spiel nicht aufhalten. */
   addPhoto: async (image: Blob) => photo('POST', '', image),
   dropPhoto: async (id: string) => photo('DELETE', `/${id}`),

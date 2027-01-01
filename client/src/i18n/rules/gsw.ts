@@ -310,6 +310,7 @@ export const gsw: Rules = {
     ['Din Zug', 'Du dörfsch jedi Charte spile. Nur wänn de Hauptschlag usgspillt wird, muesch Trumpf oder en Kritische legge, wänn d chasch. Sticht en Kritische, sind alli dernaa wider frei.'],
     ['Erhöhe', 'Vor dinere Charte chasch um 1 Punkt erhöhe. Di nöchscht Person vo de Gägesiite gaht mit oder git uf, dänn überchömed ihr de alt Wert. Dernaa dörf nur di ander Siite wider erhöhe.'],
     ['Gspannt', 'Wer höchschtens 2 Pünkt vor em Ziil staht, isch gspannt. Dänn zellt s Spiel 3 Pünkt, und niemer erhöht. Di gspannt Siite dörf vor ihrere erschte Charte ufgeh, das choschtet nur 2.'],
+    ['Z dritt', 'Links vom Geber spillt ellei und seit Schlag und Trumpf sälber aa, di andere zwei spiled zäme. Jedi Person sammlet eigeni Pünkt. Gwünned di zwei, überchömed beidi d Pünkt. Dernaa isch di nöchscht Person ellei.'],
   ],
   skat: [
     ['Ziil', 'Ei Person spillt ellei gäge zwei und bruucht 61 vo 120 Auge. Am Schluss gwünnt, wer am meischte Pünkt het. Z viert setzt us, wer git.'],
@@ -326,5 +327,10 @@ export const gsw: Rules = {
     ['Erschti Mäldig', 'Di erscht Mäldig vo dinere Siite mues gnueg zelle: 50 Pünkt, ab 1.500 Gsamtpünkt 90, ab 3.000 dänn 120, im Minus 15. Mehreri Gruppe zelled zäme. Merk si vor, bis es längt. Joker zelled 50, Ass und Zwei 20, König bis 8 zelled 10, 7 bis 4 und schwarzi Drüü 5.'],
     ['Huufe näh', 'Du bruuchsch zwei echti Charte vom Wert vo de oberschte. Isch de Huufe nöd gsperrt und dini Siite het scho usgleit, längt au e echti mit ere wilde oder e eigeni Mäldig mit dem Wert. E wildi Charte oder roti Drüü im Huufe sperrt en, d Charte liit dänn schräg. E schwarzi Drüü oder wildi Charte obenuf cha niemer näh.'],
     ['Usmache und Pünkt', 'Mit eme Canasta (z zweit mit zwei) dörfsch dini letschti Charte loswärde. Echte Canasta 500, gmischte 300, Usmache 100, alles i eim Zug 200. Roti Drüü liged vo sälber us und zelled 100, alli vier 800, ohni Mäldig als Minus. Charte uf de Hand wärded abzoge. Schwarzi Drüü dörfsch nur bim Usmache uslegge. Isch de Stapel leer und niemer cha wiiter, wird abgrächnet.'],
+  ],
+  pegs: [
+    ['Ziil', 'Laa Chugle dur d Stift falle. S Fach, wo e Chugle landet, bestimmt, was d zrugg überchunsch.'],
+    ['Ablauf', 'Wähl de Iisatz pro Chugle, d Stufe und 1, 3, 5 oder 10 Chugle. A jedem vo de 12 Stift gaht s zuefällig nach links oder rächts. Alli spiled gliichziitig für sich.'],
+    ['Stufe', 'Ruhig zahlt i de Mitti fascht alles zrugg, Wild fascht nüt, defür am Rand sehr vil. De Rand isch sälte: Ganz usse landet öppe eini vo 2’000 Chugle. Uf langi Sicht bhaltet s Huus rund 3 %.'],
   ],
 };

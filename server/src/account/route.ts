@@ -20,6 +20,8 @@ interface Deps {
   trophies: Trophies;
   /** Die neue Zier gilt sofort an jedem Tisch. */
   onLook: (account: string, look: Look) => void;
+  /** Jemand mit Konto hat die App geöffnet. */
+  onVisit: () => void;
 }
 
 /** Fehlercodes von Better Auth, die etwas Bestimmtes bedeuten. */
@@ -48,6 +50,7 @@ export async function accountRoute(req: IncomingMessage, res: ServerResponse, ac
       Object.assign(state, { account: view, look });
     }
     if (state.account) {
+      deps.onVisit();
       const renewed = await accounts.renew(cookie);
       if (renewed.length) res.setHeader('Set-Cookie', renewed);
       state.stats = await accounts.stats(state.account.id);

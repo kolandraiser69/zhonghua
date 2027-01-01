@@ -109,6 +109,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     gems: {},
     rings: {},
     chicken: {},
+    pegs: {},
     mill: { white: first, black: second },
     xiangqi: { white: first, black: second },
     lantern: { white: first, black: second },
@@ -138,8 +139,6 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
       ? players < 3 || players > 6
         ? 'needThree'
         : null
-      : game === 'watten' && players === 3
-        ? 'wtTwoOrFour'
       : game === 'mahjong'
         ? people.length < 4
           ? 'needFour'

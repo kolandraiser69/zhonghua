@@ -6,6 +6,7 @@ import { savedTurning, saveTurning, type ThreeChoice } from '../storage.ts';
 import { lobby, serverNow, type DeviceInfo, type Problem } from '../lobby.ts';
 import { EffectsSheet, effectsPossible } from '../screens/Effects.tsx';
 import { RulesSheet } from '../screens/RulesSheet.tsx';
+import { TrollSheet } from '../screens/Troll.tsx';
 import { LeaveSheet, MemberSheet } from '../screens/sheets.tsx';
 import { useInvite } from '../screens/useInvite.ts';
 import { Avatar } from '../ui/Avatar.tsx';
@@ -17,7 +18,7 @@ import { Press } from '../ui/Press.tsx';
 const StandingSheet = lazy(() => import('../screens/Evening.tsx').then((f) => ({ default: f.StandingSheet })));
 
 const OPEN: GameId[] = [
-  'blackjack', 'poker', 'baccarat', 'race', 'roulette', 'gems', 'rings', 'chicken', 'lastcard', 'songs', 'clues', 'impostor', 'wolves', 'blanks',
+  'blackjack', 'poker', 'baccarat', 'race', 'roulette', 'gems', 'rings', 'chicken', 'pegs', 'lastcard', 'songs', 'clues', 'impostor', 'wolves', 'blanks',
   'code', 'fives', 'halma', 'ludo', 'pairs', 'sketch', 'city', 'whoami', 'bluff', 'memes', 'fortune', 'beans', 'streets', 'mist',
   'lock', 'sudoku', 'jade', 'watten', 'skat', 'canasta',
 ];
@@ -25,7 +26,7 @@ const OPEN: GameId[] = [
 /** Alles, was nicht zum nächsten Zug gehört. */
 export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: DeviceInfo | undefined; onClose: () => void }) {
   const { t, number } = useI18n();
-  const [open, setOpen] = useState<'end' | 'leave' | 'rules' | 'standing' | 'effects' | { member: string } | null>(null);
+  const [open, setOpen] = useState<'end' | 'leave' | 'rules' | 'standing' | 'effects' | 'troll' | { member: string } | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [invite, note] = useInvite(view.event?.code ?? view.code);
   const isHost = view.hostId === view.youId;
@@ -47,6 +48,7 @@ export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: 
     );
   }
   if (open === 'effects') return <EffectsSheet view={view} onClose={onClose} />;
+  if (open === 'troll') return <TrollSheet view={view} onClose={onClose} />;
   if (open === 'leave') return <LeaveSheet view={view} onClose={onClose} />;
   if (open === 'standing') {
     return (
@@ -111,6 +113,7 @@ export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: 
       {view.event && <Button onClick={() => setOpen('standing')}>{t('evStanding')}</Button>}
       <Button onClick={() => setOpen('rules')}>{t('rules')}</Button>
       {isHost && effectsPossible(view) && <Button onClick={() => setOpen('effects')}>{t('fxTitle')}</Button>}
+      {view.troll && <Button onClick={() => setOpen('troll')}>{t('trollTitle')}</Button>}
       <Button onClick={() => void invite()}>{t('invite')}</Button>
       {note && <p role="status">{note}</p>}
       {view.table && THREE_GAMES.includes(view.table.game) && <ThreeChoices />}

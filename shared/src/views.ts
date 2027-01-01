@@ -1,5 +1,5 @@
 import type { SkatCall, SkatGame, WattenCard, WattenRank, WattenSuit } from './cardgames.ts';
-import type { RingSign, RoadLevel } from './odds.ts';
+import type { RingSign, PegRisk, RoadLevel } from './odds.ts';
 import type { WolfExtra, WolfRole, WordCategory, WordLanguage } from './words.ts';
 import type { SlotRound } from './slots.ts';
 import type { Ship } from './fleet.ts';
@@ -40,6 +40,7 @@ export type TableView = { key: string } & (
   | { game: 'gems'; view: SoloView<GemsMine> }
   | { game: 'rings'; view: SoloView<RingsMine> }
   | { game: 'chicken'; view: SoloView<ChickenMine> }
+  | { game: 'pegs'; view: SoloView<PegsMine> }
   | { game: 'mill'; view: MillView }
   | { game: 'xiangqi'; view: XiangqiView }
   | { game: 'lantern'; view: LanternView }
@@ -726,6 +727,11 @@ export interface RingsMine {
   /** Dieser Ring wurde gerade voll und hat gezahlt. */
   full: number | null;
 }
+export interface PegsMine {
+  risk: PegRisk;
+  /** Der Weg jeder Kugel, siehe `pegSlot`. */
+  balls: number[];
+}
 export interface ChickenMine {
   level: RoadLevel;
   lane: number;
@@ -1255,7 +1261,8 @@ export interface WattenView {
   deal: number;
   step: number;
   goal: number;
-  seats: { id: string; team: number; count: number }[];
+  /** Zu dritt spielt Team 0 allein, und `points` gilt pro Person. */
+  seats: { id: string; team: number; count: number; points: number }[];
   dealer: string;
   turn: string | null;
   /** Schlag und Trumpf. */

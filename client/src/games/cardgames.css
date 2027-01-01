@@ -57,6 +57,16 @@
   display: grid;
   min-width: 72px;
 }
+.cardFacts:has(> :nth-child(4)) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  width: min(100%, 480px);
+  margin-inline: auto;
+}
+.cardFacts:has(> :nth-child(4)) div {
+  min-width: 0;
+}
 .cardFacts dt {
   max-width: 130px;
   overflow: hidden;

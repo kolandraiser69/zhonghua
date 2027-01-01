@@ -409,3 +409,77 @@
   outline: 2px solid var(--strong);
   border-radius: 20%;
 }
+
+/* Kugelfall */
+/* Die Ecken neben dem Dreieck sind leer, dort stehen Stufe und Zahl der Kugeln. */
+.pegStage {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 620px);
+}
+.pegBoard {
+  width: min(100%, 560px, calc((var(--view) - 372px) * 1.11));
+  overflow: visible;
+}
+.soloStage.pegStage .options {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  gap: var(--space-1);
+  width: 76px;
+}
+.soloStage.pegStage .options + .options {
+  right: 0;
+  left: auto;
+  grid-template-columns: 1fr 1fr;
+  width: 92px;
+}
+.soloStage.pegStage .options + .options legend {
+  position: static;
+  width: 100%;
+  height: auto;
+  margin-bottom: var(--space-1);
+  clip-path: none;
+  text-align: center;
+}
+.soloStage.pegStage .options button {
+  font-size: var(--size-s);
+}
+.pegBoard .peg {
+  fill: var(--muted);
+}
+.pegBall {
+  fill: var(--red);
+  stroke: var(--piece);
+  stroke-width: 1.5;
+}
+.pegSlot rect {
+  fill: var(--piece);
+  stroke: var(--edge);
+}
+.pegSlot text {
+  fill: var(--ink);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+.pegSlot.top rect {
+  fill: var(--red);
+}
+.pegSlot.top text {
+  fill: var(--piece);
+}
+.pegSlot.good rect {
+  fill: var(--yellow);
+}
+.pegSlot.low rect {
+  fill: var(--ink);
+  stroke: var(--muted);
+}
+.pegSlot.low text {
+  fill: var(--piece);
+}
+.pegSlot.hit rect {
+  stroke: var(--strong);
+  stroke-width: 2.5;
+}

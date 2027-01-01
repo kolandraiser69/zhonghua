@@ -160,6 +160,7 @@ const SHAPES: Partial<Record<GameId, (r: Rnd, view: Any, who: string) => unknown
   gems: spin([{ type: 'spin' }, { type: 'skip' }]),
   rings: spin([{ type: 'spin' }, { type: 'skip' }, { type: 'cash' }, { type: 'cash', ring: 0 }, { type: 'cash', ring: 1 }]),
   chicken: spin([{ type: 'go', level: 'easy' }, { type: 'go', level: 0 }, { type: 'step' }, { type: 'cash' }, { type: 'skip' }]),
+  pegs: spin([{ type: 'drop', risk: 'low', balls: 1 }, { type: 'drop', risk: 'high', balls: 10 }, { type: 'drop', risk: 'x', balls: 2 }, { type: 'skip' }]),
   fives: (r) => some<unknown>(r, [{ type: 'roll', keep: [0, 1, 2, 3, 4].map(() => r(2) === 0) }, { type: 'write', kind: some(r, ['ones', 'twos', 'threes', 'fours', 'fives', 'sixes', 'three', 'four', 'full', 'small', 'large', 'chance', 'five']) }, { type: 'next' }]),
   halma(r, v) {
     const from = some(r, Object.keys(v.legal));
@@ -444,7 +445,7 @@ for (const game of ['baccarat', 'race', 'roulette'] as const) HIDE[game] = hideB
 
 /** In diesen Spielen gibt es nichts zu verbergen, oder der Zufall entscheidet erst beim Zug. */
 const OPEN: GameId[] = [
-  'chess', 'backgammon', 'go', 'shogi', 'checkers', 'connect', 'tictactoe', 'fives', 'gems', 'rings', 'chicken', 'mill', 'xiangqi', 'lantern', 'halma', 'ludo', 'fortune',
+  'chess', 'backgammon', 'go', 'shogi', 'checkers', 'connect', 'tictactoe', 'fives', 'gems', 'rings', 'chicken', 'pegs', 'mill', 'xiangqi', 'lantern', 'halma', 'ludo', 'fortune',
 ];
 const ZERO_SUM = new Set<GameId>(['poker', 'mahjong']);
 

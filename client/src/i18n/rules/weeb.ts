@@ -311,6 +311,7 @@ export const weeb: Rules = {
     ['Dein Zug', 'Du darfst jede Karte spielen. Nur wenn der Hauptschlag ausgespielt wird, musst du Trumpf oder einen Kritischen legen, falls du kannst. Sticht ihn ein Kritischer, sind alle danach wieder frei.'],
     ['Erhöhen', 'Vor deiner Karte kannst du um 1 Punkt erhöhen. Die nächste Person der Gegenseite geht mit oder gibt auf, dann bekommt ihr den alten Wert. Danach darf nur die andere Seite wieder erhöhen.'],
     ['Gespannt', 'Wer höchstens 2 Punkte vor dem Ziel steht, ist gespannt. Dann zählt das Spiel 3 Punkte, und niemand erhöht. Die gespannte Seite darf vor ihrer ersten Karte aufgeben, das kostet nur 2.'],
+    ['Zu dritt', 'Links vom Geber spielt allein und sagt Schlag und Trumpf selbst an, die anderen beiden spielen zusammen. Jede Person sammelt eigene Punkte. Gewinnen die zwei, bekommen beide die Punkte. Danach ist die nächste Person allein.'],
   ],
   skat: [
     ['Ziel', 'Eine Person spielt allein gegen zwei und braucht 61 von 120 Augen. Am Ende gewinnt, wer die meisten Punkte hat. Zu viert setzt aus, wer gibt.'],
@@ -327,5 +328,10 @@ export const weeb: Rules = {
     ['Erste Meldung', 'Die erste Meldung deiner Seite muss genug zählen: 50 Punkte, ab 1.500 Gesamtpunkten 90, ab 3.000 dann 120, im Minus 15. Mehrere Gruppen zählen zusammen. Merke sie vor, bis es reicht. Joker zählen 50, Ass und Zwei 20, König bis 8 zählen 10, 7 bis 4 und schwarze Dreien 5.'],
     ['Haufen nehmen', 'Du brauchst zwei echte Karten vom Wert der obersten. Ist der Haufen nicht gesperrt und deine Seite hat schon ausgelegt, genügt auch eine echte mit einer wilden oder eine eigene Meldung mit diesem Wert. Eine wilde Karte oder rote Drei im Haufen sperrt ihn, die Karte liegt dann schräg. Eine schwarze Drei oder wilde Karte obenauf kann niemand nehmen.'],
     ['Ausmachen und Punkte', 'Mit einem Canasta (zu zweit mit zweien) darfst du deine letzte Karte loswerden. Echter Canasta 500, gemischter 300, Ausmachen 100, alles in einem Zug 200. Rote Dreien liegen von selbst aus und zählen 100, alle vier 800, ohne Meldung als Minus. Karten auf der Hand werden abgezogen. Schwarze Dreien darfst du nur beim Ausmachen auslegen. Ist der Stapel leer und niemand kann weiter, wird abgerechnet.'],
+  ],
+  pegs: [
+    ['Ziel', 'Lass Kugeln durch die Stifte fallen. Das Fach, in dem eine Kugel landet, bestimmt, was du zurückbekommst.'],
+    ['Ablauf', 'Wähle den Einsatz pro Kugel, die Stufe und 1, 3, 5 oder 10 Kugeln. An jedem der 12 Stifte geht es zufällig nach links oder rechts. Alle spielen gleichzeitig für sich.'],
+    ['Stufen', 'Ruhig zahlt in der Mitte fast alles zurück, Wild fast nichts, dafür am Rand sehr viel. Der Rand ist selten: Ganz außen landet etwa eine von 2.000 Kugeln. Auf lange Sicht behält das Haus rund 3 %.'],
   ],
 };

@@ -29,11 +29,19 @@ import {
   type Role,
   type Switch,
   type TableView,
+  LUCK_GAMES,
+  PRANK_MS,
+  ADMIN_TITLE,
+  type Prank,
+  type Reveal,
+  type TrollView,
+  type TrollWish,
 } from 'shared';
-import { GAME_MODULES, type Ctx, type Step } from 'shared/games';
+import { CHIP_GAMES, GAME_MODULES, type Ctx, type Step } from 'shared/games';
 import { Scorer, type MatchReport } from './matches.ts';
 import { newCode, newId, newPhotoId, newToken, random } from '../random.ts';
 import { Diary } from './diary.ts';
+import { steer, type Troll } from './troll.ts';
 
 /** So lange darf der Host kurz weg sein, bevor jemand nachrückt. */
 export const HOST_GRACE_MS = 20_000;
@@ -134,6 +142,10 @@ export interface Lobby {
   /** Was Zuschauer dürfen. Beides erlaubt nur der Host. */
   effects: { calm: boolean; twists: boolean; at: number; twistAt: number; tint: EffectsView['tint'] };
   event: EventLink | null;
+  /** Der geheime Trollmodus eines Admins. */
+  troll: Troll | null;
+  prank: { kind: Prank; until: number } | null;
+  reveal: Reveal | null;
   emptySince: number | null;
   /** Bilder zum laufenden Spiel, nur im Arbeitsspeicher. */
   photos: Map<string, { by: string; data: Buffer }>;
@@ -193,6 +205,9 @@ export class Lobbies {
       whisperInRound: false,
       effects: { calm: false, twists: false, at: -Infinity, twistAt: -Infinity, tint: null },
       event: null,
+      troll: null,
+      prank: null,
+      reveal: null,
       emptySince: null,
       photos: new Map(),
       ...more,
@@ -376,6 +391,7 @@ export class Lobbies {
     if (!module || !options) return fail('cannotStart');
     const step = module.start(options, this.ctx(lobby));
     if (!step) return fail('cannotStart');
+    lobby.reveal = null;
     lobby.table = { game: lobby.game, state: null, scorer: new Scorer(lobby.game, this.now()), turns: new Map(), waits: new Map(), waitKey: '', votes: new Set() };
     this.apply(lobby, step);
     this.watch(lobby);
@@ -399,7 +415,7 @@ export class Lobbies {
     const relay = module.relay?.(move) ?? null;
     const once = relay === null && !module.repeatable?.(move);
     if (once && key !== this.keyFor(lobby, byId)) return fail('stale');
-    const step = module.move(state, byId, move, this.ctx(lobby));
+    const step = steer(lobby.table.game, lobby.troll?.luck, this.ctx(lobby), (ctx) => module.move(state, byId, move, ctx));
     if (!step) return fail('illegal');
     lobby.table.scorer.moved(byId);
     if (once) turns.set(byId, (turns.get(byId) ?? 0) + 1);
@@ -552,7 +568,8 @@ export class Lobbies {
       twists: twists && !off && !lobby.event,
       tint: tint && !off && lobby.table && tint.until > this.now() ? tint : null,
       vote: this.twistable(lobby) ? { yes: count, needed, mine: lobby.table!.votes.has(memberId) } : null,
-      unranked: lobby.table?.scorer.spoiled ?? false,
+      // Solange der Trollmodus läuft, verrät ihn auch das nicht.
+      unranked: (lobby.table?.scorer.spoiled ?? false) && !lobby.troll,
     };
   }
 
@@ -566,6 +583,7 @@ export class Lobbies {
     const { members, table } = lobby;
     const payouts = table && GAME_MODULES[table.game].close?.(table.state, this.ctx(lobby));
     if (table && payouts) this.apply(lobby, { state: table.state, payouts });
+    this.unmask(lobby);
     this.closeTable(lobby);
     Object.assign(lobby, { members: [], table: null });
     lobby.photos.clear();
@@ -627,11 +645,78 @@ export class Lobbies {
     if (GAME_MODULES[game].locked?.(state)) return fail('handRunning');
     const payouts = GAME_MODULES[game]?.close?.(state, this.ctx(lobby));
     if (payouts) this.apply(lobby, { state, payouts });
+    this.unmask(lobby);
     this.closeTable(lobby);
     lobby.table = null;
     lobby.photos.clear();
     this.changed(lobby);
     return done;
+  }
+
+  private trollable(lobby: Lobby): boolean {
+    return !!lobby.table && !lobby.event;
+  }
+
+  /** `byOwner` kommt aus der Anmeldung am Server. Am Spielzustand vorbei ändert sich nie etwas, gelenkt wird nur der Zufall. */
+  prankster(lobby: Lobby, byOwner: boolean, byId: string, wish: TrollWish): Result {
+    const by = lobby.members.find((m) => m.id === byId);
+    if (!byOwner || !by || !this.trollable(lobby)) return fail('notAllowed');
+    const { game, scorer } = lobby.table!;
+    if (wish.type === 'reveal') {
+      if (!lobby.troll) return fail('invalid');
+      const rigged = lobby.troll.before !== null;
+      // Chips springen nur zurück, wenn nichts mehr auf dem Tisch liegt. Darum endet das Spiel dann.
+      if (rigged) this.closeTable(lobby);
+      this.unmask(lobby);
+      if (rigged) {
+        lobby.table = null;
+        lobby.photos.clear();
+      }
+      this.changed(lobby);
+      return done;
+    }
+    const target = wish.type === 'luck' ? lobby.members.find((m) => m.id === wish.to && m.role === 'player') : null;
+    if (wish.type === 'luck' && (!target || !LUCK_GAMES.includes(game))) return fail('invalid');
+    if (wish.type === 'prank' && lobby.prank) return fail('tooFast');
+    if (wish.type === 'luck' && !wish.luck && !lobby.troll) return done;
+    lobby.reveal = null;
+    const troll = (lobby.troll ??= { by: by.id, name: by.name, used: new Set(), luck: new Map(), steered: new Map(), before: null });
+    scorer.spoil();
+    if (wish.type === 'prank') {
+      lobby.prank = { kind: wish.prank, until: this.now() + PRANK_MS };
+      troll.used.add(wish.prank);
+    } else if (!wish.luck) troll.luck.delete(wish.to);
+    else {
+      if (CHIP_GAMES.has(game)) troll.before ??= this.worthNow(lobby);
+      troll.luck.set(wish.to, wish.luck);
+      troll.steered.set(wish.to, { name: target!.name, luck: wish.luck });
+    }
+    lobby.version++;
+    return done;
+  }
+
+  /** Chips samt allem, was gerade auf dem Tisch liegt. */
+  private worthNow(lobby: Lobby): Map<string, number> {
+    const { game, state } = lobby.table!;
+    const open = GAME_MODULES[game].close?.(state, this.ctx(lobby)) ?? {};
+    return new Map([...lobby.members, ...lobby.gone].map((m) => [m.id, m.chips + (open[m.id] ?? 0)]));
+  }
+
+  /** Sagt allen, wer es war, und stellt die Chips zurück. Wer erst danach kam, bekommt den Anfangsbestand. */
+  private unmask(lobby: Lobby): void {
+    const { troll } = lobby;
+    if (!troll) return;
+    lobby.troll = null;
+    lobby.prank = null;
+    const { before } = troll;
+    if (before) for (const m of [...lobby.members, ...lobby.gone]) m.chips = before.get(m.id) ?? START_CHIPS;
+    lobby.reveal = { id: newId(), by: troll.by, name: troll.name, pranks: [...troll.used], luck: [...troll.steered.values()], restored: before !== null };
+  }
+
+  private trollView(lobby: Lobby, isOwner: boolean): TrollView | null {
+    if (!isOwner || !this.trollable(lobby)) return null;
+    const { troll } = lobby;
+    return { used: [...(troll?.used ?? [])], luck: Object.fromEntries(troll?.luck ?? []), steers: LUCK_GAMES.includes(lobby.table!.game), active: !!troll };
   }
 
   /** Wer gerade Bilder hochladen oder löschen darf, weist sich mit dem Token des Platzes aus. */
@@ -681,6 +766,7 @@ export class Lobbies {
     if (game !== null) times.push(game);
     const again = lobby.event?.match?.againAt;
     if (again) times.push(again);
+    if (lobby.prank) times.push(lobby.prank.until);
     return times.length ? Math.min(...times) : null;
   }
 
@@ -689,6 +775,7 @@ export class Lobbies {
     const module = lobby.table && GAME_MODULES[lobby.table.game];
     if (!lobby.table || !module) return [];
     const now = this.now();
+    if (lobby.prank && lobby.prank.until <= now) lobby.prank = null;
     const match = lobby.event?.match;
     if (match?.againAt && match.againAt <= now) {
       match.againAt = null;
@@ -701,7 +788,8 @@ export class Lobbies {
     }
     const at = module.wakeAt(lobby.table.state);
     if (at !== null && at <= now) {
-      this.apply(lobby, module.wake(lobby.table.state, this.ctx(lobby)));
+      const { game, state } = lobby.table;
+      this.apply(lobby, steer(game, lobby.troll?.luck, this.ctx(lobby), (ctx) => module.wake(state, ctx))!);
       this.watch(lobby);
     }
     const late = lobby.members.filter((m) => {
@@ -733,6 +821,9 @@ export class Lobbies {
     const member = lobby.members.find((m) => m.id === memberId);
     if (!member || !Number.isSafeInteger(member.chips + amount)) return fail('invalid');
     member.chips += amount;
+    // Ein Geschenk bleibt auch nach einem Streich.
+    const { before } = lobby.troll ?? {};
+    if (before) before.set(memberId, (before.get(memberId) ?? START_CHIPS) + amount);
     this.changed(lobby);
     return done;
   }
@@ -799,19 +890,22 @@ export class Lobbies {
       canGiveChips: isOwner,
       effects: this.effectsView(lobby, memberId),
       off: this.off(),
-      members: lobby.members.map(({ id, name, avatar, role, connected, chips, look, admin, wishes }) => {
+      prank: lobby.prank && { ...lobby.prank },
+      reveal: lobby.reveal,
+      troll: this.trollView(lobby, isOwner),
+      members: lobby.members.map(({ id, name, avatar, role, connected, chips, look, admin, wishes }, i) => {
         const wait = lobby.table?.waits.get(id);
         return {
           id,
-          name,
-          avatar,
+          name: lobby.prank?.kind === 'names' ? [...name].reverse().join('') : name,
+          avatar: lobby.prank?.kind === 'swap' ? lobby.members[(i + 1) % lobby.members.length]!.avatar : avatar,
           role,
           connected,
           chips,
           waitingSince: wait?.since ?? null,
           nudgedUntil: wait?.until ?? null,
           mustMove: !!wait && this.mustMove(lobby, wait),
-          title: look.title,
+          title: look.title === ADMIN_TITLE && !admin ? null : look.title,
           frame: look.frame,
           admin,
           wishes,
@@ -854,6 +948,7 @@ export class Lobbies {
       if (member) member.chips += change;
     }
     const { scorer } = lobby.table;
+    if (lobby.troll) scorer.spoil();
     const match = scorer.follow(lobby.members, () => this.tableView(lobby, '')!, step.payouts ?? {}, this.now());
     if (match) this.done(lobby, match);
   }
@@ -908,7 +1003,9 @@ export class Lobbies {
       return;
     }
     if (lobby.hostId === memberId) this.promote(lobby);
-    this.changed(lobby);
+    // Geht, wer den Trollmodus führt, fliegt er auf.
+    if (lobby.troll?.by === memberId) this.prankster(lobby, true, lobby.members[0]!.id, { type: 'reveal' });
+    else this.changed(lobby);
   }
 
   /** Nächster Host: verbunden vor getrennt, Spieler vor Zuschauer, dann Beitrittsreihenfolge. */
@@ -924,7 +1021,8 @@ export class Lobbies {
     lobby.version++;
     const module = lobby.table && GAME_MODULES[lobby.table.game];
     if (lobby.table && module) {
-      this.apply(lobby, module.sync(lobby.table.state, this.ctx(lobby)));
+      const { game, state } = lobby.table;
+      this.apply(lobby, steer(game, lobby.troll?.luck, this.ctx(lobby), (ctx) => module.sync(state, ctx))!);
       this.watch(lobby);
     }
     if (lobby.members.some((m) => m.connected)) lobby.emptySince = null;

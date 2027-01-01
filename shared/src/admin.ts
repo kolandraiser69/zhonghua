@@ -4,13 +4,13 @@ import type { EventCard } from './events.ts';
 import { GAMES, type GameId, type Role } from './protocol.ts';
 
 /** Was Admins abschalten können. Spiele heißen wie in `GAMES`. */
-export const FEATURES = ['chat', 'evenings', 'effects', 'signup'] as const;
+export const FEATURES = ['chat', 'evenings', 'effects', 'signup', 'sport'] as const;
 export const SWITCHES = [...FEATURES, ...GAMES] as const;
 export type Switch = (typeof SWITCHES)[number];
 
 /** Arten im Protokoll. `audit.ts` auf dem Server schreibt sie. */
 export const AUDIT_KINDS = [
-  'start', 'end', 'chips', 'released', 'nudged', 'idle', 'returned', 'sameSeat', 'sameNetwork', 'whisper', 'evening', 'effects', 'twist',
+  'start', 'end', 'chips', 'released', 'nudged', 'idle', 'returned', 'sameSeat', 'sameNetwork', 'whisper', 'evening', 'effects', 'twist', 'troll',
   'rejected', 'denied', 'flood', 'codeGuessing',
   'ownerLogin', 'ownerWrong', 'ownerBlocked', 'loginBlocked', 'admin', 'link',
   'block', 'unblock', 'kicked', 'closed', 'silenced', 'erased', 'chatRead', 'switched',

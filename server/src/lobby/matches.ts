@@ -29,7 +29,7 @@ export class Scorer {
   /** Angenommene Züge pro Platz in dieser Partie, auch Striche und Entwürfe. */
   private readonly moves = new Map<string, number>();
   private over = false;
-  /** Zuschauer haben eingegriffen. Diese Partie zählt dann nirgends. */
+  /** Zuschauer oder der Trollmodus haben eingegriffen. Diese Partie zählt dann nirgends. */
   spoiled = false;
 
   constructor(
@@ -81,7 +81,7 @@ export class Scorer {
 
   /** Der Tisch schließt. Bei Spielen um Chips zählt jetzt, was übrig ist. */
   close(now: number): MatchReport | null {
-    if (!CHIP_GAMES.has(this.game)) return null;
+    if (!CHIP_GAMES.has(this.game) || this.spoiled) return null;
     const report = this.report([...this.changes.keys()], now, (id) => {
       const change = this.changes.get(id)!;
       return { result: change > 0 ? 'win' : change < 0 ? 'loss' : 'draw', change };

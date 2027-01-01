@@ -6,7 +6,7 @@ import type { StoredEntry } from '../audit.ts';
 import { DIARY_MS, type DiaryRow } from '../lobby/diary.ts';
 import type { MatchReport } from '../lobby/matches.ts';
 import { newId } from '../random.ts';
-import { lookOf } from './trophies.ts';
+import { worn } from './trophies.ts';
 import { migrate, open, type AccountRole, type Database } from './database.ts';
 
 const DAY = 24 * 60 * 60;
@@ -97,7 +97,7 @@ export class Accounts {
       const session = await ready?.auth.api.getSession({ headers: new Headers({ cookie }), query: { disableRefresh: true } });
       if (!session) return null;
       const { id, username, name, avatar, role, blockedAt } = session.user;
-      return { id, username: username ?? '', name, avatar, role: role === 'admin' ? 'admin' : 'player', blocked: !!blockedAt, look: lookOf(session.user) };
+      return { id, username: username ?? '', name, avatar, role: role === 'admin' ? 'admin' : 'player', blocked: !!blockedAt, look: worn(session.user, role === 'admin') };
     } catch (error) {
       console.error('Sitzung nicht lesbar:', messageOf(error));
       return null;

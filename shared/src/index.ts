@@ -25,3 +25,5 @@ export * from './events.ts';
 export * from './effects.ts';
 export * from './admin.ts';
 export * from './trophies.ts';
+export * from './troll.ts';
+export * from './bets.ts';
