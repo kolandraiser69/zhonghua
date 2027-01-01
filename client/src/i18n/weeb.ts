@@ -527,6 +527,8 @@ export const weeb: Messages = {
   lkUnknown: 'Das Wort kenne ich nicht, gomen',
   lkOpen: 'Yatta, offen!',
   sdDone: 'Dekita!',
+  trNew: 'Trophäe get daze',
+  'trophy.detective': 'Meitantei',
   'error.invalid': 'Gomen, das hat nicht geklappt. Prüfe deine Eingabe.',
   'error.nameNeeded': 'Kimi no Na wa? Gib einen Namen ein.',
   'error.lobbyNotFound': 'Nani? Zu diesem Code gibt es keine Lobby.',

@@ -140,6 +140,9 @@ Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, 
 - Verwaltung: ein Blatt im Zahnrad unter Konto, fünf Unterseiten mit „Zurück“ an derselben Stelle, der Chat steht beim Tisch. Aktionen erscheinen erst, wenn man die Person oder den Abend antippt. Sperren, Entfernen, Schließen und Löschen fragen nach. Schalter sind schlichte Zeilen, „Aus“ ist fett.
 - Zuschauer-Effekte: Sobald der Host etwas erlaubt, steht im Spiel bei allen ein drittes Zeichen ohne Text links neben dem Chat. Regen und Laternen laufen hinter dem Spiel, nichts verdeckt Karten oder Knöpfe oder fängt Tipper ab. Animationen aus: nur eine kurze Notiz oben rechts.
 - Laternen nutzen `--red` und `--yellow`, die Tischfarben ändern nur `--table` (`data-tint` in `tokens.css`, vier ruhige Töne je Modus). Text bleibt darauf über 4,5:1.
+- Trophäen: eine Seite im Konto, oben Vorschau und Auswahl, darunter die Liste. Jede Trophäe ist ein heller Ziegel mit rotem Zeichen, noch nicht verdiente sind nur ein Umriss. Neue stehen 6 s oben in der Mitte und fangen keine Tipper ab. Animationen aus: kein Hereingleiten.
+- Rahmen: in den Spielfarben, flach, innen im Avatar und nur ab 40 px. Der Ring außen gehört weiter allein dem Zug. Titel stehen nur in der Lobby und im Spielmenü.
+- Tischfilz: ein ruhiger Ton je Modus und ein feines Linienmuster mit 13 % Deckkraft. Text bleibt darauf über 4,5:1.
 - Lange Spielnamen im Kopf werden abgeschnitten, sie brechen nie um.
 - Turniertisch: „Zum Abend“ steht nach dem Spiel oben statt des Titels, „Nochmal“ gibt es dort nicht.
 - Am Handy stehen „Verlassen“ und „Einladen“ in der Lobby ohne Zeichen, weil sonst der Platz fehlt.

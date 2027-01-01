@@ -1,4 +1,4 @@
-import type { Tint } from 'shared';
+import type { Felt, Tint } from 'shared';
 import { savedMotion, savedTheme, saveMotion, saveTheme, type Motion, type Theme } from './storage.ts';
 
 const system = matchMedia('(prefers-color-scheme: light)');
@@ -51,4 +51,11 @@ export function setTint(tint: Tint | null): void {
   blend();
   if (tint) dataset.tint = tint;
   else delete dataset.tint;
+}
+
+/** Eigener Tischfilz aus einer Trophäe. Gilt wie die Tischfarbe nur im Spiel. */
+export function setFelt(felt: Felt | null): void {
+  const { dataset } = document.documentElement;
+  if (felt) dataset.felt = felt;
+  else delete dataset.felt;
 }

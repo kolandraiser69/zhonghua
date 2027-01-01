@@ -1,0 +1,140 @@
+/* Zier aus Trophäen. Rahmen liegen innen im Avatar, damit der Ring für „am Zug“ außen frei bleibt. */
+.avatar[data-frame] {
+  background: var(--table) center / 100% 100% no-repeat;
+}
+.avatar[data-frame='beads'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50.0' cy='5.0' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='63.9' cy='7.2' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='76.5' cy='13.6' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='86.4' cy='23.5' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='92.8' cy='36.1' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='95.0' cy='50.0' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='92.8' cy='63.9' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='86.4' cy='76.5' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='76.5' cy='86.4' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='63.9' cy='92.8' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='50.0' cy='95.0' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='36.1' cy='92.8' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='23.5' cy='86.4' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='13.6' cy='76.5' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='7.2' cy='63.9' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='5.0' cy='50.0' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='7.2' cy='36.1' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='13.6' cy='23.5' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='23.5' cy='13.6' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='36.1' cy='7.2' r='4.6' fill='%233B7350'/%3E%3Ccircle cx='50.0' cy='5.0' r='4.9' fill='%23D8AB45'/%3E%3Ccircle cx='95.0' cy='50.0' r='4.9' fill='%23D8AB45'/%3E%3Ccircle cx='50.0' cy='95.0' r='4.9' fill='%23D8AB45'/%3E%3Ccircle cx='5.0' cy='50.0' r='4.9' fill='%23D8AB45'/%3E%3C/svg%3E");
+}
+.avatar[data-frame='bamboo'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg transform='rotate(0 50 50)'%3E%3Cpath d='M29.4 9.4A45.5 45.5 0 0 1 70.6 9.4' fill='none' stroke='%233B7350' stroke-width='7'/%3E%3Cpath d='M70.1 13.1L74.0 6.1' stroke='%23D8AB45' stroke-width='3'/%3E%3C/g%3E%3Cg transform='rotate(60 50 50)'%3E%3Cpath d='M29.4 9.4A45.5 45.5 0 0 1 70.6 9.4' fill='none' stroke='%233B7350' stroke-width='7'/%3E%3Cpath d='M70.1 13.1L74.0 6.1' stroke='%23D8AB45' stroke-width='3'/%3E%3C/g%3E%3Cg transform='rotate(120 50 50)'%3E%3Cpath d='M29.4 9.4A45.5 45.5 0 0 1 70.6 9.4' fill='none' stroke='%233B7350' stroke-width='7'/%3E%3Cpath d='M70.1 13.1L74.0 6.1' stroke='%23D8AB45' stroke-width='3'/%3E%3C/g%3E%3Cg transform='rotate(180 50 50)'%3E%3Cpath d='M29.4 9.4A45.5 45.5 0 0 1 70.6 9.4' fill='none' stroke='%233B7350' stroke-width='7'/%3E%3Cpath d='M70.1 13.1L74.0 6.1' stroke='%23D8AB45' stroke-width='3'/%3E%3C/g%3E%3Cg transform='rotate(240 50 50)'%3E%3Cpath d='M29.4 9.4A45.5 45.5 0 0 1 70.6 9.4' fill='none' stroke='%233B7350' stroke-width='7'/%3E%3Cpath d='M70.1 13.1L74.0 6.1' stroke='%23D8AB45' stroke-width='3'/%3E%3C/g%3E%3Cg transform='rotate(300 50 50)'%3E%3Cpath d='M29.4 9.4A45.5 45.5 0 0 1 70.6 9.4' fill='none' stroke='%233B7350' stroke-width='7'/%3E%3Cpath d='M70.1 13.1L74.0 6.1' stroke='%23D8AB45' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E");
+}
+.avatar[data-frame='waves'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='43.5' fill='none' stroke='%2333658F' stroke-width='5'/%3E%3Ccircle cx='50.0' cy='4.6' r='4.6' fill='%2333658F'/%3E%3Ccircle cx='65.5' cy='7.3' r='4.6' fill='%2333658F'/%3E%3Ccircle cx='79.2' cy='15.2' r='4.6' fill='%2333658F'/%3E%3Ccircle cx='89.3' cy='27.3' r='4.6' fill='%2333658F'/%3E%3Ccircle cx='94.7' cy='42.1' r='4.6' fill='%2333658F'/%3E%3Ccircle cx='94.7' cy='57.9' r='4.6' fill='%2333658F'/%3E%3Ccircle cx='89.3' cy='72.7' r='4.6' fill='%2333658F'/%3E%3Ccircle cx='79.2' cy='84.8' r='4.6' fill='%2333658F'/%3E%3Ccircle cx='65.5' cy='92.7' r='4.6' fill='%2333658F'/%3E%3Ccircle cx='50.0' cy='95.4' r='4.6' fill='%2333658F'/%3E%3Ccircle cx='34.5' cy='92.7' r='4.6' fill='%2333658F'/%3E%3Ccircle cx='20.8' cy='84.8' r='4.6' fill='%2333658F'/%3E%3Ccircle cx='10.7' cy='72.7' r='4.6' fill='%2333658F'/%3E%3Ccircle cx='5.3' cy='57.9' r='4.6' fill='%2333658F'/%3E%3Ccircle cx='5.3' cy='42.1' r='4.6' fill='%2333658F'/%3E%3Ccircle cx='10.7' cy='27.3' r='4.6' fill='%2333658F'/%3E%3Ccircle cx='20.8' cy='15.2' r='4.6' fill='%2333658F'/%3E%3Ccircle cx='34.5' cy='7.3' r='4.6' fill='%2333658F'/%3E%3Ccircle cx='50.0' cy='4.2' r='1.7' fill='%23EDEAE3'/%3E%3Ccircle cx='65.7' cy='7.0' r='1.7' fill='%23EDEAE3'/%3E%3Ccircle cx='79.4' cy='14.9' r='1.7' fill='%23EDEAE3'/%3E%3Ccircle cx='89.7' cy='27.1' r='1.7' fill='%23EDEAE3'/%3E%3Ccircle cx='95.1' cy='42.0' r='1.7' fill='%23EDEAE3'/%3E%3Ccircle cx='95.1' cy='58.0' r='1.7' fill='%23EDEAE3'/%3E%3Ccircle cx='89.7' cy='72.9' r='1.7' fill='%23EDEAE3'/%3E%3Ccircle cx='79.4' cy='85.1' r='1.7' fill='%23EDEAE3'/%3E%3Ccircle cx='65.7' cy='93.0' r='1.7' fill='%23EDEAE3'/%3E%3Ccircle cx='50.0' cy='95.8' r='1.7' fill='%23EDEAE3'/%3E%3Ccircle cx='34.3' cy='93.0' r='1.7' fill='%23EDEAE3'/%3E%3Ccircle cx='20.6' cy='85.1' r='1.7' fill='%23EDEAE3'/%3E%3Ccircle cx='10.3' cy='72.9' r='1.7' fill='%23EDEAE3'/%3E%3Ccircle cx='4.9' cy='58.0' r='1.7' fill='%23EDEAE3'/%3E%3Ccircle cx='4.9' cy='42.0' r='1.7' fill='%23EDEAE3'/%3E%3Ccircle cx='10.3' cy='27.1' r='1.7' fill='%23EDEAE3'/%3E%3Ccircle cx='20.6' cy='14.9' r='1.7' fill='%23EDEAE3'/%3E%3Ccircle cx='34.3' cy='7.0' r='1.7' fill='%23EDEAE3'/%3E%3C/svg%3E");
+}
+.avatar[data-frame='lantern'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45.5' fill='none' stroke='%23B93A32' stroke-width='7'/%3E%3Cpath d='M50 1V8.5' stroke='%23D8AB45' stroke-width='1.6' transform='rotate(30 50 50)'/%3E%3Cpath d='M50 1V8.5' stroke='%23D8AB45' stroke-width='1.6' transform='rotate(60 50 50)'/%3E%3Cpath d='M50 1V8.5' stroke='%23D8AB45' stroke-width='1.6' transform='rotate(90 50 50)'/%3E%3Cpath d='M50 1V8.5' stroke='%23D8AB45' stroke-width='1.6' transform='rotate(120 50 50)'/%3E%3Cpath d='M50 1V8.5' stroke='%23D8AB45' stroke-width='1.6' transform='rotate(150 50 50)'/%3E%3Cpath d='M50 1V8.5' stroke='%23D8AB45' stroke-width='1.6' transform='rotate(210 50 50)'/%3E%3Cpath d='M50 1V8.5' stroke='%23D8AB45' stroke-width='1.6' transform='rotate(240 50 50)'/%3E%3Cpath d='M50 1V8.5' stroke='%23D8AB45' stroke-width='1.6' transform='rotate(270 50 50)'/%3E%3Cpath d='M50 1V8.5' stroke='%23D8AB45' stroke-width='1.6' transform='rotate(300 50 50)'/%3E%3Cpath d='M50 1V8.5' stroke='%23D8AB45' stroke-width='1.6' transform='rotate(330 50 50)'/%3E%3Cpath d='M34 0H66V8H34zM34 92H66V100H34z' fill='%23D8AB45'/%3E%3C/svg%3E");
+}
+.avatar[data-frame='laurel'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M26 89A45 45 0 0 1 26 11M74 89A45 45 0 0 0 74 11' fill='none' stroke='%23D8AB45' stroke-width='1.6'/%3E%3Cellipse cx='50' cy='5.6' rx='7.4' ry='3.3' fill='%23D8AB45' transform='rotate(34 50 50) rotate(24 50 5.6)'/%3E%3Cellipse cx='50' cy='5.6' rx='7.4' ry='3.3' fill='%23D8AB45' transform='rotate(51 50 50) rotate(24 50 5.6)'/%3E%3Cellipse cx='50' cy='5.6' rx='7.4' ry='3.3' fill='%23D8AB45' transform='rotate(68 50 50) rotate(24 50 5.6)'/%3E%3Cellipse cx='50' cy='5.6' rx='7.4' ry='3.3' fill='%23D8AB45' transform='rotate(85 50 50) rotate(24 50 5.6)'/%3E%3Cellipse cx='50' cy='5.6' rx='7.4' ry='3.3' fill='%23D8AB45' transform='rotate(102 50 50) rotate(24 50 5.6)'/%3E%3Cellipse cx='50' cy='5.6' rx='7.4' ry='3.3' fill='%23D8AB45' transform='rotate(119 50 50) rotate(24 50 5.6)'/%3E%3Cellipse cx='50' cy='5.6' rx='7.4' ry='3.3' fill='%23D8AB45' transform='rotate(136 50 50) rotate(24 50 5.6)'/%3E%3Cellipse cx='50' cy='5.6' rx='7.4' ry='3.3' fill='%23D8AB45' transform='rotate(153 50 50) rotate(24 50 5.6)'/%3E%3Cellipse cx='50' cy='5.6' rx='7.4' ry='3.3' fill='%23D8AB45' transform='rotate(170 50 50) rotate(24 50 5.6)'/%3E%3Cellipse cx='50' cy='5.6' rx='7.4' ry='3.3' fill='%23D8AB45' transform='rotate(-34 50 50) rotate(-24 50 5.6)'/%3E%3Cellipse cx='50' cy='5.6' rx='7.4' ry='3.3' fill='%23D8AB45' transform='rotate(-51 50 50) rotate(-24 50 5.6)'/%3E%3Cellipse cx='50' cy='5.6' rx='7.4' ry='3.3' fill='%23D8AB45' transform='rotate(-68 50 50) rotate(-24 50 5.6)'/%3E%3Cellipse cx='50' cy='5.6' rx='7.4' ry='3.3' fill='%23D8AB45' transform='rotate(-85 50 50) rotate(-24 50 5.6)'/%3E%3Cellipse cx='50' cy='5.6' rx='7.4' ry='3.3' fill='%23D8AB45' transform='rotate(-102 50 50) rotate(-24 50 5.6)'/%3E%3Cellipse cx='50' cy='5.6' rx='7.4' ry='3.3' fill='%23D8AB45' transform='rotate(-119 50 50) rotate(-24 50 5.6)'/%3E%3Cellipse cx='50' cy='5.6' rx='7.4' ry='3.3' fill='%23D8AB45' transform='rotate(-136 50 50) rotate(-24 50 5.6)'/%3E%3Cellipse cx='50' cy='5.6' rx='7.4' ry='3.3' fill='%23D8AB45' transform='rotate(-153 50 50) rotate(-24 50 5.6)'/%3E%3Cellipse cx='50' cy='5.6' rx='7.4' ry='3.3' fill='%23D8AB45' transform='rotate(-170 50 50) rotate(-24 50 5.6)'/%3E%3Ccircle cx='50' cy='95' r='3.4' fill='%23B93A32'/%3E%3C/svg%3E");
+}
+
+/* Tischfilz: ein ruhiger Ton und ein feines Muster. Die Farbe der Zuschauer geht vor. */
+:root[data-felt='lattice'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64'%3E%3Cpath d='M0 .5H64M.5 0V64M16 0V16H0M48 0V16H64M0 48H16V64M64 48H48V64M16 16H48V48H16zM32 16V0M32 48V64M16 32H0M48 32H64M26 26H38V38H26z' stroke='%23808080' stroke-opacity='.13' fill='none'/%3E%3C/svg%3E");
+}
+:root[data-felt='lattice']:not([data-tint]) {
+  --table: #282124;
+}
+:root[data-theme='light'][data-felt='lattice']:not([data-tint]) {
+  --table: #f6edea;
+}
+:root[data-felt='sea'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30' width='60' height='30'%3E%3Cpath d='M0 30A30 30 0 0 1 60 30M10 30A20 20 0 0 1 50 30M20 30A10 10 0 0 1 40 30M-30 15A30 30 0 0 1 9 2M-20 15A20 20 0 0 1 2 5M90 15A30 30 0 0 0 51 2M80 15A20 20 0 0 0 58 5' stroke='%23808080' stroke-opacity='.13' fill='none'/%3E%3C/svg%3E");
+}
+:root[data-felt='sea']:not([data-tint]) {
+  --table: #1a2830;
+}
+:root[data-theme='light'][data-felt='sea']:not([data-tint]) {
+  --table: #e5eff2;
+}
+:root[data-felt='reeds'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 120' width='104' height='120'%3E%3Cpath d='M20 120V0M52 120V70M52 50V0M84 120V0M20 40Q34 30 38 12M20 90Q6 82 2 64M84 60Q98 50 100 32M52 84Q66 76 70 58M17 64H23M49 30H55M81 96H87' stroke='%23808080' stroke-opacity='.13' fill='none'/%3E%3C/svg%3E");
+}
+:root[data-felt='reeds']:not([data-tint]) {
+  --table: #1d2a22;
+}
+:root[data-theme='light'][data-felt='reeds']:not([data-tint]) {
+  --table: #eaf1e4;
+}
+:root[data-felt='clouds'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 136 104' width='136' height='104'%3E%3Cpath d='M10 40H60A9 9 0 0 0 54 24A14 14 0 0 0 28 20A10 10 0 0 0 14 30A6 6 0 0 0 10 40M36 31A6 6 0 1 1 42 25M76 88H126A9 9 0 0 0 120 72A14 14 0 0 0 94 68A10 10 0 0 0 80 78A6 6 0 0 0 76 88M102 79A6 6 0 1 1 108 73' stroke='%23808080' stroke-opacity='.13' fill='none'/%3E%3C/svg%3E");
+}
+:root[data-felt='clouds']:not([data-tint]) {
+  --table: #2b2820;
+}
+:root[data-theme='light'][data-felt='clouds']:not([data-tint]) {
+  --table: #f5eedb;
+}
+
+.trophyLook {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+.trophies {
+  display: grid;
+  gap: var(--space-3);
+}
+.trophies li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 2px var(--space-3);
+  align-items: start;
+}
+/* Ein Mahjongziegel je Trophäe: hell, wenn verdient, sonst nur der Umriss. */
+.trophyTile {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 44px;
+  height: 56px;
+  border-radius: var(--radius-tile);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  color: var(--muted);
+  font-family: 'Songti SC', 'Noto Serif SC', SimSun, serif;
+  font-size: 26px;
+  line-height: 1;
+}
+.trophyTile.earned {
+  background: var(--piece);
+  color: var(--red);
+  font-weight: 600;
+}
+.trophies .trophyHow {
+  grid-column: 2 / -1;
+}
+.trophyNote {
+  position: fixed;
+  top: calc(max(var(--space-2), env(safe-area-inset-top)) + 56px);
+  left: 50%;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border-radius: var(--radius-button);
+  background: var(--strong);
+  color: var(--on-strong);
+  outline: 2px solid var(--table);
+  font-size: var(--size-s);
+  pointer-events: none;
+  translate: -50% 0;
+  animation: trophyIn 280ms var(--ease-out);
+}
+.trophyNote > span:last-child {
+  display: grid;
+}
+.trophyNote strong {
+  font-size: var(--size-m);
+}
+@keyframes trophyIn {
+  from {
+    opacity: 0;
+    translate: -50% -12px;
+  }
+}
+:root[data-calm] .trophyNote {
+  animation: none;
+}
+.member .wornTitle {
+  color: var(--muted);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.choice .grow > .small {
+  display: block;
+  font-weight: 400;
+}

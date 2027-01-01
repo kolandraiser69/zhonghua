@@ -6,8 +6,8 @@ export type AccountRole = 'player' | 'admin';
 
 /** Nur die Spalten, die wir selbst lesen. Die übrigen gehören Better Auth. */
 export interface Tables {
-  user: { id: string; email: string; name: string; username: string; avatar: string; role: AccountRole; createdAt: Date; blockedAt: Date | null };
-  match: { id: string; game: string; players: number; startedAt: Date; endedAt: Date };
+  user: { id: string; email: string; name: string; username: string; avatar: string; role: AccountRole; createdAt: Date; blockedAt: Date | null; title: string | null; frame: string | null; felt: string | null };
+  match: { id: string; game: string; players: number; startedAt: Date; endedAt: Date; event: string | null };
   audit: {
     id: string; at: Date; kind: string; lobby: string | null; game: string | null;
     byId: string | null; byName: string | null; toId: string | null; toName: string | null; detail: string | null;
@@ -16,7 +16,8 @@ export interface Tables {
   switchedOff: { name: string; at: Date };
   daily: { userId: string; key: string; tries: string; at: Date };
   eventPlayer: { eventCode: string; userId: string; place: number | null };
-  matchPlayer: { matchId: string; userId: string; result: MatchReport['people'][number]['result']; change: number | null };
+  matchPlayer: { matchId: string; userId: string; result: MatchReport['people'][number]['result']; change: number | null; fair: boolean };
+  trophy: { userId: string; key: string; at: Date };
 }
 export type Database = Kysely<Tables>;
 
@@ -169,6 +170,21 @@ const MIGRATIONS: Record<string, Migration> = {
         .addColumn('tries', 'text', (c) => c.notNull())
         .addColumn('at', 'timestamptz', (c) => c.notNull())
         .addPrimaryKeyConstraint('daily_pk', ['userId', 'key'])
+        .execute();
+    },
+  },
+  '006_trophies': {
+    async up(db: Kysely<unknown>) {
+      await db.schema.alterTable('user').addColumn('title', 'text').addColumn('frame', 'text').addColumn('felt', 'text').execute();
+      await db.schema.alterTable('match').addColumn('event', 'text').execute();
+      // Von älteren Partien weiß niemand mehr, wer wirklich gezogen hat. Sie zählen nicht für Trophäen.
+      await db.schema.alterTable('matchPlayer').addColumn('fair', 'boolean', (c) => c.notNull().defaultTo(false)).execute();
+      await db.schema
+        .createTable('trophy')
+        .addColumn('userId', 'text', (c) => c.notNull().references('user.id').onDelete('cascade'))
+        .addColumn('key', 'text', (c) => c.notNull())
+        .addColumn('at', 'timestamptz', (c) => c.notNull())
+        .addPrimaryKeyConstraint('trophy_pk', ['userId', 'key'])
         .execute();
     },
   },

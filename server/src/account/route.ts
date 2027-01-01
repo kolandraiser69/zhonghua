@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { PASSWORD_MAX, PASSWORD_MIN, USERNAME, type AccountError, type AccountState } from 'shared';
+import { PLAIN, PASSWORD_MAX, PASSWORD_MIN, USERNAME, type AccountError, type AccountState, type Look } from 'shared';
 import { addressOf } from '../net/address.ts';
 import { sameOrigin } from '../net/origin.ts';
 import * as parse from '../net/parse.ts';
@@ -8,6 +8,7 @@ import { json, readJson } from '../http.ts';
 import type { Audit } from '../audit.ts';
 import type { Owner } from '../owner.ts';
 import type { Accounts } from './accounts.ts';
+import { parseLook, type Trophies } from './trophies.ts';
 
 interface Deps {
   accounts: Accounts;
@@ -16,6 +17,9 @@ interface Deps {
   behindProxy: boolean;
   /** Ein Admin lässt gerade keine neuen Konten zu. */
   closed: () => boolean;
+  trophies: Trophies;
+  /** Die neue Zier gilt sofort an jedem Tisch. */
+  onLook: (account: string, look: Look) => void;
 }
 
 /** Fehlercodes von Better Auth, die etwas Bestimmtes bedeuten. */
@@ -35,10 +39,14 @@ export async function accountRoute(req: IncomingMessage, res: ServerResponse, ac
   const { cookie } = req.headers;
 
   if (req.method === 'GET' && action === '') {
-    const state: AccountState = { enabled: accounts.enabled, offline: false, owner: owner.check(cookie), account: null, stats: [] };
+    const state: AccountState = { enabled: accounts.enabled, offline: false, owner: owner.check(cookie), account: null, stats: [], look: PLAIN };
     if (!accounts.enabled) return json(res, 200, state);
     if (!(await accounts.reachable())) return json(res, 200, { ...state, offline: true });
-    state.account = await accounts.of(cookie);
+    const me = await accounts.of(cookie);
+    if (me) {
+      const { look, ...view } = me;
+      Object.assign(state, { account: view, look });
+    }
     if (state.account) {
       const renewed = await accounts.renew(cookie);
       if (renewed.length) res.setHeader('Set-Cookie', renewed);
@@ -98,6 +106,14 @@ export async function accountRoute(req: IncomingMessage, res: ServerResponse, ac
     const profile = parse.profile(body);
     if (!profile?.name) return fail(400, 'invalid');
     await accounts.setProfile(me.id, profile);
+    return json(res, 200, { ok: true });
+  }
+  if (action === 'trophies') return json(res, 200, await deps.trophies.state(me.id, me.look));
+  if (action === 'look') {
+    const look = parseLook(body);
+    if (!look) return fail(400, 'invalid');
+    if (!(await deps.trophies.wear(me.id, look))) return fail(403, 'notEarned');
+    deps.onLook(me.id, look);
     return json(res, 200, { ok: true });
   }
   if (action === 'password') {

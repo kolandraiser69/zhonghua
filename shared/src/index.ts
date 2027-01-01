@@ -23,3 +23,4 @@ export * from './words.ts';
 export * from './events.ts';
 export * from './effects.ts';
 export * from './admin.ts';
+export * from './trophies.ts';

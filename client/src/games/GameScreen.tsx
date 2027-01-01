@@ -7,6 +7,7 @@ import { lobby, serverNow, type DeviceInfo } from '../lobby.ts';
 import { ChatButton } from '../screens/ChatButton.tsx';
 import { EffectsButton, EffectsLayer } from '../screens/Effects.tsx';
 import { SettingsButton } from '../screens/Settings.tsx';
+import { setFelt } from '../theme.ts';
 import { Button, Quiet, Sheet } from '../ui/controls.tsx';
 import { Loading } from '../ui/Loading.tsx';
 import * as Games from './load.ts';
@@ -31,6 +32,10 @@ export function GameScreen({ view, table, connected, fresh, device }: GameScreen
   const bets = ['blackjack', 'baccarat', 'race', 'roulette', 'gems', 'rings', 'chicken'].includes(table.game);
   const you = view.members.find((m) => m.id === view.youId);
   const match = view.event?.match;
+  useEffect(() => {
+    setFelt(view.felt);
+    return () => setFelt(null);
+  }, [view.felt]);
   return (
     <TableProvider value={state}>
       <main className={duel ? `screen game duel ${table.game}` : `screen game ${table.game}`}>

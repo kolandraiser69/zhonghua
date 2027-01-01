@@ -59,6 +59,7 @@ function view(): LobbyView {
     effects: { calm: false, twists: false, tint: null, vote: null, unranked: false },
     off: [],
     muted: [],
+    felt: null,
     event: null,
     members: saved.people.map(({ id, avatar }, i) => ({
       id,
@@ -70,6 +71,8 @@ function view(): LobbyView {
       waitingSince: null,
       nudgedUntil: null,
       mustMove: false,
+      title: null,
+      frame: null,
     })),
   };
 }

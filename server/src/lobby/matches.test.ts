@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GAMES, type TableView } from 'shared';
 import { CHIP_GAMES, GAME_MODULES, outcomeOf } from 'shared/games';
 import { Lobbies } from './lobbies.ts';
-import { Scorer, type MatchReport } from './matches.ts';
+import { FAIR_MS, Scorer, type MatchReport } from './matches.ts';
 
 const see = (game: string, view: object) => ({ game, key: '', view }) as unknown as TableView;
 const seats = (...ids: string[]) => ids.map((id) => ({ id }));
@@ -92,9 +92,22 @@ describe('Scorer', () => {
     const report = s.close(5);
     if (report) reports.push(report);
     expect(reports[0]?.people).toEqual([
-      { account: 'konto-a', result: 'loss', change: -30 },
-      { account: 'konto-b', result: 'loss', change: -20 },
+      { account: 'konto-a', result: 'loss', change: -30, fair: false },
+      { account: 'konto-b', result: 'loss', change: -20, fair: false },
     ]);
     expect(s.close(6)).toBeNull();
+  });
+
+  it('zählt für Trophäen nur, wer lange genug dabei war und selbst gezogen hat', () => {
+    const s = new Scorer('chess', 0);
+    const view = (result: object | null) => () => see('chess', { white: 'a', black: 'b', result });
+    const fair = (now: number) => s.follow(people, view({ winner: 'a', reason: 'mate' }), {}, now)?.people.map((p) => p.fair);
+    s.follow(people, view(null), {}, 0);
+    for (const id of ['a', 'b', 'a', 'b', 'a']) s.moved(id);
+    expect(fair(FAIR_MS)).toEqual([true, false]);
+    s.moved('b');
+    s.follow(people, view(null), {}, FAIR_MS);
+    for (let i = 0; i < 3; i++) for (const id of ['a', 'b']) s.moved(id);
+    expect(fair(FAIR_MS + 5_000)).toEqual([false, false]);
   });
 });

@@ -3,6 +3,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import sirv from 'sirv';
 import { Accounts } from './account/accounts.ts';
 import { accountRoute } from './account/route.ts';
+import { Trophies } from './account/trophies.ts';
 import { Bans } from './admin/bans.ts';
 import { adminRoute } from './admin/route.ts';
 import { Switches } from './admin/switches.ts';
@@ -69,18 +70,25 @@ export function createApp(options: AppOptions): App {
   const bans = new Bans();
   const switches = new Switches(accounts);
   const writing = new Set<Promise<void>>();
+  const trophies = new Trophies(() => accounts.db());
+  /** Merkt sich, was noch zu speichern ist, damit der Server erst danach endet. */
+  const later = (work: Promise<void>, problem: string) => {
+    const write = work.catch((error: unknown) => console.error(problem, error)).finally(() => writing.delete(write));
+    writing.add(write);
+  };
+  const award = async (ids: string[]) => {
+    for (const [id, won] of await trophies.check(ids)) sockets.won(id, won);
+  };
   const diary = new Diary(
     options.authSecret,
     accounts.enabled ? { load: () => accounts.loadDaily(), save: (row) => accounts.saveDaily(row) } : null,
   );
   const lobbies = new Lobbies(Date.now, (match) => {
-    const write = accounts
-      .record(match)
-      .catch((error: unknown) => console.error('Partie nicht gespeichert:', error))
-      .finally(() => writing.delete(write));
-    writing.add(write);
+    if (!accounts.enabled) return;
+    const fair = match.people.filter((p) => p.fair).map((p) => p.account);
+    later(accounts.record(match).then(() => award(fair)), 'Partie nicht gespeichert:');
   }, switches.off, diary);
-  const events = new Events(lobbies, accounts.enabled ? new EventStore(() => accounts.db()) : null);
+  const events = new Events(lobbies, accounts.enabled ? new EventStore(() => accounts.db(), (ids) => later(award(ids), 'Trophäen nicht geprüft:')) : null);
   accounts.onDelete = (id) => events.forget(id);
   const failed = (res: ServerResponse) => (error: unknown) => {
     console.error(error);
@@ -96,7 +104,7 @@ export function createApp(options: AppOptions): App {
     if (path === '/api/owner') return void ownerRoute(req, res, owner, accounts, audit, from, options.production).catch(failed(res));
     const account = path?.match(/^\/api\/account(?:\/([a-z]{1,10}))?$/);
     if (account) {
-      const deps = { accounts, owner, audit, behindProxy: options.production, closed: () => switches.off().includes('signup') };
+      const deps = { accounts, owner, audit, behindProxy: options.production, closed: () => switches.off().includes('signup'), trophies, onLook: sockets.wear };
       return void accountRoute(req, res, account[1] ?? '', deps).catch(failed(res));
     }
     const admin = path?.match(/^\/api\/admin\/([a-z]{1,10})$/);
@@ -126,6 +134,7 @@ export function createApp(options: AppOptions): App {
     await Promise.all(writing);
     await diary.close();
     await events.flush();
+    await Promise.all(writing);
     await audit.close();
     await accounts.close();
   };

@@ -10,7 +10,11 @@ const KEEP_OPEN = 30 * DAY;
 /** Abende in der Datenbank. Ein Abend ist eine Zeile, `eventPlayer` sagt nur, welche Konten dazugehören. */
 export class EventStore {
   private cleanAt = 0;
-  constructor(private readonly open: () => Promise<Database>) {}
+  constructor(
+    private readonly open: () => Promise<Database>,
+    /** Ein Abend ist zu Ende und gespeichert. */
+    private readonly onDone: (accounts: string[]) => void = () => undefined,
+  ) {}
 
   private read(row: { code: string; hostId: string | null; startsAt: Date; status: string; data: string }): GameEvent {
     return { code: row.code, hostId: row.hostId, startsAt: row.startsAt.getTime(), status: row.status as EventStatus, ...(JSON.parse(row.data) as EventData) };
@@ -39,6 +43,7 @@ export class EventStore {
           .execute();
       }
     });
+    if (status === 'done') this.onDone(data.players.flatMap((p) => (p.account && places.get(p.id) === 1 ? [p.account] : [])));
     if (Date.now() < this.cleanAt) return;
     this.cleanAt = Date.now() + DAY;
     await db

@@ -7,12 +7,13 @@ import { useProfile } from '../profile.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Quiet, Sheet } from '../ui/controls.tsx';
 import { Frame } from './Simple.tsx';
+import { Trophies } from './Trophies.tsx';
 import './account.css';
 
 const AdminSheet = lazy(() => import('./Admin.tsx').then((f) => ({ default: f.AdminSheet })));
 
-type Page = 'home' | 'signUp' | 'password' | 'delete' | 'admin';
-const TITLES = { home: 'account', signUp: 'accNew', password: 'accPassword', delete: 'accDelete', admin: 'adTitle' } as const;
+type Page = 'home' | 'signUp' | 'password' | 'delete' | 'admin' | 'trophies';
+const TITLES = { home: 'account', signUp: 'accNew', password: 'accPassword', delete: 'accDelete', admin: 'adTitle', trophies: 'trTitle' } as const;
 
 export function AccountSheet({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
@@ -43,6 +44,7 @@ export function AccountSheet({ onClose }: { onClose: () => void }) {
       {state !== 'loading' && !ready && <p>{t(state && !state.enabled ? 'accOff' : 'accError.offline')}</p>}
       {ready && page === 'home' && (ready.account ? <Mine state={ready} me={ready.account} note={note} go={setPage} /> : <SignIn note={note} done={home} go={setPage} />)}
       {ready && page === 'signUp' && <SignUp done={home} />}
+      {ready && page === 'trophies' && ready.account && <Trophies avatar={ready.account.avatar} />}
       {ready && page === 'password' && <ChangePassword done={home} />}
       {ready && page === 'delete' && <Delete done={home} />}
       {/* Mit dem Passwort des Besitzers geht die Verwaltung auch ohne Konto und ohne Datenbank. */}
@@ -157,9 +159,10 @@ function Mine({ state, me, note, go }: { state: AccountState; me: AccountView; n
   return (
     <>
       <div className="accMe">
-        <Avatar seed={me.avatar} size={56} />
+        <Avatar seed={me.avatar} frame={state.look.frame} size={56} />
         <div>
           <strong>{me.name}</strong>
+          {state.look.title && <span className="small">{t(`trophy.${state.look.title}`)}</span>}
           <span className="small muted">
             {me.username}
             {me.role === 'admin' && `, ${t('accAdmin')}`}
@@ -169,6 +172,7 @@ function Mine({ state, me, note, go }: { state: AccountState; me: AccountView; n
       {note && <p role="status">{note}</p>}
       <Stats stats={state.stats} />
       {problem}
+      <Button onClick={() => go('trophies')}>{t('trTitle')}</Button>
       {(me.role === 'admin' || state.owner) && <Button onClick={() => go('admin')}>{t('adTitle')}</Button>}
       <Button onClick={() => go('password')}>{t('accPassword')}</Button>
       <Button busy={busy} onClick={() => void send(account.signOut, () => setOut(true))}>

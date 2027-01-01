@@ -10,8 +10,15 @@ export interface MatchReport {
   endedAt: number;
   /** Alle Plätze, auch ohne Konto. Für Spieleabende. */
   seats: { id: string; result: 'win' | 'loss' | 'draw'; change: number | null }[];
-  people: { account: string; result: 'win' | 'loss' | 'draw'; change: number | null }[];
+  /** `fair`: hat wirklich mitgespielt. Nur das zählt für Trophäen. */
+  people: { account: string; result: 'win' | 'loss' | 'draw'; change: number | null; fair: boolean }[];
+  /** Code des Abends, zu dem der Tisch gehört. */
+  event: string | null;
 }
+
+/** Kürzere Partien und solche ohne eigenes Zutun zählen nicht für Trophäen. */
+export const FAIR_MS = 30_000;
+const FAIR_MOVES = { duel: 3, table: 1 };
 
 /** Führt an einem Tisch mit, wer spielt und wie es ausgeht. Kennt nur Ergebnisse, nie Karten. */
 export class Scorer {
@@ -19,6 +26,8 @@ export class Scorer {
   private readonly accounts = new Map<string, string>();
   private readonly players = new Set<string>();
   private readonly changes = new Map<string, number>();
+  /** Angenommene Züge pro Platz in dieser Partie, auch Striche und Entwürfe. */
+  private readonly moves = new Map<string, number>();
   private over = false;
   /** Zuschauer haben eingegriffen. Diese Partie zählt dann nirgends. */
   spoiled = false;
@@ -30,6 +39,10 @@ export class Scorer {
 
   spoil(): void {
     this.spoiled = true;
+  }
+
+  moved(id: string): void {
+    this.moves.set(id, (this.moves.get(id) ?? 0) + 1);
   }
 
   /** Nach jeder Änderung am Spiel. Liefert einen Bericht, sobald eine Partie gerade zu Ende ging. */
@@ -47,6 +60,7 @@ export class Scorer {
     if (!outcome.end) {
       if (this.over) {
         this.players.clear();
+        this.moves.clear();
         this.since = now;
         this.over = false;
         this.spoiled = false;
@@ -73,19 +87,22 @@ export class Scorer {
       return { result: change > 0 ? 'win' : change < 0 ? 'loss' : 'draw', change };
     });
     this.changes.clear();
+    this.moves.clear();
     this.since = now;
     return report;
   }
 
-  private report(ids: string[], now: number, rate: (id: string) => Omit<MatchReport['people'][number], 'account'>): MatchReport | null {
+  private report(ids: string[], now: number, rate: (id: string) => Omit<MatchReport['seats'][number], 'id'>): MatchReport | null {
+    const needed = ids.length > 2 ? FAIR_MOVES.table : FAIR_MOVES.duel;
+    const long = now - this.since >= FAIR_MS;
     const seen = new Set<string>();
     const people = ids.flatMap((id) => {
       const account = this.accounts.get(id);
       if (!account || seen.has(account)) return [];
       seen.add(account);
-      return [{ account, ...rate(id) }];
+      return [{ account, ...rate(id), fair: long && (this.moves.get(id) ?? 0) >= needed }];
     });
     const seats = ids.map((id) => ({ id, ...rate(id) }));
-    return ids.length ? { game: this.game, players: ids.length, startedAt: this.since, endedAt: now, seats, people } : null;
+    return ids.length ? { game: this.game, players: ids.length, startedAt: this.since, endedAt: now, seats, people, event: null } : null;
   }
 }

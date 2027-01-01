@@ -6,6 +6,7 @@ import { useLobby } from './lobby.ts';
 import { Lobby } from './screens/Lobby.tsx';
 import { Device } from './screens/Device.tsx';
 import { Ended, Join, Resuming, Start } from './screens/Simple.tsx';
+import { TrophyNote } from './screens/TrophyNote.tsx';
 import { saveLanguage } from './storage.ts';
 
 const Evenings = lazy(() => import('./screens/Evenings.tsx').then((f) => ({ default: f.Evenings })));
@@ -33,6 +34,7 @@ export function App({ first }: { first: Translator }) {
   return (
     <I18nContext value={i18n}>
       <Screen />
+      <TrophyNote />
     </I18nContext>
   );
 }

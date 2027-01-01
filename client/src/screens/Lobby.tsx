@@ -162,10 +162,11 @@ function Player({ member, you, host, onOpen }: SeatProps) {
   const content = (
     <>
       <span className="seat" data-at={member.id}>
-        <Avatar seed={member.avatar} size={56} />
+        <Avatar seed={member.avatar} frame={member.frame} size={56} />
         {host && <span className="mark">{t('host')}</span>}
       </span>
       <span className="name">{you ? t('you') : member.name}</span>
+      {member.title && <span className="wornTitle">{t(`trophy.${member.title}`)}</span>}
       <span className="muted tabular">{member.connected ? number(member.chips) : t('offline')}</span>
     </>
   );

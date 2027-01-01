@@ -1,5 +1,6 @@
 import {
   CHAT_KEEP,
+  PLAIN,
   EFFECT_MS,
   EFFECT_TABLE_MS,
   TINT_MS,
@@ -21,6 +22,7 @@ import {
   type ErrorCode,
   type GameId,
   type LobbyView,
+  type Look,
   type Profile,
   type Result,
   type Role,
@@ -63,6 +65,8 @@ export interface Member extends Profile {
   effectAt: number;
   /** Kennung am Spieleabend. */
   player: string | null;
+  /** Zier aus Trophäen, gehört zum Konto. */
+  look: Look;
 }
 
 /** Gehört ein Tisch zu einem Abend, steht hier alles, was er dafür wissen muss. */
@@ -86,6 +90,7 @@ export interface Visitor {
   account?: string | null;
   device?: string;
   from?: string;
+  look?: Look;
 }
 
 /** Auf wen das Spiel wartet und wie oft schon nachgefragt wurde. */
@@ -204,7 +209,7 @@ export class Lobbies {
     let member = lobby.members.find((m) => m.player === player) ?? lobby.members.find((m) => m.player === null && same(m));
     const how = member ? 'same' : 'new';
     const match = lobby.event?.match;
-    if (member) Object.assign(member, { ...profile, connected: true, account: visitor.account ?? null, device: visitor.device ?? '', player });
+    if (member) Object.assign(member, { ...profile, connected: true, account: visitor.account ?? null, look: visitor.look ?? PLAIN, device: visitor.device ?? '', player });
     else {
       const role = match ? (plays ? 'player' : 'spectator') : (['player', 'spectator'] as const).find((r) => hasRoom(lobby, r));
       if (!role || !hasRoom(lobby, role)) return fail('lobbyFull');
@@ -250,7 +255,7 @@ export class Lobbies {
     const same = (m: Member) => (!!visitor.account && m.account === visitor.account) || (!!visitor.device && m.device === visitor.device);
     const seated = lobby.members.find(same);
     if (seated) {
-      Object.assign(seated, { ...profile, connected: true, account: visitor.account ?? null, device: visitor.device ?? '' });
+      Object.assign(seated, { ...profile, connected: true, account: visitor.account ?? null, look: visitor.look ?? PLAIN, device: visitor.device ?? '' });
       this.changed(lobby);
       return { ok: true, data: { lobby, member: seated, how: 'same' } };
     }
@@ -267,7 +272,7 @@ export class Lobbies {
     return { ok: true, data: { lobby, member, how: before ? 'back' : 'new' } };
   }
 
-  resume(code: string, token: string, { account = null, device = '' }: Visitor = {}): Result<Entry> {
+  resume(code: string, token: string, { account = null, device = '', look = PLAIN }: Visitor = {}): Result<Entry> {
     const lobby = this.byCode.get(code);
     if (!lobby) return fail('lobbyNotFound');
     const member = lobby.members.find((m) => m.token === token);
@@ -279,6 +284,7 @@ export class Lobbies {
     }
     member.connected = true;
     member.account = account;
+    member.look = look;
     member.device = device;
     this.changed(lobby);
     this.beginMatch(lobby);
@@ -305,6 +311,16 @@ export class Lobbies {
     Object.assign(member, { name, avatar });
     lobby.version++;
     return done;
+  }
+
+  /** Zieht das Konto überall um, wo es gerade sitzt. Liefert die Tische. */
+  wear(account: string, look: Look): Lobby[] {
+    return this.all().filter((lobby) => {
+      const mine = lobby.members.filter((m) => m.account === account);
+      for (const member of mine) member.look = look;
+      if (mine.length) lobby.version++;
+      return mine.length > 0;
+    });
   }
 
   setRole(lobby: Lobby, memberId: string, role: Role): Result {
@@ -364,6 +380,7 @@ export class Lobbies {
     if (once && key !== this.keyFor(lobby, byId)) return fail('stale');
     const step = module.move(state, byId, move, this.ctx(lobby));
     if (!step) return fail('illegal');
+    lobby.table.scorer.moved(byId);
     if (once) turns.set(byId, (turns.get(byId) ?? 0) + 1);
     this.apply(lobby, step);
     lobby.version++;
@@ -746,6 +763,7 @@ export class Lobbies {
       table: this.tableView(lobby, memberId),
       whisperInRound: lobby.whisperInRound,
       muted: lobby.members.find((m) => m.id === memberId)?.muted ?? [],
+      felt: lobby.members.find((m) => m.id === memberId)?.look.felt ?? null,
       event: lobby.event && {
         code: lobby.event.code,
         title: lobby.event.title,
@@ -760,7 +778,7 @@ export class Lobbies {
       canGiveChips: isOwner,
       effects: this.effectsView(lobby, memberId),
       off: this.off(),
-      members: lobby.members.map(({ id, name, avatar, role, connected, chips }) => {
+      members: lobby.members.map(({ id, name, avatar, role, connected, chips, look }) => {
         const wait = lobby.table?.waits.get(id);
         return {
           id,
@@ -772,6 +790,8 @@ export class Lobbies {
           waitingSince: wait?.since ?? null,
           nudgedUntil: wait?.until ?? null,
           mustMove: !!wait && this.mustMove(lobby, wait),
+          title: look.title,
+          frame: look.frame,
         };
       }),
     };
@@ -822,6 +842,7 @@ export class Lobbies {
   }
 
   private done(lobby: Lobby, match: MatchReport): void {
+    match.event = lobby.event?.code ?? null;
     if (match.people.length) this.report(match);
     this.onFinished(lobby, match);
   }
@@ -830,7 +851,7 @@ export class Lobbies {
     for (const lobby of this.byCode.values()) this.closeTable(lobby);
   }
 
-  private newMember({ name, avatar }: Profile, role: Role, { account = null, device = '', from = '' }: Visitor): Member {
+  private newMember({ name, avatar }: Profile, role: Role, { account = null, device = '', from = '', look = PLAIN }: Visitor): Member {
     return {
       id: newId(),
       token: newToken(),
@@ -847,6 +868,7 @@ export class Lobbies {
       silenced: false,
       effectAt: -Infinity,
       player: null,
+      look,
     };
   }
 

@@ -1,11 +1,12 @@
 import { betterAuth } from 'better-auth';
 import { username } from 'better-auth/plugins';
 import { sql, type Kysely } from 'kysely';
-import { PASSWORD_MAX, PASSWORD_MIN, USERNAME, USERNAME_MAX, USERNAME_MIN, type AccountView, type AuditKind, type GameId, type GameStats, type LogRow, type Switch } from 'shared';
+import { PASSWORD_MAX, PASSWORD_MIN, USERNAME, USERNAME_MAX, USERNAME_MIN, type AccountView, type AuditKind, type GameId, type GameStats, type LogRow, type Look, type Switch } from 'shared';
 import type { StoredEntry } from '../audit.ts';
 import { DIARY_MS, type DiaryRow } from '../lobby/diary.ts';
 import type { MatchReport } from '../lobby/matches.ts';
 import { newId } from '../random.ts';
+import { lookOf } from './trophies.ts';
 import { migrate, open, type AccountRole, type Database } from './database.ts';
 
 const DAY = 24 * 60 * 60;
@@ -89,14 +90,14 @@ export class Accounts {
   }
 
   /** Wem die Sitzung im Cookie gehört. Wirft nie, im Zweifel ist es ein Gast. */
-  async of(cookie: string | undefined): Promise<AccountView | null> {
+  async of(cookie: string | undefined): Promise<(AccountView & { look: Look }) | null> {
     if (!cookie?.includes('zh.session_token')) return null;
     try {
       const ready = await this.ready();
       const session = await ready?.auth.api.getSession({ headers: new Headers({ cookie }), query: { disableRefresh: true } });
       if (!session) return null;
       const { id, username, name, avatar, role, blockedAt } = session.user;
-      return { id, username: username ?? '', name, avatar, role: role === 'admin' ? 'admin' : 'player', blocked: !!blockedAt };
+      return { id, username: username ?? '', name, avatar, role: role === 'admin' ? 'admin' : 'player', blocked: !!blockedAt, look: lookOf(session.user) };
     } catch (error) {
       console.error('Sitzung nicht lesbar:', messageOf(error));
       return null;
@@ -257,11 +258,11 @@ export class Accounts {
       const people = report.people.filter((p) => known.has(p.account));
       if (people.length === 0) return;
       const id = newId();
-      const { game, players, startedAt, endedAt } = report;
-      await trx.insertInto('match').values({ id, game, players, startedAt: new Date(startedAt), endedAt: new Date(endedAt) }).execute();
+      const { game, players, startedAt, endedAt, event } = report;
+      await trx.insertInto('match').values({ id, game, players, startedAt: new Date(startedAt), endedAt: new Date(endedAt), event }).execute();
       await trx
         .insertInto('matchPlayer')
-        .values(people.map((p) => ({ matchId: id, userId: p.account, result: p.result, change: p.change })))
+        .values(people.map((p) => ({ matchId: id, userId: p.account, result: p.result, change: p.change, fair: p.fair })))
         .onConflict((c) => c.doNothing())
         .execute();
     });
@@ -359,6 +360,9 @@ function createAuth(
         avatar: { type: 'string', required: true },
         role: { type: 'string', required: true, defaultValue: 'player', input: false },
         blockedAt: { type: 'date', required: false, input: false },
+        title: { type: 'string', required: false, input: false },
+        frame: { type: 'string', required: false, input: false },
+        felt: { type: 'string', required: false, input: false },
       },
       deleteUser: { enabled: true, beforeDelete: (user) => on.leaving(user.id).then(() => forget(db, user.id)), afterDelete: async (user) => on.revoked(user.id) },
     },

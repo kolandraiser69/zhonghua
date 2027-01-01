@@ -1,6 +1,6 @@
 import type { IncomingMessage, Server as HttpServer } from 'node:http';
 import { Server, type Socket } from 'socket.io';
-import { REACTION_MS, type ClientEvents, type EndReason, type ErrorCode, type Result, type ServerEvents, type Switch } from 'shared';
+import { PLAIN, REACTION_MS, type ClientEvents, type EndReason, type ErrorCode, type Look, type Result, type ServerEvents, type Switch, type TrophyId } from 'shared';
 import type { Audit, AuditEntry, AuditKind } from '../audit.ts';
 import type { Entry, Lobbies, Lobby, Member } from '../lobby/lobbies.ts';
 import type { Accounts } from '../account/accounts.ts';
@@ -18,6 +18,7 @@ export interface SocketData {
   /** Darf Chips vergeben: Passwort des Besitzers oder Konto mit der Rolle Admin. */
   isOwner: boolean;
   account: string | null;
+  look: Look;
   code?: string;
   memberId?: string;
   /** Welchen Abend diese Verbindung gerade ansieht und wer sie dort ist. */
@@ -95,6 +96,9 @@ export interface TableHands {
   cut: (device: string) => void;
   /** Alle Browser, in denen dieses Konto gerade offen ist. */
   devicesOf: (account: string) => string[];
+  /** Meldet neue Trophäen auf allen Geräten des Kontos. */
+  won: (account: string, trophies: TrophyId[]) => void;
+  wear: (account: string, look: Look) => void;
 }
 
 export function attachSockets(
@@ -198,6 +202,7 @@ export function attachSockets(
     const { cookie } = socket.handshake.headers;
     void accounts.of(cookie).then((account) => {
       socket.data.account = account?.id ?? null;
+      socket.data.look = account?.look ?? PLAIN;
       const isOwner = owner.check(cookie);
       socket.data.isOwner = isOwner || (account?.role === 'admin' && !account.blocked);
       if (!isOwner && (account?.blocked || bans.has(deviceOf(socket.request)))) return next(new Error('blocked'));
@@ -212,7 +217,7 @@ export function attachSockets(
   io.on('connection', (socket) => {
     const from = addressOf(socket.request, behindProxy);
     const { account } = socket.data;
-    const visitor = { account, from, device: deviceOf(socket.request) };
+    const visitor = { account, from, device: deviceOf(socket.request), get look() { return socket.data.look; } };
     socketsFrom.set(from, (socketsFrom.get(from) ?? 0) + 1);
     socket.on('disconnect', () => {
       const left = (socketsFrom.get(from) ?? 1) - 1;
@@ -522,6 +527,7 @@ export function attachSockets(
     lobbies.sweep().forEach(broadcast);
     events.sweep(evenings.watched);
   }), SWEEP_MS);
+  const devices = (account: string) => [...io.sockets.sockets.values()].filter((s) => s.data.account === account);
   http.on('close', () => {
     clearInterval(timer);
     alarms.forEach((alarm) => clearTimeout(alarm));
@@ -542,6 +548,11 @@ export function attachSockets(
     cut: (device) => {
       for (const socket of io.sockets.sockets.values()) if (deviceOf(socket.request) === device) socket.conn.close();
     },
-    devicesOf: (account) => [...io.sockets.sockets.values()].filter((s) => s.data.account === account).map((s) => deviceOf(s.request)),
+    devicesOf: (account) => devices(account).map((s) => deviceOf(s.request)),
+    won: (account, trophies) => devices(account).forEach((s) => s.emit('trophy', trophies)),
+    wear: (account, look) => {
+      for (const socket of devices(account)) socket.data.look = look;
+      lobbies.wear(account, look).forEach(broadcast);
+    },
   };
 }

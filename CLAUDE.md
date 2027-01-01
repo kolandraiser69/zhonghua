@@ -19,7 +19,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Laternenlauf (eigenes Zweierspiel, Wunsch „Shogun“ in klein): live.
 - Spielen an einem Gerät (30 Spiele, auch ohne Internet) und Pixelschachtel als Ladeanimation: live.
 - Nebelpfad (eigenes Rollenspiel, Wunsch „Dungeons & Dragons“), Schritt 1 mit Helden, Proben, Karte und Kämpfen: live. Drei Abenteuer für die Leitung: live. Spielstand auf dem Gerät der Leitung: live. Offen: Abenteuer in weiteren Sprachen.
-- Großer Ausbau in Phasen (Wunsch vom 31.12.2026): 0 Absturz und Lobby-Limit: live. 1 Konten: live (Neon, Frankfurt). 2 Cheat-Schutz: live. 3 Chat, Flüstern, Zurufe und Emotes: live, Emotes mit echten Twitch-Schlüsseln ungetestet. 4 Spieleabende und Turniere: live. 5 Adminpanel und Zuschauer-Effekte: live. 6 neue Spiele (Wortschloss, Sudoku, Jadedieb): live. Danach 7 Trophäen, 8 3D. Nach jeder Phase stoppen, Commit erst nach OK.
+- Großer Ausbau in Phasen (Wunsch vom 31.12.2026): 0 Absturz und Lobby-Limit: live. 1 Konten: live (Neon, Frankfurt). 2 Cheat-Schutz: live. 3 Chat, Flüstern, Zurufe und Emotes: live, Emotes mit echten Twitch-Schlüsseln ungetestet. 4 Spieleabende und Turniere: live. 5 Adminpanel und Zuschauer-Effekte: live. 6 neue Spiele (Wortschloss, Sudoku, Jadedieb): live. 7 Trophäen: fertig, noch nicht live. Danach 8 3D. Nach jeder Phase stoppen, Commit erst nach OK.
 - Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede).
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
@@ -134,6 +134,15 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Harmlos: Reaktionsregen, Tischfarbe (eine Minute), Applaus, Anfeuern, Laternen. Nur Zuschauer, alle 15 Sekunden pro Person und alle 5 Sekunden pro Tisch. Am Spielzustand ändert sich nichts.
 - Eingriffe: `twist` im Spielmodul, bisher Letzte Karte (Kartenregen) und Fünf Würfel (Bonuswurf). Mehr als die Hälfte der verbundenen Zuschauer muss zustimmen, höchstens zweimal pro Runde. Die Runde zählt nicht für die Statistik (`Scorer.spoil`). Ein Eingriff trifft alle gleich und verrät nichts, `cheating.test.ts` löst ihn mit aus. Neue Spiele mit `twist` in `TWIST_GAMES` und die Texte `twist.…` eintragen.
 - An Turniertischen geht nichts davon, am Tisch eines offenen Abends nur das Harmlose.
+
+## Trophäen
+- `shared/src/trophies.ts` (Liste, Grenzen, Belohnungen), `server/src/account/trophies.ts` (`progress` rechnet rein aus den Partien, `Trophies` vergibt), Wege `trophies` und `look` unter `/api/account`, Ereignis `trophy`. Tabelle `trophy` und Spalten aus der Migration `006_trophies`. Im Client `screens/Trophies.tsx`, `screens/TrophyNote.tsx`, `ui/looks.css`.
+- 15 Trophäen. Jede bringt den gleichnamigen Titel, neun dazu einen Rahmen oder Tischfilz. Reine Zier, nie Chips oder Vorteile. Einmal verdient bleibt verdient, mit dem Konto ist alles weg.
+- Gegen Farmen: Trophäen gibt es erst, wenn man mit 2 anderen Konten gespielt hat. Gäste zählen nie als Gegner. Pro Person zählen 10 Partien am Tag und ein Drittel der nötigen Siege (`winsEach`). Eine Partie zählt nur mit `fair`: mindestens 30 Sekunden und eigene Züge (zu zweit 3, sonst 1). Partien mit Eingriff der Zuschauer und das Tageswort zählen nicht. Mehrere echte Zweitkonten in verschiedenen Browsern lassen sich nicht ganz verhindern.
+- Spiele gegen das Haus (`HOUSE_GAMES`) zählen als gespielt, nie als Sieg. Neue Spiele in `HOUSE_GAMES` oder `TROPHY_GAMES` eintragen, wenn sie dazugehören.
+- „Champion“ braucht ein Turnier mit 4 Konten und 2 gespielte Siege darin, eingetragene Ergebnisse reichen nicht.
+- Partien von vor der Migration haben kein `fair` und zählen nicht.
+- Rahmen und Titel sehen alle in der Lobby, den Tischfilz nur die Person selbst (`felt` in der Sicht). Er gilt nur im Spiel, die Tischfarbe der Zuschauer geht vor.
 
 ## Spielregeln
 - Schnittstelle: `shared/src/games/module.ts`. `key` weist Züge zu einer alten Stellung ab, `sync` läuft bei jeder Änderung in der Lobby, `wakeAt` und `wake` steuern Uhren.

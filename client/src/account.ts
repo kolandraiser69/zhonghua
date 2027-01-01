@@ -1,18 +1,18 @@
-import type { AccountError, AccountState } from 'shared';
+import type { AccountError, AccountState, Look, TrophyState } from 'shared';
 import { lobby } from './lobby.ts';
 import { adoptProfile, onProfile } from './profile.ts';
 import { saveAccount, savedAccount } from './storage.ts';
 
 type Answer = { ok?: true };
 
-async function post(action: string, body: object = {}): Promise<{ data: Answer } | { error: AccountError }> {
+async function post<T = Answer>(action: string, body: object = {}): Promise<{ data: T } | { error: AccountError }> {
   try {
     const response = await fetch(`/api/account/${action}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
     });
-    const data = (await response.json()) as Answer & { error?: AccountError };
+    const data = (await response.json()) as T & { error?: AccountError };
     if (response.ok) return { data };
     return { error: response.status >= 500 ? 'offline' : (data.error ?? 'invalid') };
   } catch {
@@ -52,6 +52,11 @@ export const account = {
   signIn: (username: string, password: string) => changed(post('signin', { username, password }), true),
   signOut: () => changed(post('signout'), false),
   remove: (password: string) => changed(post('delete', { password }), false),
+  trophies: async (): Promise<TrophyState | null> => {
+    const answer = await post<TrophyState>('trophies');
+    return 'data' in answer ? answer.data : null;
+  },
+  wear: (look: Look) => errorOf(post('look', { ...look })),
   setPassword: (password: string, next: string) => errorOf(post('password', { password, next })),
   reset: (token: string, next: string) => errorOf(post('reset', { token, next })),
 };

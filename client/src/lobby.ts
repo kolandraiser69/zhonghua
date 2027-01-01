@@ -20,8 +20,7 @@ import {
   type Result,
   type Role,
   type Seat,
-  type ServerEvents,
-} from 'shared';
+  type ServerEvents, type TrophyId } from 'shared';
 import { watchVersion } from './install.ts';
 import { savedEvents, savedEventToken, savedToken, saveEventToken, saveToken } from './storage.ts';
 
@@ -253,6 +252,12 @@ export function onChat(listen: {
 export function onEffect(listen: (effect: EffectShown) => void): () => void {
   socket.on('effect', listen);
   return () => void socket.off('effect', listen);
+}
+
+/** Gerade verdiente Trophäen, auch außerhalb einer Lobby. */
+export function onTrophy(listen: (won: TrophyId[]) => void): () => void {
+  socket.on('trophy', listen);
+  return () => void socket.off('trophy', listen);
 }
 
 socket.on('lobby:ended', (reason) => {

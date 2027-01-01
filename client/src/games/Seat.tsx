@@ -25,10 +25,10 @@ export function Seat({ id, active, faded = false, mark, children, onOpen }: Seat
       <span className="seat" data-at={id}>
         {onOpen ? (
           <Press kind="side" className="opens" aria-label={nameOf(id)} onClick={onOpen}>
-            <Avatar seed={member?.avatar ?? 'leer'} size={48} />
+            <Avatar seed={member?.avatar ?? 'leer'} frame={member?.frame} size={48} />
           </Press>
         ) : (
-          <Avatar seed={member?.avatar ?? 'leer'} size={48} />
+          <Avatar seed={member?.avatar ?? 'leer'} frame={member?.frame} size={48} />
         )}
         {mark && <span className="mark"><Tick>{mark}</Tick></span>}
         <Taken id={id} />
@@ -62,7 +62,7 @@ export function Side({ id, active, label, children }: { id: string; active: bool
   return (
     <div className={`side${active ? ' active' : ''}${member?.connected ? '' : ' away'}`}>
       <span className="avatarSpot" data-at={id}>
-        <Avatar seed={member?.avatar ?? 'leer'} size={40} />
+        <Avatar seed={member?.avatar ?? 'leer'} frame={member?.frame} size={40} />
         <Bubble id={id} />
       </span>
       <span className="who">

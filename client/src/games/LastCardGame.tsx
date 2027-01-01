@@ -287,7 +287,7 @@ export function LastCardGame({ view }: { view: LastCardView }) {
       <Question title={t('lcSwapAsk')} onClose={onClose}>
         {others.map((seat) => (
           <Press kind="play" key={seat.id} onClick={() => advance({ ...draft, target: seat.id })}>
-            <Avatar seed={memberOf(seat.id)?.avatar ?? 'leer'} size={48} />
+            <Avatar seed={memberOf(seat.id)?.avatar ?? 'leer'} frame={memberOf(seat.id)?.frame} size={48} />
             <span className="small">{nameOf(seat.id)}</span>
             <span className="small muted tabular">{t('lcCount', { n: seat.count })}</span>
           </Press>

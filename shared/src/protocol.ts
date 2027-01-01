@@ -1,6 +1,7 @@
 import type { ChatMessage, Reaction } from './chat.ts';
 import type { Switch } from './admin.ts';
 import type { EffectShown, EffectsView, EffectWish } from './effects.ts';
+import type { Felt, Frame, TrophyId } from './trophies.ts';
 import type { EventAction, EventCard, EventInput, EventView, LobbyEvent } from './events.ts';
 import type { TableView } from './views.ts';
 
@@ -76,6 +77,9 @@ export interface MemberView {
   nudgedUntil: number | null;
   /** „Ich bin da“ genügt nicht mehr, jetzt hilft nur ein Zug. */
   mustMove: boolean;
+  /** Zier aus Trophäen, bei Gästen immer `null`. */
+  title: TrophyId | null;
+  frame: Frame | null;
 }
 
 /** Sicht einer Person auf die Lobby. Enthält nie Tokens. */
@@ -96,6 +100,8 @@ export interface LobbyView {
   whisperInRound: boolean;
   /** Wen diese Person stummgeschaltet hat. Niemand sonst erfährt es. */
   muted: string[];
+  /** Der eigene Tischfilz. Die anderen sehen ihn nicht. */
+  felt: Felt | null;
   /** Gehört dieser Tisch zu einem Spieleabend? */
   event: LobbyEvent | null;
   effects: EffectsView;
@@ -192,6 +198,8 @@ export interface ServerEvents {
   'chat:message': (message: ChatMessage) => void;
   'chat:reaction': (data: { from: string; reaction: Reaction }) => void;
   effect: (effect: EffectShown) => void;
+  /** Gerade verdient. */
+  trophy: (won: TrophyId[]) => void;
   'lobby:ended': (reason: EndReason) => void;
   /** `null`: Der Abend wurde gelöscht. */
   'event:state': (view: EventView | null) => void;

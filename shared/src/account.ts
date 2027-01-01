@@ -1,4 +1,5 @@
 import type { GameId } from './protocol.ts';
+import type { Look } from './trophies.ts';
 
 /** Benutzername zum Anmelden. Der Name am Tisch ist davon unabhängig. */
 export const USERNAME = /^[A-Za-z0-9_.-]{3,16}$/;
@@ -34,6 +35,7 @@ export interface AccountState {
   owner: boolean;
   account: AccountView | null;
   stats: GameStats[];
+  look: Look;
 }
 
 export type AccountError =
@@ -46,4 +48,5 @@ export type AccountError =
   | 'usernameInvalid'
   | 'passwordShort'
   | 'switchedOff'
+  | 'notEarned'
   | 'linkExpired';

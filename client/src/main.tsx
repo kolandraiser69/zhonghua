@@ -20,6 +20,7 @@ import './games/party.css';
 import './games/points.css';
 import './games/riddles.css';
 import './games/feedback.css';
+import './ui/looks.css';
 
 applyTheme();
 applyMotion();

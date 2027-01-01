@@ -122,8 +122,10 @@ export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: 
               disabled={!usable}
               onClick={() => setOpen({ member: m.id })}
             >
-              <Avatar seed={m.avatar} size={32} />
-              <span className="grow">{m.id === view.youId ? t('you') : m.name}</span>
+              <Avatar seed={m.avatar} frame={m.frame} size={40} />
+              <span className="grow">{m.id === view.youId ? t('you') : m.name}
+                {m.title && <span className="small muted">{t(`trophy.${m.title}`)}</span>}
+              </span>
               <span className="muted tabular">
                 {!m.connected ? t('offline') : m.nudgedUntil !== null ? t('nudged') : canNudge(m) ? t('waitsFor', { n: Math.floor(waited(m) / 60_000) }) : m.role === 'spectator' ? t('spectators') : number(m.chips)}
               </span>
