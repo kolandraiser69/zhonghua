@@ -1,7 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { username } from 'better-auth/plugins';
 import { sql, type Kysely } from 'kysely';
-import { PASSWORD_MAX, PASSWORD_MIN, USERNAME, USERNAME_MAX, USERNAME_MIN, type AccountView, type GameStats } from 'shared';
+import { PASSWORD_MAX, PASSWORD_MIN, USERNAME, USERNAME_MAX, USERNAME_MIN, type AccountView, type AuditKind, type GameId, type GameStats, type LogRow, type Switch } from 'shared';
 import type { StoredEntry } from '../audit.ts';
 import type { MatchReport } from '../lobby/matches.ts';
 import { newId } from '../random.ts';
@@ -94,8 +94,8 @@ export class Accounts {
       const ready = await this.ready();
       const session = await ready?.auth.api.getSession({ headers: new Headers({ cookie }), query: { disableRefresh: true } });
       if (!session) return null;
-      const { id, username, name, avatar, role } = session.user;
-      return { id, username: username ?? '', name, avatar, role: role === 'admin' ? 'admin' : 'player' };
+      const { id, username, name, avatar, role, blockedAt } = session.user;
+      return { id, username: username ?? '', name, avatar, role: role === 'admin' ? 'admin' : 'player', blocked: !!blockedAt };
     } catch (error) {
       console.error('Sitzung nicht lesbar:', messageOf(error));
       return null;
@@ -130,9 +130,59 @@ export class Accounts {
     await (await this.db()).updateTable('user').set({ role }).where('id', '=', id).execute();
   }
 
-  async list(): Promise<AccountView[]> {
+  /** Konten, deren Benutzername oder Name den Suchtext enthält. Gesperrte zuerst. */
+  async search(text: string): Promise<AccountView[]> {
     const db = await this.db();
-    return db.selectFrom('user').select(['id', 'username', 'name', 'avatar', 'role']).orderBy('username').limit(500).execute();
+    const rows = await db
+      .selectFrom('user')
+      .select(['id', 'username', 'name', 'avatar', 'role', 'blockedAt'])
+      .$if(text !== '', (q) => q.where((e) => e.or([e('username', 'ilike', contains(text)), e('name', 'ilike', contains(text))])))
+      .orderBy(sql`"blockedAt" is null`)
+      .orderBy('username')
+      .limit(100)
+      .execute();
+    return rows.map(({ blockedAt, ...row }) => ({ ...row, blocked: blockedAt !== null }));
+  }
+
+  async find(id: string): Promise<AccountView | null> {
+    const row = await (await this.db()).selectFrom('user').select(['id', 'username', 'name', 'avatar', 'role', 'blockedAt']).where('id', '=', id).executeTakeFirst();
+    if (!row) return null;
+    const { blockedAt, ...rest } = row;
+    return { ...rest, blocked: blockedAt !== null };
+  }
+
+  /** Eine Sperre gilt sofort: Alle Verbindungen dieses Kontos enden. */
+  async setBlocked(id: string, on: boolean): Promise<void> {
+    await (await this.db()).updateTable('user').set({ blockedAt: on ? new Date() : null }).where('id', '=', id).execute();
+  }
+
+  async loadSwitches(): Promise<string[]> {
+    return (await (await this.db()).selectFrom('switchedOff').select('name').execute()).map((r) => r.name);
+  }
+
+  async saveSwitch(name: Switch, on: boolean): Promise<void> {
+    const db = await this.db();
+    if (on) await db.deleteFrom('switchedOff').where('name', '=', name).execute();
+    else await db.insertInto('switchedOff').values({ name, at: new Date() }).onConflict((c) => c.doNothing()).execute();
+  }
+
+  /** Das Protokoll, die neuesten zuerst. `skip` blättert weiter. */
+  async log({ person, lobby, kinds, skip }: LogFilter): Promise<LogRow[]> {
+    const rows = await (await this.db())
+      .selectFrom('audit')
+      .selectAll()
+      .$if(person !== '', (q) => q.where((e) => e.or([e('byName', 'ilike', contains(person)), e('toName', 'ilike', contains(person))])))
+      .$if(lobby !== '', (q) => q.where('lobby', '=', lobby))
+      .$if(kinds.length > 0, (q) => q.where('kind', 'in', kinds))
+      .orderBy('at', 'desc')
+      .orderBy('id')
+      .offset(skip)
+      .limit(LOG_PAGE + 1)
+      .execute();
+    return rows.map((r) => ({
+      id: r.id, at: r.at.getTime(), kind: r.kind as AuditKind, lobby: r.lobby, game: r.game as GameId | null, by: r.byName, to: r.toName,
+      detail: r.detail ? (JSON.parse(r.detail) as LogRow['detail']) : null,
+    }));
   }
 
   /** Erzeugt einen Einmal-Schlüssel, mit dem diese Person ein neues Passwort setzen kann. */
@@ -230,6 +280,16 @@ export class Accounts {
   }
 }
 
+export const LOG_PAGE = 50;
+export interface LogFilter {
+  person: string;
+  lobby: string;
+  kinds: AuditKind[];
+  skip: number;
+}
+/** Suchtext für `ilike`. Platzhalter darin gelten als normale Zeichen. */
+const contains = (text: string): string => `%${text.replace(/[\\%_]/g, '\\$&')}%`;
+
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 const dropLinks = (db: Database, id: string) =>
@@ -281,6 +341,7 @@ function createAuth(
       additionalFields: {
         avatar: { type: 'string', required: true },
         role: { type: 'string', required: true, defaultValue: 'player', input: false },
+        blockedAt: { type: 'date', required: false, input: false },
       },
       deleteUser: { enabled: true, beforeDelete: (user) => on.leaving(user.id).then(() => forget(db, user.id)), afterDelete: async (user) => on.revoked(user.id) },
     },

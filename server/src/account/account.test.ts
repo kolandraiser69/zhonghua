@@ -48,7 +48,7 @@ class Person {
       if (!value || /max-age=0/i.test(line)) this.cookies.delete(name);
       else this.cookies.set(name, value);
     }
-    const data = (await response.json()) as { error?: string; token?: string; accounts?: { id: string; username: string; role: string }[] };
+    const data = (await response.json()) as { error?: string; token?: string; people?: { id: string; username: string; role: string }[] };
     return { status: response.status, set: response.headers.getSetCookie(), ...data };
   }
   async state(): Promise<AccountState> {
@@ -129,8 +129,8 @@ describe('Konten', () => {
     expect(up.status).toBe(200);
     await ben.post('account/profile', { name: 'Ben', avatar: 'b', role: 'admin', username: 'chef' });
     expect((await ben.state()).account).toMatchObject({ username: 'ben', avatar: 'b', role: 'player' });
-    expect((await ben.post('account/list', {})).status).toBe(403);
-    expect((await ben.post('account/link', { id: (await anna.state()).account!.id })).status).toBe(403);
+    expect((await ben.post('admin/people', {})).status).toBe(403);
+    expect((await ben.post('admin/link', { id: (await anna.state()).account!.id })).status).toBe(403);
   });
 
   it('weist fremde Seiten ab und zeigt Better Auth nicht nach außen', async () => {
@@ -179,11 +179,11 @@ describe('Konten', () => {
     expect((await anna.post('owner', { password: OWNER })).status).toBe(200);
     anna.cookies.delete('zh_owner'); // Die Rolle gilt auch ohne das Cookie des Besitzers.
     expect((await anna.state()).account?.role).toBe('admin');
-    const { accounts } = await anna.post('account/list', {});
-    expect(accounts?.map((a) => a.username)).toEqual(['anna', 'ben']);
-    const id = accounts![1]!.id;
-    const old = await anna.post('account/link', { id });
-    const fresh = await anna.post('account/link', { id });
+    const { people } = await anna.post('admin/people', {});
+    expect(people?.map((a) => a.username)).toEqual(['anna', 'ben']);
+    const id = people![1]!.id;
+    const old = await anna.post('admin/link', { id });
+    const fresh = await anna.post('admin/link', { id });
     const p = new Person();
     const reset = (token: string | undefined, next = 'ganz-neues-passwort') => p.post('account/reset', { token, next });
     expect(await reset(old.token)).toMatchObject({ error: 'linkExpired' });
@@ -220,7 +220,7 @@ describe('Konten', () => {
     expect((await ben.state()).account).not.toBeNull();
     expect((await ben.post('account/delete', { password: PASSWORD })).status).toBe(200);
     expect((await ben.state()).account).toBeNull();
-    expect((await anna.post('account/list', {})).accounts?.map((a) => a.username)).toEqual(['anna']);
+    expect((await anna.post('admin/people', {})).people?.map((a) => a.username)).toEqual(['anna']);
     expect((await anna.state()).stats.find((s) => s.game === 'tictactoe')?.played).toBe(2);
   });
 

@@ -6,11 +6,13 @@ import {
   EVENT_GO,
   EVENT_MODES,
   EVENT_TITLE_MAX,
+  TINTS,
   GAMES,
   parseCode,
   parseEventCode,
   REACTIONS,
   TOURNAMENT_GAMES,
+  type EffectWish,
   type EventAction,
   type EventInput,
   type GameId,
@@ -48,6 +50,24 @@ export function say(v: unknown): { text: string; to: string | null } | null {
 }
 
 export const reaction = (v: unknown): Reaction | null => REACTIONS.find((r) => r === v) ?? null;
+
+export function effect(v: unknown): EffectWish | null {
+  if (!isRecord(v)) return null;
+  if (v.type === 'applause' || v.type === 'lanterns') return { type: v.type };
+  if (v.type === 'rain') {
+    const sign = reaction(v.reaction);
+    return sign && { type: 'rain', reaction: sign };
+  }
+  if (v.type === 'tint') {
+    const tint = TINTS.find((x) => x === v.tint);
+    return tint ? { type: 'tint', tint } : null;
+  }
+  const to = memberId(v.to);
+  return v.type === 'cheer' && to ? { type: 'cheer', to } : null;
+}
+
+export const allow = (v: unknown): { calm: boolean; on: boolean } | null =>
+  isRecord(v) && typeof v.calm === 'boolean' && typeof v.on === 'boolean' ? { calm: v.calm, on: v.on } : null;
 
 export function mute(v: unknown): { memberId: string; on: boolean } | null {
   if (!isRecord(v) || typeof v.on !== 'boolean') return null;

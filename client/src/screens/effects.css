@@ -1,0 +1,144 @@
+/* Regen und Laternen liegen hinter dem Spiel. */
+.fxBehind {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fxDrop {
+  position: absolute;
+  top: -40px;
+  color: var(--muted);
+  opacity: 0;
+  animation: fxFall 1400ms linear var(--wait) both;
+}
+@keyframes fxFall {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 calc(100dvh + 40px);
+  }
+}
+.fxLantern {
+  position: absolute;
+  bottom: -60px;
+  opacity: 0;
+  animation: fxRise 3400ms var(--ease-out) var(--wait) both;
+}
+.fxLantern svg {
+  display: block;
+}
+.fxLantern .cap {
+  fill: var(--muted);
+}
+.fxLantern .paper {
+  fill: var(--red);
+}
+.fxLantern .paper.warm {
+  fill: var(--yellow);
+}
+.fxLantern .rib {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.25;
+}
+@keyframes fxRise {
+  15%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -85dvh;
+  }
+}
+
+.shout.fxSign {
+  align-items: center;
+}
+.fxSign strong {
+  max-width: none;
+}
+
+.fxGroup {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.fxGroup legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--size-s);
+}
+.fxGroup:disabled {
+  opacity: 0.5;
+}
+.fxGroup:disabled .reactions button {
+  opacity: 1;
+}
+.fxTints {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+.fxTint {
+  min-width: 0;
+  min-height: 48px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--edge);
+  background: var(--swatch);
+}
+/* Dieselben Töne wie in tokens.css, damit der Knopf zeigt, was kommt. */
+.fxTint.blue {
+  --swatch: #1b2733;
+}
+.fxTint.green {
+  --swatch: #1b2a24;
+}
+.fxTint.rose {
+  --swatch: #2e2127;
+}
+.fxTint.sand {
+  --swatch: #2b261c;
+}
+:root[data-theme='light'] .fxTint.blue {
+  --swatch: #e6eef5;
+}
+:root[data-theme='light'] .fxTint.green {
+  --swatch: #e7f1e8;
+}
+:root[data-theme='light'] .fxTint.rose {
+  --swatch: #f8e9ea;
+}
+:root[data-theme='light'] .fxTint.sand {
+  --swatch: #f4ecd6;
+}
+.options .fxName {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fxPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.fxTwist {
+  display: grid;
+  gap: var(--space-2);
+}
+.fxTwist h3 {
+  margin: 0;
+  font-size: var(--size-m);
+  font-weight: 600;
+}

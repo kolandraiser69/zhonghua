@@ -3,6 +3,9 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import sirv from 'sirv';
 import { Accounts } from './account/accounts.ts';
 import { accountRoute } from './account/route.ts';
+import { Bans } from './admin/bans.ts';
+import { adminRoute } from './admin/route.ts';
+import { Switches } from './admin/switches.ts';
 import { Audit } from './audit.ts';
 import { Events } from './events/events.ts';
 import { EventStore } from './events/store.ts';
@@ -62,6 +65,8 @@ export function createApp(options: AppOptions): App {
   const audit = new Audit((entries) => accounts.writeAudit(entries));
   const requests = new Limiter(600, 10);
   const songRequests = new Limiter(40, 0.5);
+  const bans = new Bans();
+  const switches = new Switches(accounts);
   const writing = new Set<Promise<void>>();
   const lobbies = new Lobbies(Date.now, (match) => {
     const write = accounts
@@ -69,7 +74,7 @@ export function createApp(options: AppOptions): App {
       .catch((error: unknown) => console.error('Partie nicht gespeichert:', error))
       .finally(() => writing.delete(write));
     writing.add(write);
-  });
+  }, switches.off);
   const events = new Events(lobbies, accounts.enabled ? new EventStore(() => accounts.db()) : null);
   accounts.onDelete = (id) => events.forget(id);
   const failed = (res: ServerResponse) => (error: unknown) => {
@@ -86,8 +91,13 @@ export function createApp(options: AppOptions): App {
     if (path === '/api/owner') return void ownerRoute(req, res, owner, accounts, audit, from, options.production).catch(failed(res));
     const account = path?.match(/^\/api\/account(?:\/([a-z]{1,10}))?$/);
     if (account) {
-      const deps = { accounts, owner, audit, behindProxy: options.production };
+      const deps = { accounts, owner, audit, behindProxy: options.production, closed: () => switches.off().includes('signup') };
       return void accountRoute(req, res, account[1] ?? '', deps).catch(failed(res));
+    }
+    const admin = path?.match(/^\/api\/admin\/([a-z]{1,10})$/);
+    if (admin) {
+      const deps = { accounts, owner, audit, lobbies, events, bans, switches, hands: sockets };
+      return void adminRoute(req, res, admin[1]!, deps).catch(failed(res));
     }
     if (path === '/api/song' && req.method === 'GET') {
       if (!songRequests.take(from)) return json(res, 200, { status: 'unknown' });
@@ -103,8 +113,10 @@ export function createApp(options: AppOptions): App {
     if (path?.startsWith('/api/')) return json(res, 404, { error: 'notFound' });
     files(req, res);
   });
-  const sockets = attachSockets(http, lobbies, events, owner, accounts, audit, options.production);
+  const sockets = attachSockets(http, lobbies, events, owner, accounts, audit, options.production, bans, switches.off);
+  switches.onChange = sockets.broadcastAll;
   const finish = async () => {
+    switches.close();
     lobbies.closeAll();
     await Promise.all(writing);
     await events.flush();

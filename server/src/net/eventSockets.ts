@@ -1,5 +1,5 @@
 import type { Socket } from 'socket.io';
-import type { Ack, ClientEvents, ErrorCode, Result, ServerEvents } from 'shared';
+import type { Ack, ClientEvents, ErrorCode, Result, ServerEvents, Switch } from 'shared';
 import type { Audit } from '../audit.ts';
 import type { Events, GameEvent, Viewer } from '../events/events.ts';
 import type { Entry, Visitor } from '../lobby/lobbies.ts';
@@ -13,12 +13,14 @@ interface Deps {
   audit: Audit;
   /** Zählt falsche Codes, gemeinsam mit denen der Lobbys. */
   wrongCodes: Limiter;
+  /** Hat ein Admin das abgeschaltet? */
+  off: (name: Switch) => boolean;
 }
 const reject = (error: ErrorCode) => ({ ok: false as const, error });
 const fine: Result = { ok: true, data: null };
 
 /** Alles rund um Spieleabende. Wer zusieht, bekommt jede Änderung als eigene Sicht. */
-export function eventSockets({ events, audit, wrongCodes }: Deps) {
+export function eventSockets({ events, audit, wrongCodes, off }: Deps) {
   const watching = new Map<string, Set<Client>>();
   const creates = new Limiter(10, 1 / 300);
 
@@ -60,8 +62,10 @@ export function eventSockets({ events, audit, wrongCodes }: Deps) {
       const wish = parse.event(input);
       const { account } = socket.data;
       if (!events.enabled) return ack(reject('eventsOff'));
+      if (off('evenings')) return ack(reject('switchedOff'));
       if (!account) return ack(reject('accountNeeded'));
       if (!wish) return ack(reject('invalid'));
+      if (off(wish.game)) return ack(reject('switchedOff'));
       if (!creates.take(account)) return ack(reject('tooManyEvents'));
       later(ack, async () => {
         const { profile, ...event } = wish;

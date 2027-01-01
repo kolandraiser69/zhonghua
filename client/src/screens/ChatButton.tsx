@@ -5,6 +5,7 @@ import { chat, useChat, type Shout } from '../chat.ts';
 import { useI18n } from '../i18n/index.ts';
 import { Press } from '../ui/Press.tsx';
 import { ChatText } from '../ui/ChatText.tsx';
+import { pin } from '../ui/pin.ts';
 import { REACTION_ICONS } from '../ui/reactions.ts';
 import './chat.css';
 
@@ -50,23 +51,7 @@ function ShoutBubble({ shout, view }: { shout: Shout; view: LobbyView }) {
   const [pinned, setPinned] = useState(false);
   const { from, reaction, message } = shout;
   useLayoutEffect(() => {
-    const box = ref.current;
-    if (!box || !reaction) return;
-    const spot = [...document.querySelectorAll<HTMLElement>(`[data-at="${CSS.escape(from)}"]`)].find((e) => {
-      const r = e.getBoundingClientRect();
-      return r.width > 0 && r.bottom > 0 && r.top < innerHeight;
-    });
-    if (!spot) return;
-    // Der eigene Zuruf steht über der eigenen Hand, damit er Stand und Hinweis nicht verdeckt.
-    const wide = spot.getBoundingClientRect().width > 120;
-    const hand = wide ? document.querySelector('.game :is(.own, .hands, .lastHand)') : null;
-    const at = (hand ?? spot).getBoundingClientRect();
-    const own = box.getBoundingClientRect();
-    const x = wide ? at.x + at.width / 2 : at.x + Math.min(at.width, 56) / 2;
-    box.style.left = `${Math.max(8, Math.min(innerWidth - own.width - 8, x - own.width / 2))}px`;
-    box.style.top = `${Math.max(8, at.y - own.height + (wide ? -6 : 10))}px`;
-    box.style.right = 'auto';
-    setPinned(true);
+    if (ref.current && reaction && pin(ref.current, from)) setPinned(true);
   }, [from, reaction]);
   const Icon = reaction && REACTION_ICONS[reaction];
   const name = from === view.youId ? t('you') : (message?.name ?? view.members.find((m) => m.id === from)?.name ?? '');

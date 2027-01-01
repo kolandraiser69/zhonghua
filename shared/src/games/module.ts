@@ -49,6 +49,8 @@ export interface GameModule<S, M, O, V> {
   takesPhotos?(state: S): boolean;
   /** Der Host beendet das Spiel. Liefert Chips, die noch ausstehen. */
   close?(state: S, ctx: Ctx): Record<string, number>;
+  /** Zuschauer greifen ein. Trifft alle gleich, `null`: geht gerade nicht. */
+  twist?(state: S, ctx: Ctx): Step<S> | null;
   /** Sicht einer Person. Darf nichts enthalten, was sie nicht wissen darf. */
   view(state: S, viewerId: string): V;
 }

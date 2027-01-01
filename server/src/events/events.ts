@@ -146,7 +146,15 @@ export class Events {
   }
 
   async list(account: string | null, codes: string[]): Promise<EventCard[]> {
-    const rows = (await this.store?.list(account, codes)) ?? [];
+    return this.cards((await this.store?.list(account, codes)) ?? []);
+  }
+
+  async recent(): Promise<EventCard[]> {
+    await this.flush();
+    return this.cards((await this.store?.recent()) ?? []);
+  }
+
+  private cards(rows: GameEvent[]): EventCard[] {
     return rows.map((row) => {
       const { code, title, game, mode, startsAt, status, players } = this.byCode.get(row.code)?.event ?? row;
       return { code, title, game, mode, startsAt, status, players: players.filter((p) => !p.out).length };

@@ -408,6 +408,12 @@ describe('Schummeln', () => {
         const seen = module.view(state, who);
         const shape = SHAPES[game];
         if (random(40) === 0) passTime();
+        if (random(30) === 0) {
+          const twisted = module.twist?.(state, ctx());
+          if (twisted) state = twisted.state;
+          inspect();
+          continue;
+        }
         const input = shape && random(8) ? shape(random, seen, who) : forge(source, seen, random);
         const move = module.parseMove(input);
         if (move === null) continue;

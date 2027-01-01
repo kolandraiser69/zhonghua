@@ -30,7 +30,8 @@ export function ChatSheet({ view, onClose }: { view: LobbyView; onClose: () => v
 
   const you = view.members.find((m) => m.id === view.youId);
   const others = view.members.filter((m) => m.id !== view.youId);
-  const silent = hushed(view.table, view.youId);
+  const off = view.off.includes('chat');
+  const silent = off || hushed(view.table, view.youId);
   const open = (id: string) => {
     const other = others.find((m) => m.id === id);
     return !!you && !!other && (view.event?.match
@@ -53,7 +54,7 @@ export function ChatSheet({ view, onClose }: { view: LobbyView; onClose: () => v
     if (!result) setText('');
     input.current?.focus();
   };
-  const note = silent ? t('error.hushed') : lost ? t('error.noWhisper') : problem ? t(`error.${problem}`) : '';
+  const note = off ? t('error.switchedOff') : silent ? t('error.hushed') : lost ? t('error.noWhisper') : problem ? t(`error.${problem}`) : '';
 
   return (
     <Sheet title={t('chat')} onClose={onClose}>

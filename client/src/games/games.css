@@ -10,7 +10,16 @@
   justify-content: space-between;
 }
 .game > header .title {
-  margin-left: auto;
+  /* Ein langer Name darf die Seite nie breiter machen. */
+  contain: inline-size;
+  flex: 1;
+  text-align: end;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.game > header .quiet {
+  flex: none;
 }
 .game > header .gear {
   margin-left: var(--space-1);

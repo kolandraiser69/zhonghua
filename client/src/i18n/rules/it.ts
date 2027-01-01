@@ -30,6 +30,7 @@ export const it: Rules = {
     ['Carte speciali', 'Cerchio barrato: il prossimo salta il turno.\nFrecce: cambia il giro, in due salta l’altro.\n+2: il prossimo pesca due carte e salta.\nQuattro colori: scegli tu il colore.\n+4: scegli il colore, il prossimo pesca quattro carte e salta. Solo se non hai il colore valido.'],
     ['Dire “ultima carta” e farsi beccare', 'Quando ti resta una carta, tocca subito “Ultima carta!”. Chi se ne dimentica può essere beccato: se qualcuno tocca “Beccato” prima della mossa successiva, peschi due carte.'],
     ['Punti', 'Chi vince il turno riceve punti per le carte rimaste agli altri: i numeri il loro valore, salto, cambio giro e +2 20 ciascuno, scelta colore e +4 50 ciascuno. I punti si sommano in tutte le partite.'],
+    ['Intervento degli spettatori', 'Se l\'host permette gli interventi, gli spettatori possono votare la pioggia di carte. Allora tutti pescano una carta, al massimo due volte per round. Il round non conta per le statistiche.'],
   ],
   songs: [
     ['Obiettivo', 'Trovate insieme la canzone migliore per un tema.'],
@@ -112,6 +113,7 @@ export const it: Rules = {
     ['Colonna sinistra', 'Contano solo i dadi con quel numero. Da 63 punti a sinistra ne ricevi altri 35.'],
     ['Colonna destra', 'Tris e poker: somma di tutti i dadi. Full 25, scala piccola (quattro di fila) 30, scala grande (cinque di fila) 40, cinque uguali 50. Chance: somma di tutti i dadi.'],
     ['Guardare', 'Tocca un avatar in alto per vedere la scheda di quella persona.'],
+    ['Intervento degli spettatori', 'Se l\'host permette gli interventi, gli spettatori possono votare il lancio bonus. Allora ognuno può lanciare una quarta volta in un turno, al massimo due volte a partita. La partita non conta per le statistiche.'],
   ],
   roulette: [
     ['Obiettivo', 'Indovina su quale numero da 0 a 36 si ferma la pallina.'],

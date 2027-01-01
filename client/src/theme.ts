@@ -1,3 +1,4 @@
+import type { Tint } from 'shared';
 import { savedMotion, savedTheme, saveMotion, saveTheme, type Motion, type Theme } from './storage.ts';
 
 const system = matchMedia('(prefers-color-scheme: light)');
@@ -30,12 +31,24 @@ export function setMotion(motion: Motion): void {
 let shift: ReturnType<typeof setTimeout> | undefined;
 export function setTheme(theme: Theme): void {
   saveTheme(theme);
-  // Nur Farben blenden über. Eine View Transition würde so lange alle Klicks schlucken.
-  const root = document.documentElement;
-  if (!calm()) {
-    root.dataset.shift = '';
-    clearTimeout(shift);
-    shift = setTimeout(() => delete root.dataset.shift, 250);
-  }
+  blend();
   applyTheme();
+}
+
+/** Nur Farben blenden über. Eine View Transition würde so lange alle Klicks schlucken. */
+function blend(): void {
+  const root = document.documentElement;
+  if (calm()) return;
+  root.dataset.shift = '';
+  clearTimeout(shift);
+  shift = setTimeout(() => delete root.dataset.shift, 250);
+}
+
+/** Tischfarbe der Zuschauer, `null` stellt die eigene wieder her. Gilt nie außerhalb eines Spiels. */
+export function setTint(tint: Tint | null): void {
+  const { dataset } = document.documentElement;
+  if ((dataset.tint ?? null) === tint) return;
+  blend();
+  if (tint) dataset.tint = tint;
+  else delete dataset.tint;
 }

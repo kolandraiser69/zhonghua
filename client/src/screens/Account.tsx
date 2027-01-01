@@ -1,17 +1,18 @@
 import { ArrowLeft, Trash } from '@phosphor-icons/react';
-import { useEffect, useState, type SubmitEvent } from 'react';
+import { lazy, Suspense, useEffect, useState, type SubmitEvent } from 'react';
 import { PASSWORD_MAX, PASSWORD_MIN, USERNAME, USERNAME_MAX, type AccountError, type AccountState, type AccountView, type GameStats } from 'shared';
 import { account } from '../account.ts';
 import { useI18n } from '../i18n/index.ts';
 import { useProfile } from '../profile.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Quiet, Sheet } from '../ui/controls.tsx';
-import { Press } from '../ui/Press.tsx';
 import { Frame } from './Simple.tsx';
 import './account.css';
 
-type Page = 'home' | 'signUp' | 'password' | 'delete' | 'people';
-const TITLES = { home: 'account', signUp: 'accNew', password: 'accPassword', delete: 'accDelete', people: 'accPeople' } as const;
+const AdminSheet = lazy(() => import('./Admin.tsx').then((f) => ({ default: f.AdminSheet })));
+
+type Page = 'home' | 'signUp' | 'password' | 'delete' | 'admin';
+const TITLES = { home: 'account', signUp: 'accNew', password: 'accPassword', delete: 'accDelete', admin: 'adTitle' } as const;
 
 export function AccountSheet({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
@@ -27,6 +28,13 @@ export function AccountSheet({ onClose }: { onClose: () => void }) {
     reload();
   };
   const ready = state !== 'loading' && state?.enabled && !state.offline ? state : null;
+  if (page === 'admin') {
+    return (
+      <Suspense>
+        <AdminSheet onBack={() => home()} onClose={onClose} />
+      </Suspense>
+    );
+  }
   return (
     <Sheet title={t(TITLES[page])} onClose={onClose}>
       {page !== 'home' && <Quiet icon={ArrowLeft} label={t('back')} onClick={() => home()} />}
@@ -37,8 +45,8 @@ export function AccountSheet({ onClose }: { onClose: () => void }) {
       {ready && page === 'signUp' && <SignUp done={home} />}
       {ready && page === 'password' && <ChangePassword done={home} />}
       {ready && page === 'delete' && <Delete done={home} />}
-      {ready && page === 'people' && <People />}
-      {ready && page === 'home' && !ready.account && ready.owner && <Button onClick={() => setPage('people')}>{t('accPeople')}</Button>}
+      {/* Mit dem Passwort des Besitzers geht die Verwaltung auch ohne Konto und ohne Datenbank. */}
+      {state !== 'loading' && state?.owner && !state.account && page === 'home' && <Button onClick={() => setPage('admin')}>{t('adTitle')}</Button>}
     </Sheet>
   );
 }
@@ -161,7 +169,7 @@ function Mine({ state, me, note, go }: { state: AccountState; me: AccountView; n
       {note && <p role="status">{note}</p>}
       <Stats stats={state.stats} />
       {problem}
-      {(me.role === 'admin' || state.owner) && <Button onClick={() => go('people')}>{t('accPeople')}</Button>}
+      {(me.role === 'admin' || state.owner) && <Button onClick={() => go('admin')}>{t('adTitle')}</Button>}
       <Button onClick={() => go('password')}>{t('accPassword')}</Button>
       <Button busy={busy} onClick={() => void send(account.signOut, () => setOut(true))}>
         {t('signOut')}
@@ -236,58 +244,6 @@ function Delete({ done }: { done: (note: string) => void }) {
         {t('accDeleteSure')}
       </Button>
     </form>
-  );
-}
-
-/** Nur für Admins. Der Server prüft das bei jeder Anfrage selbst. */
-function People() {
-  const { t } = useI18n();
-  const [people, setPeople] = useState<AccountView[] | 'loading' | null>('loading');
-  const [link, setLink] = useState<{ id: string; url: string; copied: boolean } | null>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => void account.list().then(setPeople), []);
-  const create = async (id: string) => {
-    setFailed(false);
-    const url = await account.link(id);
-    if (!url) return setFailed(true);
-    setLink({ id, url, copied: false });
-  };
-  if (people === 'loading') return <p className="muted">{t('accLoading')}</p>;
-  if (!people) return <p role="alert">{t('accError.offline')}</p>;
-  return (
-    <>
-      <p>{t('accLinkText')}</p>
-      <ul className="accPeople">
-        {people.map((p) => (
-          <li key={p.id}>
-            <Press kind="side" className="choice" onClick={() => void create(p.id)}>
-              <Avatar seed={p.avatar} size={40} />
-              <span>
-                {p.username}
-                <span className="small muted">{p.role === 'admin' ? `${p.name}, ${t('accAdmin')}` : p.name}</span>
-              </span>
-            </Press>
-            {link?.id === p.id && (
-              <div className="accLink">
-                <code className="small">{link.url}</code>
-                <Button
-                  main
-                  onClick={() =>
-                    void navigator.clipboard.writeText(link.url).then(
-                      () => setLink({ ...link, copied: true }),
-                      () => undefined,
-                    )
-                  }
-                >
-                  {t(link.copied ? 'linkCopied' : 'accCopy')}
-                </Button>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
-      {failed && <p role="alert">{t('accError.offline')}</p>}
-    </>
   );
 }
 

@@ -5,6 +5,7 @@ import { device as local } from '../device.ts';
 import { useI18n } from '../i18n/index.ts';
 import { lobby, serverNow, type DeviceInfo } from '../lobby.ts';
 import { ChatButton } from '../screens/ChatButton.tsx';
+import { EffectsButton, EffectsLayer } from '../screens/Effects.tsx';
 import { SettingsButton } from '../screens/Settings.tsx';
 import { Button, Quiet, Sheet } from '../ui/controls.tsx';
 import { Loading } from '../ui/Loading.tsx';
@@ -58,6 +59,7 @@ export function GameScreen({ view, table, connected, fresh, device }: GameScreen
                 : t(`game.${table.game}`)}
           </p>
           )}
+          {!device && <EffectsButton view={view} />}
           {!device && <ChatButton view={view} />}
           <SettingsButton />
         </header>
@@ -65,6 +67,7 @@ export function GameScreen({ view, table, connected, fresh, device }: GameScreen
           <Game table={table} />
           <Loaded onLoaded={state.onLoaded} />
         </Suspense>
+        {!device && <EffectsLayer view={view} />}
       </main>
       {you && you.nudgedUntil !== null && <StillThere key={you.nudgedUntil} you={you} until={you.nudgedUntil} />}
       {menu && <GameMenu view={view} device={device} onClose={() => setMenu(false)} />}

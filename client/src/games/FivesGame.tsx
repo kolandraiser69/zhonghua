@@ -31,13 +31,15 @@ export function FivesGame({ view }: { view: FivesView }) {
     setKeep(view.kept);
   }, [view.round, view.turn, view.rolls]);
 
-  const rollsLeft = 3 - view.rolls;
+  const rollsLeft = view.left;
   const note = done
     ? view.winners.length === 1 && view.winners[0] === you
       ? t('youWin')
       : t('winners', { names: view.winners.map(nameOf).join(', ') })
     : myTurn && view.rolls > 0
       ? t(rollsLeft > 0 && !picked ? 'fvKeep' : 'fvPick')
+      : myTurn && mine?.extra
+        ? t('fvBonusRoll')
       : !mine && player
         ? t('nextRoundOnly')
         : null;
@@ -89,7 +91,7 @@ export function FivesGame({ view }: { view: FivesView }) {
             busy={busy || !myTurn || rollsLeft === 0 || (view.rolls > 0 && keep.every(Boolean))}
             onClick={() => void send({ type: 'roll', keep })}
           >
-            {t('fvRoll', { n: myTurn ? rollsLeft : 3 })}
+            {t('fvRoll', { n: myTurn ? rollsLeft : mine.extra ? 4 : 3 })}
           </Button>
           <Button main={picked !== null} busy={busy || !picked} onClick={() => void send({ type: 'write', kind: picked })}>
             {t('fvWrite')}

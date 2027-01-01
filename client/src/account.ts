@@ -1,9 +1,9 @@
-import type { AccountError, AccountState, AccountView } from 'shared';
+import type { AccountError, AccountState } from 'shared';
 import { lobby } from './lobby.ts';
 import { adoptProfile, onProfile } from './profile.ts';
 import { saveAccount, savedAccount } from './storage.ts';
 
-type Answer = { ok?: true; token?: string; accounts?: AccountView[] };
+type Answer = { ok?: true };
 
 async function post(action: string, body: object = {}): Promise<{ data: Answer } | { error: AccountError }> {
   try {
@@ -54,15 +54,6 @@ export const account = {
   remove: (password: string) => changed(post('delete', { password }), false),
   setPassword: (password: string, next: string) => errorOf(post('password', { password, next })),
   reset: (token: string, next: string) => errorOf(post('reset', { token, next })),
-  list: async (): Promise<AccountView[] | null> => {
-    const result = await post('list');
-    return 'data' in result ? (result.data.accounts ?? null) : null;
-  },
-  /** Einmal-Link für ein neues Passwort. Der Schlüssel steht hinter dem #, damit er in keinem Protokoll landet. */
-  link: async (id: string): Promise<string | null> => {
-    const result = await post('link', { id });
-    return 'data' in result && result.data.token ? `${location.origin}/#reset=${result.data.token}` : null;
-  },
 };
 
 /** Wer angemeldet ist, nimmt Name und Avatar mit auf andere Geräte. */

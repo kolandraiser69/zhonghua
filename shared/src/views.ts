@@ -614,12 +614,14 @@ export type FivesMove = { type: 'roll'; keep: boolean[] } | { type: 'write'; kin
 export interface FivesView {
   phase: 'play' | 'done';
   round: number;
-  seats: { id: string; card: Partial<Record<FivesKind, number>>; upper: number; bonus: number; total: number }[];
+  seats: { id: string; card: Partial<Record<FivesKind, number>>; extra: number; upper: number; bonus: number; total: number }[];
   turn: string | null;
   /** Leer, solange in diesem Zug noch nicht gewürfelt wurde. */
   dice: number[];
   kept: boolean[];
   rolls: number;
+  /** So oft darf die Person am Zug noch würfeln. */
+  left: number;
   /** Punkte der freien Felder, nur für die Person am Zug. */
   options: Partial<Record<FivesKind, number>>;
   last: { id: string; kind: FivesKind; points: number } | null;

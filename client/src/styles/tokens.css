@@ -69,3 +69,29 @@
   --radius-button: 10px;
   --radius-panel: 16px;
 }
+
+/* Tischfarbe, die Zuschauer für eine Minute wählen. Nur der Tisch ändert sich. */
+:root[data-tint='blue'] {
+  --table: #1b2733;
+}
+:root[data-tint='green'] {
+  --table: #1b2a24;
+}
+:root[data-tint='rose'] {
+  --table: #2e2127;
+}
+:root[data-tint='sand'] {
+  --table: #2b261c;
+}
+:root[data-theme='light'][data-tint='blue'] {
+  --table: #e6eef5;
+}
+:root[data-theme='light'][data-tint='green'] {
+  --table: #e7f1e8;
+}
+:root[data-theme='light'][data-tint='rose'] {
+  --table: #f8e9ea;
+}
+:root[data-theme='light'][data-tint='sand'] {
+  --table: #f4ecd6;
+}

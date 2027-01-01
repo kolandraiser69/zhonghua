@@ -56,6 +56,8 @@ function view(): LobbyView {
     now: Date.now(),
     canGiveChips: false,
     whisperInRound: false,
+    effects: { calm: false, twists: false, tint: null, vote: null, unranked: false },
+    off: [],
     muted: [],
     event: null,
     members: saved.people.map(({ id, avatar }, i) => ({

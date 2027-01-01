@@ -14,6 +14,8 @@ interface Deps {
   owner: Owner;
   audit: Audit;
   behindProxy: boolean;
+  /** Ein Admin lässt gerade keine neuen Konten zu. */
+  closed: () => boolean;
 }
 
 /** Fehlercodes von Better Auth, die etwas Bestimmtes bedeuten. */
@@ -73,6 +75,7 @@ export async function accountRoute(req: IncomingMessage, res: ServerResponse, ac
   const username = text(body.username, 40)?.trim() ?? '';
 
   if (action === 'signup') {
+    if (deps.closed()) return fail(403, 'switchedOff');
     const profile = parse.profile(body);
     if (!USERNAME.test(username)) return fail(400, 'usernameInvalid');
     if (password.length < PASSWORD_MIN) return fail(400, 'passwordShort');
@@ -90,16 +93,6 @@ export async function accountRoute(req: IncomingMessage, res: ServerResponse, ac
   }
 
   const me = await accounts.of(cookie);
-  if (action === 'list' || action === 'link') {
-    if (!owner.check(cookie) && me?.role !== 'admin') return fail(403, 'invalid');
-    if (action === 'list') return json(res, 200, { accounts: await accounts.list() });
-    const id = text(body.id, 64);
-    const token = id && (await accounts.resetToken(id));
-    if (!token) return fail(404, 'invalid');
-    deps.audit.add({ kind: 'link', ...(me ? { by: { account: me.id, name: me.username } } : {}), to: { account: id, name: '' } });
-    return json(res, 200, { token });
-  }
-
   if (!me) return fail(401, 'signedOut');
   if (action === 'profile') {
     const profile = parse.profile(body);

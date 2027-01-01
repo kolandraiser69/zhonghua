@@ -1,11 +1,12 @@
 import type { IncomingMessage, Server as HttpServer } from 'node:http';
 import { Server, type Socket } from 'socket.io';
-import { REACTION_MS, type ClientEvents, type EndReason, type ErrorCode, type Result, type ServerEvents } from 'shared';
+import { REACTION_MS, type ClientEvents, type EndReason, type ErrorCode, type Result, type ServerEvents, type Switch } from 'shared';
 import type { Audit, AuditEntry, AuditKind } from '../audit.ts';
 import type { Entry, Lobbies, Lobby, Member } from '../lobby/lobbies.ts';
 import type { Accounts } from '../account/accounts.ts';
 import type { Events } from '../events/events.ts';
 import type { Owner } from '../owner.ts';
+import type { Bans } from '../admin/bans.ts';
 import { addressOf } from './address.ts';
 import { deviceCookie, deviceOf } from './device.ts';
 import { eventSockets } from './eventSockets.ts';
@@ -54,6 +55,9 @@ const INPUTS: Record<keyof ClientEvents, 0 | 1> = {
   'chat:react': 1,
   'chat:mute': 1,
   'chat:whisper': 1,
+  'effect:allow': 1,
+  'effect:send': 1,
+  'effect:vote': 1,
   'event:create': 1,
   'event:list': 1,
   'event:open': 1,
@@ -79,6 +83,20 @@ export const guard =
     }
   };
 
+/** Was das Adminpanel an Tischen und Verbindungen tun kann. */
+export interface TableHands {
+  broadcast: (lobby: Lobby) => void;
+  broadcastAll: () => void;
+  kick: (lobby: Lobby, member: Member) => void;
+  close: (lobby: Lobby) => void;
+  /** Der Chat hat sich geändert, alle bekommen ihn neu. */
+  rechat: (lobby: Lobby) => void;
+  /** Trennt alle Verbindungen dieses Browsers. Der Client meldet sich neu und erfährt dann den Grund. */
+  cut: (device: string) => void;
+  /** Alle Browser, in denen dieses Konto gerade offen ist. */
+  devicesOf: (account: string) => string[];
+}
+
 export function attachSockets(
   http: HttpServer,
   lobbies: Lobbies,
@@ -87,7 +105,9 @@ export function attachSockets(
   accounts: Accounts,
   audit: Audit,
   behindProxy: boolean,
-): { broadcast: (lobby: Lobby) => void } {
+  bans: Bans,
+  off: () => Switch[],
+): TableHands {
   const socketsFrom = new Map<string, number>();
   const connects = new Limiter(80, 1);
   const messages = new Limiter(160, 40);
@@ -96,7 +116,7 @@ export function attachSockets(
   const reacts = new Limiter(1, 1_000 / REACTION_MS);
   const wrongCodes = new Limiter(30, 1 / 20);
 
-  const evenings = eventSockets({ events, audit, wrongCodes });
+  const evenings = eventSockets({ events, audit, wrongCodes, off: (name) => off().includes(name) });
 
   const io: Io = new Server(http, {
     maxHttpBufferSize: 10_000,
@@ -178,7 +198,9 @@ export function attachSockets(
     const { cookie } = socket.handshake.headers;
     void accounts.of(cookie).then((account) => {
       socket.data.account = account?.id ?? null;
-      socket.data.isOwner = owner.check(cookie) || account?.role === 'admin';
+      const isOwner = owner.check(cookie);
+      socket.data.isOwner = isOwner || (account?.role === 'admin' && !account.blocked);
+      if (!isOwner && (account?.blocked || bans.has(deviceOf(socket.request)))) return next(new Error('blocked'));
       next();
     });
   });
@@ -425,6 +447,8 @@ export function attachSockets(
       const seat = current();
       if (!seat) return ack(LOBBY_GONE);
       if (!reaction) return ack(reject('invalid'));
+      const mayNot = lobbies.speechless(nameOf(seat.lobby, seat.id)!);
+      if (mayNot) return ack(reject(mayNot));
       if (lobbies.silent(seat.lobby, seat.id)) return ack(reject('hushed'));
       if (!reacts.take(seat.id)) return ack(reject('tooFast'));
       for (const { id, muted } of seat.lobby.members) if (!muted.includes(seat.id)) seats.get(id)?.emit('chat:reaction', { from: seat.id, reaction });
@@ -448,6 +472,43 @@ export function attachSockets(
       });
     }));
 
+    socket.on('effect:allow', guard((input, ack) => {
+      const wish = parse.allow(input);
+      change(ack, (lobby, id) => {
+        const result = wish ? lobbies.allowEffects(lobby, id, wish.calm, wish.on) : reject('invalid');
+        if (result.ok) note('effects', lobby, { by: nameOf(lobby, id)!, detail: { calm: wish!.calm, on: wish!.on } });
+        return result;
+      });
+    }));
+
+    socket.on('effect:send', guard((input, ack) => {
+      const wish = parse.effect(input);
+      const seat = current();
+      if (!seat) return ack(LOBBY_GONE);
+      if (!wish) return ack(reject('invalid'));
+      const result = lobbies.effect(seat.lobby, seat.id, wish);
+      ack(result);
+      if (!result.ok) return;
+      if (wish.type === 'tint') return broadcast(seat.lobby);
+      for (const { id, muted } of seat.lobby.members) {
+        if (!muted.includes(seat.id)) seats.get(id)?.emit('effect', { ...wish, by: seat.id });
+      }
+    }));
+
+    socket.on('effect:vote', guard((input: unknown, ack) => {
+      change(ack, (lobby, id) => {
+        if (typeof input !== 'boolean') return reject('invalid');
+        const result = lobbies.vote(lobby, id, input);
+        if (!result.ok) return result;
+        const { table } = lobby;
+        if (result.data.done && table) {
+          note('twist', lobby, { by: nameOf(lobby, id)! });
+          for (const m of lobby.members) seats.get(m.id)?.emit('effect', { type: 'twist', game: table.game });
+        }
+        return { ok: true, data: null };
+      });
+    }));
+
     socket.on('disconnect', guard(() => {
       const seat = current();
       if (!seat || seats.get(seat.id) !== socket) return;
@@ -465,5 +526,22 @@ export function attachSockets(
     clearInterval(timer);
     alarms.forEach((alarm) => clearTimeout(alarm));
   });
-  return { broadcast };
+  return {
+    broadcast,
+    broadcastAll: () => lobbies.all().forEach(broadcast),
+    kick: (lobby, member) => {
+      end(member.id, 'kicked');
+      lobbies.leave(lobby, member.id);
+      broadcast(lobby);
+    },
+    close: (lobby) => {
+      for (const member of lobbies.shut(lobby)) end(member.id, 'closed');
+      broadcast(lobby);
+    },
+    rechat: (lobby) => lobby.members.forEach((member) => remember(lobby, member)),
+    cut: (device) => {
+      for (const socket of io.sockets.sockets.values()) if (deviceOf(socket.request) === device) socket.conn.close();
+    },
+    devicesOf: (account) => [...io.sockets.sockets.values()].filter((s) => s.data.account === account).map((s) => deviceOf(s.request)),
+  };
 }

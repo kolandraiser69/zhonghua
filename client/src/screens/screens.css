@@ -116,11 +116,6 @@
     padding-inline: 0;
     font-size: var(--size-s);
   }
-  .lobby > header .code {
-    margin-left: var(--space-1);
-    font-size: var(--size-m);
-    letter-spacing: 0.04em;
-  }
 }
 .lobby > header .code {
   font-size: var(--size-l);
@@ -317,4 +312,31 @@ button.watcher {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Ein Admin hat das Spiel abgeschaltet. */
+.gameList .choice:disabled {
+  opacity: 0.4;
+}
+@media (max-width: 359px) {
+  .gameList .choice {
+    font-size: var(--size-s);
+  }
+}
+
+/* Code und drei Aktionen passen auch auf sehr schmale Handys. */
+@media (max-width: 359px) {
+  .lobby > header .code {
+    margin-left: var(--space-1);
+    font-size: var(--size-m);
+    letter-spacing: 0.04em;
+  }
+  .lobby .actions {
+    gap: var(--space-1);
+    padding-inline: var(--space-1);
+  }
+  .lobby .actions .button {
+    min-width: 0;
+    padding-inline: var(--space-3);
+  }
 }

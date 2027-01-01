@@ -4,6 +4,7 @@ import { device as local } from '../device.ts';
 import { useI18n } from '../i18n/index.ts';
 import { savedTurning, saveTurning } from '../storage.ts';
 import { lobby, serverNow, type DeviceInfo, type Problem } from '../lobby.ts';
+import { EffectsSheet, effectsPossible } from '../screens/Effects.tsx';
 import { RulesSheet } from '../screens/RulesSheet.tsx';
 import { LeaveSheet, MemberSheet } from '../screens/sheets.tsx';
 import { useInvite } from '../screens/useInvite.ts';
@@ -21,7 +22,7 @@ const OPEN: GameId[] = [
 /** Alles, was nicht zum nächsten Zug gehört. */
 export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: DeviceInfo | undefined; onClose: () => void }) {
   const { t, number } = useI18n();
-  const [open, setOpen] = useState<'end' | 'leave' | 'rules' | 'standing' | { member: string } | null>(null);
+  const [open, setOpen] = useState<'end' | 'leave' | 'rules' | 'standing' | 'effects' | { member: string } | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [invite, note] = useInvite(view.event?.code ?? view.code);
   const isHost = view.hostId === view.youId;
@@ -42,6 +43,7 @@ export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: 
       />
     );
   }
+  if (open === 'effects') return <EffectsSheet view={view} onClose={onClose} />;
   if (open === 'leave') return <LeaveSheet view={view} onClose={onClose} />;
   if (open === 'standing') {
     return (
@@ -104,6 +106,7 @@ export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: 
     <Sheet title={view.event?.title ?? `${t('code')} ${view.code}`} onClose={onClose}>
       {view.event && <Button onClick={() => setOpen('standing')}>{t('evStanding')}</Button>}
       <Button onClick={() => setOpen('rules')}>{t('rules')}</Button>
+      {isHost && effectsPossible(view) && <Button onClick={() => setOpen('effects')}>{t('fxTitle')}</Button>}
       <Button onClick={() => void invite()}>{t('invite')}</Button>
       {note && <p role="status">{note}</p>}
       <div>

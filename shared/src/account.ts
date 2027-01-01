@@ -13,6 +13,7 @@ export interface AccountView {
   name: string;
   avatar: string;
   role: 'player' | 'admin';
+  blocked: boolean;
 }
 
 export interface GameStats {
@@ -44,4 +45,5 @@ export type AccountError =
   | 'usernameTaken'
   | 'usernameInvalid'
   | 'passwordShort'
+  | 'switchedOff'
   | 'linkExpired';

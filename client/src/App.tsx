@@ -88,6 +88,9 @@ function Screen() {
     case 'gone':
     case 'released':
     case 'elsewhere':
+    case 'kicked':
+    case 'closed':
+    case 'blocked':
       return <Ended reason={phase} />;
   }
 }

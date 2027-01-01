@@ -1,9 +1,6 @@
-import type { GameId } from 'shared';
+import type { AuditKind, GameId } from 'shared';
 
-export type AuditKind =
-  | 'evening' | 'whisper' | 'start' | 'end' | 'chips' | 'released' | 'nudged' | 'idle' | 'returned' | 'sameSeat' | 'sameNetwork'
-  | 'rejected' | 'denied' | 'flood' | 'codeGuessing'
-  | 'ownerLogin' | 'ownerWrong' | 'ownerBlocked' | 'admin' | 'link' | 'loginBlocked';
+export type { AuditKind };
 
 export interface Person {
   account: string | null;
@@ -26,7 +23,7 @@ const FLUSH_MS = 30_000;
 const WAITING_MAX = 1_000;
 /** Dasselbe Ereignis derselben Person zählt nur einmal pro Minute, sonst ließe sich die Datenbank vollschreiben. */
 const REPEAT_MS = 60_000;
-const NOISY = new Set<AuditKind>(['rejected', 'denied', 'flood', 'codeGuessing', 'ownerWrong', 'ownerBlocked', 'loginBlocked', 'sameSeat', 'sameNetwork', 'returned']);
+const NOISY = new Set<AuditKind>(['rejected', 'denied', 'flood', 'codeGuessing', 'ownerWrong', 'ownerBlocked', 'loginBlocked', 'sameSeat', 'sameNetwork', 'returned', 'chatRead']);
 
 /** Sammelt, was für die Aufsicht zählt, und schreibt es gebündelt weg. Ein Ausfall der Datenbank hält nie das Spiel auf. */
 export class Audit {

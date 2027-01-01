@@ -1,4 +1,6 @@
 import type { ChatMessage, Reaction } from './chat.ts';
+import type { Switch } from './admin.ts';
+import type { EffectShown, EffectsView, EffectWish } from './effects.ts';
 import type { EventAction, EventCard, EventInput, EventView, LobbyEvent } from './events.ts';
 import type { TableView } from './views.ts';
 
@@ -93,6 +95,9 @@ export interface LobbyView {
   muted: string[];
   /** Gehört dieser Tisch zu einem Spieleabend? */
   event: LobbyEvent | null;
+  effects: EffectsView;
+  /** Von Admins abgeschaltet, meistens leer. */
+  off: Switch[];
 }
 
 export interface Profile {
@@ -121,7 +126,11 @@ export type ErrorCode =
   | 'eventNotFound'
   | 'eventFull'
   | 'tooManyEvents'
-  | 'tooLate';
+  | 'tooLate'
+  | 'switchedOff'
+  | 'silenced'
+  | 'effectsOff'
+  | 'blocked';
 
 export type Result<T = null> = { ok: true; data: T } | { ok: false; error: ErrorCode };
 export type Ack<T = null> = (result: Result<T>) => void;
@@ -154,6 +163,11 @@ export interface ClientEvents {
   'chat:react': (reaction: Reaction, ack: Ack) => void;
   'chat:mute': (input: { memberId: string; on: boolean }, ack: Ack) => void;
   'chat:whisper': (allowed: boolean, ack: Ack) => void;
+  /** Nur der Host. `calm`: harmlose Effekte, sonst die, die das Spiel ändern. */
+  'effect:allow': (input: { calm: boolean; on: boolean }, ack: Ack) => void;
+  'effect:send': (wish: EffectWish, ack: Ack) => void;
+  /** Zuschauer stimmen für oder gegen einen Eingriff ins Spiel. */
+  'effect:vote': (yes: boolean, ack: Ack) => void;
   'event:create': (input: EventInput & { profile: Profile }, ack: Ack<{ code: string; token: string }>) => void;
   /** Eigene Abende, dazu die mit diesen Codes. */
   'event:list': (codes: string[], ack: Ack<EventCard[]>) => void;
@@ -166,7 +180,7 @@ export interface ClientEvents {
   'event:seat': (input: { match: string | null; profile: Profile }, ack: Ack<Seat>) => void;
 }
 
-export type EndReason = 'released' | 'elsewhere';
+export type EndReason = 'released' | 'elsewhere' | 'kicked' | 'closed';
 
 export interface ServerEvents {
   'lobby:state': (view: LobbyView) => void;
@@ -174,6 +188,7 @@ export interface ServerEvents {
   'chat:history': (messages: ChatMessage[]) => void;
   'chat:message': (message: ChatMessage) => void;
   'chat:reaction': (data: { from: string; reaction: Reaction }) => void;
+  effect: (effect: EffectShown) => void;
   'lobby:ended': (reason: EndReason) => void;
   /** `null`: Der Abend wurde gelöscht. */
   'event:state': (view: EventView | null) => void;

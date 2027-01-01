@@ -1,7 +1,7 @@
 import { savedSound, saveSound } from './storage.ts';
 
 /** Alle Töne entstehen im Browser, ohne Tondateien. Bewusst leise und kurz. */
-export type Sound = 'card' | 'flip' | 'place' | 'chip' | 'dice' | 'turn' | 'call' | 'caught' | 'no' | 'win' | 'lose';
+export type Sound = 'card' | 'flip' | 'place' | 'chip' | 'dice' | 'turn' | 'call' | 'caught' | 'no' | 'win' | 'lose' | 'clap';
 
 let on = savedSound();
 let audio: AudioContext | null = null;
@@ -102,6 +102,10 @@ const SOUNDS: Record<Sound, (ctx: AudioContext, at: number) => void> = {
   caught: (c, at) => [440, 330, 220].forEach((f, i) => tone(c, at + i * 0.12, f, f * 0.94, 0.18, 0.13, 'triangle')),
   no: (c, at) => tone(c, at, 170, 120, 0.16, 0.14, 'triangle'),
   win: (c, at) => [523, 659, 784, 1047].forEach((f, i) => tone(c, at + i * 0.11, f, f, 0.32, 0.1, 'triangle')),
+  // Viele kleine Schläge durcheinander, leise auslaufend.
+  clap: (c, at) => {
+    for (let i = 0; i < 26; i++) rustle(c, at + i * 0.05 + Math.random() * 0.045, 1000 + Math.random() * 900, 0.03, 0.09 * (1 - i / 34));
+  },
   lose: (c, at) => [392, 330, 262].forEach((f, i) => tone(c, at + i * 0.16, f, f, 0.3, 0.09)),
 };
 

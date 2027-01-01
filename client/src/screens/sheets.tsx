@@ -120,7 +120,7 @@ export const GROUPS = [
   ['group.duel', split('chess')],
 ] as const;
 
-export function GameSheet({ current, onClose }: { current: GameId | null; onClose: () => void }) {
+export function GameSheet({ current, off, onClose }: { current: GameId | null; off: readonly string[]; onClose: () => void }) {
   const { t } = useI18n();
   const [problem, setProblem] = useState<Problem | null>(null);
   const choose = async (game: GameId) => {
@@ -140,6 +140,7 @@ export function GameSheet({ current, onClose }: { current: GameId | null; onClos
                 key={game}
                 className="choice"
                 aria-pressed={game === current}
+                disabled={off.includes(game)}
                 onClick={() => void choose(game)}
               >
                 <GamePiece game={game} />

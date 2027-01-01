@@ -19,7 +19,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Laternenlauf (eigenes Zweierspiel, Wunsch „Shogun“ in klein): live.
 - Spielen an einem Gerät (30 Spiele, auch ohne Internet) und Pixelschachtel als Ladeanimation: live.
 - Nebelpfad (eigenes Rollenspiel, Wunsch „Dungeons & Dragons“), Schritt 1 mit Helden, Proben, Karte und Kämpfen: live. Drei Abenteuer für die Leitung: live. Spielstand auf dem Gerät der Leitung: live. Offen: Abenteuer in weiteren Sprachen.
-- Großer Ausbau in Phasen (Wunsch vom 31.12.2026): 0 Absturz und Lobby-Limit: live. 1 Konten: live (Neon, Frankfurt). 2 Cheat-Schutz: live. 3 Chat, Flüstern, Zurufe und Emotes: live, Emotes mit echten Twitch-Schlüsseln ungetestet. 4 Spieleabende und Turniere: live. Danach 5 Adminpanel, 6 neue Spiele, 7 Trophäen, 8 3D. Nach jeder Phase stoppen, Commit erst nach OK.
+- Großer Ausbau in Phasen (Wunsch vom 31.12.2026): 0 Absturz und Lobby-Limit: live. 1 Konten: live (Neon, Frankfurt). 2 Cheat-Schutz: live. 3 Chat, Flüstern, Zurufe und Emotes: live, Emotes mit echten Twitch-Schlüsseln ungetestet. 4 Spieleabende und Turniere: live. 5 Adminpanel und Zuschauer-Effekte: gebaut und getestet, noch nicht live. Danach 6 neue Spiele, 7 Trophäen, 8 3D. Nach jeder Phase stoppen, Commit erst nach OK.
 - Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede).
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
@@ -99,7 +99,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Der Host beendet Poker nur zwischen den Händen (`locked`). Blackjack und Setzspiele rechnen beim Beenden ab (`close`).
 - Anstupsen: `waitingFor` in `shared/src/waiting.ts` sagt aus der Sicht Unbeteiligter, auf wen das Spiel wartet, `null` heißt geheim. Nach 2 Minuten darf jede mitspielende Person nachfragen, dann bleiben 30 Sekunden. „Ich bin da“ hilft zweimal, danach nur ein Zug. Neue Spiele dort eintragen.
 - Grenzen pro Anschluss in `sockets.ts` und `app.ts`: 40 Verbindungen, 40 Nachrichten pro Sekunde, 30 falsche Codes, dann einer alle 20 Sekunden. Passwort des Besitzers: 10 Fehler pro Minute und Anschluss, 120 für alle. Seine Anmeldung gilt 7 Tage.
-- Protokoll: `audit.ts`, Tabelle `audit`, alle 30 Sekunden gebündelt, 90 Tage. Mit Namen, nie mit Karten, Adressen oder Passwörtern. Ohne Datenbank gibt es keines. Anzeige kommt mit dem Adminpanel, bis dahin in der Neon-Konsole.
+- Protokoll: `audit.ts`, Tabelle `audit`, alle 30 Sekunden gebündelt, 90 Tage. Mit Namen, nie mit Karten, Adressen oder Passwörtern. Ohne Datenbank gibt es keines. Neue Arten in `AUDIT_KINDS` (`shared/src/admin.ts`) eintragen, TypeScript verlangt dann den Text `log.…`.
 - `cheating.test.ts` in `shared/src/games/` spielt jedes Spiel mit wahllosen Zügen, tauscht alles Geheime aus (`HIDE`) und verlangt gleiche Sichten. Neue Spiele dort eintragen, der Test verlangt es. `server/src/cheating.test.ts` schickt gefälschte Nachrichten.
 
 ## Chat
@@ -120,6 +120,20 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Schweizer System: nie zweimal dieselbe Paarung, höchstens ein Freilos pro Person (1 Punkt), dann Buchholz, dann Sonneborn-Berger, sonst geteilter Platz. Die nächste Runde startet die Leitung. Nachzügler steigen in der nächsten Runde ein.
 - Wer 3 Minuten keine Verbindung hat, verliert (`FORFEIT_MS`), außer beide sind weg. Die Leitung kann Ergebnisse eintragen und ändern, solange danach niemand weitergespielt hat.
 - Ein Neustart beendet laufende Tische, der Abend bleibt: „An den Tisch“ öffnet einen neuen. Jede Änderung geht sofort in die Tabelle `event`. Nach 365 Tagen wird gelöscht, nie beendete Abende 30 Tage nach dem Termin. Mit dem Konto verschwinden eigene offene Abende und in beendeten der Name.
+
+## Adminpanel
+- `shared/src/admin.ts` (Arten und Antworten), `server/src/admin/`: `route.ts` (alles unter `/api/admin/<Aktion>`, nur POST), `bans.ts`, `switches.ts`. Was das Panel an Tischen tun kann, steht in `TableHands` (`net/sockets.ts`). Im Client `admin.ts` und `screens/Admin.tsx` (eigene Datei), erreichbar über Zahnrad und Konto.
+- Zutritt haben nur der Besitzer (Cookie) und Admins. Der Server prüft das bei jeder Anfrage neu. Jede Aktion steht im Protokoll.
+- Admins sperren keine Admins und erzeugen für sie keine Passwort-Links, das kann nur der Besitzer. Sich selbst sperrt niemand, und gegen das Cookie des Besitzers wirkt keine Sperre.
+- Gesperrte Konten stehen in der Datenbank (`user.blockedAt`). Dazu sperrt der Server ihren Browser, sonst ginge es dort als Gast weiter. Sperren für Browser (auch Gäste) liegen nur im Arbeitsspeicher und gelten bis zum Neustart. Ein privates Fenster umgeht sie.
+- Das Panel zeigt nie Karten, Spielstände oder Geflüstertes. Tische listen nur, wer wo sitzt.
+- Schalter (Tabelle `switchedOff`): einzelne Spiele, Chat, neue Spieleabende, Effekte, neue Konten. Gespeichert ist nur, was aus ist. Ohne Datenbank gelten sie bis zum Neustart. Die Clients sehen sie in `view.off`.
+
+## Zuschauer-Effekte
+- `shared/src/effects.ts` (Arten und Grenzen), Regeln in `lobbies.ts` (`effect`, `vote`), Nachrichten `effect:*`, im Client `screens/Effects.tsx`. Zwei Schalter beim Host, beide aus. Ist etwas an, sehen alle ein Zeichen im Kopf des Spiels. Nicht an einem Gerät.
+- Harmlos: Reaktionsregen, Tischfarbe (eine Minute), Applaus, Anfeuern, Laternen. Nur Zuschauer, alle 15 Sekunden pro Person und alle 5 Sekunden pro Tisch. Am Spielzustand ändert sich nichts.
+- Eingriffe: `twist` im Spielmodul, bisher Letzte Karte (Kartenregen) und Fünf Würfel (Bonuswurf). Mehr als die Hälfte der verbundenen Zuschauer muss zustimmen, höchstens zweimal pro Runde. Die Runde zählt nicht für die Statistik (`Scorer.spoil`). Ein Eingriff trifft alle gleich und verrät nichts, `cheating.test.ts` löst ihn mit aus. Neue Spiele mit `twist` in `TWIST_GAMES` und die Texte `twist.…` eintragen.
+- An Turniertischen geht nichts davon, am Tisch eines offenen Abends nur das Harmlose.
 
 ## Spielregeln
 - Schnittstelle: `shared/src/games/module.ts`. `key` weist Züge zu einer alten Stellung ab, `sync` läuft bei jeder Änderung in der Lobby, `wakeAt` und `wake` steuern Uhren.

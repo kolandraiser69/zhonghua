@@ -1,5 +1,9 @@
 import {
   CHAT_KEEP,
+  EFFECT_MS,
+  EFFECT_TABLE_MS,
+  TINT_MS,
+  TWIST_GAMES,
   hushed,
   mayWhisper,
   type ChatMessage,
@@ -12,12 +16,15 @@ import {
   PHOTO_EACH,
   START_CHIPS,
   waitingFor,
+  type EffectWish,
+  type EffectsView,
   type ErrorCode,
   type GameId,
   type LobbyView,
   type Profile,
   type Result,
   type Role,
+  type Switch,
   type TableView,
 } from 'shared';
 import { GAME_MODULES, type Ctx, type Step } from 'shared/games';
@@ -49,6 +56,10 @@ export interface Member extends Profile {
   device: string;
   from: string;
   muted: string[];
+  /** Von Admins stummgeschaltet: kann nichts schreiben, nichts zurufen und keine Effekte auslösen. */
+  silenced: boolean;
+  /** Letzter Effekt dieser Person. */
+  effectAt: number;
   /** Kennung am Spieleabend. */
   player: string | null;
 }
@@ -100,6 +111,8 @@ export interface Lobby {
     waits: Map<string, Wait>;
     /** Schlüssel der Stellung, zu der `waits` gehört. */
     waitKey: string;
+    /** Zuschauer, die einen Eingriff ins Spiel wollen. */
+    votes: Set<string>;
   } | null;
   /** In Beitrittsreihenfolge. */
   members: Member[];
@@ -108,6 +121,8 @@ export interface Lobby {
   /** Nur im Arbeitsspeicher, endet mit der Lobby. */
   chat: ChatMessage[];
   whisperInRound: boolean;
+  /** Was Zuschauer dürfen. Beides erlaubt nur der Host. */
+  effects: { calm: boolean; twists: boolean; at: number; twistAt: number; tint: EffectsView['tint'] };
   event: EventLink | null;
   emptySince: number | null;
   /** Bilder zum laufenden Spiel, nur im Arbeitsspeicher. */
@@ -135,6 +150,8 @@ export class Lobbies {
   constructor(
     private readonly now: () => number = Date.now,
     private readonly report: (match: MatchReport) => void = () => undefined,
+    /** Hat ein Admin das abgeschaltet? */
+    private readonly off: () => Switch[] = () => [],
   ) {}
 
   get(code: string): Lobby | undefined {
@@ -163,6 +180,7 @@ export class Lobbies {
       gone: [],
       chat: [],
       whisperInRound: false,
+      effects: { calm: false, twists: false, at: -Infinity, twistAt: -Infinity, tint: null },
       event: null,
       emptySince: null,
       photos: new Map(),
@@ -189,7 +207,7 @@ export class Lobbies {
       const role = match ? (plays ? 'player' : 'spectator') : (['player', 'spectator'] as const).find((r) => hasRoom(lobby, r));
       if (!role || !hasRoom(lobby, role)) return fail('lobbyFull');
       const before = lobby.gone.find((m) => m.player === player);
-      member = { ...this.newMember(profile, role, visitor), player, ...(before ? { id: before.id, chips: before.chips, muted: before.muted } : {}) };
+      member = { ...this.newMember(profile, role, visitor), player, ...(before ? { id: before.id, chips: before.chips, muted: before.muted, silenced: before.silenced, effectAt: before.effectAt } : {}) };
       lobby.gone = lobby.gone.filter((m) => m !== before);
       lobby.members.push(member);
     }
@@ -240,7 +258,7 @@ export class Lobbies {
     const fresh = this.newMember(profile, role, visitor);
     const before = lobby.gone.find(same);
     // Kennung und Chips bleiben, damit Gehen und Wiederkommen nichts einbringt. Das Token ist neu.
-    const member = before ? { ...fresh, id: before.id, chips: before.chips, muted: before.muted, player: before.player } : fresh;
+    const member = before ? { ...fresh, id: before.id, chips: before.chips, muted: before.muted, silenced: before.silenced, effectAt: before.effectAt, player: before.player } : fresh;
     lobby.gone = lobby.gone.filter((m) => m !== before);
     lobby.members.push(member);
     this.changed(lobby);
@@ -300,6 +318,7 @@ export class Lobbies {
 
   setGame(lobby: Lobby, byId: string, game: GameId): Result {
     if (lobby.hostId !== byId || lobby.table) return fail('notAllowed');
+    if (this.off().includes(game)) return fail('switchedOff');
     lobby.game = game;
     this.changed(lobby);
     return done;
@@ -307,6 +326,7 @@ export class Lobbies {
 
   startGame(lobby: Lobby, byId: string, input: unknown): Result {
     if (lobby.hostId !== byId || lobby.table || !lobby.game) return fail('notAllowed');
+    if (this.off().includes(lobby.game)) return fail('switchedOff');
     return this.openGame(lobby, input);
   }
 
@@ -317,7 +337,7 @@ export class Lobbies {
     if (!module || !options) return fail('cannotStart');
     const step = module.start(options, this.ctx(lobby));
     if (!step) return fail('cannotStart');
-    lobby.table = { game: lobby.game, state: null, scorer: new Scorer(lobby.game, this.now()), turns: new Map(), waits: new Map(), waitKey: '' };
+    lobby.table = { game: lobby.game, state: null, scorer: new Scorer(lobby.game, this.now()), turns: new Map(), waits: new Map(), waitKey: '', votes: new Set() };
     this.apply(lobby, step);
     this.watch(lobby);
     lobby.version++;
@@ -381,6 +401,8 @@ export class Lobbies {
     const by = lobby.members.find((m) => m.id === byId);
     const to = toId === null ? null : lobby.members.find((m) => m.id === toId);
     if (!by || to === undefined || to === by) return fail('invalid');
+    const mayNot = this.speechless(by);
+    if (mayNot) return fail(mayNot);
     const table = this.tableView(lobby, byId);
     if (hushed(table, byId)) return fail('hushed');
     // Im Turnier dürfen auch Zuschauer den Spielenden nichts einflüstern.
@@ -389,6 +411,126 @@ export class Lobbies {
     const message = { id: newId(), at: this.now(), from: by.id, name: by.name, to: to && { id: to.id, name: to.name }, text };
     lobby.chat = [...lobby.chat, message].slice(-CHAT_KEEP);
     return { ok: true, data: message };
+  }
+
+  /** Ein Admin hat den Chat abgeschaltet oder diese Person stummgeschaltet. */
+  speechless(member: Member): ErrorCode | null {
+    return this.off().includes('chat') ? 'switchedOff' : member.silenced ? 'silenced' : null;
+  }
+
+  silence(lobby: Lobby, memberId: string, on: boolean): boolean {
+    const member = lobby.members.find((m) => m.id === memberId);
+    if (member) member.silenced = on;
+    return !!member;
+  }
+
+  /** Löscht eine öffentliche Nachricht. Geflüstertes sehen Admins nicht, also löschen sie es auch nicht. */
+  erase(lobby: Lobby, messageId: string): ChatMessage | null {
+    const message = lobby.chat.find((m) => m.id === messageId && !m.to);
+    lobby.chat = lobby.chat.filter((m) => m !== message);
+    return message ?? null;
+  }
+
+  allowEffects(lobby: Lobby, byId: string, calm: boolean, on: boolean): Result {
+    if (lobby.hostId !== byId) return fail('notAllowed');
+    lobby.effects[calm ? 'calm' : 'twists'] = on;
+    if (!on) {
+      if (calm) lobby.effects.tint = null;
+      else lobby.table?.votes.clear();
+    }
+    lobby.version++;
+    return done;
+  }
+
+  /** Was für beide Arten von Effekten gilt. */
+  private mayAct(lobby: Lobby, byId: string): ErrorCode | null {
+    const by = lobby.members.find((m) => m.id === byId);
+    if (!by) return 'seatLost';
+    if (this.off().includes('effects')) return 'switchedOff';
+    if (lobby.event?.match || !lobby.table || by.role !== 'spectator') return 'effectsOff';
+    return by.silenced ? 'silenced' : null;
+  }
+
+  /** Ein harmloser Effekt. Er geht nur an die Anzeige, nie an das Spiel. */
+  effect(lobby: Lobby, byId: string, wish: EffectWish): Result {
+    const problem = this.mayAct(lobby, byId) ?? (lobby.effects.calm ? null : 'effectsOff');
+    if (problem) return fail(problem);
+    if (wish.type === 'cheer' && !lobby.members.some((m) => m.id === wish.to && m.role === 'player')) return fail('invalid');
+    const by = lobby.members.find((m) => m.id === byId)!;
+    const now = this.now();
+    if (now - by.effectAt < EFFECT_MS || now - lobby.effects.at < EFFECT_TABLE_MS) return fail('tooFast');
+    by.effectAt = lobby.effects.at = now;
+    if (wish.type === 'tint') {
+      lobby.effects.tint = { tint: wish.tint, until: now + TINT_MS };
+      lobby.version++;
+    }
+    return done;
+  }
+
+  /** Stimmt mehr als die Hälfte der Zuschauer zu, greift das Spielmodul ein. `done`: Der Eingriff ist passiert. */
+  vote(lobby: Lobby, byId: string, yes: boolean): Result<{ done: boolean }> {
+    const problem = this.mayAct(lobby, byId) ?? (this.twistable(lobby) ? null : 'effectsOff');
+    if (problem) return fail(problem);
+    const table = lobby.table!;
+    if (yes) table.votes.add(byId);
+    else table.votes.delete(byId);
+    lobby.version++;
+    const { count, needed } = this.votes(lobby);
+    // Zieht jemand die Stimme zurück oder geht, löst das nie etwas aus.
+    if (!yes || count < needed) return { ok: true, data: { done: false } };
+    const now = this.now();
+    if (now - lobby.effects.twistAt < EFFECT_TABLE_MS) {
+      table.votes.delete(byId);
+      return fail('tooFast');
+    }
+    lobby.effects.twistAt = now;
+    table.votes.clear();
+    table.scorer.spoil();
+    this.apply(lobby, GAME_MODULES[table.game].twist!(table.state, this.ctx(lobby))!);
+    this.watch(lobby);
+    return { ok: true, data: { done: true } };
+  }
+
+  private votes({ members, table }: Lobby): { count: number; needed: number } {
+    const watching = members.filter((m) => m.role === 'spectator' && m.connected);
+    return { count: watching.filter((m) => table?.votes.has(m.id)).length, needed: Math.floor(watching.length / 2) + 1 };
+  }
+
+  /** Am Tisch eines Spieleabends zählt jede Partie, darum gibt es dort keine Eingriffe ins Spiel. */
+  private twistable(lobby: Lobby): boolean {
+    const { table, event, effects } = lobby;
+    if (!effects.twists || event || !table || !TWIST_GAMES.includes(table.game) || this.off().includes('effects')) return false;
+    return !!GAME_MODULES[table.game].twist?.(table.state, this.ctx(lobby));
+  }
+
+  private effectsView(lobby: Lobby, memberId: string): EffectsView {
+    const { calm, twists, tint } = lobby.effects;
+    const { count, needed } = this.votes(lobby);
+    const off = this.off().includes('effects') || !!lobby.event?.match;
+    return {
+      calm: calm && !off,
+      twists: twists && !off && !lobby.event,
+      tint: tint && !off && lobby.table && tint.until > this.now() ? tint : null,
+      vote: this.twistable(lobby) ? { yes: count, needed, mine: lobby.table!.votes.has(memberId) } : null,
+      unranked: lobby.table?.scorer.spoiled ?? false,
+    };
+  }
+
+  /** Alle offenen Lobbys, für das Adminpanel. */
+  all(): Lobby[] {
+    return [...this.byCode.values()];
+  }
+
+  /** Schließt einen Tisch sofort. Gewonnene und verlorene Chips zählen wie beim Beenden durch den Host. */
+  shut(lobby: Lobby): Member[] {
+    const { members, table } = lobby;
+    const payouts = table && GAME_MODULES[table.game].close?.(table.state, this.ctx(lobby));
+    if (table && payouts) this.apply(lobby, { state: table.state, payouts });
+    this.closeTable(lobby);
+    Object.assign(lobby, { members: [], table: null });
+    lobby.photos.clear();
+    this.byCode.delete(lobby.code);
+    return members;
   }
 
   silent(lobby: Lobby, memberId: string): boolean {
@@ -614,6 +756,8 @@ export class Lobbies {
       },
       now: this.now(),
       canGiveChips: isOwner,
+      effects: this.effectsView(lobby, memberId),
+      off: this.off(),
       members: lobby.members.map(({ id, name, avatar, role, connected, chips }) => {
         const wait = lobby.table?.waits.get(id);
         return {
@@ -692,6 +836,8 @@ export class Lobbies {
       device,
       from,
       muted: [],
+      silenced: false,
+      effectAt: -Infinity,
       player: null,
     };
   }

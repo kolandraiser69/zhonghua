@@ -134,6 +134,10 @@ Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, 
 - Zurufe stehen 2,6 s am Avatar, der eigene über der eigenen Hand. Neue Nachrichten stehen 4 s unter dem Chatzeichen, immer nur die neueste. Beides fängt keine Tipper ab.
 - Emotes von Twitch sind neben den Fotos der Memeschmiede die zweite Ausnahme von den Farben. Animationen aus: Sie stehen still.
 - Spieleabende: vierter Knopf auf der Startseite. Die Seite eines Abends darf scrollen, unten stehen höchstens drei Aktionen. Ein Spiel ist eine Fläche mit zwei Zeilen, das eigene hat einen Ring. Den Turnierbaum zeigt das Handy rundenweise, der PC als Ganzes mit feinen Linien.
+- Verwaltung: ein Blatt im Zahnrad unter Konto, fünf Unterseiten mit „Zurück“ an derselben Stelle, der Chat steht beim Tisch. Aktionen erscheinen erst, wenn man die Person oder den Abend antippt. Sperren, Entfernen, Schließen und Löschen fragen nach. Schalter sind schlichte Zeilen, „Aus“ ist fett.
+- Zuschauer-Effekte: Sobald der Host etwas erlaubt, steht im Spiel bei allen ein drittes Zeichen ohne Text links neben dem Chat. Regen und Laternen laufen hinter dem Spiel, nichts verdeckt Karten oder Knöpfe oder fängt Tipper ab. Animationen aus: nur eine kurze Notiz oben rechts.
+- Laternen nutzen `--red` und `--yellow`, die Tischfarben ändern nur `--table` (`data-tint` in `tokens.css`, vier ruhige Töne je Modus). Text bleibt darauf über 4,5:1.
+- Lange Spielnamen im Kopf werden abgeschnitten, sie brechen nie um.
 - Turniertisch: „Zum Abend“ steht nach dem Spiel oben statt des Titels, „Nochmal“ gibt es dort nicht.
 - Am Handy stehen „Verlassen“ und „Einladen“ in der Lobby ohne Zeichen, weil sonst der Platz fehlt.
 - Einsatzchips stehen in einer Reihe, der gewählte hat einen Ring.

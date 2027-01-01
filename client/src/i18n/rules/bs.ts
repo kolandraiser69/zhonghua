@@ -30,6 +30,7 @@ export const bs: Rules = {
     ['Posebne karte', 'Precrtani krug: sljedeći preskače.\nStrelice: mijenja se smjer, udvoje drugi preskače.\n+2: sljedeći vuče dvije i preskače.\nČetiri boje: ti biraš boju.\n+4: biraš boju, sljedeći vuče četiri i preskače. Samo ako nemaš važeću boju.'],
     ['Reci „zadnja karta“ i uhvati druge', 'Kad ti ostane jedna karta, odmah dodirni „Zadnja karta!“. Ko zaboravi, može biti uhvaćen: ako neko prije sljedećeg poteza dodirne „Uhvati“, vučeš dvije kaznene karte.'],
     ['Bodovi', 'Ko dobije rundu, dobija bodove za sve karte koje su ostale drugima: brojevi koliko piše, preskakanje, promjena smjera i +2 po 20, izbor boje i +4 po 50. Bodovi se sabiraju kroz sve runde.'],
+    ['Uplitanje gledalaca', 'Ako host dozvoli uplitanje, gledaoci mogu glasati za kišu karata. Tada svi vuku jednu kartu, najviše dvaput po rundi. Ta runda se ne računa u statistiku.'],
   ],
   songs: [
     ['Cilj', 'Zajedno nađite najbolju pjesmu na neku temu.'],
@@ -112,6 +113,7 @@ export const bs: Rules = {
     ['Lijeva kolona', 'Računaju se samo kockice s tim brojem. Od 63 boda lijevo dobijaš još 35.'],
     ['Desna kolona', 'Tri i četiri iste: zbir svih kockica. Ful 25, mala skala (četiri zaredom) 30, velika skala (pet zaredom) 40, pet istih 50. Šansa: zbir svih kockica.'],
     ['Gledanje', 'Dodirni avatar gore da vidiš listić te osobe.'],
+    ['Uplitanje gledalaca', 'Ako host dozvoli uplitanje, gledaoci mogu glasati za bonus bacanje. Tada svako u jednom potezu smije baciti i četvrti put, najviše dvaput po partiji. Ta partija se ne računa u statistiku.'],
   ],
   roulette: [
     ['Cilj', 'Pogodi na kojem će se broju od 0 do 36 zaustaviti kuglica.'],

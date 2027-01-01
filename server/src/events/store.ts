@@ -56,6 +56,12 @@ export class EventStore {
     return Number(row?.n ?? 0);
   }
 
+  /** Alle Abende, für das Adminpanel. */
+  async recent(limit = 100): Promise<GameEvent[]> {
+    const rows = await (await this.open()).selectFrom('event').selectAll().orderBy('startsAt', 'desc').limit(limit).execute();
+    return rows.map((row) => this.read(row));
+  }
+
   /** Eigene Abende eines Kontos und die, deren Code dieses Gerät kennt. */
   async list(account: string | null, codes: string[], limit = 30): Promise<GameEvent[]> {
     if (!account && codes.length === 0) return [];

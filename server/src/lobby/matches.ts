@@ -20,11 +20,17 @@ export class Scorer {
   private readonly players = new Set<string>();
   private readonly changes = new Map<string, number>();
   private over = false;
+  /** Zuschauer haben eingegriffen. Diese Partie zählt dann nirgends. */
+  spoiled = false;
 
   constructor(
     private readonly game: GameId,
     private since: number,
   ) {}
+
+  spoil(): void {
+    this.spoiled = true;
+  }
 
   /** Nach jeder Änderung am Spiel. Liefert einen Bericht, sobald eine Partie gerade zu Ende ging. */
   follow(
@@ -43,6 +49,7 @@ export class Scorer {
         this.players.clear();
         this.since = now;
         this.over = false;
+        this.spoiled = false;
       }
       for (const id of outcome.players) this.players.add(id);
       return null;
@@ -51,7 +58,7 @@ export class Scorer {
     this.over = true;
     for (const id of outcome.players) this.players.add(id);
     const { end } = outcome;
-    if (end === 'void' || this.players.size < 2) return null;
+    if (end === 'void' || this.spoiled || this.players.size < 2) return null;
     return this.report([...this.players], now, (id) => ({
       result: end === 'draw' ? 'draw' : end.winners.includes(id) ? 'win' : 'loss',
       change: null,

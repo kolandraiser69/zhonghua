@@ -31,6 +31,7 @@ export const weeb: Rules = {
     ['Spezialattacken', 'Kreis mit Strich: Der Nächste setzt aus, za warudo.\nPfeile: Die Richtung wechselt, zu zweit setzt der andere aus.\n+2: Der Nächste zieht zwei und setzt aus.\nVier Farben: Du wählst die Farbe.\n+4: Farbe wählen, der Nächste zieht vier und setzt aus. Nur erlaubt, wenn du die gültige Farbe nicht hast.'],
     ['„Letzte Karte“ rufen und erwischen', 'Hast du nur noch eine Karte, tippe hayaku auf „Letzte Karte!“. Wer das vergisst, ist baka und kann erwischt werden: Tippt jemand vor dem nächsten Zug auf den Knopf mit +2, ziehst du zwei Strafkarten.'],
     ['Punkte', 'Wer eine Runde gewinnt, bekommt Punkte für alle Karten, die die anderen noch haben: Zahlen ihren Wert, Aussetzen, Richtungswechsel und +2 je 20, Farbwahl und +4 je 50. Die Punkte zählen über alle Runden zusammen.'],
+    ['Eingriff der Zuschauer', 'Erlaubt der Host Eingriffe, können die Zuschauer über den Kartenregen abstimmen. Dann ziehen alle eine Karte, nani, höchstens zweimal pro Runde. Die Runde zählt nicht für die Statistik.'],
   ],
   songs: [
     ['Euer Ziel, Nakama', 'Findet gemeinsam das beste Opening zu einem Thema. Andere Songs gehen auch, shouganai.'],
@@ -113,6 +114,7 @@ export const weeb: Rules = {
     ['Linke Spalte', 'Es zählen nur die Würfel mit dieser Zahl. Ab 63 Punkten links gibt es 35 Punkte dazu, sugoi.'],
     ['Rechte Spalte', 'Drilling und Vierling: Summe aller Würfel. Full House 25, kleine Straße (vier in Folge) 30, große Straße (fünf in Folge) 40, fünf Gleiche 50. Chance: Summe aller Würfel.'],
     ['Stalken', 'Tippe oben auf einen Avatar, um die Karte dieser Person zu sehen.'],
+    ['Eingriff der Zuschauer', 'Erlaubt der Host Eingriffe, können die Zuschauer über den Bonuswurf abstimmen. Dann darf jede Person in einem Zug ein viertes Mal würfeln, sugoi, höchstens zweimal pro Partie. Die Partie zählt nicht für die Statistik.'],
   ],
   roulette: [
     ['Dein Ziel, Senpai', 'Errate, auf welcher Zahl von 0 bis 36 die Kugel liegen bleibt.'],

@@ -1,9 +1,12 @@
 import { FIVES, type FivesKind, type FivesMove, type FivesView } from '../views.ts';
+import { TWISTS } from '../effects.ts';
 import { copy, isRecord, type Ctx, type GameModule } from './module.ts';
 
 interface FivesSeat {
   id: string;
   card: Partial<Record<FivesKind, number>>;
+  /** Offene Bonuswürfe. Pro Zug gilt höchstens einer. */
+  extra: number;
 }
 export interface FivesState {
   round: number;
@@ -13,9 +16,11 @@ export interface FivesState {
   turn: number;
   dice: number[];
   kept: boolean[];
-  /** Würfe in diesem Zug, höchstens 3. */
+  /** Würfe in diesem Zug, höchstens 3, mit Bonuswurf 4. */
   rolls: number;
   last: FivesView['last'];
+  /** Eingriffe der Zuschauer in dieser Runde. */
+  twists: number;
 }
 
 const UPPER = ['ones', 'twos', 'threes', 'fours', 'fives', 'sixes'] as const;
@@ -66,14 +71,18 @@ function begin(round: number, ctx: Ctx, order: string[]): FivesState {
     round,
     step: 0,
     phase: 'play',
-    seats: ids.map((id) => ({ id, card: {} })),
+    seats: ids.map((id) => ({ id, card: {}, extra: 0 })),
     turn: 0,
     dice: [],
     kept: [false, false, false, false, false],
     rolls: 0,
     last: null,
+    twists: 0,
   };
 }
+
+/** Wie oft die Person am Zug noch würfeln darf. */
+const rollsLeft = (state: FivesState): number => Math.max(0, (state.seats[state.turn]?.extra ? 4 : 3) - state.rolls);
 
 const freshTurn = (state: FivesState): void => {
   state.dice = [];
@@ -110,10 +119,10 @@ export const fives: GameModule<FivesState, FivesMove, Record<string, never>, Fiv
     state.step++;
     if (move.type === 'roll') {
       // Alle Würfel zu behalten wäre ein verschenkter Wurf.
-      if (state.rolls >= 3 || (state.rolls > 0 && move.keep.every(Boolean))) return null;
+      if (rollsLeft(state) === 0 || (state.rolls > 0 && move.keep.every(Boolean))) return null;
       state.kept = state.rolls === 0 ? state.kept : move.keep;
       state.dice = state.kept.map((k, i) => (k ? state.dice[i]! : ctx.random(6) + 1));
-      state.rolls++;
+      if (state.rolls++ === 3) seat.extra--;
       state.last = null;
       return { state };
     }
@@ -139,12 +148,22 @@ export const fives: GameModule<FivesState, FivesMove, Record<string, never>, Fiv
     if (following?.id !== current) freshTurn(state);
     return { state };
   },
+  /** Bonuswurf: Alle dürfen einmal ein viertes Mal würfeln. Geht nur, wenn alle noch Züge dafür haben. */
+  twist(old) {
+    const open = (seat: FivesSeat) => FIVES.length - Object.keys(seat.card).length;
+    if (old.phase !== 'play' || old.twists >= TWISTS || old.seats.some((s) => open(s) <= s.extra)) return null;
+    const state = copy(old);
+    state.step++;
+    state.twists++;
+    for (const seat of state.seats) seat.extra++;
+    return { state };
+  },
   key: (state) => `${state.round}:${state.step}`,
   wakeAt: () => null,
   wake: (state) => ({ state }),
   view(state, viewer) {
     const current = state.seats[state.turn];
-    const seats = state.seats.map((s) => ({ id: s.id, card: s.card, ...totals(s.card) }));
+    const seats = state.seats.map((s) => ({ id: s.id, card: s.card, extra: s.extra, ...totals(s.card) }));
     const best = Math.max(0, ...seats.map((s) => s.total));
     const options: FivesView['options'] = {};
     if (state.phase === 'play' && current?.id === viewer && state.rolls > 0) {
@@ -158,6 +177,7 @@ export const fives: GameModule<FivesState, FivesMove, Record<string, never>, Fiv
       dice: state.dice,
       kept: state.kept,
       rolls: state.rolls,
+      left: state.phase === 'play' ? rollsLeft(state) : 0,
       options,
       last: state.last,
       winners: state.phase === 'done' ? seats.filter((s) => s.total === best).map((s) => s.id) : [],

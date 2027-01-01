@@ -6,13 +6,14 @@ export type AccountRole = 'player' | 'admin';
 
 /** Nur die Spalten, die wir selbst lesen. Die übrigen gehören Better Auth. */
 export interface Tables {
-  user: { id: string; email: string; name: string; username: string; avatar: string; role: AccountRole; createdAt: Date };
+  user: { id: string; email: string; name: string; username: string; avatar: string; role: AccountRole; createdAt: Date; blockedAt: Date | null };
   match: { id: string; game: string; players: number; startedAt: Date; endedAt: Date };
   audit: {
     id: string; at: Date; kind: string; lobby: string | null; game: string | null;
     byId: string | null; byName: string | null; toId: string | null; toName: string | null; detail: string | null;
   };
   event: { code: string; hostId: string | null; startsAt: Date; status: string; data: string };
+  switchedOff: { name: string; at: Date };
   eventPlayer: { eventCode: string; userId: string; place: number | null };
   matchPlayer: { matchId: string; userId: string; result: MatchReport['people'][number]['result']; change: number | null };
 }
@@ -146,6 +147,16 @@ const MIGRATIONS: Record<string, Migration> = {
       await db.schema.createIndex('event_hostId').on('event').column('hostId').execute();
       await db.schema.createIndex('event_startsAt').on('event').column('startsAt').execute();
       await db.schema.createIndex('eventPlayer_userId').on('eventPlayer').column('userId').execute();
+    },
+  },
+  '004_admin': {
+    async up(db: Kysely<unknown>) {
+      await db.schema.alterTable('user').addColumn('blockedAt', 'timestamptz').execute();
+      await db.schema
+        .createTable('switchedOff')
+        .addColumn('name', 'text', (c) => c.primaryKey())
+        .addColumn('at', 'timestamptz', (c) => c.notNull())
+        .execute();
     },
   },
 };

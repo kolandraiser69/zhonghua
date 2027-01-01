@@ -1,0 +1,79 @@
+.adGroup {
+  display: grid;
+  gap: var(--space-2);
+}
+.adGroup h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--size-s);
+  font-weight: 400;
+}
+.adLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.adLine > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.adLine .button {
+  width: auto;
+}
+.adList {
+  display: grid;
+  gap: var(--space-2);
+}
+.adRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-button);
+  background: var(--control);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.adRow .small {
+  grid-column: 1 / -1;
+}
+.adSwitch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  text-align: start;
+}
+.adSwitch .adOff {
+  font-weight: 600;
+}
+.adChat,
+.adLog {
+  display: grid;
+  gap: var(--space-3);
+}
+.adChat li {
+  display: grid;
+  grid-template-columns: 1fr 44px;
+  align-items: start;
+}
+.adChat p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.adLog li {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+.adFilters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.adFilters > * {
+  min-width: 0;
+}

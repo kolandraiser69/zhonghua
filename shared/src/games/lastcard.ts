@@ -8,6 +8,7 @@ import {
   type LastCardView,
 } from '../views.ts';
 import { shuffle } from './cards.ts';
+import { TWISTS } from '../effects.ts';
 import { copy, isRecord, type Ctx, type GameModule, type Step } from './module.ts';
 
 const COLORS: LastCardColor[] = ['r', 'b', 'g', 'y'];
@@ -35,6 +36,8 @@ export interface LastCardState {
   events: LastCardEvent[];
   winner: string | null;
   won: number;
+  /** Eingriffe der Zuschauer in dieser Runde. */
+  twists: number;
 }
 
 export const isWild = (card: LastCard): boolean => card === 'W' || card === 'F';
@@ -115,6 +118,7 @@ function deal(old: LastCardState | null, rules: LastCardRules, ctx: Ctx): LastCa
     events: [],
     winner: null,
     won: 0,
+    twists: 0,
   };
   // Die erste offene Karte ist immer eine Zahl.
   const first = state.pile.findLastIndex((c) => !isWild(c) && !'SRD'.includes(c[1]!));
@@ -312,6 +316,19 @@ export const lastcard: GameModule<LastCardState, LastCardMove, LastCardRules, La
     }
     if (state.seats[state.turn]?.id !== current) state.drawn = null;
     return state.seats.length < 2 ? finish(state, null) : { state };
+  },
+
+  /** Kartenregen: Alle ziehen eine Karte, oder niemand. */
+  twist(old, ctx) {
+    if (old.phase !== 'play' || old.twists >= TWISTS || old.pile.length + old.discard.length - 1 < old.seats.length) return null;
+    const state = copy(old);
+    state.step++;
+    state.twists++;
+    // Mit zwei Karten gibt es nichts mehr anzusagen.
+    state.exposed = null;
+    state.seats.forEach((_, i) => take(state, i, 1, ctx));
+    state.events = state.seats.map(({ id }) => ({ type: 'draw', id, count: 1 }));
+    return { state };
   },
 
   key: (state) => `${state.round}:${state.step}:${state.phase}`,

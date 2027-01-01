@@ -30,6 +30,7 @@ export const gsw: Rules = {
     ['Bsunderi Charte', 'Kreis mit Strich: De Nächscht setzt us.\nPfiil: D Richtig wächslet, zu zweit setzt de ander us.\n+2: De Nächscht zieht zwei und setzt us.\nVier Farbe: Du wählsch d Farb.\n+4: Farb wähle, de Nächscht zieht vier und setzt us. Nur erlaubt, wenn du di gültig Farb nöd häsch.'],
     ['«Letschti Charte» rüefe und verwütsche', 'Häsch nur no ei Charte, tipp sofort uf «Letschti Charte!». Wer das vergisst, cha verwütscht werde: Tippt öpper vor em nächschte Zug uf «Verwütsche», ziehsch zwei Strafcharte.'],
     ['Pünkt', 'Wer e Rundi gwünnt, überchunnt Pünkt für alli Charte, wo di andere no händ: Zahle iren Wärt, Ussetze, Richtigswächsel und +2 je 20, Farbwahl und +4 je 50. D Pünkt zelled über alli Runde zäme.'],
+    ['Iigriff vo de Zueschauer', 'Erlaubt de Host Iigriff, chönd Zueschauer über de Charteräge abstimme. Dänn ziehnd alli e Charte, höchstens zweimal pro Rundi. D Rundi zellt nöd für d Statistik.'],
   ],
   songs: [
     ['Ziil', 'Finded zäme de bescht Song zumene Thema.'],
@@ -112,6 +113,7 @@ export const gsw: Rules = {
     ['Linggi Spalte', 'Es zelled nur d Würfel mit dere Zahl. Ab 63 Pünkt links gits 35 Pünkt dezue.'],
     ['Rächti Spalte', 'Drilling und Vierling: Summe vo allne Würfel. Full House 25, chliini Strass (vier hinderenand) 30, grossi Strass (föif hinderenand) 40, föif Gliichi 50. Chance: Summe vo allne Würfel.'],
     ['Aaluege', 'Tipp obe uf en Avatar, zum d Charte vo dere Person gseh.'],
+    ['Iigriff vo de Zueschauer', 'Erlaubt de Host Iigriff, chönd Zueschauer über de Bonuswurf abstimme. Dänn dörf jedi Person i eim Zug es vierts Mal würfle, höchstens zweimal pro Partie. D Partie zellt nöd für d Statistik.'],
   ],
   roulette: [
     ['Ziel', 'Errat, uf welere Zahl vo 0 bis 36 d Chugle lige blibt.'],

@@ -5,6 +5,8 @@ import {
   parseEventCode,
   type ChatMessage,
   type ClientEvents,
+  type EffectShown,
+  type EffectWish,
   type EndReason,
   type ErrorCode,
   type EventAction,
@@ -24,7 +26,7 @@ import { watchVersion } from './install.ts';
 import { savedEvents, savedEventToken, savedToken, saveEventToken, saveToken } from './storage.ts';
 
 export type Problem = ErrorCode | 'offline';
-export type Phase = 'start' | 'join' | 'resuming' | 'lobby' | 'device' | 'events' | 'event' | 'gone' | EndReason;
+export type Phase = 'start' | 'join' | 'resuming' | 'lobby' | 'device' | 'events' | 'event' | 'gone' | 'blocked' | EndReason;
 
 /** Zusatz zur Sicht, wenn alle an diesem Gerät spielen. */
 export interface DeviceInfo {
@@ -196,10 +198,16 @@ async function watchEvent(): Promise<void> {
 let waitingTimer = setTimeout(() => set({ waiting: true }), WAITING_MS);
 socket.on('connect', () => {
   clearTimeout(waitingTimer);
-  set({ connected: true, waiting: false });
+  set({ connected: true, waiting: false, ...(state.phase === 'blocked' ? fromAddress() : {}) });
   checkVersion();
   if (state.phase === 'lobby' || state.phase === 'resuming') void resume();
   void watchEvent();
+});
+// Ein gesperrtes Konto oder ein gesperrter Browser kommt gar nicht erst herein. Danach versucht es die Verbindung nicht von selbst.
+socket.on('connect_error', (error) => {
+  if (error.message !== 'blocked') return;
+  clearTimeout(waitingTimer);
+  set({ phase: 'blocked', view: null, event: null, waiting: false });
 });
 socket.on('disconnect', () => {
   clearTimeout(waitingTimer);
@@ -241,8 +249,14 @@ export function onChat(listen: {
   socket.on('chat:reaction', listen.reaction);
 }
 
+/** Effekte der Zuschauer. Die Tischfarbe steht in der Sicht. */
+export function onEffect(listen: (effect: EffectShown) => void): () => void {
+  socket.on('effect', listen);
+  return () => void socket.off('effect', listen);
+}
+
 socket.on('lobby:ended', (reason) => {
-  if (reason === 'released' && state.code) saveToken(state.code, null);
+  if (reason !== 'elsewhere' && state.code) saveToken(state.code, null);
   set({ phase: reason, view: null });
 });
 
@@ -351,6 +365,9 @@ export const lobby = {
   react: (reaction: Reaction) => askSeated((ack) => socket.emit('chat:react', reaction, ack)),
   mute: (memberId: string, on: boolean) => askSeated((ack) => socket.emit('chat:mute', { memberId, on }, ack)),
   allowWhisper: (allowed: boolean) => askSeated((ack) => socket.emit('chat:whisper', allowed, ack)),
+  allowEffects: (calm: boolean, on: boolean) => askSeated((ack) => socket.emit('effect:allow', { calm, on }, ack)),
+  sendEffect: (wish: EffectWish) => askSeated((ack) => socket.emit('effect:send', wish, ack)),
+  vote: (yes: boolean) => askSeated((ack) => socket.emit('effect:vote', yes, ack)),
   /** Bilder gehen nicht über den Socket, damit sie das Spiel nicht aufhalten. */
   addPhoto: async (image: Blob) => photo('POST', '', image),
   dropPhoto: async (id: string) => photo('DELETE', `/${id}`),

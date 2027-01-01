@@ -1,4 +1,4 @@
-import { Armchair, BookOpen, CardsThree, Eye, SignOut, UserPlus } from '@phosphor-icons/react';
+import { Armchair, BookOpen, CardsThree, Confetti, Eye, SignOut, UserPlus } from '@phosphor-icons/react';
 import { useState, useEffect } from 'react';
 import { MAX_PLAYERS, type LobbyView, type MemberView } from 'shared';
 import { GamePiece } from '../brand/GamePiece.tsx';
@@ -9,13 +9,14 @@ import { lobby } from '../lobby.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Quiet, Round } from '../ui/controls.tsx';
 import { ChatButton } from './ChatButton.tsx';
+import { EffectsSheet, effectsPossible } from './Effects.tsx';
 import { RulesSheet } from './RulesSheet.tsx';
 import { SettingsButton } from './Settings.tsx';
 import { GameSheet, LeaveSheet, MemberSheet } from './sheets.tsx';
 import { useInvite } from './useInvite.ts';
 import { Press } from '../ui/Press.tsx';
 
-type Open = { sheet: 'game' | 'start' | 'leave' | 'rules' } | { sheet: 'member'; id: string } | null;
+type Open = { sheet: 'game' | 'start' | 'leave' | 'rules' | 'effects' } | { sheet: 'member'; id: string } | null;
 
 export function Lobby({ view, connected }: { view: LobbyView; connected: boolean }) {
   const { t } = useI18n();
@@ -78,6 +79,9 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
             {spectators.map((m) => (
               <Watcher key={m.id} {...seat(m)} />
             ))}
+            {effectsPossible(view) && (isHost || view.effects.calm || view.effects.twists) && (
+              <Quiet icon={Confetti} label={t('fxTitle')} onClick={() => setOpen({ sheet: 'effects' })} />
+            )}
           </div>
         )}
       </section>
@@ -127,9 +131,10 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
         />
       </div>}
 
-      {open?.sheet === 'game' && isHost && <GameSheet current={view.game} onClose={close} />}
+      {open?.sheet === 'game' && isHost && <GameSheet current={view.game} off={view.off} onClose={close} />}
       {open?.sheet === 'start' && isHost && view.game && <StartSheet game={view.game} view={view} onClose={close} />}
       {open?.sheet === 'rules' && view.game && <RulesSheet game={view.game} onClose={close} />}
+      {open?.sheet === 'effects' && <EffectsSheet view={view} onClose={close} />}
       {open?.sheet === 'leave' && <LeaveSheet view={view} onClose={close} />}
       {selected && (
         <MemberSheet

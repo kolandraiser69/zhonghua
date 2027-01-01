@@ -253,6 +253,9 @@ const ENDINGS = {
   gone: { title: 'goneTitle', text: 'goneText' },
   released: { title: 'releasedTitle', text: 'releasedText', action: 'join', run: lobby.rejoin },
   elsewhere: { title: 'elsewhereTitle', text: 'elsewhereText', action: 'continueHere', run: lobby.resumeHere },
+  kicked: { title: 'kickedTitle', text: 'kickedText' },
+  closed: { title: 'closedTitle', text: 'closedText' },
+  blocked: { title: 'blockedTitle', text: 'blockedText', action: 'tryAgain', run: () => void lobby.reconnect() },
 } as const;
 
 export function Ended({ reason }: { reason: keyof typeof ENDINGS }) {
@@ -264,19 +267,21 @@ export function Ended({ reason }: { reason: keyof typeof ENDINGS }) {
     <Frame
       actions={
         <>
-          {eventCode && (
+          {eventCode && reason !== 'blocked' && (
             <Button main onClick={() => evenings.open(eventCode)}>
               {t('evBack')}
             </Button>
           )}
           {'action' in ending && !(eventCode && reason === 'released') && (
-            <Button main={!eventCode} onClick={ending.run}>
+            <Button main={!eventCode || reason === 'blocked'} onClick={ending.run}>
               {t(ending.action)}
             </Button>
           )}
-          <Button main={!eventCode && !('action' in ending)} onClick={lobby.home}>
-            {t('toStart')}
-          </Button>
+          {reason !== 'blocked' && (
+            <Button main={!eventCode && !('action' in ending)} onClick={lobby.home}>
+              {t('toStart')}
+            </Button>
+          )}
         </>
       }
     >
