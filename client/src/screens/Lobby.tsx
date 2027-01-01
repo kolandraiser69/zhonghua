@@ -16,6 +16,7 @@ import { GameSheet, Hands, LeaveSheet, MemberSheet, wishesOf } from './sheets.ts
 import { useInvite } from './useInvite.ts';
 import { Press } from '../ui/Press.tsx';
 import { PersonName } from '../ui/PersonName.tsx';
+import { WeebMascot } from '../weeb/WeebMascot.tsx';
 
 type Open = { sheet: 'game' | 'start' | 'leave' | 'rules' | 'effects' } | { sheet: 'member'; id: string } | null;
 
@@ -95,7 +96,7 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
       </section>
 
       <section className="stage">
-        {view.game && <GamePiece game={view.game} />}
+        {view.game ? <GamePiece game={view.game} /> : <WeebMascot />}
         {view.event && <p className="muted">{view.event.title}</p>}
         <h1>{view.game ? t(`game.${view.game}`) : t('noGame')}</h1>
         <p className="muted">

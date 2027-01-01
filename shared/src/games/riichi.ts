@@ -21,6 +21,8 @@ export interface RiichiContext {
   blessed: boolean;
   dora: Tile[];
   ura: Tile[];
+  /** Ohne die Zahlen 2 bis 8: Nach der 1 kommt dort gleich die 9. */
+  short?: boolean;
 }
 export interface RiichiScore {
   items: FaanItem[];
@@ -43,7 +45,8 @@ const GREEN = ['s2', 's3', 's4', 's6', 's8', 'dg'].map(indexOf);
 const YAKUMAN = 13;
 
 /** Der Ziegel, den ein Dora-Anzeiger meint: der nächste in der Reihe. */
-export function doraOf(shown: Tile): Tile {
+export function doraOf(shown: Tile, short = false): Tile {
+  if (short && shown === 'm1') return 'm9';
   const i = indexOf(shown);
   if (!honor(i)) return KINDS[Math.floor(i / 9) * 9 + ((i % 9) + 1) % 9]!;
   if (i < 31) return KINDS[27 + ((i - 27 + 1) % 4)]!;
@@ -190,7 +193,7 @@ function luck(win: RiichiContext, closed: boolean): FaanItem[] {
 /** Dora zählen nur dazu, ein Yaku sind sie nicht. */
 function bonus(win: RiichiContext, all: Tile[]): FaanItem[] {
   const counts = countKinds(all);
-  const count = (shown: Tile[]) => shown.reduce((n, tile) => n + counts[indexOf(doraOf(tile))]!, 0);
+  const count = (shown: Tile[]) => shown.reduce((n, tile) => n + counts[indexOf(doraOf(tile, win.short))]!, 0);
   const items: FaanItem[] = [{ kind: 'dora', faan: count(win.dora) }, { kind: 'ura', faan: win.riichi ? count(win.ura) : 0 }];
   return items.filter((i) => i.faan > 0);
 }

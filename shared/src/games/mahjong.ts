@@ -67,9 +67,14 @@ interface Options {
   variant?: MahjongVariant;
 }
 
-const SEATS = 4;
-const nextOf = (seat: number, by = 1): number => (seat + by) % SEATS;
-const windOf = (state: MahjongState, seat: number): number => (seat - state.dealer + SEATS) % SEATS;
+/** Gespielt wird zu viert oder zu zweit. */
+const TABLES = [2, 4];
+const sizeOf = (state: MahjongState): number => state.seats.length;
+const isDuel = (state: MahjongState): boolean => sizeOf(state) === 2;
+const nextOf = (state: MahjongState, seat: number, by = 1): number => (seat + by) % sizeOf(state);
+const windOf = (state: MahjongState, seat: number): number => (seat - state.dealer + sizeOf(state)) % sizeOf(state);
+/** Zu zweit wäre die Mauer zu lang. Wie beim japanischen Spiel zu dritt fehlen dann die Zahlen 2 bis 8. */
+const MISSING: readonly Tile[] = ['m2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8'];
 const countOf = (hand: Tile[], tile: Tile): number => hand.filter((t) => t === tile).length;
 
 function removeTiles(hand: Tile[], tiles: Tile[]): void {
@@ -78,11 +83,12 @@ function removeTiles(hand: Tile[], tiles: Tile[]): void {
 
 const nameOf = (state: MahjongState, seat: number): string => state.seats[seat]!.id;
 const isOut = (state: MahjongState, seat: number): boolean => state.wins.some((w) => w.id === nameOf(state, seat));
-const active = (state: MahjongState): number[] => [0, 1, 2, 3].filter((s) => !isOut(state, s));
+const everyone = (state: MahjongState): number[] => state.seats.map((_, i) => i);
+const active = (state: MahjongState): number[] => everyone(state).filter((s) => !isOut(state, s));
 /** Wer als Nächstes zieht. Beim Sichuan setzen Gewinner aus. */
 function following(state: MahjongState, seat: number): number {
-  let next = nextOf(seat);
-  while (isOut(state, next)) next = nextOf(next);
+  let next = nextOf(state, seat);
+  while (isOut(state, next)) next = nextOf(state, next);
   return next;
 }
 const owe = (state: MahjongState, from: number, to: number, chips: number): void => {
@@ -118,7 +124,8 @@ function deal(state: MahjongState, ctx: Ctx): void {
   const { variant } = state;
   state.hand++;
   state.step = 0;
-  const kinds = variant === 'sichuan' ? KINDS.slice(0, 27) : KINDS;
+  // Sichuan hat schon ohne Ehrenziegel eine kurze Mauer und braucht alle drei Farben zum Abwählen.
+  const kinds = variant === 'sichuan' ? KINDS.slice(0, 27) : isDuel(state) ? KINDS.filter((k) => !MISSING.includes(k)) : KINDS;
   state.wall = shuffle([...kinds.flatMap((k) => [k, k, k, k]), ...(variant === 'hk' ? BONUS : [])], ctx.random);
   Object.assign(state, fresh());
   if (variant === 'riichi') {
@@ -127,8 +134,8 @@ function deal(state: MahjongState, ctx: Ctx): void {
     state.ura = state.wall.splice(0, 5);
   }
   state.seats = state.seats.map(({ id }) => ({ id, hand: [], melds: [], bonus: [] }));
-  for (let i = 0; i < SEATS; i++) {
-    const seat = nextOf(state.dealer, i);
+  for (const i of everyone(state)) {
+    const seat = nextOf(state, state.dealer, i);
     for (let n = 0; n < 13; n++) draw(state, seat);
   }
   Object.assign(state, { pool: [], offer: null, answers: {}, result: null, discards: 0, replacement: false });
@@ -177,9 +184,9 @@ function exhausted(state: MahjongState): Step<MahjongState> {
     state.shown = ready;
     // Zusammen 30 Chips von denen, die nicht warten, an die, die warten. Zwei gegen zwei zahlt jeder einer Person.
     if (ready.length === 2) open.forEach((from, i) => owe(state, from, ready[i]!, 15));
-    else if (ready.length > 0) for (const from of open) for (const to of ready) owe(state, from, to, 10);
+    else if (ready.length > 0) for (const from of open) for (const to of ready) owe(state, from, to, 30 / (open.length * ready.length));
   } else {
-    state.shown = [0, 1, 2, 3];
+    state.shown = everyone(state);
     // Wer noch Ziegel der abgewählten Farbe hat, zahlt allen den Höchstwert, sonst zahlt man nur an fertige Hände.
     const pig = (s: number) => state.seats[s]!.hand.some((t) => t[0] === state.away[s]);
     for (const from of open) {
@@ -235,6 +242,7 @@ function winFor(state: MahjongState, seat: number): { items: MahjongResult['item
       blessed: selfDrawn && state.river[seat]!.length === 0 && state.seats.every((s) => s.melds.length === 0),
       dora: openDora(state),
       ura: state.ura.slice(0, openDora(state).length),
+      short: isDuel(state),
     });
   }
   return scoreHand({
@@ -270,7 +278,7 @@ function onlyOf(state: MahjongState): Tile[] | null {
 /** Abwürfe, nach denen die verdeckte Hand fertig wartet. */
 function riichiTiles(state: MahjongState): Tile[] {
   const { hand, melds } = state.seats[state.turn]!;
-  if (state.variant !== 'riichi' || !state.drawn || state.riichi[state.turn] || state.wall.length < SEATS) return [];
+  if (state.variant !== 'riichi' || !state.drawn || state.riichi[state.turn] || state.wall.length < sizeOf(state)) return [];
   if (melds.some((m) => m.type !== 'concealedKong')) return [];
   return sortTiles([...new Set(hand)]).filter((tile) => {
     const rest = [...hand];
@@ -310,7 +318,7 @@ function claimsOf(state: MahjongState, seat: number): Claims {
   const { hand } = state.seats[seat]!;
   const same = countOf(hand, offer.tile);
   const chows: [Tile, Tile][] = [];
-  if (state.variant !== 'sichuan' && seat === nextOf(offer.from) && 'mps'.includes(offer.tile[0]!)) {
+  if (state.variant !== 'sichuan' && seat === nextOf(state, offer.from) && 'mps'.includes(offer.tile[0]!)) {
     const [suit, n] = [offer.tile[0]!, Number(offer.tile[1])];
     for (const [a, b] of [[n - 2, n - 1], [n - 1, n + 1], [n + 1, n + 2]] as const) {
       const pair: [Tile, Tile] = [`${suit}${a}`, `${suit}${b}`];
@@ -328,7 +336,7 @@ function offerTile(state: MahjongState, tile: Tile, robbing: boolean): Step<Mahj
   state.drawn = null;
   state.phase = 'claim';
   state.answers = {};
-  for (let seat = 0; seat < SEATS; seat++) if (hasAny(claimsOf(state, seat))) state.answers[seat] = null;
+  for (const seat of everyone(state)) if (hasAny(claimsOf(state, seat))) state.answers[seat] = null;
   return resolve(state);
 }
 
@@ -343,7 +351,7 @@ function resolve(state: MahjongState): Step<MahjongState> {
       const claims = claimsOf(state, seat);
       const answer = state.answers[seat]!;
       const best = claims.win ? 3 : claims.pong ? 2 : 1;
-      return { seat, answer, distance: (seat - offer.from + SEATS) % SEATS, rank: answer ? RANK[answer.type] : best };
+      return { seat, answer, distance: (seat - offer.from + sizeOf(state)) % sizeOf(state), rank: answer ? RANK[answer.type] : best };
     })
     .sort((a, b) => b.rank - a.rank || a.distance - b.distance);
   const top = asked[0];
@@ -418,7 +426,7 @@ function winMany(state: MahjongState, seats: number[]): Step<MahjongState> {
     state.offer = null;
   }
   if (active(state).length > 1) return beginTurn(state, following(state, seats.at(-1)!));
-  state.shown = [0, 1, 2, 3];
+  state.shown = everyone(state);
   return finish(state, { reason: 'win', winner: state.wins[0]!.id });
 }
 
@@ -433,7 +441,7 @@ function win(state: MahjongState, seat: number): Step<MahjongState> {
   state.drawn = tile;
   state.shown = [seat];
   const giver = state.offer?.from ?? null;
-  for (let payer = 0; payer < SEATS; payer++) {
+  for (const payer of everyone(state)) {
     if (payer === seat) continue;
     if (state.variant === 'hk') {
       owe(state, payer, seat, (giver === null || giver === payer ? 2 : 1) * baseChips(faan));
@@ -441,8 +449,9 @@ function win(state: MahjongState, seat: number): Step<MahjongState> {
     }
     const base = riichiBase(faan, fu!);
     const dealerWins = seat === state.dealer;
-    if (giver === payer) owe(state, payer, seat, riichiChips(base, dealerWins ? 6 : 4) + 3 * state.honba);
-    if (giver === null) owe(state, payer, seat, riichiChips(base, dealerWins || payer === state.dealer ? 2 : 1) + state.honba);
+    // Zu zweit teilt sich niemand den Preis fürs Selbstziehen.
+    if (giver === payer || (giver === null && isDuel(state))) owe(state, payer, seat, riichiChips(base, dealerWins ? 6 : 4) + 3 * state.honba);
+    else if (giver === null) owe(state, payer, seat, riichiChips(base, dealerWins || payer === state.dealer ? 2 : 1) + state.honba);
     if (state.riichi[payer]) owe(state, payer, seat, RIICHI_STICK);
   }
   return finish(state, { reason: 'win', winner: winner.id, from, tile, items, faan, ...(fu === undefined ? {} : { fu }) });
@@ -472,7 +481,7 @@ function play(state: MahjongState, seat: number, move: MahjongMove): Step<Mahjon
   if (state.phase === 'void') {
     if (move.type !== 'void' || state.away[seat]) return null;
     state.away[seat] = move.suit;
-    if (state.away.every(Boolean)) {
+    if (everyone(state).every((s) => state.away[s])) {
       state.phase = 'turn';
       state.step++;
     }
@@ -566,8 +575,8 @@ function nextHand(state: MahjongState, ctx: Ctx): Step<MahjongState> | null {
 }
 
 function pushDealer(state: MahjongState): void {
-  state.dealer = nextOf(state.dealer);
-  if (state.dealer === 0) state.roundWind = nextOf(state.roundWind);
+  state.dealer = nextOf(state, state.dealer);
+  if (state.dealer === 0) state.roundWind = (state.roundWind + 1) % 4;
 }
 
 export const mahjong: GameModule<MahjongState, MahjongMove, Options, MahjongView> = {
@@ -576,8 +585,8 @@ export const mahjong: GameModule<MahjongState, MahjongMove, Options, MahjongView
     const players: unknown[] = input.players;
     const variant = MAHJONG_VARIANTS.find((v) => v === (input.variant ?? 'hk'));
     if (!variant) return null;
-    const valid = players.length === SEATS && players.every((p) => typeof p === 'string');
-    return valid && new Set(players).size === SEATS ? { players: players as string[], variant } : null;
+    const valid = TABLES.includes(players.length) && players.every((p) => typeof p === 'string');
+    return valid && new Set(players).size === players.length ? { players: players as string[], variant } : null;
   },
 
   start({ players, variant = 'hk' }, ctx) {

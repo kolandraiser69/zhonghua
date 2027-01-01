@@ -31,7 +31,7 @@ const OPTIONS: Partial<Record<GameId, unknown[]>> = {
   go: [{ black: A, white: B, size: 9, komi: 7.5 }],
   poker: [{ small: 5, seconds: 0 }, { small: 10, seconds: 30 }],
   lastcard: [{}, { stack: true, jump: true, multi: true, sevenZero: true, drawUntil: true }],
-  mahjong: [{ players: PLAYERS.slice(0, 4) }, { players: PLAYERS.slice(0, 4), variant: 'riichi' }, { players: PLAYERS.slice(0, 4), variant: 'sichuan' }],
+  mahjong: [{ players: PLAYERS.slice(0, 4) }, { players: PLAYERS.slice(0, 4), variant: 'riichi' }, { players: PLAYERS.slice(0, 4), variant: 'sichuan' }, ...['hk', 'riichi', 'sichuan'].map((variant) => ({ players: PLAYERS.slice(0, 2), variant }))],
   blanks: [{ goal: 3, own: false }, { goal: 3, own: true }],
   songs: [{ theme: 'Sommer', perPerson: 1 }],
   world: [{ missions: true }],
@@ -550,7 +550,7 @@ describe('Schummeln', () => {
     const module = GAME_MODULES[game];
     const source = module.parseMove.toString();
     let accepted = 0;
-    for (let seed = 1; seed <= 4; seed++) {
+    for (let seed = 1; seed <= Math.max(4, OPTIONS[game]?.length ?? 0); seed++) {
       const random = rng(seed * 7919);
       const chips: Record<string, number> = Object.fromEntries(PLAYERS.map((id) => [id, 1_000]));
       let now = 1_000;

@@ -1,0 +1,421 @@
+/* „Doitsu für Noah“: absichtlich übertrieben, siehe DESIGN.md. Alles hängt an data-look, andere Sprachen merken nichts davon. */
+:root[data-look='weeb'] {
+  --surface: #43245f;
+  --text: #ffeaf6;
+  --muted: #d9b0e2;
+  --piece: #fffafd;
+  --ink: #2b0d26;
+  --accent: #ff85bf;
+  --back: #b58bd6;
+  --hairline: #7a4a9c;
+  --panel: #331a4b;
+  --glass: rgb(255 170 220 / 0.14);
+  --veil: rgb(36 10 48 / 0.72);
+  --weeb-line: #ff9fd0;
+  --weeb-dot: rgb(255 150 210 / 0.1);
+  --weeb-ray: rgb(255 150 210 / 0.07);
+  --weeb-petal: #ff9ccb;
+  --weeb-band: #ff85bf;
+  --radius-button: 20px;
+  --radius-panel: 26px;
+}
+:root[data-look='weeb'][data-theme='light'] {
+  --surface: #ffbfda;
+  --text: #3d1030;
+  --muted: #85386a;
+  --accent: #c01862;
+  --back: #e79cc4;
+  --strong: #5a2a8c;
+  --on-strong: #fff5fa;
+  --on-accent: #fff5fa;
+  --edge: #e3a3c4;
+  --hairline: #e79cc4;
+  --panel: #fff6fa;
+  --glass: var(--panel);
+  --veil: rgb(74 18 54 / 0.5);
+  --weeb-line: #4a1236;
+  --weeb-dot: rgb(224 51 127 / 0.13);
+  --weeb-ray: rgb(255 120 180 / 0.11);
+  --weeb-petal: #ff86bb;
+  --weeb-band: #ffd35c;
+}
+:root[data-look='weeb']:not([data-tint], [data-felt]) {
+  --table: #26123a;
+}
+:root[data-look='weeb'][data-theme='light']:not([data-tint], [data-felt]) {
+  --table: #ffebf4;
+}
+/* Rasterpunkte wie im Manga. Ein verdienter Tischfilz geht vor. */
+:root[data-look='weeb']:not([data-felt]) {
+  background-image: radial-gradient(circle, var(--weeb-dot) 2.5px, transparent 3px);
+  background-size: 16px 16px;
+}
+
+/* Schrift: nur Überschriften und Knöpfe, damit Lesetext lesbar und schmal bleibt. */
+:root[data-look='weeb'] :is(h1, h2, .button, .weebBubble, .weebCut, .wornTitle) {
+  font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', casual, var(--font);
+  font-weight: 700;
+}
+:root[data-look='weeb'] h1 {
+  letter-spacing: -0.01em;
+}
+
+/* Knöpfe wie Aufkleber: dicke Linie, harter Absatz. */
+:root[data-look='weeb'] .button {
+  box-shadow:
+    inset 0 0 0 2px var(--weeb-line),
+    0 4px 0 var(--weeb-line);
+}
+:root[data-look='weeb'] .simple .bottom {
+  gap: 12px;
+}
+:root[data-look='weeb'] .shell .bottom::before {
+  height: 376px;
+}
+@media (max-height: 720px) {
+  :root[data-look='weeb'] .shell .bottom::before {
+    height: 336px;
+  }
+}
+:root[data-look='weeb']:not([data-calm]) .button:is(:active, [data-down]):enabled {
+  translate: 0 3px;
+  box-shadow:
+    inset 0 0 0 2px var(--weeb-line),
+    0 1px 0 var(--weeb-line);
+}
+:root[data-look='weeb'] .round:not(.main, [aria-pressed='true']) .disc {
+  box-shadow: inset 0 0 0 2px var(--weeb-line);
+}
+:root[data-look='weeb'] .round .disc {
+  border-radius: 46% 54% 50% 50% / 56% 56% 44% 44%;
+}
+:root[data-look='weeb'] .actions,
+:root[data-look='weeb'] .sheet {
+  box-shadow: inset 0 0 0 2px var(--weeb-line);
+}
+/* Die Titelzeile eines Blatts ist ein Magical-Girl-Band. */
+:root[data-look='weeb'] .sheet > header h2::before {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.3em;
+  background: var(--accent);
+  clip-path: polygon(50% 0, 61% 36%, 98% 36%, 68% 58%, 79% 95%, 50% 72%, 21% 95%, 32% 58%, 2% 36%, 39% 36%);
+  vertical-align: -0.08em;
+  content: '';
+}
+
+/* Katzenohren: auf der Marke und auf jedem Platz. */
+:root[data-look='weeb'] .simple h1:has(> svg) {
+  position: relative;
+}
+:root[data-look='weeb'] .simple h1 > svg {
+  position: relative;
+  display: block;
+}
+:root[data-look='weeb'] .simple h1:has(> svg)::before {
+  position: absolute;
+  inset: auto 0 calc(100% - 12px);
+  aspect-ratio: 212 / 40;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 212 40'%3E%3Cg fill='%23ff8fc0' stroke='%234a1236' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M8 42 12 4 40 42zM92 42 88 4 60 42zM120 42 124 4 152 42zM204 42 200 4 172 42z'/%3E%3C/g%3E%3Cpath fill='%23ffd3e4' d='M15 40 17 16 32 40zM85 40 83 16 68 40zM127 40 129 16 144 40zM197 40 195 16 180 40z'/%3E%3C/svg%3E") center / 100% 100%;
+  content: '';
+}
+:root[data-look='weeb'] :is(.seat:has(> .avatar, > .opens), .avatarSpot)::before {
+  position: absolute;
+  z-index: 1;
+  inset: -12% 2% auto;
+  height: 42%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 42' preserveAspectRatio='none'%3E%3Cpath fill='%23ff8fc0' stroke='%234a1236' stroke-width='3' stroke-linejoin='round' d='M6 38 8 3 38 14Q18 22 6 38zM94 38 92 3 62 14Q82 22 94 38z'/%3E%3Cpath fill='%23ffd3e4' d='M12 24 13 10 26 15Q18 18 12 24zM88 24 87 10 74 15Q82 18 88 24z'/%3E%3C/svg%3E") center / 100% 100%;
+  content: '';
+  pointer-events: none;
+}
+
+/* Rückseite der Karten: ein Zauberstern. */
+:root[data-look='weeb'] .face.back::after {
+  background: var(--piece);
+  clip-path: polygon(50% 12%, 61% 38%, 96% 40%, 69% 58%, 79% 88%, 50% 71%, 21% 88%, 31% 58%, 4% 40%, 39% 38%);
+}
+
+/* Bretter haben im hellen Modus feste Papiertöne, hier passen sie zum Rest. */
+:root[data-look='weeb'][data-theme='light'] {
+  --square-light: #ffd6e8;
+  --square-dark: #e08fbb;
+}
+:root[data-look='weeb'][data-theme='light'] .backgammonBoard {
+  --spike: #d987b3;
+}
+:root[data-look='weeb'][data-theme='light'] .backgammonBoard .spike.odd {
+  fill: #f2bad6;
+}
+
+/* Hintergrund */
+.weebSky {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.weebSun {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 220vmax;
+  height: 220vmax;
+  margin: -110vmax;
+  background: repeating-conic-gradient(var(--weeb-ray) 0 7.5deg, transparent 7.5deg 15deg);
+}
+/* Im Spiel treten die Strahlen zurück, damit Felder und Karten vorne stehen. */
+:root:has(.game) .weebSun {
+  opacity: 0.4;
+}
+.weebPetal {
+  position: absolute;
+  fill: var(--weeb-petal);
+  opacity: 0.28;
+}
+:root[data-theme='light'] .weebPetal {
+  opacity: 0.55;
+}
+:root:not([data-calm]) .weebPetal {
+  top: -32px !important;
+  animation: weebFall linear infinite;
+  will-change: transform;
+}
+@keyframes weebFall {
+  25% {
+    transform: translate(36px, 27vh) rotate(110deg);
+  }
+  50% {
+    transform: translate(-12px, 54vh) rotate(190deg);
+  }
+  75% {
+    transform: translate(40px, 81vh) rotate(300deg);
+  }
+  to {
+    transform: translate(0, 110vh) rotate(400deg);
+  }
+}
+/* Geräusche wie im Manga, nur am PC und nur neben Seiten ohne Spiel. */
+.weebSfx {
+  display: none;
+}
+@media (min-width: 1100px) {
+  :root:not(:has(.game)) .weebSfx {
+    position: absolute;
+    top: 14%;
+    left: 5%;
+    display: block;
+    color: var(--weeb-petal);
+    font-size: 88px;
+    font-weight: 900;
+    line-height: 1;
+    opacity: 0.4;
+    rotate: -8deg;
+    writing-mode: vertical-rl;
+  }
+  :root:not(:has(.game)) .weebSfx + .weebSfx {
+    top: 20%;
+    right: 5%;
+    left: auto;
+    rotate: 8deg;
+  }
+}
+
+/* Funken beim Tippen, über allem und nie im Weg. */
+.weebSparks {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.weebSparks svg {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  fill: var(--weeb-petal);
+  stroke: var(--weeb-line);
+  stroke-width: 2;
+}
+.weebSparks svg:nth-child(even) {
+  fill: #ffd35c;
+}
+
+/* Cut-in, wenn ein Spiel beginnt */
+.weebCut {
+  position: fixed;
+  z-index: 75;
+  inset: 38% -10% auto;
+  display: grid;
+  place-items: center;
+  height: 24%;
+  overflow: hidden;
+  border-block: 5px solid #4a1236;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 46px, rgb(255 255 255 / 0.5) 46px 50px, transparent 50px 74px, rgb(74 18 54 / 0.16) 74px 76px),
+    var(--weeb-band);
+  color: #4a1236;
+  font-size: clamp(40px, 11vw, 120px);
+  line-height: 1;
+  rotate: -6deg;
+  animation: weebBand 1100ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  pointer-events: none;
+}
+.weebCut strong {
+  animation: weebShout 1100ms linear both;
+}
+@keyframes weebBand {
+  from {
+    transform: scaleY(0.04) translateX(-60%);
+    opacity: 0;
+  }
+  18%,
+  82% {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: scaleY(0.04) translateX(60%);
+    opacity: 0;
+  }
+}
+@keyframes weebShout {
+  from {
+    transform: translateX(40%);
+  }
+  20% {
+    transform: translateX(4%);
+  }
+  80% {
+    transform: translateX(-4%);
+  }
+  to {
+    transform: translateX(-40%);
+  }
+}
+
+/* Miko. Der Platz ist schon in index.html frei, damit die Marke nicht springt. */
+:root[data-look='weeb'] .simple .center {
+  position: relative;
+}
+:root[data-look='weeb'] .simple .center:has(> h1 > svg),
+:root[data-look='weeb'] .shell .center {
+  padding-bottom: 148px;
+}
+.simple .weebMascot {
+  position: absolute;
+  bottom: 0;
+}
+.weebMascot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+.weebMiko {
+  flex: none;
+  order: -1;
+  width: 124px;
+}
+/* Der Druckton wäre ein Kasten um die Figur, sie wird nur etwas kleiner. */
+.weebMiko[data-press]::before {
+  display: none;
+}
+.weebMiko svg {
+  display: block;
+  width: 100%;
+}
+.weebBubble {
+  position: relative;
+  max-width: 168px;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid #4a1236;
+  border-radius: 20px;
+  background: #fffafd;
+  color: #3d1030;
+  font-size: var(--size-s);
+  line-height: 1.3;
+  text-align: center;
+}
+.weebBubble::before {
+  position: absolute;
+  top: calc(50% - 6px);
+  left: -9px;
+  width: 12px;
+  height: 12px;
+  border: solid #4a1236;
+  border-width: 0 0 2px 2px;
+  background: #fffafd;
+  content: '';
+  rotate: 45deg;
+}
+:root:not([data-calm]) .weebBubble {
+  animation: weebPop 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes weebPop {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+}
+/* Kleine Handys: Marke und Miko teilen sich weniger Platz. */
+@media (max-height: 760px) and (max-width: 767px) {
+  :root[data-look='weeb'] .simple h1 > svg {
+    width: 150px;
+  }
+  :root[data-look='weeb'] .simple .center {
+    gap: var(--space-2);
+  }
+  :root[data-look='weeb'] .simple .center:has(> h1 > svg),
+  :root[data-look='weeb'] .shell .center {
+    padding-bottom: 112px;
+  }
+  .simple .weebMiko {
+    width: 100px;
+  }
+}
+/* Am PC steht sie groß am Rand. */
+@media (min-width: 1100px) and (min-height: 600px) {
+  :root[data-look='weeb'] .simple .center:has(> h1 > svg),
+  :root[data-look='weeb'] .shell .center {
+    padding-bottom: var(--space-4);
+  }
+  .simple .weebMascot {
+    position: fixed;
+    right: 4vw;
+    bottom: 0;
+    flex-direction: column;
+    width: clamp(260px, 24vw, 420px);
+  }
+  .simple .weebMiko {
+    order: 0;
+    width: 100%;
+  }
+  .simple .weebBubble {
+    max-width: 280px;
+    font-size: var(--size-m);
+  }
+  .simple .weebBubble::before {
+    top: auto;
+    bottom: -8px;
+    left: calc(50% - 6px);
+    border-width: 0 2px 2px 0;
+  }
+}
+
+/* Mauszeiger: ein Zauberstab, auf Knöpfen mit Funken. */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-look='weeb'] {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M12 12 28 28' stroke='%234a1236' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M12 12 28 28' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M10 1 12.500 7.500 19 8 14 12.500 15.500 19 10 15.500 4.500 19 6 12.500 1 8 7.500 7.500z' fill='%23ffd35c' stroke='%234a1236' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")
+        3 3,
+      auto;
+  }
+  :root[data-look='weeb'] button:enabled {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M12 12 28 28' stroke='%234a1236' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M12 12 28 28' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M10 1 12.500 7.500 19 8 14 12.500 15.500 19 10 15.500 4.500 19 6 12.500 1 8 7.500 7.500z' fill='%23ff6fae' stroke='%234a1236' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M22 3v6M19 6h6M4 23v6M1 26h6' stroke='%23e0337f' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
+        3 3,
+      pointer;
+  }
+}

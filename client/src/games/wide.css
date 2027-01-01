@@ -1189,3 +1189,10 @@
     padding: 0;
   }
 }
+
+/* Platz der größeren Knöpfe, solange das Skript lädt. So springt die Marke nicht. */
+@media (min-width: 1100px) and (min-height: 721px) {
+  .shell .bottom::before {
+    margin-bottom: 20px;
+  }
+}

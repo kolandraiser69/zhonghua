@@ -285,3 +285,70 @@ it.each([['riichi', 136, 80], ['sichuan', 108, 80]] as const)('%s hält über vi
   if (variant === 'riichi') expect(seen.riichi).toBeGreaterThan(5);
   else expect(seen.wins).toBe(3);
 });
+
+describe('Zu zweit', () => {
+  const two = (variant: MahjongState['variant'], c = ctx()) => mahjong.start({ players: ['a', 'b'], variant }, c)!.state;
+
+  it('nimmt zwei oder vier Personen, aber nicht drei', () => {
+    expect(mahjong.parseOptions({ players: ['a', 'b'], variant: 'riichi' })).not.toBeNull();
+    expect(mahjong.parseOptions({ players: ['a', 'b', 'c'] })).toBeNull();
+    expect(mahjong.parseOptions({ players: ['a', 'a'] })).toBeNull();
+  });
+  it('lässt die Zahlen 2 bis 8 weg, nur beim Sichuan nicht', () => {
+    const suitOf = (s: MahjongState) => new Set([...s.wall, ...s.seats.flatMap((x) => x.hand)].filter((t) => t[0] === 'm'));
+    expect([...suitOf(two('hk'))].sort()).toEqual(['m1', 'm9']);
+    expect(suitOf(two('sichuan')).size).toBe(9);
+  });
+  it('meint mit dem Anzeiger 1 Zahlen die 9', () => {
+    expect([doraOf('m1', true), doraOf('m9', true), doraOf('m1')]).toEqual(['m9', 'm1', 'm2']);
+  });
+  it('lässt beim Riichi selbst gezogen den vollen Preis zahlen', () => {
+    const state = two('riichi');
+    state.seats[0]!.hand = tiles('p234 p567 s345 s678 s88');
+    state.drawn = 's8';
+    state.dora = tiles('we we we we we');
+    state.river = [['p1'], ['p1'], [], []];
+    const won = go(state, 'a', { type: 'win' })!;
+    const { faan, fu } = won.state.result!;
+    expect(won.payouts).toEqual({ a: riichiChips(riichiBase(faan, fu!), 6), b: -riichiChips(riichiBase(faan, fu!), 6) });
+  });
+  it('gibt der einzigen wartenden Hand 30 Chips', () => {
+    const state = two('riichi');
+    state.seats[0]!.hand = tiles('p1 p4 p7 s1 s4 s7 we ws ww wn dr dg dw m1');
+    state.seats[1]!.hand = tiles('p234 p567 s345 s67 dw dw');
+    state.wall = [];
+    const now = go(state, 'a', { type: 'discard', tile: 'm1' })!;
+    expect(now.state.result).toMatchObject({ reason: 'draw', ready: ['b'] });
+    expect(now.payouts).toEqual({ a: -30, b: 30 });
+  });
+
+  it.each([['hk', 116], ['riichi', 108], ['sichuan', 108]] as const)('%s läuft über viele Hände', (variant, total) => {
+    const random = rng(11);
+    const chips: Record<string, number> = { a: 6000, b: 6000 };
+    let state = two(variant, ctx(random, chips));
+    const seen = { win: 0, draw: 0, left: 0 };
+    for (let hands = 0; hands < 60; ) {
+      if (state.phase === 'done') {
+        hands++;
+        seen[state.result!.reason]++;
+        expect(state.wins.length).toBeLessThan(2);
+        state = go(state, 'a', { type: 'next' }, ctx(random, chips))!.state;
+        continue;
+      }
+      const asked = ['a', 'b'].find((id) => {
+        const v = viewOf(state, id);
+        return v.mayDiscard || v.mayPass || (v.phase === 'void' && !v.seats.find((s) => s.id === id)!.chosen);
+      })!;
+      const step = go(state, asked, choose(viewOf(state, asked), asked, random), ctx(random, chips))!;
+      state = step.state;
+      for (const [who, change] of Object.entries(step.payouts ?? {})) chips[who]! += change;
+      const all = [
+        ...state.wall, ...state.pool, ...state.spare, ...state.dead, ...state.dora, ...state.ura, ...(state.offer ? [state.offer.tile] : []),
+        ...state.seats.flatMap((s) => [...s.hand, ...s.bonus, ...s.melds.flatMap((m) => m.tiles)]),
+      ];
+      if (all.length !== total) throw new Error(`${all.length} Ziegel`);
+      if (chips.a! < 0 || chips.b! < 0 || chips.a! + chips.b! !== 12000) throw new Error(JSON.stringify(chips));
+    }
+    expect(seen.win).toBeGreaterThan(5);
+  });
+});

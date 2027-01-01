@@ -9,7 +9,9 @@ import { Ended, Join, Resuming, Start } from './screens/Simple.tsx';
 import { RevealSheet } from './screens/Troll.tsx';
 import { TrophyNote } from './screens/TrophyNote.tsx';
 import { saveLanguage } from './storage.ts';
+import { applyLook } from './theme.ts';
 
+const WeebLayer = lazy(() => import('./weeb/WeebLayer.tsx').then((f) => ({ default: f.WeebLayer })));
 const Evenings = lazy(() => import('./screens/Evenings.tsx').then((f) => ({ default: f.Evenings })));
 const Bets = lazy(() => import('./screens/Bets.tsx').then((f) => ({ default: f.Bets })));
 const Evening = lazy(() => import('./screens/Evening.tsx').then((f) => ({ default: f.Evening })));
@@ -30,13 +32,20 @@ export function App({ first }: { first: Translator }) {
   );
   // Bestimmt auch, ob Schriftzeichen in chinesischer oder japanischer Form erscheinen.
   useEffect(() => {
-    document.documentElement.lang = language;
+    // „bar“ kennt kein Browser. Als Spielart von Deutsch trennt er die Silben richtig.
+    document.documentElement.lang = language === 'bar' ? 'de-x-bar' : language;
+    applyLook(language);
   }, [language]);
 
   return (
     <I18nContext value={i18n}>
       <Screen />
       <TrophyNote />
+      {language === 'de-x-weeb' && (
+        <Suspense>
+          <WeebLayer />
+        </Suspense>
+      )}
     </I18nContext>
   );
 }

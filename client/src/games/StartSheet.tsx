@@ -57,6 +57,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const [lockWords, setLockWords] = useState<LockLanguage>('de');
   const [level, setLevel] = useState<SudokuLevel>('easy');
   const [mahjong, setMahjong] = useState<MahjongVariant>('hk');
+  const [mahjongSeats, setMahjongSeats] = useState<number>(4);
   const [wattenGoal, setWattenGoal] = useState<number>(11);
   const [skatRounds, setSkatRounds] = useState<number>(1);
   const [canastaGoal, setCanastaGoal] = useState<number>(5000);
@@ -91,13 +92,16 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const pick = (index: number, id: string) =>
     setSeats(seats.map((old, i) => (i === index ? id : old === id ? seats[index]! : old)));
 
+  /** Mahjong geht zu viert oder zu zweit, alles andere mit allen Seiten. */
+  const table = game === 'mahjong' ? (people.length >= 4 ? mahjongSeats : 2) : sides.length;
+
   const options = {
     blackjack: {},
     poker: { small, seconds },
     chess: { white: first, black: second, ...(tempo === 'own' ? ownClock : TEMPOS[tempo]), shuffled },
     go: { black: first, white: second, size, komi },
     shogi: { sente: first, gote: second },
-    mahjong: { players: seats, variant: mahjong },
+    mahjong: { players: seats.slice(0, table), variant: mahjong },
     backgammon: { white: first, black: second },
     baccarat: {},
     race: {},
@@ -152,8 +156,8 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
         ? 'needThree'
         : null
       : game === 'mahjong'
-        ? people.length < 4
-          ? 'needFour'
+        ? people.length < 2
+          ? 'needTwo'
           : null
         : (sides.length > 0 ? people.length : players) < (sides.length > 0 || game === 'lastcard' || game === 'songs' ? 2 : 0)
           ? 'needTwo'
@@ -167,7 +171,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   return (
     <Sheet title={t(`game.${game}`)} onClose={onClose}>
       {!tooFew &&
-        sides.map((side, i) => (
+        sides.slice(0, table).map((side, i) => (
           <label key={side} className="field">
             <span>{t(side)}</span>
             <select value={seats[i]} onChange={(e) => pick(i, e.target.value)}>
@@ -348,8 +352,12 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
       )}
       {game === 'mahjong' && !tooFew && (
         <>
+          {people.length >= 4 && (
+            <Choice label={t('isPeople')} value={mahjongSeats} onChange={setMahjongSeats} options={[2, 4].map((n) => ({ value: n, label: number(n) }))} />
+          )}
           <Choice label={t('mjVariant')} value={mahjong} onChange={setMahjong} options={MAHJONG_VARIANTS.map((v) => ({ value: v, label: t(`mjVariant.${v}`) }))} />
           <p className="small muted">{t(`mjAbout.${mahjong}`)}</p>
+          {table === 2 && <p className="small muted">{t(`mjDuel.${mahjong}`)}</p>}
         </>
       )}
       {(game === 'watten' || game === 'canasta') && !tooFew && (

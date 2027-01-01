@@ -167,6 +167,12 @@ Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, 
 - Rahmen: in den Spielfarben, flach, innen im Avatar und nur ab 40 px. Der Ring außen gehört weiter allein dem Zug. Titel stehen nur in der Lobby und im Spielmenü.
 - Tischfilz: ein ruhiger Ton je Modus und ein feines Linienmuster mit 13 % Deckkraft. Text bleibt darauf über 4,5:1.
 - 3D-Tisch (freiwillig, nur Poker und Blackjack): Dort sind Holz, Schatten und Spiegelungen erlaubt, sonst nirgends. Heller Modus Eiche, dunkler Nussbaum. Karten und Chips in den Spielfarben. Namen und Zahlen bleiben flacher Text auf `--table`. Zeiten wie in 2D, Kamerafahrt beim All-in 900 ms hin, 1,5 s Halt, 900 ms zurück. Am Handy ist der Tisch länglich, sonst rund. Die Knöpfe behalten ihren Platz, damit der Tisch nie die Form wechselt. „Zurückdrehen“ steht nur da, wenn die Ansicht verdreht ist.
+- „Doitsu für Noah“ hat ein eigenes, absichtlich peinliches Aussehen für die ganze Seite. Ausdrücklicher Wunsch, gilt nur in dieser Sprache und darf gegen „Verboten“ und „Nur als Antwort auf eine Aktion“ verstoßen:
+  - Hell Rosa mit Pflaume, dunkel Violett mit Rosa. Rasterpunkte und Strahlen im Hintergrund, im Spiel schwächer. Spielfarben auf Karten und Steinen bleiben, Bretter sind rosa. Text bleibt über 4,5:1.
+  - Überschriften und Knöpfe in Comic Sans oder der nächsten Comicschrift des Geräts, Lesetext bleibt Instrument Sans. Knöpfe sind Aufkleber mit dicker Linie und hartem Absatz.
+  - Katzenohren auf der Marke und auf jedem Platz. Die Miko (eigene Zeichnung) steht auf der Startseite und in der leeren Lobby, Antippen wechselt Spruch und Gesicht.
+  - Blütenblätter fallen dauernd hinter allem, jeder Tipper sprüht 620 ms Herzen und Sterne, zum Spielbeginn läuft 1,1 s ein Schriftband durchs Bild. Am PC Zauberstab als Mauszeiger und Manga-Geräusche am Rand.
+  - Animationen aus: Die Blüten stehen still, Funken und Schriftband fallen weg. Keine fremden Figuren, Logos oder Bilder.
 - Lange Spielnamen im Kopf werden abgeschnitten, sie brechen nie um.
 - Turniertisch: „Zum Abend“ steht nach dem Spiel oben statt des Titels, „Nochmal“ gibt es dort nicht.
 - Am Handy stehen „Verlassen“ und „Einladen“ in der Lobby ohne Zeichen, weil sonst der Platz fehlt.

@@ -25,7 +25,7 @@ export function Mahjong({ view }: { view: MahjongView }) {
   const index = view.seats.findIndex((s) => s.id === you);
   const mine = view.seats[index];
   // Reihenfolge am Tisch: zuerst, wer nach dir dran ist.
-  const others = index < 0 ? view.seats : [1, 2, 3].map((n) => view.seats[(index + n) % 4]!);
+  const others = index < 0 ? view.seats : view.seats.slice(1).map((_, n) => view.seats[(index + n + 1) % view.seats.length]!);
   const hand = arrange(mine?.tiles ?? [], view.drawn);
 
   // Eine Auswahl gilt nur für die Hand, in der sie getroffen wurde.
@@ -41,7 +41,8 @@ export function Mahjong({ view }: { view: MahjongView }) {
 
   const present = view.seats.filter((s) => memberOf(s.id)).length;
   const spare = members.filter((p) => p.role === 'player' && p.connected && !view.seats.some((s) => s.id === p.id)).length;
-  const complete = present + spare >= 4;
+  const complete = present + spare >= view.seats.length;
+  const duel = view.seats.length === 2;
   const riichi = view.variant === 'riichi';
   const sichuan = view.variant === 'sichuan';
   const won = view.wins.some((w) => w.id === you);
@@ -52,7 +53,7 @@ export function Mahjong({ view }: { view: MahjongView }) {
 
   const note = result
     ? !complete
-      ? t('needFour')
+      ? t(duel ? 'needTwo' : 'needFour')
       : null
     : won
       ? t('mjWonOut')
@@ -310,9 +311,10 @@ function SichuanResult({ view }: { view: MahjongView }) {
   const result = view.result!;
   const signed = (n: number) => (n > 0 ? `+${number(n)}` : number(n));
   const why = (win: MahjongWin) => win.items.map(({ kind }) => (isYaku(kind) ? '' : t(`faan.${kind}`))).join(', ');
+  const only = view.seats.length === 2 ? view.wins[0] : undefined;
   return (
     <div className="mahjongResult">
-      <h2>{t(result.reason === 'left' ? 'handLeft' : view.wins.length === 3 ? 'mjThreeWon' : 'mjWallOut')}</h2>
+      <h2>{only ? t('mjWonWith', { name: nameOf(only.id), n: only.faan }) : t(result.reason === 'left' ? 'handLeft' : view.wins.length === 3 ? 'mjThreeWon' : 'mjWallOut')}</h2>
       {view.seats.map((seat) => {
         const win = view.wins.find((w) => w.id === seat.id);
         const tiles = win?.from ? [...(seat.tiles ?? []), win.tile] : (seat.tiles ?? []);

@@ -9,6 +9,7 @@ export type { MessageKey } from './de.ts';
 export const LANGUAGES = {
   de: { name: 'Deutsch', load: () => import('./de.ts').then((f) => f.de), rules: () => import('./rules/de.ts').then((f) => f.de), numbers: 'de-DE' },
   gsw: { name: 'Schwiizerdütsch', load: () => import('./gsw.ts').then((f) => f.gsw), rules: () => import('./rules/gsw.ts').then((f) => f.gsw), numbers: 'de-CH' },
+  bar: { name: 'Boarisch', load: () => import('./bar.ts').then((f) => f.bar), rules: () => import('./rules/bar.ts').then((f) => f.bar), numbers: 'de-DE' },
   'zh-Hans': { name: '简体中文', load: () => import('./zh.ts').then((f) => f.zh), rules: () => import('./rules/zh.ts').then((f) => f.zh), numbers: 'zh-CN' },
   ja: { name: '日本語', load: () => import('./ja.ts').then((f) => f.ja), rules: () => import('./rules/ja.ts').then((f) => f.ja), numbers: 'ja-JP' },
   it: { name: 'Italiano', load: () => import('./it.ts').then((f) => f.it), rules: () => import('./rules/it.ts').then((f) => f.it), numbers: 'it-IT' },
@@ -20,8 +21,8 @@ export const LANGUAGES = {
 export type Language = keyof typeof LANGUAGES;
 export const LANGUAGE_IDS = Object.keys(LANGUAGES) as Language[];
 
-/** Wörter und Karten gibt es nur in echten Sprachen. */
-export const wordsOf = (language: Language): WordLanguage => (language === 'de-x-weeb' ? 'de' : language);
+/** Wörter und Karten gibt es nicht in jeder Sprache. Bayerisch und die Scherzsprache nehmen die deutschen. */
+export const wordsOf = (language: Language): WordLanguage => (language === 'de-x-weeb' || language === 'bar' ? 'de' : language);
 
 /** Gespeicherte Wahl zuerst, dann Browsersprachen, sonst Deutsch. */
 export function pickLanguage(saved: string | null, browser: readonly string[]): Language {

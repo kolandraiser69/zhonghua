@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 import { loadTranslator, pickLanguage } from './i18n/index.ts';
 import { savedLanguage } from './storage.ts';
-import { applyMotion, applyTheme } from './theme.ts';
+import { applyLook, applyMotion } from './theme.ts';
 import { loadingThree } from './three/three.ts';
 import './styles/tokens.css';
 import './styles/fonts.css';
@@ -23,9 +23,9 @@ import './games/riddles.css';
 import './games/feedback.css';
 import './ui/looks.css';
 import './three/three.css';
+import './weeb/weeb.css';
 import './games/wide.css';
 
-applyTheme();
 applyMotion();
 const root = document.getElementById('root');
 if (!root) throw new Error('root fehlt');
@@ -39,6 +39,7 @@ window.addEventListener('vite:preloadError', () => {
 });
 
 const first = await loadTranslator(pickLanguage(savedLanguage(), navigator.languages));
+applyLook(first.language);
 createRoot(root).render(
   <StrictMode>
     <App first={first} />

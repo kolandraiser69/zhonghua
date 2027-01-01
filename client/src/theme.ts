@@ -3,13 +3,22 @@ import { savedMotion, savedTheme, saveMotion, saveTheme, type Motion, type Theme
 
 const system = matchMedia('(prefers-color-scheme: light)');
 const TABLE = { light: '#FAF9F5', dark: '#1E2226' };
+const WEEB_TABLE = { light: '#FFEBF4', dark: '#26123A' };
 
 /** Setzt Hell oder Dunkel am html-Element. Dasselbe tut schon beim Laden das kleine Skript aus vite.config.ts. */
 export function applyTheme(): void {
   const saved = savedTheme();
   const theme = saved === 'auto' ? (system.matches ? 'light' : 'dark') : saved;
   document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', TABLE[theme]);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', (document.documentElement.dataset.look ? WEEB_TABLE : TABLE)[theme]);
+}
+
+/** „Doitsu für Noah“ hat ein eigenes Aussehen (weeb/weeb.css). Auch das setzt beim Laden schon das Skript aus vite.config.ts. */
+export function applyLook(language: string): void {
+  const { dataset } = document.documentElement;
+  if (language === 'de-x-weeb') dataset.look = 'weeb';
+  else delete dataset.look;
+  applyTheme();
 }
 system.addEventListener('change', applyTheme);
 
