@@ -46,7 +46,7 @@
 }
 /* Platz der Knöpfe, solange das Skript lädt. So springt die Marke nicht. */
 .shell .bottom::before {
-  height: 228px;
+  height: 292px;
   content: '';
 }
 .simple .center .field {

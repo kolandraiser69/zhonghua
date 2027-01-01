@@ -1,0 +1,295 @@
+/* Spieleabende: Liste, Planung und die Seite eines Abends. */
+.evening {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 640px;
+  margin-inline: auto;
+}
+.evening > * {
+  min-width: 0;
+}
+.evening > header {
+  display: flex;
+  align-items: center;
+}
+.evening > header .invite {
+  margin-left: auto;
+}
+.evening > header .invite + .gear {
+  margin-left: 0;
+}
+@media (max-width: 420px) {
+  .evening > header > .invite {
+    gap: var(--space-1);
+    padding-inline: var(--space-1);
+  }
+  .evening > header > .invite svg {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .evening > header > .quiet:not(.gear) {
+    padding-inline: 0;
+    font-size: var(--size-s);
+  }
+  .evening > header .code {
+    font-size: var(--size-m);
+    letter-spacing: 0.04em;
+  }
+}
+.evening section {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.evening > .actions {
+  position: sticky;
+  bottom: max(var(--space-2), env(safe-area-inset-bottom));
+  margin-top: auto;
+}
+.evening > .actions:empty {
+  display: none;
+}
+.eveningTitle {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.eveningTitle .piece {
+  width: 72px;
+  height: 72px;
+  margin-bottom: var(--space-2);
+}
+.eveningWinners {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.eveningNews:empty {
+  display: none;
+}
+.eveningNews {
+  min-height: 24px;
+  text-align: center;
+}
+.eveningMode {
+  display: grid;
+  gap: var(--space-2);
+}
+.evening .field select,
+.evening .field input {
+  min-width: 0;
+}
+.eveningList .choice {
+  padding-inline: var(--space-1);
+}
+.eveningList .choice .piece {
+  flex: none;
+}
+.eveningList .choice .grow {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.eveningPeople {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: var(--space-3) var(--space-1);
+}
+.eveningPeople li {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--size-s);
+}
+.eveningPeople li > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Ein Spiel: zwei Zeilen, rechts der Punkt. */
+.match {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 72px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--control);
+  text-align: start;
+}
+.match.own {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.matchSide {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 24px;
+}
+.matchSide .name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sideWon {
+  font-weight: 600;
+}
+.sideLost {
+  color: var(--muted);
+}
+.bracket ol,
+.swissRound,
+.eveningGames {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bracket ol,
+.swissRound {
+  display: grid;
+  gap: var(--space-2);
+}
+/* Am Handy steht eine Runde auf einmal da. */
+.bracketBox {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.bracketRound:not(.on),
+.bracketPick + .bracket h2 {
+  display: none;
+}
+.swissBox {
+  display: grid;
+  gap: var(--space-4);
+}
+.swissBox > section {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.eveningTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+.eveningTable :is(th, td) {
+  padding: var(--space-2) 0 var(--space-2) var(--space-3);
+  font-weight: 400;
+  text-align: end;
+}
+.eveningTable :is(th, td):first-child {
+  width: 24px;
+  padding-left: 0;
+  text-align: start;
+}
+.eveningTable :is(th, td):nth-child(2) {
+  padding-left: var(--space-2);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.eveningTable strong {
+  font-weight: 600;
+}
+.eveningTable .wide {
+  display: none;
+}
+.eveningGames li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+.eveningGames .piece {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.eveningGames .muted {
+  margin-left: auto;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .evening {
+    padding: var(--space-4) var(--space-5);
+  }
+  .evening.knockout,
+  .evening.swiss {
+    max-width: 1120px;
+  }
+  .evening.swiss .swissBox {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+  }
+  .evening .eveningTable .wide {
+    display: table-cell;
+  }
+  /* Genug Platz für den ganzen Baum. Jede Runde steht mittig zwischen ihren beiden Zubringern. */
+  .evening .bracketPick {
+    display: none;
+  }
+  .evening .bracket {
+    display: flex;
+    justify-content: safe center;
+    overflow-x: auto;
+  }
+  .evening .bracketRound {
+    display: grid;
+    flex: 0 1 240px;
+    grid-template-rows: auto 1fr;
+    gap: var(--space-2);
+    min-width: 176px;
+  }
+  .evening .bracketPick + .bracket h2 {
+    display: block;
+    padding-right: var(--space-4);
+    font-size: var(--size-m);
+    text-align: center;
+  }
+  .evening .bracket ol {
+    grid-auto-rows: 1fr;
+    gap: 0;
+  }
+  .evening .bracket li {
+    position: relative;
+    display: grid;
+    align-items: center;
+    padding: var(--space-1) var(--space-4) var(--space-1) 0;
+  }
+  /* Linien zur nächsten Runde */
+  .evening .bracketRound:not(:last-child) li::after {
+    position: absolute;
+    right: 0;
+    width: var(--space-3);
+    height: 50%;
+    border: 1px solid color-mix(in srgb, var(--muted) 60%, var(--table));
+    border-left: 0;
+    content: '';
+  }
+  .evening .bracketRound:not(:last-child) li:nth-child(odd)::after {
+    top: 50%;
+    border-bottom: 0;
+  }
+  .evening .bracketRound:not(:last-child) li:nth-child(even)::after {
+    bottom: 50%;
+    border-top: 0;
+  }
+}
+/* Beim Planen würde die Leiste sonst das Datum verdecken. */
+form.evening > .actions {
+  position: static;
+}

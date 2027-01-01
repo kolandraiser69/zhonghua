@@ -8,8 +8,8 @@ export const newId = (): string => randomBytes(8).toString('base64url');
 export const newPhotoId = (): string => randomBytes(18).toString('base64url');
 export const newToken = (): string => randomBytes(32).toString('base64url');
 
-export function newCode(): string {
+export function newCode(length = CODE_LENGTH): string {
   let code = '';
-  for (let i = 0; i < CODE_LENGTH; i++) code += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
+  for (let i = 0; i < length; i++) code += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
   return code;
 }

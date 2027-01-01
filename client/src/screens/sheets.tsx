@@ -1,5 +1,5 @@
 import { useEffect, useState, type SubmitEvent } from 'react';
-import { GAMES, MAX_CHIP_GIFT, type GameId, type MemberView } from 'shared';
+import { GAMES, MAX_CHIP_GIFT, type GameId, type LobbyView, type MemberView } from 'shared';
 import { GamePiece } from '../brand/GamePiece.tsx';
 import { useI18n, type MessageKey } from '../i18n/index.ts';
 import { useInstall } from '../install.ts';
@@ -16,6 +16,7 @@ export function InfoSheet({ onClose }: { onClose: () => void }) {
     <Sheet title={t('info')} onClose={onClose}>
       <p>{t('about')}</p>
       <p className="small muted">{t('logNote')}</p>
+      <p className="small muted">{t('evNote')}</p>
       {install === 'manual' ? (
         <p>{t('installApple')}</p>
       ) : (
@@ -153,12 +154,14 @@ export function GameSheet({ current, onClose }: { current: GameId | null; onClos
   );
 }
 
-export function LeaveSheet({ onClose }: { onClose: () => void }) {
+export function LeaveSheet({ view, onClose }: { view: LobbyView; onClose: () => void }) {
   const { t } = useI18n();
   const [problem, setProblem] = useState<Problem | null>(null);
+  const match = view.event?.match;
+  const loses = match && !match.over && view.table && view.members.find((m) => m.id === view.youId)?.role === 'player';
   return (
-    <Sheet title={t('leaveTitle')} onClose={onClose}>
-      <p>{t('leaveText')}</p>
+    <Sheet title={t(match ? 'evLeaveTable' : 'leaveTitle')} onClose={onClose}>
+      <p>{t(loses ? 'evLeaveLose' : match ? 'evLeaveBack' : 'leaveText')}</p>
       {problem && <p role="alert">{t(`error.${problem}`)}</p>}
       <Button onClick={() => void lobby.leave().then(setProblem)}>{t('leave')}</Button>
     </Sheet>

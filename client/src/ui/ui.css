@@ -353,3 +353,8 @@
 :root[data-calm] .loading .stick {
   transform: translateY(-6px);
 }
+
+/* Im Turnier gibt es keine Revanche, dann bleibt die Leiste leer. */
+.actions:empty {
+  display: none;
+}

@@ -4,19 +4,23 @@ import { REACTION_MS, type ClientEvents, type EndReason, type ErrorCode, type Re
 import type { Audit, AuditEntry, AuditKind } from '../audit.ts';
 import type { Entry, Lobbies, Lobby, Member } from '../lobby/lobbies.ts';
 import type { Accounts } from '../account/accounts.ts';
+import type { Events } from '../events/events.ts';
 import type { Owner } from '../owner.ts';
 import { addressOf } from './address.ts';
 import { deviceCookie, deviceOf } from './device.ts';
+import { eventSockets } from './eventSockets.ts';
 import { Limiter } from './limits.ts';
 import { sameOrigin } from './origin.ts';
 import * as parse from './parse.ts';
 
-interface SocketData {
+export interface SocketData {
   /** Darf Chips vergeben: Passwort des Besitzers oder Konto mit der Rolle Admin. */
   isOwner: boolean;
   account: string | null;
   code?: string;
   memberId?: string;
+  /** Welchen Abend diese Verbindung gerade ansieht und wer sie dort ist. */
+  event?: { code: string; player: string | null };
 }
 type Io = Server<ClientEvents, ServerEvents, Record<string, never>, SocketData>;
 type Client = Socket<ClientEvents, ServerEvents, Record<string, never>, SocketData>;
@@ -50,12 +54,20 @@ const INPUTS: Record<keyof ClientEvents, 0 | 1> = {
   'chat:react': 1,
   'chat:mute': 1,
   'chat:whisper': 1,
+  'event:create': 1,
+  'event:list': 1,
+  'event:open': 1,
+  'event:close': 0,
+  'event:join': 1,
+  'event:leave': 0,
+  'event:act': 1,
+  'event:seat': 1,
 };
 const inputsOf = new Map<string, number>(Object.entries(INPUTS));
 const LOBBY_GONE: Result = { ok: false, error: 'seatLost' };
 
 /** Ein Fehler in einem Spiel darf nie alle anderen Lobbys mitreißen. */
-const guard =
+export const guard =
   <A extends unknown[]>(run: (...args: A) => void) =>
   (...args: A): void => {
     try {
@@ -70,6 +82,7 @@ const guard =
 export function attachSockets(
   http: HttpServer,
   lobbies: Lobbies,
+  events: Events,
   owner: Owner,
   accounts: Accounts,
   audit: Audit,
@@ -82,6 +95,8 @@ export function attachSockets(
   const says = new Limiter(6, 0.5);
   const reacts = new Limiter(1, 1_000 / REACTION_MS);
   const wrongCodes = new Limiter(30, 1 / 20);
+
+  const evenings = eventSockets({ events, audit, wrongCodes });
 
   const io: Io = new Server(http, {
     maxHttpBufferSize: 10_000,
@@ -131,7 +146,9 @@ export function attachSockets(
       const socket = seats.get(member.id);
       socket?.emit('lobby:state', lobbies.view(lobby, member.id, socket.data.isOwner));
     }
+    events.lobbyChanged(lobby);
   };
+  events.onTable = broadcast;
 
   const unseat = (socket: Client) => {
     if (socket.data.memberId) seats.delete(socket.data.memberId);
@@ -233,6 +250,12 @@ export function attachSockets(
       const near = lobby.members.find((m) => m !== member && m.from === from);
       if (how === 'new' && near) note('sameNetwork', lobby, { by: member, to: near });
     };
+
+    evenings.attach(socket, from, visitor, (entry) => {
+      if (current()?.id !== entry.member.id) leaveCurrent();
+      sit(socket, entry);
+      broadcast(entry.lobby);
+    });
 
     socket.on('lobby:create', guard((input, ack) => {
       const profile = parse.profile(input);
@@ -434,7 +457,10 @@ export function attachSockets(
     }));
   });
 
-  const timer = setInterval(guard(() => lobbies.sweep().forEach(broadcast)), SWEEP_MS);
+  const timer = setInterval(guard(() => {
+    lobbies.sweep().forEach(broadcast);
+    events.sweep(evenings.watched);
+  }), SWEEP_MS);
   http.on('close', () => {
     clearInterval(timer);
     alarms.forEach((alarm) => clearTimeout(alarm));

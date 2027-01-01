@@ -65,7 +65,7 @@ describe('Scorer', () => {
     const view = (ids: string[], phase: string, winner: string | null = null) => () => see('ludo', { phase, seats: seats(...ids), winner });
     expect(s.follow(people, view(['a', 'b', 'c'], 'play'), {}, 1)).toBeNull();
     const first = s.follow(people.slice(0, 2), view(['a', 'b'], 'done', 'a'), {}, 9);
-    expect(first).toEqual({
+    expect(first).toMatchObject({
       game: 'ludo', players: 3, startedAt: 0, endedAt: 9,
       people: [
         { account: 'konto-a', result: 'win', change: null },

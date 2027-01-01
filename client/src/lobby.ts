@@ -2,10 +2,15 @@ import { io, type Socket } from 'socket.io-client';
 import { useSyncExternalStore } from 'react';
 import {
   parseCode,
+  parseEventCode,
   type ChatMessage,
   type ClientEvents,
   type EndReason,
   type ErrorCode,
+  type EventAction,
+  type EventCard,
+  type EventInput,
+  type EventView,
   type GameId,
   type LobbyView,
   type Profile,
@@ -16,10 +21,10 @@ import {
   type ServerEvents,
 } from 'shared';
 import { watchVersion } from './install.ts';
-import { savedToken, saveToken } from './storage.ts';
+import { savedEvents, savedEventToken, savedToken, saveEventToken, saveToken } from './storage.ts';
 
 export type Problem = ErrorCode | 'offline';
-export type Phase = 'start' | 'join' | 'resuming' | 'lobby' | 'device' | 'gone' | EndReason;
+export type Phase = 'start' | 'join' | 'resuming' | 'lobby' | 'device' | 'events' | 'event' | 'gone' | EndReason;
 
 /** Zusatz zur Sicht, wenn alle an diesem Gerät spielen. */
 export interface DeviceInfo {
@@ -41,6 +46,10 @@ export interface State {
   waiting: boolean;
   view: LobbyView | null;
   device: DeviceInfo | null;
+  /** Der Spieleabend, zu dem man gehört oder den man ansieht. Bleibt auch am Tisch aktuell. */
+  eventCode: string | null;
+  event: EventView | null;
+  eventProblem: Problem | null;
 }
 
 const ANSWER_MS = 8_000;
@@ -54,7 +63,7 @@ export const serverNow = (): number => Date.now() + clockOffset;
 
 const listeners = new Set<() => void>();
 
-let state: State = { ...fromAddress(), connected: false, waiting: false, view: null, device: null };
+let state: State = { ...fromAddress(), connected: false, waiting: false, view: null, device: null, event: null, eventProblem: null };
 
 let outdated = false;
 const checkVersion = watchVersion(() => {
@@ -69,10 +78,13 @@ function set(next: Partial<State>): void {
   listeners.forEach((listener) => listener());
 }
 
-function fromAddress(): Pick<State, 'phase' | 'code'> {
-  const code = parseCode(location.pathname.slice(1));
-  if (!code) return { phase: 'start', code: null };
-  return { phase: savedToken(code) ? 'resuming' : 'join', code };
+function fromAddress(): Pick<State, 'phase' | 'code' | 'eventCode'> {
+  const path = location.pathname.slice(1);
+  const eventCode = parseEventCode(path);
+  if (eventCode) return { phase: 'event', code: null, eventCode };
+  const code = parseCode(path);
+  if (!code) return { phase: 'start', code: null, eventCode: null };
+  return { phase: savedToken(code) ? 'resuming' : 'join', code, eventCode: null };
 }
 
 /** Offene Fragen. Bricht die Verbindung ab, kommt auf sie keine Antwort mehr. */
@@ -139,7 +151,11 @@ const problemOf = async (answer: Promise<{ data: unknown } | { problem: Problem 
   return 'problem' in result ? result.problem : null;
 };
 
+/** Aus dieser Lobby ist man mit „Zurück“ gegangen. Ihre Nachrichten holen niemanden mehr hinein. */
+let walkedOut: string | null = null;
+
 async function resume(): Promise<void> {
+  walkedOut = null;
   const { code } = state;
   const token = code && savedToken(code);
   if (!code || !token) return;
@@ -155,6 +171,7 @@ async function resume(): Promise<void> {
 }
 
 async function enter(answer: Promise<{ data: Seat } | { problem: Problem }>): Promise<Problem | null> {
+  walkedOut = null;
   const result = await answer;
   if ('problem' in result) return result.problem;
   const { code, token } = result.data;
@@ -165,12 +182,24 @@ async function enter(answer: Promise<{ data: Seat } | { problem: Problem }>): Pr
   return null;
 }
 
+/** Holt den Abend und bekommt danach jede Änderung. Nach einem Abbruch beginnt das von vorn. */
+async function watchEvent(): Promise<void> {
+  const code = state.eventCode;
+  if (!code || !socket.connected) return;
+  const answer = await ask<EventView>((ack) => socket.emit('event:open', { code, token: savedEventToken(code) }, ack));
+  if (state.eventCode !== code) return;
+  if (!('problem' in answer)) set({ event: answer.data, eventProblem: null });
+  else if (answer.problem !== 'offline') set({ event: null, eventProblem: answer.problem });
+  else if (socket.connected) setTimeout(() => void watchEvent(), 1_000);
+}
+
 let waitingTimer = setTimeout(() => set({ waiting: true }), WAITING_MS);
 socket.on('connect', () => {
   clearTimeout(waitingTimer);
   set({ connected: true, waiting: false });
   checkVersion();
   if (state.phase === 'lobby' || state.phase === 'resuming') void resume();
+  void watchEvent();
 });
 socket.on('disconnect', () => {
   clearTimeout(waitingTimer);
@@ -180,9 +209,19 @@ socket.on('disconnect', () => {
   set({ connected: false });
 });
 socket.on('lobby:state', (view) => {
+  if (view.code === walkedOut) return;
   clockOffset = view.now - Date.now();
   // Eine Sicht kann vor der Antwort auf "beitreten" eintreffen, daher zählt hier der Code der Sicht.
   set({ phase: 'lobby', code: view.code, view });
+  // Nach dem Neuladen am Tisch kennt die Seite den Abend noch nicht.
+  if (view.event && view.event.code !== state.eventCode) {
+    set({ eventCode: view.event.code, event: null });
+    void watchEvent();
+  }
+});
+socket.on('event:state', (event) => {
+  if (!event) set({ event: null, eventProblem: 'eventNotFound' });
+  else if (event.code === state.eventCode) set({ event, eventProblem: null });
 });
 /** Nachträge zum Spielstand gehen am Zustand der Lobby vorbei direkt an das Spiel. */
 export function onRelay(listen: (key: string, data: unknown) => void): () => void {
@@ -209,9 +248,15 @@ socket.on('lobby:ended', (reason) => {
 
 window.addEventListener('popstate', () => {
   const next = fromAddress();
-  if (next.code === state.code) return;
+  if (next.code === state.code && next.eventCode === state.eventCode) {
+    if (state.phase === 'events') set({ phase: 'start' });
+    return;
+  }
   local = null;
-  set({ ...next, view: null, device: null });
+  walkedOut = state.code;
+  const eventCode = next.eventCode ?? (next.code ? state.eventCode : null);
+  set({ ...next, eventCode, view: null, device: null, ...(eventCode === state.eventCode ? {} : { event: null, eventProblem: null }) });
+  void watchEvent();
   if (next.phase === 'resuming') void resume();
 });
 
@@ -275,14 +320,16 @@ export const lobby = {
   rejoin: () => set({ phase: 'join' }),
   home: () => {
     history.pushState(null, '', '/');
-    set({ phase: 'start', code: null, view: null });
+    if (state.eventCode) socket.emit('event:close', () => undefined);
+    set({ phase: 'start', code: null, view: null, eventCode: null, event: null, eventProblem: null });
   },
   leave: async () => {
-    const { code } = state;
+    const { code, view } = state;
     const problem = await askSeated((ack) => socket.emit('lobby:leave', ack));
     if (problem) return problem;
     if (code) saveToken(code, null);
-    lobby.home();
+    if (view?.event) evenings.open(view.event.code);
+    else lobby.home();
     return null;
   },
   /** Außerhalb einer Lobby reicht das Speichern auf dem Gerät. */
@@ -309,4 +356,39 @@ export const lobby = {
   dropPhoto: async (id: string) => photo('DELETE', `/${id}`),
   /** Nach An- oder Abmeldung des Besitzers neu verbinden, damit der Server das Cookie sieht. */
   reconnect: () => socket.disconnect().connect(),
+};
+
+/** Spieleabende und Turniere. */
+export const evenings = {
+  browse: () => {
+    lobby.home();
+    set({ phase: 'events' });
+  },
+  list: async () =>
+    (await online()) ? ask<EventCard[]>((ack) => socket.emit('event:list', savedEvents(), ack)) : offline,
+  create: async (input: EventInput, profile: Profile): Promise<Problem | null> => {
+    if (!(await online())) return 'offline';
+    const answer = await ask<{ code: string; token: string }>((ack) => socket.emit('event:create', { ...input, profile }, ack));
+    if ('problem' in answer) return answer.problem;
+    saveEventToken(answer.data.code, answer.data.token);
+    evenings.open(answer.data.code);
+    return null;
+  },
+  open: (code: string) => {
+    if (location.pathname !== `/${code}`) history.pushState(null, '', `/${code}`);
+    set({ phase: 'event', code: null, view: null, ...(code === state.eventCode ? {} : { eventCode: code, event: null }), eventProblem: null });
+    void watchEvent();
+  },
+  join: async (profile: Profile): Promise<Problem | null> => {
+    const code = state.eventCode;
+    if (!code || !(await online())) return 'offline';
+    const answer = await ask<{ token: string }>((ack) => socket.emit('event:join', profile, ack));
+    if ('problem' in answer) return answer.problem;
+    saveEventToken(code, answer.data.token);
+    return null;
+  },
+  leave: () => problemOf(ask<null>((ack) => socket.emit('event:leave', ack))),
+  act: (action: EventAction) => problemOf(ask<null>((ack) => socket.emit('event:act', action, ack))),
+  /** An den Tisch einer Paarung, ohne Paarung an den gemeinsamen. */
+  sit: (match: string | null, profile: Profile) => enter(ask<Seat>((ack) => socket.emit('event:seat', { match, profile }, ack))),
 };

@@ -2,10 +2,11 @@ import { Flag, Handshake } from '@phosphor-icons/react';
 import { useState, type ReactNode } from 'react';
 import type { ChessRole, ChessView, DuelView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
-import { Button, Confirm, Round, Sheet } from '../ui/controls.tsx';
+import { Confirm, Round, Sheet } from '../ui/controls.tsx';
 import { ChessPiece } from './chessPieces.tsx';
 import { Glide } from './Fly.tsx';
 import { Side } from './Seat.tsx';
+import { Again } from './Again.tsx';
 import { Status, useRemaining, useResultText, useTable } from './useTable.tsx';
 import { Press } from '../ui/Press.tsx';
 
@@ -139,9 +140,7 @@ export function DuelActions({ view, children }: { view: Duel; children?: ReactNo
     <div className="actions">
       {children}
       {plays && view.result && (
-        <Button main busy={busy} onClick={() => void send({ type: 'rematch' })}>
-          {t('again')}
-        </Button>
+        <Again busy={busy} onClick={() => void send({ type: 'rematch' })} />
       )}
       {plays && !view.result && (
         <>

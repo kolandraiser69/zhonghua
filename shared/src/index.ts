@@ -17,3 +17,4 @@ export * from './views.ts';
 export * from './waiting.ts';
 export * from './chat.ts';
 export * from './words.ts';
+export * from './events.ts';

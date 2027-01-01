@@ -8,6 +8,8 @@ import { Device } from './screens/Device.tsx';
 import { Ended, Join, Resuming, Start } from './screens/Simple.tsx';
 import { saveLanguage } from './storage.ts';
 
+const Evenings = lazy(() => import('./screens/Evenings.tsx').then((f) => ({ default: f.Evenings })));
+const Evening = lazy(() => import('./screens/Evening.tsx').then((f) => ({ default: f.Evening })));
 const ResetPassword = lazy(() => import('./screens/Account.tsx').then((f) => ({ default: f.ResetPassword })));
 
 export function App({ first }: { first: Translator }) {
@@ -36,7 +38,7 @@ export function App({ first }: { first: Translator }) {
 }
 
 function Screen() {
-  const { phase, code, view, connected, device } = useLobby();
+  const { phase, code, view, connected, device, eventCode } = useLobby();
   const waited = useRef(false);
   const [token, setToken] = useState(resetToken);
   useEffect(() => {
@@ -66,6 +68,20 @@ function Screen() {
         <GameScreen key={view.table.game} view={view} table={view.table} connected={connected} fresh={waited.current} />
       ) : (
         <Lobby view={view} connected={connected} />
+      );
+    case 'events':
+      return (
+        <Suspense>
+          <Evenings />
+        </Suspense>
+      );
+    case 'event':
+      return eventCode ? (
+        <Suspense>
+          <Evening key={eventCode} />
+        </Suspense>
+      ) : (
+        <Start />
       );
     case 'device':
       return view && device ? <Device view={view} info={device} /> : <Start />;

@@ -1,4 +1,23 @@
-import { CHAT_MAX, cleanName, cleanText, GAMES, parseCode, REACTIONS, type GameId, type Profile, type Reaction, type Role } from 'shared';
+import {
+  CHAT_MAX,
+  cleanName,
+  cleanText,
+  EVENT_CHESS,
+  EVENT_GO,
+  EVENT_MODES,
+  EVENT_TITLE_MAX,
+  GAMES,
+  parseCode,
+  parseEventCode,
+  REACTIONS,
+  TOURNAMENT_GAMES,
+  type EventAction,
+  type EventInput,
+  type GameId,
+  type Profile,
+  type Reaction,
+  type Role,
+} from 'shared';
 
 /** Nachrichten kommen aus fremden Browsern. Alles gilt als unbekannt, bis es hier geprüft ist. */
 export const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
@@ -34,6 +53,49 @@ export function mute(v: unknown): { memberId: string; on: boolean } | null {
   if (!isRecord(v) || typeof v.on !== 'boolean') return null;
   const id = memberId(v.memberId);
   return id ? { memberId: id, on: v.on } : null;
+}
+
+export const eventCode = (v: unknown): string | null => (isRecord(v) ? parseEventCode(v.code) : null);
+
+export function eventCodes(v: unknown): string[] | null {
+  if (!Array.isArray(v) || v.length > 30) return null;
+  return v.map(parseEventCode).filter((c) => c !== null);
+}
+
+const DAY = 86_400_000;
+export function event(v: unknown, now = Date.now()): (EventInput & { profile: Profile }) | null {
+  if (!isRecord(v) || typeof v.title !== 'string' || v.title.length > 400) return null;
+  const title = cleanText(v.title, EVENT_TITLE_MAX);
+  const choice = game(v.game);
+  const mode = EVENT_MODES.find((m) => m === v.mode);
+  const who = profile(v.profile);
+  const { startsAt, setting } = v;
+  if (!title || !choice || !mode || !who || typeof startsAt !== 'number' || !Number.isSafeInteger(startsAt)) return null;
+  if (startsAt < now - DAY || startsAt > now + 366 * DAY) return null;
+  if (mode === 'open') return { title, game: choice, mode, setting: 0, startsAt, profile: who };
+  if (!TOURNAMENT_GAMES.includes(choice)) return null;
+  const allowed: readonly unknown[] = choice === 'chess' ? Object.keys(EVENT_CHESS).map(Number) : choice === 'go' ? EVENT_GO : [0];
+  return allowed.includes(setting) ? { title, game: choice, mode, setting: setting as number, startsAt, profile: who } : null;
+}
+
+export function eventAction(v: unknown): EventAction | null {
+  if (!isRecord(v)) return null;
+  if (v.type === 'next' || v.type === 'finish' || v.type === 'cancel') return { type: v.type };
+  if (v.type === 'start') return typeof v.rounds === 'number' ? { type: 'start', rounds: v.rounds } : null;
+  if (v.type === 'remove') {
+    const player = memberId(v.player);
+    return player ? { type: 'remove', player } : null;
+  }
+  const match = memberId(v.match);
+  const winner = memberId(v.winner);
+  return v.type === 'result' && match && winner ? { type: 'result', match, winner } : null;
+}
+
+export function eventSeat(v: unknown): { match: string | null; profile: Profile } | null {
+  if (!isRecord(v)) return null;
+  const who = profile(v.profile);
+  const match = v.match === null ? null : memberId(v.match);
+  return who && (v.match === null || match) ? { match, profile: who } : null;
 }
 
 export const key = (v: unknown): string | null =>

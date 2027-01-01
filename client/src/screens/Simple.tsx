@@ -1,10 +1,10 @@
 import { ArrowLeft, Info } from '@phosphor-icons/react';
 import { useState, type ReactNode, type SubmitEvent } from 'react';
-import { cleanName, CODE_LENGTH, NAME_MAX, parseCode, type Profile } from 'shared';
+import { cleanName, EVENT_CODE_LENGTH, NAME_MAX, parseCode, parseEventCode, type Profile } from 'shared';
 import { Brand } from '../brand/Brand.tsx';
 import { useI18n } from '../i18n/index.ts';
 import { device } from '../device.ts';
-import { lobby, useLobby, type Problem } from '../lobby.ts';
+import { evenings, lobby, useLobby, type Problem } from '../lobby.ts';
 import { setProfile, useProfile } from '../profile.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Quiet } from '../ui/controls.tsx';
@@ -90,6 +90,7 @@ export function Start() {
               {t('create')}
             </Button>
             <Button onClick={() => setStep('code')}>{t('enterCode')}</Button>
+            <Button onClick={evenings.browse}>{t('evTitle')}</Button>
             <Button onClick={() => device.open((n) => t('dvPerson', { n }))}>{t('dvTitle')}</Button>
           </>
         }
@@ -118,7 +119,9 @@ function EnterCode({ onBack }: { onBack: () => void }) {
   const [problem, setProblem] = useState<Problem | null>(null);
   const submit = () => {
     const code = parseCode(input);
+    const evening = parseEventCode(input);
     if (code) lobby.open(code);
+    else if (evening) evenings.open(evening);
     else setProblem('lobbyNotFound');
   };
   return (
@@ -135,12 +138,12 @@ function EnterCode({ onBack }: { onBack: () => void }) {
       }
     >
       <label className="field codeInput">
-        <span>{t('code')}</span>
+        <span>{t('evAnyCode')}</span>
         <input
           autoFocus
           value={input}
           onChange={(event) => {
-            setInput(event.target.value.toUpperCase().replace(/[\s-]/g, '').slice(0, CODE_LENGTH));
+            setInput(event.target.value.toUpperCase().replace(/[\s-]/g, '').slice(0, EVENT_CODE_LENGTH));
             setProblem(null);
           }}
           autoCapitalize="characters"
@@ -161,7 +164,7 @@ interface ProfileFormProps {
   onBack: () => void;
 }
 
-function ProfileForm({ title, action, send, onBack }: ProfileFormProps) {
+export function ProfileForm({ title, action, send, onBack }: ProfileFormProps) {
   const { t } = useI18n();
   const profile = useProfile();
   const { waiting } = useLobby();
@@ -255,16 +258,23 @@ const ENDINGS = {
 export function Ended({ reason }: { reason: keyof typeof ENDINGS }) {
   const { t } = useI18n();
   const ending = ENDINGS[reason];
+  // Vom Tisch eines Abends geht es zurück zum Abend. Dort gibt es den Platz auch nach einem Neustart.
+  const { eventCode } = useLobby();
   return (
     <Frame
       actions={
         <>
-          {'action' in ending && (
-            <Button main onClick={ending.run}>
+          {eventCode && (
+            <Button main onClick={() => evenings.open(eventCode)}>
+              {t('evBack')}
+            </Button>
+          )}
+          {'action' in ending && !(eventCode && reason === 'released') && (
+            <Button main={!eventCode} onClick={ending.run}>
               {t(ending.action)}
             </Button>
           )}
-          <Button main={!('action' in ending)} onClick={lobby.home}>
+          <Button main={!eventCode && !('action' in ending)} onClick={lobby.home}>
             {t('toStart')}
           </Button>
         </>

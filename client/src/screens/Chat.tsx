@@ -33,7 +33,9 @@ export function ChatSheet({ view, onClose }: { view: LobbyView; onClose: () => v
   const silent = hushed(view.table, view.youId);
   const open = (id: string) => {
     const other = others.find((m) => m.id === id);
-    return !!you && !!other && mayWhisper(view.table, view.whisperInRound, you, other);
+    return !!you && !!other && (view.event?.match
+      ? mayWhisper(view.table, false, { role: 'player' }, { role: 'player' })
+      : mayWhisper(view.table, view.whisperInRound, you, other));
   };
   // Beginnt eine Runde oder geht die Person, darf die Nachricht nicht plötzlich an alle gehen.
   const lost = to !== '' && !open(to);

@@ -5,6 +5,7 @@ import { useI18n } from '../i18n/index.ts';
 import { Button, Quiet, Round } from '../ui/controls.tsx';
 import { Resign } from './ChessGame.tsx';
 import { Side } from './Seat.tsx';
+import { Again } from './Again.tsx';
 import { Status, useResultText, useTable } from './useTable.tsx';
 
 type Point = { x: number; y: number };
@@ -85,9 +86,7 @@ export function GoGame({ view }: { view: GoView }) {
       {plays && (
         <div className="actions">
           {view.phase === 'done' && (
-            <Button main busy={busy} onClick={() => send({ type: 'rematch' })}>
-              {t('again')}
-            </Button>
+            <Again busy={busy} onClick={() => send({ type: 'rematch' })} />
           )}
           {view.phase === 'count' && (
             <>

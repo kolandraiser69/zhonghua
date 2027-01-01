@@ -57,6 +57,7 @@ function view(): LobbyView {
     canGiveChips: false,
     whisperInRound: false,
     muted: [],
+    event: null,
     members: saved.people.map(({ id, avatar }, i) => ({
       id,
       name: nameAt(i),

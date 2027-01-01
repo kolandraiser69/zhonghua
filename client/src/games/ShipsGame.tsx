@@ -5,6 +5,7 @@ import { useI18n } from '../i18n/index.ts';
 import { Button, Round } from '../ui/controls.tsx';
 import { Resign } from './ChessGame.tsx';
 import { Side } from './Seat.tsx';
+import { Again } from './Again.tsx';
 import { Status, useResultText, useTable } from './useTable.tsx';
 
 type SeaView = ShipsView['seas'][number];
@@ -90,9 +91,7 @@ export function ShipsGame({ view }: { view: ShipsView }) {
       {plays && (
         <div className="actions">
           {view.result ? (
-            <Button main busy={busy} onClick={() => void send({ type: 'rematch' })}>
-              {t('again')}
-            </Button>
+            <Again busy={busy} onClick={() => void send({ type: 'rematch' })} />
           ) : placing ? (
             <>
               <Round icon={Shuffle} label={t('shShuffle')} busy={busy} onClick={() => void send({ type: 'shuffle' })} />

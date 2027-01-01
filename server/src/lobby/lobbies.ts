@@ -29,6 +29,8 @@ export const HOST_GRACE_MS = 20_000;
 /** So lange bleibt eine Lobby ohne verbundene Person bestehen. */
 export const EMPTY_LOBBY_MS = 30 * 60_000;
 export const MAX_LOBBIES = 200;
+/** Wer im Turnierspiel so lange keine Verbindung hat, verliert, wenn die andere Person da ist. */
+export const FORFEIT_MS = 3 * 60_000;
 /** Offene Lobbys pro Anschluss, sonst könnte eine Person alle Plätze belegen. */
 export const MAX_LOBBIES_EACH = 10;
 /** Alle Bilder aller Lobbys zusammen. Der Server hat 512 MB. */
@@ -47,6 +49,24 @@ export interface Member extends Profile {
   device: string;
   from: string;
   muted: string[];
+  /** Kennung am Spieleabend. */
+  player: string | null;
+}
+
+/** Gehört ein Tisch zu einem Abend, steht hier alles, was er dafür wissen muss. */
+export interface EventLink {
+  code: string;
+  title: string;
+  /** Ein Turnierspiel. Dort gibt es keinen Host, der Server beginnt von selbst. */
+  match: {
+    id: string;
+    /** Kennungen am Abend. Wer zuerst steht, beginnt das erste Spiel. */
+    players: [string, string];
+    names: [string, string];
+    options: (first: string, second: string) => object;
+    over: boolean;
+    againAt: number | null;
+  } | null;
 }
 
 /** Wer gerade an die Tür klopft. */
@@ -88,6 +108,7 @@ export interface Lobby {
   /** Nur im Arbeitsspeicher, endet mit der Lobby. */
   chat: ChatMessage[];
   whisperInRound: boolean;
+  event: EventLink | null;
   emptySince: number | null;
   /** Bilder zum laufenden Spiel, nur im Arbeitsspeicher. */
   photos: Map<string, { by: string; data: Buffer }>;
@@ -108,6 +129,8 @@ const done: Result = { ok: true, data: null };
 /** Verwaltet alle Lobbys im Arbeitsspeicher. Kennt weder Netzwerk noch Spielregeln. */
 export class Lobbies {
   private readonly byCode = new Map<string, Lobby>();
+  /** Eine Partie ging zu Ende, auch ohne Konten. */
+  onFinished: (lobby: Lobby, match: MatchReport) => void = () => undefined;
 
   constructor(
     private readonly now: () => number = Date.now,
@@ -121,25 +144,80 @@ export class Lobbies {
   create(profile: Profile, from: string, visitor: Visitor = {}): Result<Entry> {
     const mine = [...this.byCode.values()].filter((l) => l.from === from).length;
     if (this.byCode.size >= MAX_LOBBIES || mine >= MAX_LOBBIES_EACH) return fail('lobbyFull');
+    const member = this.newMember(profile, 'player', { ...visitor, from });
+    const lobby = this.add({ from, hostId: member.id, members: [member] });
+    return { ok: true, data: { lobby, member, how: 'new' } };
+  }
+
+  private add(more: Partial<Lobby>): Lobby {
     let code = newCode();
     while (this.byCode.has(code)) code = newCode();
-    const member = this.newMember(profile, 'player', { ...visitor, from });
     const lobby: Lobby = {
       code,
-      from,
+      from: '',
       version: 1,
-      hostId: member.id,
+      hostId: '',
       game: null,
       table: null,
-      members: [member],
+      members: [],
       gone: [],
       chat: [],
       whisperInRound: false,
+      event: null,
       emptySince: null,
       photos: new Map(),
+      ...more,
     };
     this.byCode.set(code, lobby);
-    return { ok: true, data: { lobby, member, how: 'new' } };
+    return lobby;
+  }
+
+  /** Ein leerer Tisch für einen Abend. Die Plätze vergibt `takeSeat`. */
+  openTable(game: GameId, event: EventLink): Lobby | null {
+    return this.byCode.size >= MAX_LOBBIES ? null : this.add({ game, event, emptySince: this.now() });
+  }
+
+  /** Setzt jemanden vom Abend an seinen Tisch. `plays`: darf mitspielen, `leads`: leitet den offenen Abend. */
+  takeSeat(lobby: Lobby, player: string | null, { plays, leads }: { plays: boolean; leads: boolean }, profile: Profile, visitor: Visitor): Result<Entry> {
+    if (player === null) return this.join(lobby.code, profile, visitor);
+    const same = (m: Member) => (!!visitor.account && m.account === visitor.account) || (!!visitor.device && m.device === visitor.device);
+    let member = lobby.members.find((m) => m.player === player) ?? lobby.members.find((m) => m.player === null && same(m));
+    const how = member ? 'same' : 'new';
+    const match = lobby.event?.match;
+    if (member) Object.assign(member, { ...profile, connected: true, account: visitor.account ?? null, device: visitor.device ?? '', player });
+    else {
+      const role = match ? (plays ? 'player' : 'spectator') : (['player', 'spectator'] as const).find((r) => hasRoom(lobby, r));
+      if (!role || !hasRoom(lobby, role)) return fail('lobbyFull');
+      const before = lobby.gone.find((m) => m.player === player);
+      member = { ...this.newMember(profile, role, visitor), player, ...(before ? { id: before.id, chips: before.chips, muted: before.muted } : {}) };
+      lobby.gone = lobby.gone.filter((m) => m !== before);
+      lobby.members.push(member);
+    }
+    if (match && plays && !lobby.table) member.role = 'player';
+    if (!match && (leads || !lobby.members.some((m) => m.id === lobby.hostId))) lobby.hostId = member.id;
+    this.changed(lobby);
+    this.beginMatch(lobby);
+    return { ok: true, data: { lobby, member, how } };
+  }
+
+  /** Sitzen beide, geht es los. Nach einem Remis tauschen sie die Seiten. */
+  private beginMatch(lobby: Lobby): void {
+    const match = lobby.event?.match;
+    if (!match || match.over || lobby.table || !lobby.game) return;
+    const pair = match.players.map((id) => lobby.members.find((m) => m.player === id && m.role === 'player' && m.connected));
+    const [first, second] = pair;
+    if (!first || !second) return;
+    this.openGame(lobby, match.options(first.id, second.id));
+  }
+
+  /** Das Ergebnis steht fest, ohne dass zu Ende gespielt wurde. */
+  endMatch(lobby: Lobby): void {
+    if (lobby.event?.match) Object.assign(lobby.event.match, { over: true, againAt: null });
+    lobby.version++;
+  }
+
+  playerAt(lobby: Lobby, memberId: string): string | null {
+    return [...lobby.members, ...lobby.gone].find((m) => m.id === memberId)?.player ?? null;
   }
 
   /**
@@ -156,12 +234,13 @@ export class Lobbies {
       this.changed(lobby);
       return { ok: true, data: { lobby, member: seated, how: 'same' } };
     }
-    const role = (['player', 'spectator'] as const).find((r) => hasRoom(lobby, r));
+    // An einem Turniertisch spielen nur die beiden vom Abend.
+    const role = (['player', 'spectator'] as const).find((r) => hasRoom(lobby, r) && (r === 'spectator' || !lobby.event?.match));
     if (!role) return fail('lobbyFull');
     const fresh = this.newMember(profile, role, visitor);
     const before = lobby.gone.find(same);
     // Kennung und Chips bleiben, damit Gehen und Wiederkommen nichts einbringt. Das Token ist neu.
-    const member = before ? { ...fresh, id: before.id, chips: before.chips, muted: before.muted } : fresh;
+    const member = before ? { ...fresh, id: before.id, chips: before.chips, muted: before.muted, player: before.player } : fresh;
     lobby.gone = lobby.gone.filter((m) => m !== before);
     lobby.members.push(member);
     this.changed(lobby);
@@ -182,6 +261,7 @@ export class Lobbies {
     member.account = account;
     member.device = device;
     this.changed(lobby);
+    this.beginMatch(lobby);
     return { ok: true, data: { lobby, member, how: 'same' } };
   }
 
@@ -211,6 +291,7 @@ export class Lobbies {
     const member = lobby.members.find((m) => m.id === memberId);
     if (!member) return fail('seatLost');
     if (member.role === role) return done;
+    if (lobby.event?.match) return fail('notAllowed');
     if (!hasRoom(lobby, role)) return fail('noSeatFree');
     member.role = role;
     this.changed(lobby);
@@ -226,6 +307,11 @@ export class Lobbies {
 
   startGame(lobby: Lobby, byId: string, input: unknown): Result {
     if (lobby.hostId !== byId || lobby.table || !lobby.game) return fail('notAllowed');
+    return this.openGame(lobby, input);
+  }
+
+  private openGame(lobby: Lobby, input: unknown): Result {
+    if (!lobby.game) return fail('cannotStart');
     const module = GAME_MODULES[lobby.game];
     const options = module?.parseOptions(input);
     if (!module || !options) return fail('cannotStart');
@@ -244,6 +330,8 @@ export class Lobbies {
     const module = lobby.table && GAME_MODULES[lobby.table.game];
     if (!lobby.table || !module) return fail('stale');
     if (!lobby.members.some((m) => m.id === byId)) return fail('seatLost');
+    // Im Turnier zählt jede Partie einmal, auch keine Revanche.
+    if (lobby.event?.match && (lobby.event.match.over || lobby.event.match.againAt !== null)) return fail('notAllowed');
     const { state, turns } = lobby.table;
     const base = module.key(state);
     if (key.slice(0, key.lastIndexOf('#')) !== base) return fail('stale');
@@ -295,7 +383,9 @@ export class Lobbies {
     if (!by || to === undefined || to === by) return fail('invalid');
     const table = this.tableView(lobby, byId);
     if (hushed(table, byId)) return fail('hushed');
-    if (to && !mayWhisper(table, lobby.whisperInRound, by, to)) return fail('noWhisper');
+    // Im Turnier dürfen auch Zuschauer den Spielenden nichts einflüstern.
+    const all = lobby.event?.match ? { role: 'player' } : null;
+    if (to && !mayWhisper(table, lobby.whisperInRound, all ?? by, all ?? to)) return fail('noWhisper');
     const message = { id: newId(), at: this.now(), from: by.id, name: by.name, to: to && { id: to.id, name: to.name }, text };
     lobby.chat = [...lobby.chat, message].slice(-CHAT_KEEP);
     return { ok: true, data: message };
@@ -407,6 +497,8 @@ export class Lobbies {
     const game = GAME_MODULES[lobby.table.game].wakeAt(lobby.table.state);
     const times = [...lobby.table.waits.values()].flatMap((w) => (w.until === null ? [] : [w.until]));
     if (game !== null) times.push(game);
+    const again = lobby.event?.match?.againAt;
+    if (again) times.push(again);
     return times.length ? Math.min(...times) : null;
   }
 
@@ -415,6 +507,16 @@ export class Lobbies {
     const module = lobby.table && GAME_MODULES[lobby.table.game];
     if (!lobby.table || !module) return [];
     const now = this.now();
+    const match = lobby.event?.match;
+    if (match?.againAt && match.againAt <= now) {
+      match.againAt = null;
+      match.players.reverse();
+      match.names.reverse();
+      lobby.table = null;
+      lobby.version++;
+      this.beginMatch(lobby);
+      return [];
+    }
     const at = module.wakeAt(lobby.table.state);
     if (at !== null && at <= now) {
       this.apply(lobby, module.wake(lobby.table.state, this.ctx(lobby)));
@@ -465,6 +567,10 @@ export class Lobbies {
         }
         continue;
       }
+      if (lobby.event?.match) {
+        if (this.forfeit(lobby)) updated.push(lobby);
+        continue;
+      }
       const host = lobby.members.find((m) => m.id === lobby.hostId);
       if (host && (host.connected || now - host.disconnectedAt < HOST_GRACE_MS)) continue;
       if (this.promote(lobby)) {
@@ -473,6 +579,17 @@ export class Lobbies {
       }
     }
     return updated;
+  }
+
+  /** Wer im Turnierspiel zu lange weg ist, verliert. Sind beide weg, liegt es eher am Netz, dann wartet der Tisch. */
+  private forfeit(lobby: Lobby): boolean {
+    const { match } = lobby.event!;
+    if (!lobby.table || !match || match.over || match.againAt !== null) return false;
+    const pair = lobby.members.filter((m) => m.role === 'player');
+    const away = pair.find((m) => !m.connected && this.now() - m.disconnectedAt >= FORFEIT_MS);
+    if (!away || !pair.some((m) => m.connected)) return false;
+    this.remove(lobby, away.id);
+    return true;
   }
 
   view(lobby: Lobby, memberId: string, isOwner: boolean): LobbyView {
@@ -485,6 +602,16 @@ export class Lobbies {
       table: this.tableView(lobby, memberId),
       whisperInRound: lobby.whisperInRound,
       muted: lobby.members.find((m) => m.id === memberId)?.muted ?? [],
+      event: lobby.event && {
+        code: lobby.event.code,
+        title: lobby.event.title,
+        match: lobby.event.match && {
+          names: lobby.event.match.names,
+          missing: lobby.event.match.names.filter((_, i) => !lobby.members.some((m) => m.connected && m.player === lobby.event!.match!.players[i])),
+          over: lobby.event.match.over,
+          againAt: lobby.event.match.againAt,
+        },
+      },
       now: this.now(),
       canGiveChips: isOwner,
       members: lobby.members.map(({ id, name, avatar, role, connected, chips }) => {
@@ -533,13 +660,18 @@ export class Lobbies {
     }
     const { scorer } = lobby.table;
     const match = scorer.follow(lobby.members, () => this.tableView(lobby, '')!, step.payouts ?? {}, this.now());
-    if (match) this.report(match);
+    if (match) this.done(lobby, match);
   }
 
   /** Meldet, was an Chips gewonnen und verloren wurde. Auch beim Herunterfahren des Servers. */
   private closeTable(lobby: Lobby): void {
     const match = lobby.table?.scorer.close(this.now());
-    if (match) this.report(match);
+    if (match) this.done(lobby, match);
+  }
+
+  private done(lobby: Lobby, match: MatchReport): void {
+    if (match.people.length) this.report(match);
+    this.onFinished(lobby, match);
   }
 
   closeAll(): void {
@@ -560,6 +692,7 @@ export class Lobbies {
       device,
       from,
       muted: [],
+      player: null,
     };
   }
 

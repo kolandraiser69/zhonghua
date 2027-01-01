@@ -31,6 +31,13 @@ export const saveAccount = (on: boolean) => write('zh:account', on ? '1' : null)
 export const savedToken = (code: string) => read(`zh:seat:${code}`);
 export const saveToken = (code: string, token: string | null) => write(`zh:seat:${code}`, token);
 
+/** Abende, bei denen man mitmacht. Das Token erkennt Gäste wieder. Die neuesten stehen vorn. */
+const evenings = () => (read('zh:events') ?? '').split(',').filter(Boolean).map((entry) => entry.split(':') as [string, string]);
+export const savedEvents = (): string[] => evenings().map(([code]) => code);
+export const savedEventToken = (code: string) => evenings().find(([c]) => c === code)?.[1] || null;
+export const saveEventToken = (code: string, token: string | null) =>
+  write('zh:events', [...(token ? [[code, token]] : []), ...evenings().filter(([c]) => c !== code)].slice(0, 30).map((e) => e.join(':')).join() || null);
+
 export const savedAid = () => read('zh:aid') === '1';
 export const saveAid = (on: boolean) => write('zh:aid', on ? '1' : null);
 

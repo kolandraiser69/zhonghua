@@ -1,4 +1,5 @@
 import type { ChatMessage, Reaction } from './chat.ts';
+import type { EventAction, EventCard, EventInput, EventView, LobbyEvent } from './events.ts';
 import type { TableView } from './views.ts';
 
 export const GAMES = [
@@ -90,6 +91,8 @@ export interface LobbyView {
   whisperInRound: boolean;
   /** Wen diese Person stummgeschaltet hat. Niemand sonst erfährt es. */
   muted: string[];
+  /** Gehört dieser Tisch zu einem Spieleabend? */
+  event: LobbyEvent | null;
 }
 
 export interface Profile {
@@ -112,7 +115,13 @@ export type ErrorCode =
   | 'handRunning'
   | 'tooFast'
   | 'hushed'
-  | 'noWhisper';
+  | 'noWhisper'
+  | 'accountNeeded'
+  | 'eventsOff'
+  | 'eventNotFound'
+  | 'eventFull'
+  | 'tooManyEvents'
+  | 'tooLate';
 
 export type Result<T = null> = { ok: true; data: T } | { ok: false; error: ErrorCode };
 export type Ack<T = null> = (result: Result<T>) => void;
@@ -145,6 +154,16 @@ export interface ClientEvents {
   'chat:react': (reaction: Reaction, ack: Ack) => void;
   'chat:mute': (input: { memberId: string; on: boolean }, ack: Ack) => void;
   'chat:whisper': (allowed: boolean, ack: Ack) => void;
+  'event:create': (input: EventInput & { profile: Profile }, ack: Ack<{ code: string; token: string }>) => void;
+  /** Eigene Abende, dazu die mit diesen Codes. */
+  'event:list': (codes: string[], ack: Ack<EventCard[]>) => void;
+  /** Ab jetzt kommt jede Änderung als `event:state`. */
+  'event:open': (input: { code: string; token: string | null }, ack: Ack<EventView>) => void;
+  'event:close': (ack: Ack) => void;
+  'event:join': (profile: Profile, ack: Ack<{ token: string }>) => void;
+  'event:leave': (ack: Ack) => void;
+  'event:act': (action: EventAction, ack: Ack) => void;
+  'event:seat': (input: { match: string | null; profile: Profile }, ack: Ack<Seat>) => void;
 }
 
 export type EndReason = 'released' | 'elsewhere';
@@ -156,6 +175,8 @@ export interface ServerEvents {
   'chat:message': (message: ChatMessage) => void;
   'chat:reaction': (data: { from: string; reaction: Reaction }) => void;
   'lobby:ended': (reason: EndReason) => void;
+  /** `null`: Der Abend wurde gelöscht. */
+  'event:state': (view: EventView | null) => void;
   /** Kleine Nachträge zum Spielstand, zum Beispiel neue Striche beim Zeichnen. */
   'game:relay': (data: { key: string; data: unknown }) => void;
 }

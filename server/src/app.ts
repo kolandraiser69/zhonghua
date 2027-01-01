@@ -4,6 +4,8 @@ import sirv from 'sirv';
 import { Accounts } from './account/accounts.ts';
 import { accountRoute } from './account/route.ts';
 import { Audit } from './audit.ts';
+import { Events } from './events/events.ts';
+import { EventStore } from './events/store.ts';
 import { json, readJson } from './http.ts';
 import { Emotes } from './emotes.ts';
 import { Lobbies } from './lobby/lobbies.ts';
@@ -68,6 +70,8 @@ export function createApp(options: AppOptions): App {
       .finally(() => writing.delete(write));
     writing.add(write);
   });
+  const events = new Events(lobbies, accounts.enabled ? new EventStore(() => accounts.db()) : null);
+  accounts.onDelete = (id) => events.forget(id);
   const failed = (res: ServerResponse) => (error: unknown) => {
     console.error(error);
     if (!res.headersSent) json(res, 500, { error: 'invalid' });
@@ -99,10 +103,11 @@ export function createApp(options: AppOptions): App {
     if (path?.startsWith('/api/')) return json(res, 404, { error: 'notFound' });
     files(req, res);
   });
-  const sockets = attachSockets(http, lobbies, owner, accounts, audit, options.production);
+  const sockets = attachSockets(http, lobbies, events, owner, accounts, audit, options.production);
   const finish = async () => {
     lobbies.closeAll();
     await Promise.all(writing);
+    await events.flush();
     await audit.close();
     await accounts.close();
   };

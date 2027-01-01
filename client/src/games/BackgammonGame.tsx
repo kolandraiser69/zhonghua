@@ -7,6 +7,7 @@ import { Button, Round } from '../ui/controls.tsx';
 import { Resign } from './ChessGame.tsx';
 import { Die } from './Die.tsx';
 import { Side } from './Seat.tsx';
+import { Again } from './Again.tsx';
 import { Status, useResultText, useTable } from './useTable.tsx';
 
 const COL = 28;
@@ -70,9 +71,7 @@ export function BackgammonGame({ view }: { view: BackgammonView }) {
       {plays && (
         <div className="actions">
           {view.result && (
-            <Button main busy={busy} onClick={() => send({ type: 'rematch' })}>
-              {t('again')}
-            </Button>
+            <Again busy={busy} onClick={() => send({ type: 'rematch' })} />
           )}
           {myTurn && view.phase === 'roll' && (
             <Button main busy={busy} onClick={() => send({ type: 'roll' })}>

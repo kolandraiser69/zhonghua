@@ -1,13 +1,15 @@
 import type { GameId, TableView } from 'shared';
 import { CHIP_GAMES, outcomeOf } from 'shared/games';
 
-/** Eine beendete Partie, nur mit den Personen, die ein Konto haben. */
+/** Eine beendete Partie. `people` sind nur die Personen mit Konto. */
 export interface MatchReport {
   game: GameId;
   /** Wie viele mitgespielt haben, auch Gäste. */
   players: number;
   startedAt: number;
   endedAt: number;
+  /** Alle Plätze, auch ohne Konto. Für Spieleabende. */
+  seats: { id: string; result: 'win' | 'loss' | 'draw'; change: number | null }[];
   people: { account: string; result: 'win' | 'loss' | 'draw'; change: number | null }[];
 }
 
@@ -76,6 +78,7 @@ export class Scorer {
       seen.add(account);
       return [{ account, ...rate(id) }];
     });
-    return people.length ? { game: this.game, players: ids.length, startedAt: this.since, endedAt: now, people } : null;
+    const seats = ids.map((id) => ({ id, ...rate(id) }));
+    return ids.length ? { game: this.game, players: ids.length, startedAt: this.since, endedAt: now, seats, people } : null;
   }
 }

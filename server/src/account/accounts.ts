@@ -30,6 +30,8 @@ export class Accounts {
   private readonly links = new Map<string, (token: string) => void>();
   /** Wird gerufen, wenn alle Anmeldungen eines Kontos ungültig sind. */
   onRevoked: (accountId: string) => void = () => undefined;
+  /** Wird vor dem Löschen eines Kontos gerufen. Scheitert es, bleibt das Konto. */
+  onDelete: (accountId: string) => Promise<void> = () => Promise.resolve();
 
   constructor({ database, secret, production }: AccountOptions) {
     const usable = database && secret && secret.length >= 32 && !(production && secret === EXAMPLE_SECRET);
@@ -46,6 +48,7 @@ export class Accounts {
           const auth = createAuth(db, secret, production, {
             link: (id, token) => this.links.get(id)?.(token),
             revoked: (id) => this.onRevoked(id),
+            leaving: (id) => this.onDelete(id),
           });
           return { db, auth };
         }
@@ -113,7 +116,7 @@ export class Accounts {
     return ready !== null && sql`select 1`.execute(ready.db).then(() => true, () => false);
   }
 
-  private async db(): Promise<Database> {
+  async db(): Promise<Database> {
     const ready = await this.ready();
     if (!ready) throw new Error('Datenbank nicht erreichbar');
     return ready.db;
@@ -248,7 +251,7 @@ function createAuth(
   db: Database,
   secret: string,
   production: boolean,
-  on: { link: (id: string, token: string) => void; revoked: (id: string) => void },
+  on: { link: (id: string, token: string) => void; revoked: (id: string) => void; leaving: (id: string) => Promise<void> },
 ) {
   return betterAuth({
     appName: 'zhonghua',
@@ -279,7 +282,7 @@ function createAuth(
         avatar: { type: 'string', required: true },
         role: { type: 'string', required: true, defaultValue: 'player', input: false },
       },
-      deleteUser: { enabled: true, beforeDelete: (user) => forget(db, user.id), afterDelete: async (user) => on.revoked(user.id) },
+      deleteUser: { enabled: true, beforeDelete: (user) => on.leaving(user.id).then(() => forget(db, user.id)), afterDelete: async (user) => on.revoked(user.id) },
     },
     session: { expiresIn: 30 * DAY, updateAge: DAY },
     databaseHooks: {

@@ -2,9 +2,10 @@ import { Flag } from '@phosphor-icons/react';
 import { useState } from 'react';
 import type { LinesView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
-import { Button, Round } from '../ui/controls.tsx';
+import { Round } from '../ui/controls.tsx';
 import { Resign } from './ChessGame.tsx';
 import { Side } from './Seat.tsx';
+import { Again } from './Again.tsx';
 import { Status, useResultText, useTable } from './useTable.tsx';
 import { Press } from '../ui/Press.tsx';
 
@@ -76,9 +77,7 @@ export function LinesGame({ view, falls }: { view: LinesView; falls: boolean }) 
       {plays && (
         <div className="actions">
           {view.result ? (
-            <Button main busy={busy} onClick={() => void send({ type: 'rematch' })}>
-              {t('again')}
-            </Button>
+            <Again busy={busy} onClick={() => void send({ type: 'rematch' })} />
           ) : (
             <Round icon={Flag} label={t('resign')} onClick={() => setResigning(true)} />
           )}

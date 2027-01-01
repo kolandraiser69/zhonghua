@@ -3,11 +3,12 @@ import { useState } from 'react';
 import type { ShogiRole, ShogiView } from 'shared';
 import { useI18n, type MessageKey } from '../i18n/index.ts';
 import { savedAid, saveAid } from '../storage.ts';
-import { Button, Round, Sheet } from '../ui/controls.tsx';
+import { Round, Sheet } from '../ui/controls.tsx';
 import { DrawButton, Resign } from './ChessGame.tsx';
 import { Glide } from './Fly.tsx';
 import { Side } from './Seat.tsx';
 import { SHOGI_GLYPHS } from './shogiGlyphs.ts';
+import { Again } from './Again.tsx';
 import { Status, useResultText, useTable } from './useTable.tsx';
 import { Press } from '../ui/Press.tsx';
 
@@ -205,9 +206,7 @@ export function ShogiGame({ view }: { view: ShogiView }) {
           }}
         />
         {plays && view.result && (
-          <Button main busy={busy} onClick={() => send({ type: 'rematch' })}>
-            {t('again')}
-          </Button>
+          <Again busy={busy} onClick={() => send({ type: 'rematch' })} />
         )}
         {plays && !view.result && (
           <>

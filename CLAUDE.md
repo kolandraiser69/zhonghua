@@ -19,7 +19,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Laternenlauf (eigenes Zweierspiel, Wunsch „Shogun“ in klein): live.
 - Spielen an einem Gerät (30 Spiele, auch ohne Internet) und Pixelschachtel als Ladeanimation: live.
 - Nebelpfad (eigenes Rollenspiel, Wunsch „Dungeons & Dragons“), Schritt 1 mit Helden, Proben, Karte und Kämpfen: live. Drei Abenteuer für die Leitung: live. Spielstand auf dem Gerät der Leitung: live. Offen: Abenteuer in weiteren Sprachen.
-- Großer Ausbau in Phasen (Wunsch vom 31.12.2026): 0 Absturz und Lobby-Limit: live. 1 Konten: live (Neon, Frankfurt). 2 Cheat-Schutz: live. 3 Chat, Flüstern, Zurufe und Emotes: live, Emotes mit echten Twitch-Schlüsseln ungetestet. Danach 4 Turniere, 5 Adminpanel, 6 neue Spiele, 7 Trophäen, 8 3D. Nach jeder Phase stoppen, Commit erst nach OK.
+- Großer Ausbau in Phasen (Wunsch vom 31.12.2026): 0 Absturz und Lobby-Limit: live. 1 Konten: live (Neon, Frankfurt). 2 Cheat-Schutz: live. 3 Chat, Flüstern, Zurufe und Emotes: live, Emotes mit echten Twitch-Schlüsseln ungetestet. 4 Spieleabende und Turniere: gebaut, noch nicht live. Danach 5 Adminpanel, 6 neue Spiele, 7 Trophäen, 8 3D. Nach jeder Phase stoppen, Commit erst nach OK.
 - Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede).
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
@@ -110,6 +110,16 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Schweigen (`hushed`): Wer bei Kritzeln das Wort kennt, bei Wortnetz Hinweise gibt oder bei Werwölfe tot ist, kann weder schreiben noch zurufen. Neue Spiele mit geheimem Wissen dort eintragen.
 - Grenzen: 6 Nachrichten, dann eine alle 2 Sekunden, 200 Zeichen. Ein Zuruf alle 4 Sekunden.
 - Emotes: `server/src/emotes.ts`, nur die globalen von Twitch, mit `TWITCH_CLIENT_ID` und `TWITCH_CLIENT_SECRET`. Ohne beide gibt es keine. Liste höchstens 24 Stunden im Arbeitsspeicher (Vorgabe von Twitch), Bilder laden die Geräte direkt von `static-cdn.jtvnw.net`, nie speichern oder verändern. Der Entwicklervertrag nimmt globale Emotes ausdrücklich von der Lizenz aus, darum entscheidet der Besitzer über die Schlüssel. 7TV und BTTV gibt es nicht.
+
+## Spieleabende und Turniere
+- `shared/src/events.ts` (Arten, Grenzen, Sichten), `server/src/events/`: `tournament.ts` (Paarungen und Tabellen, reine Funktionen), `events.ts` (Ablauf), `store.ts` (Datenbank). Nachrichten `event:*` in `net/eventSockets.ts`. Im Client `evenings` in `lobby.ts`, `screens/Evenings.tsx` (Liste, Planung) und `screens/Evening.tsx` (Seite, Stand im Spielmenü).
+- Planen nur mit Konto und Datenbank, mitmachen auch als Gast. Gäste erkennt das Token in `zh:events`, der Server kennt nur dessen Fingerabdruck. Der Code hat 6 Zeichen, Lobbycodes haben 5.
+- Drei Arten: offener Abend (ein Tisch, Tabelle nach Siegen, bis 12), K.-o. (2 bis 32), Schweizer System (3 bis 32). Turniere nur mit `TOURNAMENT_GAMES`, ohne Tic-Tac-Toe, weil es fast immer remis endet. Der Termin ist nur eine Angabe, die Leitung beginnt selbst.
+- Turniertische öffnet der Server bei Bedarf (`Lobby.event.match`). Sie haben keinen Host, beginnen von selbst, wenn beide sitzen, und kennen keine Revanche. Wer nur den Lobbycode hat, sieht zu. Geflüstert wird während der Partie mit niemandem.
+- K.-o.: Ein Remis wird mit getauschten Seiten wiederholt, nach dem dritten entscheidet das Los. Die Verlierer im Halbfinale teilen Platz 3. Nachzügler übernehmen ein Freilos, solange die Person daraus nicht weitergespielt hat.
+- Schweizer System: nie zweimal dieselbe Paarung, höchstens ein Freilos pro Person (1 Punkt), dann Buchholz, dann Sonneborn-Berger, sonst geteilter Platz. Die nächste Runde startet die Leitung. Nachzügler steigen in der nächsten Runde ein.
+- Wer 3 Minuten keine Verbindung hat, verliert (`FORFEIT_MS`), außer beide sind weg. Die Leitung kann Ergebnisse eintragen und ändern, solange danach niemand weitergespielt hat.
+- Ein Neustart beendet laufende Tische, der Abend bleibt: „An den Tisch“ öffnet einen neuen. Jede Änderung geht sofort in die Tabelle `event`. Nach 365 Tagen wird gelöscht, nie beendete Abende 30 Tage nach dem Termin. Mit dem Konto verschwinden eigene offene Abende und in beendeten der Name.
 
 ## Spielregeln
 - Schnittstelle: `shared/src/games/module.ts`. `key` weist Züge zu einer alten Stellung ab, `sync` läuft bei jeder Änderung in der Lobby, `wakeAt` und `wake` steuern Uhren.

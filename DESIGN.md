@@ -133,6 +133,8 @@ Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, 
 - Chat: ein Zeichen ohne sichtbaren Text links neben dem Zahnrad, in Lobby und Spiel, mit der Zahl neuer Nachrichten. Das Blatt zeigt oben sechs Zurufe (Phosphor-Zeichen mit Text), dann den Verlauf, Empfänger und Eingabe. Geflüstertes steht auf einer eigenen Fläche.
 - Zurufe stehen 2,6 s am Avatar, der eigene über der eigenen Hand. Neue Nachrichten stehen 4 s unter dem Chatzeichen, immer nur die neueste. Beides fängt keine Tipper ab.
 - Emotes von Twitch sind neben den Fotos der Memeschmiede die zweite Ausnahme von den Farben. Animationen aus: Sie stehen still.
+- Spieleabende: vierter Knopf auf der Startseite. Die Seite eines Abends darf scrollen, unten stehen höchstens drei Aktionen. Ein Spiel ist eine Fläche mit zwei Zeilen, das eigene hat einen Ring. Den Turnierbaum zeigt das Handy rundenweise, der PC als Ganzes mit feinen Linien.
+- Turniertisch: „Zum Abend“ steht nach dem Spiel oben statt des Titels, „Nochmal“ gibt es dort nicht.
 - Am Handy stehen „Verlassen“ und „Einladen“ in der Lobby ohne Zeichen, weil sonst der Platz fehlt.
 - Einsatzchips stehen in einer Reihe, der gewählte hat einen Ring.
 - Marke: „中华“ als zwei Mahjong-Ziegel, 中 in `--red`, 华 in `--ink`.

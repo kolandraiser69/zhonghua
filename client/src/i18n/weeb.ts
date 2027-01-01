@@ -516,6 +516,7 @@ export const weeb: Messages = {
   'react.pity': 'Zannen',
   'react.thanks': 'Arigato',
   'react.hurry': 'Hayaku',
+  evTitle: 'Game Nights, ikuzo',
   'error.invalid': 'Gomen, das hat nicht geklappt. Prüfe deine Eingabe.',
   'error.nameNeeded': 'Kimi no Na wa? Gib einen Namen ein.',
   'error.lobbyNotFound': 'Nani? Zu diesem Code gibt es keine Lobby.',

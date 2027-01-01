@@ -29,6 +29,7 @@ export function GameScreen({ view, table, connected, fresh, device }: GameScreen
   const duel = ['chess', 'go', 'shogi', 'backgammon', 'checkers', 'connect', 'tictactoe', 'ships', 'mill', 'xiangqi', 'lantern'].includes(table.game);
   const bets = ['blackjack', 'baccarat', 'race', 'roulette', 'gems', 'rings', 'chicken'].includes(table.game);
   const you = view.members.find((m) => m.id === view.youId);
+  const match = view.event?.match;
   return (
     <TableProvider value={state}>
       <main className={duel ? `screen game duel ${table.game}` : `screen game ${table.game}`}>
@@ -40,10 +41,18 @@ export function GameScreen({ view, table, connected, fresh, device }: GameScreen
                 {t('dvPass', { name: device.hold })}
               </Button>
             </span>
+          ) : match?.over ? (
+            <span className="handOver">
+              <Button main onClick={() => void lobby.leave()}>
+                {t('evBack')}
+              </Button>
+            </span>
           ) : (
           <p className="muted tabular title" role="status">
             {!connected
               ? t('reconnecting')
+              : match?.againAt
+                ? <Again at={match.againAt} />
               : bets && you?.role === 'player'
                 ? `${device?.many ? `${you.name}, ` : ''}${number(you.chips)} ${t('chips')}`
                 : t(`game.${table.game}`)}
@@ -87,6 +96,17 @@ function StillThere({ you, until }: { you: MemberView; until: number }) {
       )}
     </Sheet>
   );
+}
+
+/** Nach einem Remis im Baum spielen die beiden gleich noch einmal. */
+function Again({ at }: { at: number }) {
+  const { t } = useI18n();
+  const [now, setNow] = useState(serverNow);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(serverNow()), 250);
+    return () => clearInterval(timer);
+  }, []);
+  return t('evAgain', { n: Math.max(0, Math.ceil((at - now) / 1000)) });
 }
 
 /** Meldet, wann die Spieldatei da ist. */

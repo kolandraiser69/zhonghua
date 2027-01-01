@@ -12,6 +12,8 @@ export interface Tables {
     id: string; at: Date; kind: string; lobby: string | null; game: string | null;
     byId: string | null; byName: string | null; toId: string | null; toName: string | null; detail: string | null;
   };
+  event: { code: string; hostId: string | null; startsAt: Date; status: string; data: string };
+  eventPlayer: { eventCode: string; userId: string; place: number | null };
   matchPlayer: { matchId: string; userId: string; result: MatchReport['people'][number]['result']; change: number | null };
 }
 export type Database = Kysely<Tables>;
@@ -122,6 +124,28 @@ const MIGRATIONS: Record<string, Migration> = {
         .addColumn('detail', 'text')
         .execute();
       await db.schema.createIndex('audit_at').on('audit').column('at').execute();
+    },
+  },
+  '003_events': {
+    async up(db: Kysely<unknown>) {
+      await db.schema
+        .createTable('event')
+        .addColumn('code', 'text', (c) => c.primaryKey())
+        .addColumn('hostId', 'text', (c) => c.references('user.id').onDelete('set null'))
+        .addColumn('startsAt', 'timestamptz', (c) => c.notNull())
+        .addColumn('status', 'text', (c) => c.notNull())
+        .addColumn('data', 'text', (c) => c.notNull())
+        .execute();
+      await db.schema
+        .createTable('eventPlayer')
+        .addColumn('eventCode', 'text', (c) => c.notNull().references('event.code').onDelete('cascade'))
+        .addColumn('userId', 'text', (c) => c.notNull().references('user.id').onDelete('cascade'))
+        .addColumn('place', 'integer')
+        .addPrimaryKeyConstraint('eventPlayer_pk', ['eventCode', 'userId'])
+        .execute();
+      await db.schema.createIndex('event_hostId').on('event').column('hostId').execute();
+      await db.schema.createIndex('event_startsAt').on('event').column('startsAt').execute();
+      await db.schema.createIndex('eventPlayer_userId').on('eventPlayer').column('userId').execute();
     },
   },
 };

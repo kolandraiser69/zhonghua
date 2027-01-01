@@ -24,7 +24,7 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
   useEffect(() => {
     if (view.game) preload(view.game);
   }, [view.game]);
-  const [invite, invited] = useInvite(view.code);
+  const [invite, invited] = useInvite(view.event?.code ?? view.code);
   const close = () => setOpen(null);
 
   const players = view.members.filter((m) => m.role === 'player');
@@ -44,6 +44,9 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
       : {}),
   });
 
+  // Am Turniertisch beginnt der Server von selbst, sobald beide da sind.
+  const match = view.event?.match;
+
   const switchRole = async () => {
     const problem = await lobby.setRole(you?.role === 'player' ? 'spectator' : 'player');
     setProblem(problem ? t(`error.${problem}`) : '');
@@ -55,7 +58,7 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
         <Quiet icon={SignOut} label={t('leave')} onClick={() => setOpen({ sheet: 'leave' })} />
         <Press kind="side" className="quiet invite" onClick={() => void invite()}>
           <UserPlus size={22} aria-hidden />
-          {t('invite')} <span className="code">{view.code}</span>
+          {t('invite')} <span className="code">{view.event?.code ?? view.code}</span>
         </Press>
         <ChatButton view={view} />
         <SettingsButton />
@@ -81,9 +84,16 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
 
       <section className="stage">
         {view.game && <GamePiece game={view.game} />}
+        {view.event && <p className="muted">{view.event.title}</p>}
         <h1>{view.game ? t(`game.${view.game}`) : t('noGame')}</h1>
         <p className="muted">
-          {view.game || isHost
+          {match
+            ? match.over
+              ? t('evOver')
+              : match.missing[0]
+                ? t('evWaitFor', { name: match.missing[0] })
+                : t('evVersus', { a: match.names[0], b: match.names[1] })
+            : view.game || isHost
             ? t('atTable', { n: players.length, max: MAX_PLAYERS })
             : t('hostChooses', { name: host?.name ?? '' })}
         </p>
@@ -94,7 +104,14 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
         {connected ? problem || invited : t('reconnecting')}
       </p>
 
-      <div className="actions">
+      {match?.over && (
+        <div className="actions">
+          <Button main onClick={() => void lobby.leave()}>
+            {t('evBack')}
+          </Button>
+        </div>
+      )}
+      {!match && <div className="actions">
         {isHost && view.game && (
           <Round icon={CardsThree} label={t('chooseGame')} onClick={() => setOpen({ sheet: 'game' })} />
         )}
@@ -108,12 +125,12 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
           label={you?.role === 'player' ? t('watch') : t('play')}
           onClick={() => void switchRole()}
         />
-      </div>
+      </div>}
 
       {open?.sheet === 'game' && isHost && <GameSheet current={view.game} onClose={close} />}
       {open?.sheet === 'start' && isHost && view.game && <StartSheet game={view.game} view={view} onClose={close} />}
       {open?.sheet === 'rules' && view.game && <RulesSheet game={view.game} onClose={close} />}
-      {open?.sheet === 'leave' && <LeaveSheet onClose={close} />}
+      {open?.sheet === 'leave' && <LeaveSheet view={view} onClose={close} />}
       {selected && (
         <MemberSheet
           key={selected.id}
