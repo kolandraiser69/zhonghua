@@ -2,6 +2,7 @@ import { betterAuth } from 'better-auth';
 import { username } from 'better-auth/plugins';
 import { sql, type Kysely } from 'kysely';
 import { PASSWORD_MAX, PASSWORD_MIN, USERNAME, USERNAME_MAX, USERNAME_MIN, type AccountView, type GameStats } from 'shared';
+import type { StoredEntry } from '../audit.ts';
 import type { MatchReport } from '../lobby/matches.ts';
 import { newId } from '../random.ts';
 import { migrate, open, type AccountRole, type Database } from './database.ts';
@@ -11,6 +12,7 @@ const DAY = 24 * 60 * 60;
 const ADDRESS = 'x-zh-address';
 export const EXAMPLE_SECRET = 'nur-lokal-testen-nur-lokal-testen-123';
 const RETRY_MS = 10_000;
+export const AUDIT_DAYS = 90;
 
 export interface AccountOptions {
   /** Fehlt die Datenbank, gibt es nur Gäste. */
@@ -24,6 +26,7 @@ export class Accounts {
   private readonly open: (() => Promise<{ db: Database; auth: Auth }>) | null;
   private opening: Promise<{ db: Database; auth: Auth }> | null = null;
   private retryAt = 0;
+  private cleanAt = 0;
   private readonly links = new Map<string, (token: string) => void>();
   /** Wird gerufen, wenn alle Anmeldungen eines Kontos ungültig sind. */
   onRevoked: (accountId: string) => void = () => undefined;
@@ -150,6 +153,30 @@ export class Accounts {
     }
   }
 
+  async writeAudit(entries: StoredEntry[]): Promise<void> {
+    if (!this.open) return;
+    const db = await this.db();
+    const ids = [...new Set(entries.flatMap((e) => [e.by?.account, e.to?.account]).filter((id) => !!id))] as string[];
+    const known = new Set(ids.length ? (await db.selectFrom('user').select('id').where('id', 'in', ids).execute()).map((u) => u.id) : []);
+    /** Gelöschte Konten verlieren auch hier ihren Namen. */
+    const person = (p: StoredEntry['by']) => (p?.account && !known.has(p.account) ? { id: null, name: null } : { id: p?.account ?? null, name: p?.name || null });
+    await db
+      .insertInto('audit')
+      .values(
+        entries.map((e) => {
+          const [by, to] = [person(e.by), person(e.to)];
+          return {
+            id: newId(), at: e.at, kind: e.kind, lobby: e.lobby ?? null, game: e.game ?? null,
+            byId: by.id, byName: by.name, toId: to.id, toName: to.name, detail: e.detail ? JSON.stringify(e.detail) : null,
+          };
+        }),
+      )
+      .execute();
+    if (Date.now() < this.cleanAt) return;
+    this.cleanAt = Date.now() + DAY * 1000;
+    await db.deleteFrom('audit').where('at', '<', new Date(Date.now() - AUDIT_DAYS * DAY * 1000)).execute();
+  }
+
   async record(report: MatchReport): Promise<void> {
     if (!this.open) return;
     const db = await this.db();
@@ -209,6 +236,12 @@ const dropLinks = (db: Database, id: string) =>
     .where('identifier', 'like', 'reset-password:%')
     .execute();
 
+/** Namen verschwinden mit dem Konto auch aus dem Protokoll. */
+async function forget(db: Database, id: string): Promise<void> {
+  await db.updateTable('audit').set({ byId: null, byName: null }).where('byId', '=', id).execute();
+  await db.updateTable('audit').set({ toId: null, toName: null }).where('toId', '=', id).execute();
+}
+
 type Auth = ReturnType<typeof createAuth>;
 
 function createAuth(
@@ -246,7 +279,7 @@ function createAuth(
         avatar: { type: 'string', required: true },
         role: { type: 'string', required: true, defaultValue: 'player', input: false },
       },
-      deleteUser: { enabled: true, afterDelete: async (user) => on.revoked(user.id) },
+      deleteUser: { enabled: true, beforeDelete: (user) => forget(db, user.id), afterDelete: async (user) => on.revoked(user.id) },
     },
     session: { expiresIn: 30 * DAY, updateAge: DAY },
     databaseHooks: {

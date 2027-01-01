@@ -15,6 +15,7 @@ export function InfoSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title={t('info')} onClose={onClose}>
       <p>{t('about')}</p>
+      <p className="small muted">{t('logNote')}</p>
       {install === 'manual' ? (
         <p>{t('installApple')}</p>
       ) : (
@@ -167,10 +168,12 @@ interface MemberSheetProps {
   member: MemberView;
   canGiveChips: boolean;
   canRelease: boolean;
+  /** Alle warten schon lange auf diese Person. */
+  canNudge?: boolean;
   onClose: () => void;
 }
 
-export function MemberSheet({ member, canGiveChips, canRelease, onClose }: MemberSheetProps) {
+export function MemberSheet({ member, canGiveChips, canRelease, canNudge = false, onClose }: MemberSheetProps) {
   const { t, number } = useI18n();
   const [amount, setAmount] = useState('1000');
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -205,6 +208,12 @@ export function MemberSheet({ member, canGiveChips, canRelease, onClose }: Membe
             {t('giveChips')}
           </Button>
         </form>
+      )}
+      {canNudge && (
+        <>
+          <p>{t('nudgeText', { name: member.name })}</p>
+          <Button onClick={() => void lobby.nudge(member.id).then(finish)}>{t('nudge')}</Button>
+        </>
       )}
       {canRelease && (
         <>

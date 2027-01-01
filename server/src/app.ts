@@ -3,8 +3,11 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import sirv from 'sirv';
 import { Accounts } from './account/accounts.ts';
 import { accountRoute } from './account/route.ts';
+import { Audit } from './audit.ts';
 import { json, readJson } from './http.ts';
 import { Lobbies } from './lobby/lobbies.ts';
+import { addressOf } from './net/address.ts';
+import { Limiter } from './net/limits.ts';
 import { attachSockets } from './net/sockets.ts';
 import { Owner } from './owner.ts';
 import { photoRoute } from './photos.ts';
@@ -49,6 +52,9 @@ export function createApp(options: AppOptions): App {
     : (_req: IncomingMessage, res: ServerResponse) => json(res, 404, { error: 'notBuilt' });
 
   const accounts = new Accounts({ database: options.database, secret: options.authSecret, production: options.production });
+  const audit = new Audit((entries) => accounts.writeAudit(entries));
+  const requests = new Limiter(600, 10);
+  const songRequests = new Limiter(40, 0.5);
   const writing = new Set<Promise<void>>();
   const lobbies = new Lobbies(Date.now, (match) => {
     const write = accounts
@@ -66,13 +72,16 @@ export function createApp(options: AppOptions): App {
     for (const [name, value] of Object.entries(HEADERS)) res.setHeader(name, value);
     const path = (req.url ?? '/').split('?')[0];
     if (path === '/healthz') return void res.end('ok');
-    if (path === '/api/owner') return void ownerRoute(req, res, owner, accounts, options.production).catch(failed(res));
+    const from = addressOf(req, options.production);
+    if (path?.startsWith('/api/') && !requests.take(from)) return json(res, 429, { error: 'tooFast' });
+    if (path === '/api/owner') return void ownerRoute(req, res, owner, accounts, audit, from, options.production).catch(failed(res));
     const account = path?.match(/^\/api\/account(?:\/([a-z]{1,10}))?$/);
     if (account) {
-      const deps = { accounts, owner, behindProxy: options.production };
+      const deps = { accounts, owner, audit, behindProxy: options.production };
       return void accountRoute(req, res, account[1] ?? '', deps).catch(failed(res));
     }
     if (path === '/api/song' && req.method === 'GET') {
+      if (!songRequests.take(from)) return json(res, 200, { status: 'unknown' });
       const id = new URLSearchParams(req.url?.split('?')[1]).get('id');
       return void songs.info(id).then((info) => json(res, 200, info));
     }
@@ -81,17 +90,26 @@ export function createApp(options: AppOptions): App {
     if (path?.startsWith('/api/')) return json(res, 404, { error: 'notFound' });
     files(req, res);
   });
-  const sockets = attachSockets(http, lobbies, owner, accounts, options.production);
+  const sockets = attachSockets(http, lobbies, owner, accounts, audit, options.production);
   const finish = async () => {
     lobbies.closeAll();
     await Promise.all(writing);
+    await audit.close();
     await accounts.close();
   };
   return Object.assign(http, { finish });
 }
 
 /** GET: Status, POST: anmelden, DELETE: abmelden. */
-async function ownerRoute(req: IncomingMessage, res: ServerResponse, owner: Owner, accounts: Accounts, secure: boolean) {
+async function ownerRoute(
+  req: IncomingMessage,
+  res: ServerResponse,
+  owner: Owner,
+  accounts: Accounts,
+  audit: Audit,
+  from: string,
+  secure: boolean,
+) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET') {
     return json(res, 200, { enabled: owner.enabled, owner: owner.check(req.headers.cookie) });
@@ -106,13 +124,19 @@ async function ownerRoute(req: IncomingMessage, res: ServerResponse, owner: Owne
   }
   const password = (await readJson(req))?.password;
   if (typeof password !== 'string') return json(res, 400, { error: 'invalid' });
-  const result = owner.login(password);
+  const result = owner.login(password, from);
   if (!result.ok) {
+    if (result.reason !== 'off') audit.add({ kind: result.reason === 'wait' ? 'ownerBlocked' : 'ownerWrong' });
     return json(res, { off: 503, wrong: 401, wait: 429 }[result.reason], { error: result.reason });
   }
   // Wer das Passwort des Besitzers kennt und angemeldet ist, wird mit diesem Konto Admin.
   const account = await accounts.of(req.headers.cookie);
-  if (account) await accounts.setRole(account.id, 'admin');
+  const by = account && { account: account.id, name: account.username };
+  audit.add({ kind: 'ownerLogin', ...(by ? { by } : {}) });
+  if (account && account.role !== 'admin') {
+    await accounts.setRole(account.id, 'admin');
+    audit.add({ kind: 'admin', to: by! });
+  }
   res.setHeader('Set-Cookie', owner.cookie(result.session, secure));
   json(res, 200, { owner: true });
 }

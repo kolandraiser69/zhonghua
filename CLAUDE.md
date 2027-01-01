@@ -19,7 +19,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Laternenlauf (eigenes Zweierspiel, Wunsch „Shogun“ in klein): live.
 - Spielen an einem Gerät (30 Spiele, auch ohne Internet) und Pixelschachtel als Ladeanimation: live.
 - Nebelpfad (eigenes Rollenspiel, Wunsch „Dungeons & Dragons“), Schritt 1 mit Helden, Proben, Karte und Kämpfen: live. Drei Abenteuer für die Leitung: live. Spielstand auf dem Gerät der Leitung: live. Offen: Abenteuer in weiteren Sprachen.
-- Großer Ausbau in Phasen (Wunsch vom 31.12.2026): 0 Absturz und Lobby-Limit: live. 1 Konten: gebaut, noch nicht live. Danach 2 Cheat-Schutz, 3 Chat, 4 Turniere, 5 Adminpanel, 6 neue Spiele, 7 Trophäen, 8 3D. Nach jeder Phase stoppen, Commit erst nach OK.
+- Großer Ausbau in Phasen (Wunsch vom 31.12.2026): 0 Absturz und Lobby-Limit: live. 1 Konten: live (Neon, Frankfurt). 2 Cheat-Schutz: live. Danach 3 Chat, 4 Turniere, 5 Adminpanel, 6 neue Spiele, 7 Trophäen, 8 3D. Nach jeder Phase stoppen, Commit erst nach OK.
 - Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede).
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
@@ -84,13 +84,23 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - 8 Spieler und 4 Zuschauer pro Lobby. Start mit 1.000 Chips, gemeinsam für Blackjack und Poker.
 - Konten sind freiwillig, Gäste können alles spielen. Chips gelten pro Lobby und beginnen bei 1.000, das Konto speichert nur die Statistik. Chips vergeben nur der Besitzer (`OWNER_PASSWORD`, mind. 12 Zeichen) und Admins, der Host nicht.
 - Fällt der Host weg, rückt nach 20 Sekunden jemand nach. Der alte Host bekommt die Rolle nicht automatisch zurück.
-- Abbruch im Spiel: warten, der Host kann den Platz freigeben. Poker mit Timer schiebt oder passt automatisch.
+- Abbruch im Spiel: warten, der Host kann den Platz freigeben. Poker mit Timer schiebt oder passt automatisch. Wer verbunden ist, aber nichts tut, lässt sich anstupsen (siehe „Cheat-Schutz“).
 - Pro Anschluss höchstens 10 offene Lobbys (`from` in `Lobby`). Die Adresse kommt in Produktion aus `CF-Connecting-IP` (`net/address.ts`), bei IPv6 zählt das /64.
 - Jede neue Nachricht in `ClientEvents` braucht einen Eintrag in `INPUTS` (`sockets.ts`) und läuft in `guard`. So beendet weder eine falsche Nachricht noch ein Fehler in einem Spiel den Server.
 - Leere Lobbys verfallen nach 30 Minuten. Ein Neustart des Servers löscht alle Lobbys.
 - Sprachen: Deutsch, Schweizerdeutsch, Chinesisch (vereinfacht), Japanisch, Italienisch, Bosnisch. Jeder neue Text braucht alle sechs, TypeScript erzwingt das.
 - Dazu die Scherzsprache „Doitsu für Noah“ (`de-x-weeb`, `i18n/weeb.ts`): Was dort fehlt, erscheint auf Deutsch, nur die Spielregeln müssen vollständig sein. Wörter und Karten nimmt sie aus dem Deutschen (`wordsOf`).
 - Mahjong ab 3 Faan mit den gemeinsamen Chips. Einfach zahlt man 10, 20, 30, 40, 60, 80, 120, 160 bei 3 bis 10 Faan. Abwerfer doppelt, beim Selbstziehen alle doppelt.
+
+## Cheat-Schutz
+- Jeder Zug gilt genau einmal: Der Schlüssel ist `module.key` plus `#` und die Zahl der eigenen angenommenen Züge (`keyFor` in `lobbies.ts`). Jede Person hat also ihren eigenen. Ausgenommen sind `relay`-Züge (Striche) und `repeatable` (Entwürfe bei Stadt Land Fluss). Der neue Stand geht vor der Antwort raus.
+- Chips gehören zur Person: Wer geht, steht in `gone` und bekommt beim Wiederkommen Kennung und Chips zurück. Auszahlungen treffen auch Gegangene.
+- Ein Platz pro Konto und Browser. Den Browser erkennt das Cookie `zh_device` (`net/device.ts`, HttpOnly, nur im Arbeitsspeicher). Ein privates Fenster oder zweites Gerät als Gast umgeht das. Derselbe Anschluss ist nur ein Vermerk im Protokoll, weil Freunde im selben WLAN sitzen.
+- Der Host beendet Poker nur zwischen den Händen (`locked`). Blackjack und Setzspiele rechnen beim Beenden ab (`close`).
+- Anstupsen: `waitingFor` in `shared/src/waiting.ts` sagt aus der Sicht Unbeteiligter, auf wen das Spiel wartet, `null` heißt geheim. Nach 2 Minuten darf jede mitspielende Person nachfragen, dann bleiben 30 Sekunden. „Ich bin da“ hilft zweimal, danach nur ein Zug. Neue Spiele dort eintragen.
+- Grenzen pro Anschluss in `sockets.ts` und `app.ts`: 40 Verbindungen, 40 Nachrichten pro Sekunde, 30 falsche Codes, dann einer alle 20 Sekunden. Passwort des Besitzers: 10 Fehler pro Minute und Anschluss, 120 für alle. Seine Anmeldung gilt 7 Tage.
+- Protokoll: `audit.ts`, Tabelle `audit`, alle 30 Sekunden gebündelt, 90 Tage. Mit Namen, nie mit Karten, Adressen oder Passwörtern. Ohne Datenbank gibt es keines. Anzeige kommt mit dem Adminpanel, bis dahin in der Neon-Konsole.
+- `cheating.test.ts` in `shared/src/games/` spielt jedes Spiel mit wahllosen Zügen, tauscht alles Geheime aus (`HIDE`) und verlangt gleiche Sichten. Neue Spiele dort eintragen, der Test verlangt es. `server/src/cheating.test.ts` schickt gefälschte Nachrichten.
 
 ## Spielregeln
 - Schnittstelle: `shared/src/games/module.ts`. `key` weist Züge zu einer alten Stellung ab, `sync` läuft bei jeder Änderung in der Lobby, `wakeAt` und `wake` steuern Uhren.

@@ -134,7 +134,9 @@ function SignUp({ done }: { done: () => void }) {
       <Button main submit busy={busy}>
         {t('accCreate')}
       </Button>
-      <p className="small muted">{t('accPrivacy')}</p>
+      <p className="small muted">
+        {t('accPrivacy')} {t('logNote')}
+      </p>
     </form>
   );
 }

@@ -41,10 +41,14 @@ export interface GameModule<S, M, O, V> {
   wake(state: S, ctx: Ctx): Step<S>;
   /** Züge, die alle anderen nur als kleinen Nachtrag bekommen statt als ganzen Stand. */
   relay?(move: M): unknown;
+  /** Züge, die man gefahrlos wiederholen kann, weil sie nur einen Stand ersetzen. Alle anderen gelten pro Sicht genau einmal. */
+  repeatable?(move: M): boolean;
+  /** Mitten in der Hand darf der Host nicht beenden, sonst könnte er vor einem Verlust abbrechen. */
+  locked?(state: S): boolean;
   /** Darf gerade jemand Bilder hochladen oder löschen? */
   takesPhotos?(state: S): boolean;
   /** Der Host beendet das Spiel. Liefert Chips, die noch ausstehen. */
-  close?(state: S): Record<string, number>;
+  close?(state: S, ctx: Ctx): Record<string, number>;
   /** Sicht einer Person. Darf nichts enthalten, was sie nicht wissen darf. */
   view(state: S, viewerId: string): V;
 }

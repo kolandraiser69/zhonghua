@@ -164,7 +164,8 @@ export const whoami: GameModule<WhoamiState, WhoamiMove, Record<string, never>, 
       written: state.phase === 'write' ? (mine?.written ?? null) : null,
       seats: state.seats.map((s) => ({
         id: s.id,
-        name: state.phase === 'write' || (s === mine && s.place === null && state.phase !== 'done') ? null : s.name,
+        // Zuschauer erfahren nichts. Sonst genügte ein zweites Gerät, um den eigenen Namen zu sehen.
+        name: state.phase === 'done' || (state.phase === 'play' && (s.place !== null || (mine && s !== mine))) ? s.name : null,
         ready: s.written !== null,
         place: s.place,
         asked: s.notes.length,

@@ -219,7 +219,16 @@ export const blackjack: GameModule<BlackjackState, BlackjackMove, Record<string,
     return advance(state, ctx);
   },
 
-  key: (state) => `${state.round}:${state.phase}:${state.shoe.length}`,
+  /** Mitten in der Runde bleiben alle Hände stehen, und der Dealer spielt zu Ende. */
+  close(old, ctx) {
+    if (old.phase !== 'play') return {};
+    const state = copy(old);
+    for (const seat of state.seats) for (const hand of seat.hands) hand.done = true;
+    return advance(state, ctx).payouts ?? {};
+  },
+
+  // Die Hand gehört dazu: Nach dem Teilen träfe ein doppeltes „Stehen“ sonst auch die zweite.
+  key: (state) => `${state.round}:${state.phase}:${state.shoe.length}:${state.turn?.seat}.${state.turn?.hand}`,
   wakeAt: () => null,
   wake: (state) => ({ state }),
 

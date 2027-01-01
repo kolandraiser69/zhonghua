@@ -1,10 +1,13 @@
-import type { Server as HttpServer } from 'node:http';
+import type { IncomingMessage, Server as HttpServer } from 'node:http';
 import { Server, type Socket } from 'socket.io';
 import type { ClientEvents, EndReason, ErrorCode, Result, ServerEvents } from 'shared';
-import type { Lobbies, Lobby, Member } from '../lobby/lobbies.ts';
+import type { Audit, AuditEntry, AuditKind } from '../audit.ts';
+import type { Entry, Lobbies, Lobby, Member } from '../lobby/lobbies.ts';
 import type { Accounts } from '../account/accounts.ts';
 import type { Owner } from '../owner.ts';
 import { addressOf } from './address.ts';
+import { deviceCookie, deviceOf } from './device.ts';
+import { Limiter } from './limits.ts';
 import { sameOrigin } from './origin.ts';
 import * as parse from './parse.ts';
 
@@ -21,6 +24,12 @@ type Client = Socket<ClientEvents, ServerEvents, Record<string, never>, SocketDa
 const SWEEP_MS = 2_000;
 const BURST = 20;
 const REFILL_PER_SECOND = 5;
+/** Ein Anschluss trägt auch einen Abend, an dem alle im selben WLAN sitzen. */
+export const MAX_SOCKETS_EACH = 40;
+/** So viele verworfene Nachrichten verträgt eine Verbindung, dann ist sie zu. */
+const MAX_DROPPED = 300;
+/** Abgelehnte Züge in einem Spiel, ab denen es nicht mehr nach Vertippen aussieht. */
+const MANY_REJECTED = 25;
 /** Wie viele Werte jede Nachricht vor der Rückmeldung mitbringt. Alles andere stammt nicht von unserem Client. */
 const INPUTS: Record<keyof ClientEvents, 0 | 1> = {
   'lobby:create': 1,
@@ -34,6 +43,8 @@ const INPUTS: Record<keyof ClientEvents, 0 | 1> = {
   'game:move': 1,
   'game:end': 0,
   'lobby:release': 1,
+  'lobby:nudge': 1,
+  'lobby:here': 0,
   'lobby:chips': 1,
 };
 const inputsOf = new Map<string, number>(Object.entries(INPUTS));
@@ -57,13 +68,34 @@ export function attachSockets(
   lobbies: Lobbies,
   owner: Owner,
   accounts: Accounts,
+  audit: Audit,
   behindProxy: boolean,
 ): { broadcast: (lobby: Lobby) => void } {
+  const socketsFrom = new Map<string, number>();
+  const connects = new Limiter(80, 1);
+  const messages = new Limiter(160, 40);
+  /** Nur Fehlversuche zählen. Bei 28 Millionen Codes dauert Raten damit Jahrzehnte. */
+  const wrongCodes = new Limiter(30, 1 / 20);
+
   const io: Io = new Server(http, {
     maxHttpBufferSize: 10_000,
     serveClient: false,
-    allowRequest: (req, done) => done(null, !req.headers.origin || sameOrigin(req)),
+    allowRequest: (req, done) => {
+      const from = addressOf(req, behindProxy);
+      const open = (socketsFrom.get(from) ?? 0) < MAX_SOCKETS_EACH;
+      if (!open) audit.add({ kind: 'flood', detail: { what: 'sockets' } });
+      done(null, (!req.headers.origin || sameOrigin(req)) && open && connects.take(from));
+    },
   });
+  io.engine.on('initial_headers', (headers: Record<string, string>, req: IncomingMessage) => {
+    headers['set-cookie'] = deviceCookie(req, behindProxy);
+  });
+
+  const note = (kind: AuditKind, lobby: Lobby, more: Partial<AuditEntry> = {}) => {
+    const person = (p: AuditEntry['by']) => p && { account: p.account, name: p.name };
+    const [by, to] = [person(more.by), person(more.to)];
+    audit.add({ kind, lobby: lobby.code, game: lobby.table?.game ?? lobby.game, ...more, ...(by ? { by } : {}), ...(to ? { to } : {}) });
+  };
 
   /** Genau eine Verbindung pro Platz. */
   const seats = new Map<string, Client>();
@@ -78,7 +110,10 @@ export function attachSockets(
     if (at === null || lobbies.get(lobby.code) !== lobby) return;
     const ring = () => {
       if (lobbies.get(lobby.code) !== lobby) return;
-      lobbies.wake(lobby);
+      for (const member of lobbies.wake(lobby)) {
+        end(member.id, 'released');
+        note('idle', lobby, { to: member });
+      }
       broadcast(lobby);
     };
     alarms.set(lobby.code, setTimeout(guard(ring), Math.max(0, at - Date.now())));
@@ -128,16 +163,34 @@ export function attachSockets(
   io.on('connection', (socket) => {
     const from = addressOf(socket.request, behindProxy);
     const { account } = socket.data;
+    const visitor = { account, from, device: deviceOf(socket.request) };
+    socketsFrom.set(from, (socketsFrom.get(from) ?? 0) + 1);
+    socket.on('disconnect', () => {
+      const left = (socketsFrom.get(from) ?? 1) - 1;
+      if (left > 0) socketsFrom.set(from, left);
+      else socketsFrom.delete(from);
+    });
 
     let budget = BURST;
     let last = Date.now();
+    let dropped = 0;
+    let rejected = 0;
+    let table: Lobby['table'] = null;
+    const drop = () => {
+      if (++dropped < MAX_DROPPED) return;
+      const seat = current();
+      const by = seat?.lobby.members.find((m) => m.id === seat.id);
+      audit.add({ kind: 'flood', ...(seat ? { lobby: seat.lobby.code } : {}), ...(by ? { by: { account: by.account, name: by.name } } : {}), detail: { what: 'messages' } });
+      socket.disconnect(true);
+    };
     socket.use((packet, next) => {
       const now = Date.now();
       budget = Math.min(BURST, budget + ((now - last) / 1000) * REFILL_PER_SECOND);
       last = now;
       const ack: unknown = packet.at(-1);
-      if (typeof ack !== 'function' || packet.length - 2 !== inputsOf.get(String(packet[0]))) return;
-      if (budget < 1) {
+      if (typeof ack !== 'function' || packet.length - 2 !== inputsOf.get(String(packet[0]))) return drop();
+      if (budget < 1 || !messages.take(from)) {
+        drop();
         ack({ ok: false, error: 'tooFast' });
         return;
       }
@@ -161,12 +214,21 @@ export function attachSockets(
     };
 
     const reject = (error: ErrorCode) => ({ ok: false as const, error });
+    const nameOf = (lobby: Lobby, id: string) => lobby.members.find((m) => m.id === id);
+
+    /** Hält fest, was nach zwei Plätzen für eine Person aussieht. Im selben WLAN ist das normal, darum nur ein Vermerk. */
+    const arrived = ({ lobby, member, how }: Entry) => {
+      if (how === 'same') note('sameSeat', lobby, { by: member });
+      if (how === 'back') note('returned', lobby, { by: member, detail: { chips: member.chips } });
+      const near = lobby.members.find((m) => m !== member && m.from === from);
+      if (how === 'new' && near) note('sameNetwork', lobby, { by: member, to: near });
+    };
 
     socket.on('lobby:create', guard((input, ack) => {
       const profile = parse.profile(input);
       if (!profile) return ack(reject('invalid'));
       if (!profile.name) return ack(reject('nameNeeded'));
-      const result = lobbies.create(profile, from, account);
+      const result = lobbies.create(profile, from, visitor);
       if (!result.ok) return ack(result);
       leaveCurrent();
       sit(socket, result.data);
@@ -181,10 +243,18 @@ export function attachSockets(
       if (!code) return ack(reject('lobbyNotFound'));
       if (!profile.name) return ack(reject('nameNeeded'));
       if (socket.data.code === code) return ack(reject('invalid'));
-      const result = lobbies.join(code, profile, account);
-      if (!result.ok) return ack(result);
+      if (!wrongCodes.has(from)) {
+        audit.add({ kind: 'codeGuessing' });
+        return ack(reject('tooFast'));
+      }
+      const result = lobbies.join(code, profile, visitor);
+      if (!result.ok) {
+        if (result.error === 'lobbyNotFound') wrongCodes.take(from);
+        return ack(result);
+      }
       leaveCurrent();
       sit(socket, result.data);
+      arrived(result.data);
       ack({ ok: true, data: { code, token: result.data.member.token } });
       broadcast(result.data.lobby);
     }));
@@ -193,8 +263,13 @@ export function attachSockets(
       const code = parse.code(input);
       const token = parse.token(input);
       if (!code || !token) return ack(reject('invalid'));
-      const result = lobbies.resume(code, token, account);
-      if (!result.ok) return ack(result);
+      // Jeder Neustart lässt alte Codes ins Leere laufen, darum bremst `resume` hier nicht. Ohne Token verrät es nichts.
+      const result = lobbies.resume(code, token, visitor);
+      if (!result.ok) {
+        const lobby = lobbies.get(code);
+        if (lobby) broadcast(lobby);
+        return ack(result);
+      }
       if (socket.data.memberId && socket.data.memberId !== result.data.member.id) leaveCurrent();
       sit(socket, result.data);
       ack({ ok: true, data: null });
@@ -212,6 +287,7 @@ export function attachSockets(
       const result = action(seat.lobby, seat.id);
       ack(result);
       if (result.ok) broadcast(seat.lobby);
+      else if (result.error === 'notAllowed') note('denied', seat.lobby, { by: nameOf(seat.lobby, seat.id)! });
     };
 
     socket.on('lobby:profile', guard((input, ack) => {
@@ -230,7 +306,11 @@ export function attachSockets(
     }));
 
     socket.on('game:start', guard((input, ack) => {
-      change(ack, (lobby, id) => lobbies.startGame(lobby, id, input));
+      change(ack, (lobby, id) => {
+        const result = lobbies.startGame(lobby, id, input);
+        if (result.ok) note('start', lobby, { by: nameOf(lobby, id)!, detail: { players: lobby.members.filter((m) => m.role === 'player').length } });
+        return result;
+      });
     }));
 
     socket.on('game:move', guard((input, ack) => {
@@ -238,30 +318,61 @@ export function attachSockets(
       const seat = current();
       if (!seat) return ack(LOBBY_GONE);
       const result = key === null ? reject('invalid') : lobbies.move(seat.lobby, seat.id, key, input.move);
-      ack(result.ok ? { ok: true, data: null } : result);
-      if (!result.ok) return;
-      if (!result.data) return broadcast(seat.lobby);
-      for (const { id } of seat.lobby.members) {
-        if (id !== seat.id) seats.get(id)?.emit('game:relay', { key: input.key, data: result.data.relay });
+      if (table !== seat.lobby.table) [table, rejected] = [seat.lobby.table, 0];
+      if (!result.ok) {
+        if (result.error === 'illegal' && ++rejected === MANY_REJECTED) note('rejected', seat.lobby, { by: nameOf(seat.lobby, seat.id)!, detail: { count: rejected } });
+        return ack(result);
       }
+      // Erst der neue Stand, dann die Antwort: Danach gilt auf dem Gerät schon der neue Schlüssel.
+      if (!result.data) broadcast(seat.lobby);
+      else {
+        for (const { id } of seat.lobby.members) {
+          if (id !== seat.id) seats.get(id)?.emit('game:relay', { key: lobbies.keyFor(seat.lobby, id), data: result.data.relay });
+        }
+      }
+      ack({ ok: true, data: null });
     }));
 
     socket.on('game:end', guard((ack) => {
-      change(ack, (lobby, id) => lobbies.endGame(lobby, id));
+      change(ack, (lobby, id) => {
+        const game = lobby.table?.game ?? null;
+        const result = lobbies.endGame(lobby, id);
+        if (result.ok) note('end', lobby, { by: nameOf(lobby, id)!, game });
+        return result;
+      });
     }));
 
     socket.on('lobby:release', guard((input, ack) => {
       const target = parse.memberId(input);
-      change(ack, (lobby, id) => (target ? lobbies.release(lobby, id, target) : reject('invalid')));
+      change(ack, (lobby, id) => {
+        const to = target ? nameOf(lobby, target) : undefined;
+        const result = target ? lobbies.release(lobby, id, target) : reject('invalid');
+        if (result.ok && to) note('released', lobby, { by: nameOf(lobby, id)!, to });
+        return result;
+      });
+    }));
+
+    socket.on('lobby:nudge', guard((input, ack) => {
+      const target = parse.memberId(input);
+      change(ack, (lobby, id) => {
+        const result = target ? lobbies.nudge(lobby, id, target) : reject('invalid');
+        if (result.ok) note('nudged', lobby, { by: nameOf(lobby, id)!, to: nameOf(lobby, target!)! });
+        return result;
+      });
+    }));
+
+    socket.on('lobby:here', guard((ack) => {
+      change(ack, (lobby, id) => lobbies.here(lobby, id));
     }));
 
     socket.on('lobby:chips', guard((input, ack) => {
       const gift = parse.gift(input);
-      change(ack, (lobby) =>
-        gift
-          ? lobbies.giveChips(lobby, socket.data.isOwner, gift.memberId, gift.amount)
-          : reject('invalid'),
-      );
+      change(ack, (lobby, id) => {
+        if (!gift) return reject('invalid');
+        const result = lobbies.giveChips(lobby, socket.data.isOwner, gift.memberId, gift.amount);
+        if (result.ok) note('chips', lobby, { by: nameOf(lobby, id)!, to: nameOf(lobby, gift.memberId)!, detail: { amount: gift.amount } });
+        return result;
+      });
     }));
 
     socket.on('disconnect', guard(() => {

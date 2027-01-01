@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import { FLAT_BOARDS, type GameId, type LobbyView } from 'shared';
+import { useEffect, useState } from 'react';
+import { FLAT_BOARDS, NUDGE_AFTER_MS, type GameId, type LobbyView, type MemberView } from 'shared';
 import { device as local } from '../device.ts';
 import { useI18n } from '../i18n/index.ts';
 import { savedTurning, saveTurning } from '../storage.ts';
-import { lobby, type DeviceInfo, type Problem } from '../lobby.ts';
+import { lobby, serverNow, type DeviceInfo, type Problem } from '../lobby.ts';
 import { RulesSheet } from '../screens/RulesSheet.tsx';
 import { LeaveSheet, MemberSheet } from '../screens/sheets.tsx';
 import { useInvite } from '../screens/useInvite.ts';
@@ -26,6 +26,9 @@ export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: 
   const you = view.members.find((m) => m.id === view.youId);
   // Hier kann man jederzeit ein- und aussteigen. Die anderen Spiele haben feste Plätze.
   const cards = !!view.table && OPEN.includes(view.table.game);
+  const waited = useWaited();
+  const mayAsk = you?.role === 'player' || isHost;
+  const canNudge = (m: MemberView) => mayAsk && m.id !== view.youId && m.connected && m.nudgedUntil === null && waited(m) >= NUDGE_AFTER_MS;
   const finish = (result: Problem | null) => (result ? setProblem(result) : onClose());
 
   if (open === 'rules' && view.table) {
@@ -38,6 +41,13 @@ export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: 
     );
   }
   if (open === 'leave') return <LeaveSheet onClose={onClose} />;
+  if (open === 'end' && !device && view.table?.game === 'poker' && view.table.view.phase === 'play') {
+    return (
+      <Sheet title={t('endGame')} onClose={onClose}>
+        <p>{t('error.handRunning')}</p>
+      </Sheet>
+    );
+  }
   if (open === 'end') {
     return (
       <Confirm
@@ -75,6 +85,7 @@ export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: 
         member={member}
         canGiveChips={view.canGiveChips}
         canRelease={isHost && !member.connected}
+        canNudge={canNudge(member)}
         onClose={() => setOpen(null)}
       />
     );
@@ -88,7 +99,7 @@ export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: 
       <div>
         <h2>{t('members')}</h2>
         {view.members.map((m) => {
-          const usable = view.canGiveChips || (isHost && !m.connected && m.id !== view.youId);
+          const usable = view.canGiveChips || (isHost && !m.connected && m.id !== view.youId) || canNudge(m);
           return (
             <Press
               kind="side"
@@ -100,7 +111,7 @@ export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: 
               <Avatar seed={m.avatar} size={32} />
               <span className="grow">{m.id === view.youId ? t('you') : m.name}</span>
               <span className="muted tabular">
-                {!m.connected ? t('offline') : m.role === 'spectator' ? t('spectators') : number(m.chips)}
+                {!m.connected ? t('offline') : m.nudgedUntil !== null ? t('nudged') : canNudge(m) ? t('waitsFor', { n: Math.floor(waited(m) / 60_000) }) : m.role === 'spectator' ? t('spectators') : number(m.chips)}
               </span>
             </Press>
           );
@@ -118,4 +129,14 @@ export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: 
       <Button onClick={() => setOpen('leave')}>{t('leave')}</Button>
     </Sheet>
   );
+}
+
+/** Wie lange das Spiel schon auf jemanden wartet. Zählt weiter, solange das Menü offen ist. */
+function useWaited(): (m: MemberView) => number {
+  const [now, setNow] = useState(serverNow);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(serverNow()), 1_000);
+    return () => clearInterval(timer);
+  }, []);
+  return (m) => (m.waitingSince === null ? 0 : now - m.waitingSince);
 }

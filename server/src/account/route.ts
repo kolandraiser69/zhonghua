@@ -5,12 +5,14 @@ import { sameOrigin } from '../net/origin.ts';
 import * as parse from '../net/parse.ts';
 import { newId } from '../random.ts';
 import { json, readJson } from '../http.ts';
+import type { Audit } from '../audit.ts';
 import type { Owner } from '../owner.ts';
 import type { Accounts } from './accounts.ts';
 
 interface Deps {
   accounts: Accounts;
   owner: Owner;
+  audit: Audit;
   behindProxy: boolean;
 }
 
@@ -56,7 +58,10 @@ export async function accountRoute(req: IncomingMessage, res: ServerResponse, ac
     const cookies = answer.headers.getSetCookie();
     if (cookies.length) res.setHeader('Set-Cookie', cookies);
     if (answer.ok) return json(res, 200, { ok: true });
-    if (answer.status === 429) return fail(429, 'tooFast');
+    if (answer.status === 429) {
+      deps.audit.add({ kind: 'loginBlocked', detail: { path } });
+      return fail(429, 'tooFast');
+    }
     if (answer.status >= 500) return fail(503, 'offline');
     const problem: unknown = await answer.json().catch(() => null);
     const code = parse.isRecord(problem) && typeof problem.code === 'string' ? problem.code : '';
@@ -90,7 +95,9 @@ export async function accountRoute(req: IncomingMessage, res: ServerResponse, ac
     if (action === 'list') return json(res, 200, { accounts: await accounts.list() });
     const id = text(body.id, 64);
     const token = id && (await accounts.resetToken(id));
-    return token ? json(res, 200, { token }) : fail(404, 'invalid');
+    if (!token) return fail(404, 'invalid');
+    deps.audit.add({ kind: 'link', ...(me ? { by: { account: me.id, name: me.username } } : {}), to: { account: id, name: '' } });
+    return json(res, 200, { token });
   }
 
   if (!me) return fail(401, 'signedOut');

@@ -31,7 +31,7 @@ describe('Ergebnis einer Partie', () => {
   it('kennt jedes Spiel, das gerade beginnt, als offen', () => {
     for (const game of GAMES) {
       const lobbies = new Lobbies(() => 1_000);
-      const made = lobbies.create({ name: 'A', avatar: 'a' }, 'x', 'konto');
+      const made = lobbies.create({ name: 'A', avatar: 'a' }, 'x', { account: 'konto' });
       if (!made.ok) throw new Error();
       const { lobby, member } = made.data;
       const ids = [member.id];

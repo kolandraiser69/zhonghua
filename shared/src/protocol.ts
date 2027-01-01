@@ -63,6 +63,12 @@ export interface MemberView {
   role: Role;
   connected: boolean;
   chips: number;
+  /** Seit wann das Spiel auf diese Person wartet, in Serverzeit. */
+  waitingSince: number | null;
+  /** Jemand hat nachgefragt: Bis dahin braucht es ein Lebenszeichen, sonst wird der Platz frei. */
+  nudgedUntil: number | null;
+  /** „Ich bin da“ genügt nicht mehr, jetzt hilft nur ein Zug. */
+  mustMove: boolean;
 }
 
 /** Sicht einer Person auf die Lobby. Enthält nie Tokens. */
@@ -98,6 +104,7 @@ export type ErrorCode =
   | 'cannotStart'
   | 'illegal'
   | 'stale'
+  | 'handRunning'
   | 'tooFast';
 
 export type Result<T = null> = { ok: true; data: T } | { ok: false; error: ErrorCode };
@@ -121,6 +128,10 @@ export interface ClientEvents {
   'game:move': (input: { key: string; move: unknown }, ack: Ack) => void;
   'game:end': (ack: Ack) => void;
   'lobby:release': (memberId: string, ack: Ack) => void;
+  /** Nachfragen, ob jemand noch da ist. */
+  'lobby:nudge': (memberId: string, ack: Ack) => void;
+  /** Antwort darauf: Ich bin da. */
+  'lobby:here': (ack: Ack) => void;
   'lobby:chips': (input: { memberId: string; amount: number }, ack: Ack) => void;
 }
 

@@ -62,9 +62,9 @@ describe('Jede Person für sich', () => {
   it('zahlt beim Spielende aus, was noch offen ist', () => {
     let state = rings.start({}, ctx)!.state;
     state = rings.move(state, 'a', { n: 0, stake: 50, move: 'spin' }, ctx)!.state;
-    expect(rings.close!(state)).toEqual({ a: 65, b: 0 });
+    expect(rings.close!(state, ctx)).toEqual({ a: 65, b: 0 });
     const spun = gems.move(gems.start({}, ctx)!.state, 'a', { n: 0, stake: 10, move: 'spin' }, table({ a: 100 }, rng(3)))!.state;
-    expect(gems.close!(spun).a).toBe(spun.seats[0]!.table.round!.total);
+    expect(gems.close!(spun, ctx).a).toBe(spun.seats[0]!.table.round!.total);
   });
 
   it('nimmt neue Personen auf und vergisst gegangene', () => {

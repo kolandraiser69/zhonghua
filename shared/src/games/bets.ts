@@ -117,6 +117,12 @@ export function betGame<T, V extends object>(
     key: (state) => `${state.round}:${state.phase}`,
     wakeAt: (state) => state.until,
 
+    /** Das Ergebnis steht schon fest und ist sichtbar, also wird auch beim Beenden abgerechnet. */
+    close(state) {
+      if (state.phase !== 'run') return {};
+      return Object.fromEntries(state.seats.map((s) => [s.id, rules.change(state.table, s.bets ?? [])]));
+    },
+
     wake(old, ctx) {
       if (old.phase !== 'run' || old.until === null || ctx.now < old.until) return { state: old };
       const state = copy(old);

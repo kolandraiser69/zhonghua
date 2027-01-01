@@ -62,6 +62,9 @@ function view(): LobbyView {
       role: !table || table.data.ids.includes(id) ? 'player' : 'spectator',
       connected: true,
       chips: table?.data.chips[id] ?? 0,
+      waitingSince: null,
+      nudgedUntil: null,
+      mustMove: false,
     })),
   };
 }

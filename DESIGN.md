@@ -129,6 +129,7 @@ Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, 
 - Memeschmiede: Spruch und Bild liegen auf einer hellen Karte, der Spruch steht über dem Bild und verdeckt nichts. Fotos der Personen sind die einzige Ausnahme von den Farben.
 - An einem Gerät: Das Menü darf scrollen. „Weiter an …“ steht oben statt des Titels, damit es weder Hand noch Aktionen verdeckt. Statt „Du“ steht dort der Name.
 - Konto: ein Blatt im Zahnrad, jede Unterseite mit „Zurück“ an derselben Stelle. Die Statistik ist eine schlichte Tabelle ohne Diagramme. Löschen verlangt das Passwort.
+- Anstupsen: Im Spielmenü steht bei der Person statt der Chips „Wartet seit …“. Die Frage „Bist du noch da?“ ist ein Blatt mit einer einzigen Aktion und zählt herunter.
 - Einsatzchips stehen in einer Reihe, der gewählte hat einen Ring.
 - Marke: „中华“ als zwei Mahjong-Ziegel, 中 in `--red`, 华 in `--ink`.
 - Bedienelemente auf Glas nutzen `--table` als Fläche, auf dem Tisch `--surface`.

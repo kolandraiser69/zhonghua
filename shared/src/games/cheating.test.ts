@@ -1,0 +1,430 @@
+import { describe, expect, it } from 'vitest';
+import { GAMES, type GameId } from '../protocol.ts';
+import type { TableView } from '../views.ts';
+import { waitingFor } from '../waiting.ts';
+import { GAME_MODULES, type Ctx } from './index.ts';
+import { copy } from './module.ts';
+import { rng } from './testing.ts';
+
+/**
+ * Spielt jedes Spiel mit wahllos gebauten Zügen und prüft in jeder erreichten Stellung:
+ * Fremde können nichts tun, Chips entstehen nicht aus dem Nichts, und Geheimes ändert keine fremde Sicht.
+ */
+type Rnd = Ctx['random'];
+// Die Zustände sind außerhalb der Module undurchsichtig. Dieser Test greift bewusst hinein.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+
+const PLAYERS = ['ana', 'ben', 'cem', 'dia', 'eli'];
+const [A, B] = PLAYERS as [string, string];
+const WATCHER = 'zuschauer';
+const STRANGER = 'fremd';
+const COUNT: Partial<Record<GameId, number>> = { mahjong: 4, mist: 4, ludo: 4 };
+const TWO = new Set<GameId>(['chess', 'backgammon', 'go', 'shogi', 'checkers', 'connect', 'tictactoe', 'ships', 'mill', 'xiangqi', 'lantern']);
+const OPTIONS: Partial<Record<GameId, unknown[]>> = {
+  chess: [{ white: A, black: B, minutes: 5, increment: 0 }],
+  go: [{ black: A, white: B, size: 9, komi: 7.5 }],
+  poker: [{ small: 5, seconds: 0 }, { small: 10, seconds: 30 }],
+  lastcard: [{}, { stack: true, jump: true, multi: true, sevenZero: true, drawUntil: true }],
+  mahjong: [{ players: PLAYERS.slice(0, 4) }],
+  blanks: [{ goal: 3, own: false }, { goal: 3, own: true }],
+  songs: [{ theme: 'Sommer', perPerson: 1 }],
+  world: [{ missions: true }],
+  wolves: [{ extras: [] }, { extras: ['witch', 'hunter', 'cupid', 'girl', 'guard'] }, { extras: ['witch'] }],
+  code: [{ length: 4 }],
+  mist: [{ lead: A }],
+  bluff: [{ rounds: 5, seconds: 45 }],
+  beans: [{ length: 1 }],
+};
+const GUESSES = [
+  {}, { white: A, black: B, minutes: 0 }, { white: A, black: B }, { first: A, second: B }, { sente: A, gote: B }, { language: 'de' }, { rounds: 5 }, { count: 12 }, { count: 10 },
+  { length: 2 }, { length: 1 }, { language: 'de', rounds: 2, seconds: 60 }, { language: 'de', rounds: 2, seconds: 80 }, { rounds: 5, seconds: 60 }, { rounds: 3, seconds: 60 }, { rounds: 2, seconds: 60 }, { rounds: 15 },
+  { rounds: 5, seconds: 0 }, { rounds: 3, seconds: 0 }, { rounds: 2, seconds: 0 }, { rounds: 1, seconds: 0 }, { categories: ['Stadt', 'Land', 'Fluss'], rounds: 3, seconds: 60 }, { categories: ['Stadt', 'Land', 'Fluss'], rounds: 3, seconds: 0 },
+  { fields: ['Eins', 'Zwei', 'Drei'] }, { entries: ['Eins', 'Zwei', 'Drei'] }, { items: ['Eins', 'Zwei', 'Drei'] }, { labels: ['Eins', 'Zwei', 'Drei'] },
+];
+
+const context = (game: GameId, chips: Record<string, number>, random: Rnd, now: number): Ctx => {
+  const seats: Ctx['seats'][number][] = PLAYERS.slice(0, TWO.has(game) ? 2 : (COUNT[game] ?? 5)).map((id, i) => ({
+    id, role: 'player', connected: true, chips: chips[id] ?? 0, host: i === 0,
+  }));
+  seats.push({ id: WATCHER, role: 'spectator', connected: true, chips: 1_000 });
+  return { now, random, seats, photos: seats.flatMap(({ id, role }) => (role === 'player' ? [0, 1, 2].map((n) => ({ id: `bild-${id}-${n}`, by: id })) : [])) };
+};
+
+function begin(game: GameId, seed: number, ctx: Ctx) {
+  const module = GAME_MODULES[game];
+  const sets = OPTIONS[game] ?? GUESSES;
+  for (let i = 0; i < sets.length; i++) {
+    const options = module.parseOptions(sets[OPTIONS[game] ? (seed + i) % sets.length : i]);
+    const step = options === null ? null : module.start(options, ctx);
+    if (step) return step;
+  }
+  throw new Error(`${game} startet nicht`);
+}
+
+const WORDS = (source: string) => [...source.matchAll(/["'](\w+)["']/g)].map((m) => m[1]!).filter((w) => !['string', 'number', 'boolean', 'object'].includes(w));
+const KEYS = (source: string) => [
+  ...[...source.matchAll(/input\.(\w+)/g)].map((m) => m[1]!),
+  ...[...source.matchAll(/\{([^{}]*)\}\s*=\s*input/g)].flatMap((m) => m[1]!.split(',').map((k) => k.split(':')[0]!.trim())),
+].filter((k) => k && k !== 'type');
+
+/** Alles, was die Person sieht: Karten, Felder, Kennungen. Daraus entstehen die Züge. */
+function leaves(value: unknown, into: unknown[] = []): unknown[] {
+  if (Array.isArray(value)) {
+    if (value.length > 0 && value.length < 9) into.push(value);
+    for (const v of value) leaves(v, into);
+  } else if (value && typeof value === 'object') {
+    into.push(value);
+    for (const [k, v] of Object.entries(value)) {
+      into.push(k);
+      leaves(v, into);
+    }
+  } else into.push(value);
+  return into;
+}
+
+function forge(source: string, view: unknown, random: Rnd): unknown {
+  const words = WORDS(source);
+  const seen = leaves(view);
+  const pick = <T>(list: readonly T[]): T => list[random(list.length)]!;
+  const value = (key: string): unknown => {
+    if (key === 'text' || key === 'word') return pick(['Quark', 'Apfel', 'Ist es rot?', 'Zug', `Wort${pick(['a', 'b', 'c', 'd', 'e', 'f'])}`]);
+    if (key === 'bets') return Array.from({ length: pick([6, 3, 49, 46, 43]) }, () => (random(6) ? 0 : 50));
+    switch (random(9)) {
+      case 0: return random(2) === 0;
+      case 1: return random(4);
+      case 2: return random(100);
+      case 3: return pick([10, 20, 50, 100, -10, 1e9, 0.5, NaN]);
+      case 4: return [pick(seen)];
+      case 5: return [pick(seen), pick(seen)];
+      case 6: return pick(words);
+      default: return pick(seen);
+    }
+  };
+  const move: Record<string, unknown> = { type: pick(words) };
+  for (const key of KEYS(source)) if (random(8)) move[key] = value(key);
+  return move;
+}
+
+const some = <T>(r: Rnd, list: readonly T[]): T => list[r(list.length)]!;
+const talk = (r: Rnd) => ({ type: some(r, ['offerDraw', 'draw', 'decline', 'rematch', 'next']) });
+const steps = (size: number) => (r: Rnd) => (r(30) ? { type: 'move', from: r(size), to: r(size) } : talk(r));
+const spin = (moves: object[]) => (r: Rnd, v: Any) => ({
+  n: r(5) ? v.mine?.n : r(9), stake: some(r, [v.mine?.stake, v.mine?.stake, 10, 50, 15, 1e6]), ...some(r, moves),
+});
+/** Wo wahlloses Raten zu selten trifft, stehen die Zugformen hier. */
+const SHAPES: Partial<Record<GameId, (r: Rnd, view: Any, who: string) => unknown>> = {
+  gems: spin([{ type: 'spin' }, { type: 'skip' }]),
+  rings: spin([{ type: 'spin' }, { type: 'skip' }, { type: 'cash' }, { type: 'cash', ring: 0 }, { type: 'cash', ring: 1 }]),
+  chicken: spin([{ type: 'go', level: 'easy' }, { type: 'go', level: 0 }, { type: 'step' }, { type: 'cash' }, { type: 'skip' }]),
+  fives: (r) => some<unknown>(r, [{ type: 'roll', keep: [0, 1, 2, 3, 4].map(() => r(2) === 0) }, { type: 'write', kind: some(r, ['ones', 'twos', 'threes', 'fours', 'fives', 'sixes', 'three', 'four', 'full', 'small', 'large', 'chance', 'five']) }, { type: 'next' }]),
+  halma(r, v) {
+    const from = some(r, Object.keys(v.legal));
+    return from && r(9) ? { type: 'move', from: +from, to: some(r, v.legal[from] as number[]) } : steps(121)(r);
+  },
+  blackjack: (r) => some<unknown>(r, [{ type: 'bet', amount: some(r, [0, 10, 50, 1e6, -10, 15]) }, { type: 'bet', amount: 50 }, ...['hit', 'stand', 'double', 'split', 'next'].map((type) => ({ type }))]),
+  mahjong(r, v, who) {
+    const hand: string[] = v.seats.find((x: Any) => x.id === who)?.tiles ?? ['m1'];
+    return some<unknown>(r, [
+      { type: 'discard', tile: some(r, hand) }, { type: 'discard', tile: some(r, hand) }, { type: 'kong', tile: some(r, hand) }, { type: 'chow', tiles: v.chows[0] ?? [hand[0], hand[1]] },
+      ...['pass', 'pass', 'pong', 'win', 'next'].map((type) => ({ type })),
+    ]);
+  },
+  blanks: (r, v) => some<unknown>(r, [
+    { type: r(5) ? 'begin' : 'next' }, { type: 'next' }, { type: 'choose', at: r(4) }, { type: 'play', cards: [r(7)] }, { type: 'play', cards: [r(3), 3 + r(4)] },
+    { type: 'write', kind: 'answer', text: `Ein Quark ${r(9)}` }, { type: 'write', kind: 'question', text: 'Was ist _?' }, { type: 'erase', at: v.written.length },
+  ]),
+  impostor: (r) => some<unknown>(r, [{ type: 'hint', word: `Quark${some(r, ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'])}${some(r, ['a', 'b', 'c', 'd', 'e'])}` }, { type: 'vote', id: some(r, PLAYERS) }, { type: 'guess', choice: r(8) }, { type: 'next' }]),
+  wolves: (r) => some<unknown>(r, [
+    { type: 'sleep' }, { type: 'peek' }, { type: 'next' }, { type: 'pick', id: some(r, PLAYERS) }, { type: 'shoot', id: some(r, PLAYERS) }, { type: 'vote', id: some(r, [...PLAYERS, null]) },
+    { type: 'love', ids: [some(r, PLAYERS), some(r, PLAYERS)] }, { type: 'brew', heal: r(2) === 0, poison: some(r, [null, null, ...PLAYERS]) },
+  ]),
+  pairs: (r, v) => (r(9) ? { type: 'flip', at: r(v.cards.length) } : { type: 'next' }),
+  ships: (r) => (r(8) ? { type: 'shoot', at: r(100) } : { type: 'ready', ships: [5, 4, 3, 3, 2].map((size, i) => ({ at: i * 20 + r(4), size, down: false })) }),
+  clues: (r) => some<unknown>(r, [{ type: 'clue', word: `Quark${some(r, ['a', 'b'])}`, count: 1 + r(3) }, { type: 'pick', at: r(25) }, { type: 'guess', at: r(25) }, { type: 'pass' }, null]),
+  mill: (r) => some<unknown>(r, [{ type: 'place', at: r(24) }, { type: 'take', at: r(24) }, { type: 'move', from: r(24), to: r(24) }, { type: 'move', from: r(24), to: r(24), take: r(24) }, { type: 'place', at: r(24), to: r(24) }, { type: 'place', to: r(24) }]),
+  xiangqi: steps(90),
+  lantern: steps(49),
+  code: (r) => (r(9) ? { type: 'guess', colors: [r(6), r(6), r(6), r(6)] } : { type: 'next' }),
+  songs: (r) => some<unknown>(r, [{ type: 'add', video: `${some(r, ['a', 'b', 'c', 'd', 'e', 'f', 'g'])}bcdefghijk`, title: 'Lied' }, { type: 'vote', choice: r(2) }, { type: 'vote', choice: r(2) }, r(6) ? { type: 'remove', video: 'abcdefghijk' } : { type: 'next' }]),
+  bluff: (r) => some<unknown>(r, [{ type: 'lie', text: `Quark${some(r, ['a', 'b', 'c'])}` }, { type: 'pick', choice: r(6) }, { type: 'next' }]),
+  beans: (r, v) => some<unknown>(r, [
+    ...['buy', 'flip', 'withdraw', 'finish', 'next'].map((type) => ({ type })),
+    ...[0, 1, 2].map(() => ({ type: 'plant', card: some<Any>(r, [...v.hand, ...v.pending, { id: 1 }]).id, field: r(3) })),
+    { type: 'harvest', field: r(3) }, { type: 'accept', offer: r(40) },
+    ...[0, 1].map(() => ({ type: 'offer', give: v.hand.slice(0, r(3)).map((c: Any) => c.id), want: r(2) ? [] : [r(8)] })),
+  ]),
+  world(r, v, who) {
+    const lands = Object.keys(v.lands);
+    const mine = lands.filter((l) => v.seats[v.lands[l].seat]?.id === who);
+    return some<unknown>(r, [
+      { type: 'place', land: some(r, mine.length ? mine : lands), count: 1 + r(5) }, { type: 'trade' }, r(4) ? null : { type: 'endAttack' }, { type: 'endTurn' }, { type: 'occupy', count: 1 + r(5) },
+      ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(() => ({ type: 'attack', from: some(r, mine.length ? mine : lands), to: some(r, lands), all: r(2) === 0 })),
+    ]);
+  },
+};
+
+const CARDS = ['2S', '9H', 'KD', 'AC', 'TS', '5D'];
+/** Ersetzt, was `v` nicht wissen darf. Danach muss die Sicht genau gleich sein. */
+const HIDE: Partial<Record<GameId, (s: Any, v: string, r: Rnd) => void>> = {
+  blackjack(s, _v, r) {
+    s.shoe = s.shoe.map(() => CARDS[r(6)]);
+    if (s.phase !== 'done') for (let i = 1; i < s.dealer.length; i++) s.dealer[i] = CARDS[r(6)];
+  },
+  poker(s, v, r) {
+    s.deck = s.deck.map(() => CARDS[r(6)]);
+    for (const seat of s.seats) if (seat.id !== v && !(s.showdown && !seat.folded)) seat.cards = seat.cards.map(() => CARDS[r(6)]);
+  },
+  lastcard(s, v) {
+    s.pile = s.pile.map(() => 'W');
+    for (const seat of s.seats) if (seat.id !== v) seat.hand = seat.hand.map(() => 'W');
+    if (s.drawn && s.seats[s.turn].id !== v) s.drawn = 'W';
+  },
+  mahjong(s, v) {
+    s.wall = s.wall.map(() => 'X');
+    for (const seat of s.seats) if (seat.id !== v && seat.id !== s.result?.winner) seat.hand = seat.hand.map(() => 'm1');
+    if (s.drawn && s.seats[s.turn].id !== v) s.drawn = 'm1';
+  },
+  blanks(s, v) {
+    s.questions = s.questions.map(() => '_?');
+    s.answers = s.answers.map(() => 'x');
+    for (const seat of s.seats) {
+      if (seat.id === v) continue;
+      seat.hand = seat.hand.map(() => 'x');
+      if (s.phase === 'answer' && seat.played) seat.played = ['x'];
+    }
+    for (const id of Object.keys(s.written)) if (id !== v) s.written[id] = s.written[id].map(() => 'x');
+    if (s.phase === 'judge') {
+      const two = s.table.filter((id: string) => id !== v).slice(0, 2);
+      if (two.length < 2) return;
+      const [p, q] = two.map((id: string) => s.seats.find((x: Any) => x.id === id));
+      [p.played, q.played] = [q.played, p.played];
+      s.table = s.table.map((id: string) => (id === p.id ? q.id : id === q.id ? p.id : id));
+    }
+  },
+  clues(s, v) {
+    if (s.phase === 'done' || s.phase === 'teams' || s.teams.some((t: Any) => t.id === v && t.spy)) return;
+    const shut = s.owners.map((_: Any, i: number) => i).filter((i: number) => !s.open[i]);
+    const owners = shut.map((i: number) => s.owners[i]).reverse();
+    shut.forEach((i: number, n: number) => (s.owners[i] = owners[n]));
+  },
+  impostor(s, v) {
+    if (s.phase === 'done') return;
+    if (s.phase !== 'guess') {
+      for (const seat of s.seats) if (seat.id !== v && seat.vote) seat.vote = s.seats.find((x: Any) => x.id !== seat.vote).id;
+      if (s.impostor !== v) s.impostor = s.seats.find((x: Any) => x.id !== v && x.id !== s.impostor).id;
+      s.choices = [];
+    } else if (v !== s.impostor) s.choices = [1, 2, 3];
+    if (v === s.impostor || !s.seats.some((x: Any) => x.id === v)) s.row = s.row % 14 === 13 ? s.row - 1 : s.row + 1;
+  },
+  wolves(s, v) {
+    const me = s.seats.find((x: Any) => x.id === v);
+    if (s.phase === 'done' || (me && !me.alive)) return;
+    const wolf = me?.role === 'wolf';
+    const others = s.seats.filter((x: Any) => x.alive && x.id !== v && !(wolf && x.role === 'wolf'));
+    const roles = others.map((x: Any) => x.role).reverse();
+    others.forEach((x: Any, i: number) => (x.role = roles[i]));
+    if (!s.lovers.includes(v)) s.lovers = others.slice(0, 2).map((x: Any) => x.id);
+    if (s.phase === 'night' || s.phase === 'witch') {
+      s.acted = [...s.acted.filter((id: string) => id === v), ...others.slice(0, 1).map((x: Any) => x.id)];
+      s.news = [B];
+      s.guarded = A;
+      if (!wolf) s.picks = { [A]: B };
+      if (me?.role !== 'witch') s.victim = B;
+    }
+    if (me?.role !== 'seer') s.seen = [{ id: A, role: 'wolf' }];
+    if (me?.role !== 'girl') s.peek = [A, B];
+    if (me?.role !== 'guard') s.lastGuarded = B;
+    if (me?.role !== 'witch') [s.heal, s.poison] = [!s.heal, !s.poison];
+    if (s.phase === 'day') for (const id of Object.keys(s.votes)) if (id !== v) s.votes[id] = s.votes[id] === A ? B : A;
+  },
+  ships(s, v) {
+    if (s.phase === 'done') return;
+    for (const i of [0, 1]) {
+      if (v === (i === 0 ? s.first : s.second)) continue;
+      const cells = (x: Any) => Array.from({ length: x.size }, (_, n) => x.at + n * (x.down ? 10 : 1));
+      for (const ship of s.fleets[i]) {
+        if (cells(ship).some((c) => s.shots[i].includes(c))) continue;
+        for (let at = 0; at < 100; at++) {
+          const moved = { ...ship, at, down: false };
+          if (at !== ship.at && (at % 10) + ship.size <= 10 && !cells(moved).some((c) => s.shots[i].includes(c))) {
+            Object.assign(ship, moved);
+            break;
+          }
+        }
+      }
+    }
+  },
+  code(s, v) {
+    if (s.phase === 'done') return;
+    s.secret = s.secret.map(() => 0);
+    for (const seat of s.seats) if (seat.id !== v) seat.tries = seat.tries.map((t: number[]) => t.map(() => 0));
+  },
+  beans(s, v) {
+    s.deck = s.deck.map((c: Any) => ({ ...c, kind: 0 }));
+    const shown = new Set(s.offers.flatMap((o: Any) => o.give));
+    for (const seat of s.seats) if (seat.id !== v) for (const c of seat.hand) if (!shown.has(c.id)) c.kind = 0;
+  },
+  world(s, v) {
+    s.deck = s.deck.map(() => s.deck[0]);
+    for (const seat of s.seats) {
+      if (seat.id === v) continue;
+      seat.cards = seat.cards.map(() => 'x');
+      seat.mission = { type: 'geheim' };
+    }
+  },
+  whoami(s, v) {
+    if (s.phase === 'done') return;
+    const seated = s.seats.some((x: Any) => x.id === v);
+    for (const seat of s.seats) {
+      if (seat.id !== v && seat.written !== null) seat.written = 'x';
+      if (seat.id !== v) seat.notes = seat.notes.map(() => ({ text: 'x', yes: true }));
+      if (seat.place === null && seat.name !== null && (seat.id === v || !seated)) seat.name = 'x';
+    }
+  },
+  sketch(s, v) {
+    if (v !== s.drawer) s.choices = ['x', 'y', 'z'];
+    const mine = s.seats.find((x: Any) => x.id === v);
+    if (s.phase !== 'draw' || v === s.drawer || mine?.solved) return;
+    const given = s.hints.slice(0, s.given);
+    s.word = [...s.word].map((c, i) => (/[\p{L}\p{N}]/u.test(c) && !given.includes(i) ? 'q' : c)).join('');
+  },
+  pairs(s) {
+    for (const [i, card] of s.cards.entries()) if (!card.owner && !s.open.includes(i)) card.motif = 99;
+  },
+  bluff(s, v) {
+    if (s.phase === 'reveal' || s.phase === 'done') return;
+    for (const seat of s.seats) {
+      if (seat.id === v) continue;
+      if (seat.lie !== null) seat.lie = 'x';
+      seat.knew = !seat.knew;
+      if (seat.pick !== null) seat.pick = 0;
+    }
+    for (const c of s.choices) Object.assign(c, { truth: !c.truth, by: c.by.filter((id: string) => id === v) });
+  },
+  city(s, v) {
+    if (s.phase !== 'check') for (const seat of s.seats) if (seat.id !== v) seat.answers = seat.answers.map(() => 'x');
+  },
+  memes(s, v) {
+    if (s.phase === 'done') return;
+    for (const seat of s.seats) {
+      if (seat.id === v) continue;
+      if (seat.text !== null) seat.text = 'x';
+      if (s.phase === 'write') seat.photo = 'x';
+      if (s.phase === 'vote') seat.vote = 1;
+    }
+    for (const p of s.photos) if (p.by !== v) p.id = 'x';
+    s.shown.forEach((m: Any, i: number) => {
+      if (i > s.at) Object.assign(m, { photo: 'x', text: 'x' });
+      if (i === s.at && s.phase === 'vote' && m.by !== v) m.by = 'x';
+    });
+  },
+  streets(s, v) {
+    for (const id of Object.keys(s.bids)) if (id !== v) s.bids[id] = 7;
+  },
+  songs(s, v) {
+    for (const id of Object.keys(s.submitted)) if (id !== v) s.submitted[id] = s.submitted[id].map((song: Any) => ({ video: `${song.video}x`, title: 'x' }));
+    if (s.phase !== 'done') for (const e of s.entries) e.by = ['x'];
+    if (s.phase === 'vote' && s.duel) for (const id of Object.keys(s.duel.votes)) if (id !== v) s.duel.votes[id] = 1 - s.duel.votes[id];
+  },
+  mist(s, v) {
+    if (v !== s.lead) s.tale = null;
+  },
+};
+const hideBets = (s: Any, v: string) => {
+  if (s.phase === 'bet') {
+    for (const seat of s.seats) {
+      if (seat.id === v || !seat.bets) continue;
+      const sum = seat.bets.reduce((a: number, b: number) => a + b, 0);
+      seat.bets = seat.bets.map((_: number, i: number) => (i === 0 ? sum : 0));
+    }
+    if (s.table.shoe) s.table.shoe = s.table.shoe.map(() => '2S');
+  }
+  for (const id of Object.keys(s.chips)) if (id !== v) s.chips[id] = 5;
+  for (const id of Object.keys(s.lastBets)) if (id !== v) s.lastBets[id] = [];
+};
+for (const game of ['baccarat', 'race', 'roulette'] as const) HIDE[game] = hideBets;
+
+/** In diesen Spielen gibt es nichts zu verbergen, oder der Zufall entscheidet erst beim Zug. */
+const OPEN: GameId[] = [
+  'chess', 'backgammon', 'go', 'shogi', 'checkers', 'connect', 'tictactoe', 'fives', 'gems', 'rings', 'chicken', 'mill', 'xiangqi', 'lantern', 'halma', 'ludo', 'fortune',
+];
+const ZERO_SUM = new Set<GameId>(['poker', 'mahjong']);
+
+describe('Schummeln', () => {
+  it('kennt für jedes Spiel, was geheim ist', () => {
+    expect([...Object.keys(HIDE), ...OPEN].sort()).toEqual([...GAMES].sort());
+  });
+
+  it.each(GAMES)('%s hält wahllosen Zügen stand und verrät nichts', (game) => {
+    const module = GAME_MODULES[game];
+    const source = module.parseMove.toString();
+    let accepted = 0;
+    for (let seed = 1; seed <= 4; seed++) {
+      const random = rng(seed * 7919);
+      const chips: Record<string, number> = Object.fromEntries(PLAYERS.map((id) => [id, 1_000]));
+      let now = 1_000;
+      const ctx = () => context(game, chips, random, now);
+      const settle = (payouts: Record<string, number> = {}) => {
+        const changes = Object.entries(payouts);
+        for (const [id, change] of changes) {
+          expect(Number.isInteger(change)).toBe(true);
+          expect(chips).toHaveProperty(id);
+          chips[id]! += change;
+          expect(chips[id]).toBeGreaterThanOrEqual(0);
+        }
+        if (ZERO_SUM.has(game)) expect(changes.reduce((n, [, c]) => n + c, 0)).toBe(0);
+      };
+      const first = begin(game, seed, ctx());
+      let state: Any = module.sync(first.state, ctx()).state;
+      const players = ctx().seats.filter((s) => s.role === 'player').map((s) => s.id);
+
+      const inspect = () => {
+        for (const viewer of [...players, WATCHER]) {
+          const hide = HIDE[game];
+          if (!hide) break;
+          const other = copy(state);
+          hide(other, viewer, random);
+          expect(module.view(other, viewer), `Sicht von ${viewer}`).toEqual(module.view(state, viewer));
+          expect(module.key(other), 'Schlüssel').toBe(module.key(state));
+        }
+        const view = { game, key: '', view: module.view(state, '') } as TableView;
+        for (const id of waitingFor(view, chips) ?? []) expect(players).toContain(id);
+      };
+      inspect();
+      const passTime = () => {
+        const at = module.wakeAt(state);
+        if (at === null) return;
+        now = Math.max(now, at);
+        const woken = module.wake(state, ctx());
+        settle(woken.payouts);
+        state = woken.state;
+        inspect();
+      };
+
+      for (let i = 0; i < 900; i++) {
+        now += 50;
+        const who = players[random(players.length)]!;
+        const seen = module.view(state, who);
+        const shape = SHAPES[game];
+        if (random(40) === 0) passTime();
+        const input = shape && random(8) ? shape(random, seen, who) : forge(source, seen, random);
+        const move = module.parseMove(input);
+        if (move === null) continue;
+        const before = JSON.stringify(state);
+        // In Songbattle stimmen Zuschauer mit, das ist gewollt.
+        for (const id of game === 'songs' ? [STRANGER] : [STRANGER, WATCHER]) expect(module.move(state, id, move, ctx()), `${id} zieht`).toBeNull();
+        const step = module.move(state, who, move, ctx());
+        expect(JSON.stringify(state)).toBe(before);
+        if (!step) continue;
+        settle(step.payouts);
+        state = module.sync(step.state, ctx()).state;
+        accepted++;
+        inspect();
+        if (random(6) === 0) passTime();
+      }
+      if (!module.locked?.(state)) settle(module.close?.(state, ctx()));
+    }
+    expect(accepted).toBeGreaterThan(0);
+  });
+});

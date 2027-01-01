@@ -283,6 +283,8 @@ export const lobby = {
   move: (key: string, move: unknown) => local ? local.move(key, move) : askSeated((ack) => socket.emit('game:move', { key, move }, ack)),
   endGame: () => local ? local.endGame() : askSeated((ack) => socket.emit('game:end', ack)),
   release: (memberId: string) => askSeated((ack) => socket.emit('lobby:release', memberId, ack)),
+  nudge: (memberId: string) => askSeated((ack) => socket.emit('lobby:nudge', memberId, ack)),
+  here: () => askSeated((ack) => socket.emit('lobby:here', ack)),
   giveChips: (memberId: string, amount: number) =>
     askSeated((ack) => socket.emit('lobby:chips', { memberId, amount }, ack)),
   /** Bilder gehen nicht über den Socket, damit sie das Spiel nicht aufhalten. */

@@ -1,11 +1,11 @@
 import { List } from '@phosphor-icons/react';
 import { Suspense, useEffect, useState } from 'react';
-import type { LobbyView, TableView } from 'shared';
+import type { LobbyView, MemberView, TableView } from 'shared';
 import { device as local } from '../device.ts';
 import { useI18n } from '../i18n/index.ts';
-import type { DeviceInfo } from '../lobby.ts';
+import { lobby, serverNow, type DeviceInfo } from '../lobby.ts';
 import { SettingsButton } from '../screens/Settings.tsx';
-import { Button, Quiet } from '../ui/controls.tsx';
+import { Button, Quiet, Sheet } from '../ui/controls.tsx';
 import { Loading } from '../ui/Loading.tsx';
 import * as Games from './load.ts';
 import { GameMenu } from './GameMenu.tsx';
@@ -55,8 +55,35 @@ export function GameScreen({ view, table, connected, fresh, device }: GameScreen
           <Loaded onLoaded={state.onLoaded} />
         </Suspense>
       </main>
+      {you && you.nudgedUntil !== null && <StillThere key={you.nudgedUntil} you={you} until={you.nudgedUntil} />}
       {menu && <GameMenu view={view} device={device} onClose={() => setMenu(false)} />}
     </TableProvider>
+  );
+}
+
+/** Jemand hat nachgefragt. Ohne Antwort wird der Platz frei. */
+function StillThere({ you, until }: { you: MemberView; until: number }) {
+  const { t } = useI18n();
+  const [left, setLeft] = useState(() => until - serverNow());
+  const [shut, setShut] = useState(false);
+  useEffect(() => {
+    const timer = setInterval(() => setLeft(until - serverNow()), 250);
+    return () => clearInterval(timer);
+  }, [until]);
+  if (shut) return null;
+  const close = () => {
+    setShut(true);
+    if (!you.mustMove) void lobby.here();
+  };
+  return (
+    <Sheet title={t('hereTitle')} onClose={close}>
+      <p className="tabular">{t(you.mustMove ? 'hereMove' : 'hereText', { n: Math.max(0, Math.ceil(left / 1000)) })}</p>
+      {!you.mustMove && (
+        <Button main onClick={close}>
+          {t('here')}
+        </Button>
+      )}
+    </Sheet>
   );
 }
 

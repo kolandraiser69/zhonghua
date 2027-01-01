@@ -8,6 +8,10 @@ export type AccountRole = 'player' | 'admin';
 export interface Tables {
   user: { id: string; email: string; name: string; username: string; avatar: string; role: AccountRole; createdAt: Date };
   match: { id: string; game: string; players: number; startedAt: Date; endedAt: Date };
+  audit: {
+    id: string; at: Date; kind: string; lobby: string | null; game: string | null;
+    byId: string | null; byName: string | null; toId: string | null; toName: string | null; detail: string | null;
+  };
   matchPlayer: { matchId: string; userId: string; result: MatchReport['people'][number]['result']; change: number | null };
 }
 export type Database = Kysely<Tables>;
@@ -100,6 +104,24 @@ const MIGRATIONS: Record<string, Migration> = {
       for (const [table, column] of [['session', 'userId'], ['account', 'userId'], ['verification', 'identifier'], ['matchPlayer', 'userId']] as const) {
         await db.schema.createIndex(`${table}_${column}`).on(table).column(column).execute();
       }
+    },
+  },
+  '002_audit': {
+    async up(db: Kysely<unknown>) {
+      await db.schema
+        .createTable('audit')
+        .addColumn('id', 'text', (c) => c.primaryKey())
+        .addColumn('at', 'timestamptz', (c) => c.notNull())
+        .addColumn('kind', 'text', (c) => c.notNull())
+        .addColumn('lobby', 'text')
+        .addColumn('game', 'text')
+        .addColumn('byId', 'text', (c) => c.references('user.id').onDelete('set null'))
+        .addColumn('byName', 'text')
+        .addColumn('toId', 'text', (c) => c.references('user.id').onDelete('set null'))
+        .addColumn('toName', 'text')
+        .addColumn('detail', 'text')
+        .execute();
+      await db.schema.createIndex('audit_at').on('audit').column('at').execute();
     },
   },
 };

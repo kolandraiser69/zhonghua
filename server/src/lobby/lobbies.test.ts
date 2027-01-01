@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { cleanName, MAX_PLAYERS, MAX_SPECTATORS, parseCode, START_CHIPS } from 'shared';
+import { cleanName, MAX_PLAYERS, MAX_SPECTATORS, NUDGE_AFTER_MS, NUDGE_ANSWER_MS, parseCode, START_CHIPS } from 'shared';
 import { EMPTY_LOBBY_MS, HOST_GRACE_MS, Lobbies, MAX_LOBBIES_EACH, type Lobby, type Member } from './lobbies.ts';
 
 let time = 0;
@@ -102,7 +102,9 @@ describe('Spiel in der Lobby', () => {
     lobbies.setGame(lobby, host.id, game);
     return lobbies.startGame(lobby, host.id, options);
   };
-  const keyOf = () => lobbies.view(lobby, host.id, false).table!.key;
+  const keyOf = (id = host.id) => lobbies.view(lobby, id, false).table!.key;
+  const turnOf = () => (lobbies.view(lobby, host.id, false).table as { view: { turn: string } }).view.turn;
+  const fold = () => expect(lobbies.move(lobby, turnOf(), keyOf(turnOf()), { type: 'fold' }).ok).toBe(true);
 
   it('startet nur durch den Host und mit gültigen Einstellungen', () => {
     const guest = join('Gast');
@@ -111,6 +113,9 @@ describe('Spiel in der Lobby', () => {
     expect(begin('poker', { small: 5, seconds: 0 }).ok).toBe(true);
     expect(lobbies.setGame(lobby, host.id, 'go').ok).toBe(false);
     expect(lobbies.endGame(lobby, guest.id).ok).toBe(false);
+    // Mitten in der Hand könnte der Host sonst vor einem Verlust abbrechen.
+    expect(lobbies.endGame(lobby, host.id)).toEqual({ ok: false, error: 'handRunning' });
+    fold();
     expect(lobbies.endGame(lobby, host.id).ok).toBe(true);
   });
 
@@ -193,8 +198,124 @@ describe('Spiel in der Lobby', () => {
       if (game !== 'blackjack') for (const bad of junk) expect(lobbies.startGame(lobby, host.id, bad).ok).toBe(false);
       expect(lobbies.startGame(lobby, host.id, options).ok, game).toBe(true);
       for (const bad of junk) expect(lobbies.move(lobby, host.id, keyOf(), bad)).toEqual({ ok: false, error: 'illegal' });
+      if (game === 'poker') fold();
       lobbies.endGame(lobby, host.id);
     }
+  });
+
+  it('nimmt jeden Zug genau einmal und nur mit dem eigenen Schlüssel', () => {
+    const guest = join('Gast');
+    begin('poker', { small: 5, seconds: 0 });
+    const first = turnOf();
+    const other = first === host.id ? guest.id : host.id;
+    const key = keyOf(first);
+    expect(lobbies.move(lobby, first, key, { type: 'call' }).ok).toBe(true);
+    expect(lobbies.move(lobby, first, key, { type: 'call' })).toEqual({ ok: false, error: 'stale' });
+    expect(lobbies.move(lobby, other, keyOf(first), { type: 'fold' })).toEqual({ ok: false, error: 'stale' });
+    for (const bad of ['', '#', '#0', `${key}0`, '__proto__']) expect(lobbies.move(lobby, other, bad, { type: 'fold' }).ok).toBe(false);
+    expect(lobbies.move(lobby, 'fremd', `${key.split('#')[0]}#0`, { type: 'fold' })).toEqual({ ok: false, error: 'seatLost' });
+  });
+
+  it('lässt Verluste auch dann bezahlen, wenn jemand geht und wiederkommt', () => {
+    const made = lobbies.join(lobby.code, { name: 'Gast', avatar: 'a' }, { device: 'handy' });
+    if (!made.ok) throw new Error();
+    const guest = made.data.member;
+    begin('poker', { small: 5, seconds: 0 });
+    lobbies.leave(lobby, guest.id);
+    const back = lobbies.join(lobby.code, { name: 'Neuer Name', avatar: 'b' }, { device: 'handy' });
+    if (!back.ok) throw new Error();
+    expect(back.data).toMatchObject({ how: 'back', member: { id: guest.id, name: 'Neuer Name' } });
+    expect(back.data.member.token).not.toBe(guest.token);
+    expect(back.data.member.chips).toBeLessThan(START_CHIPS);
+    expect(back.data.member.chips + host.chips).toBe(2 * START_CHIPS);
+  });
+
+  it('rechnet eine laufende Blackjack-Runde ab, wenn der Host beendet', () => {
+    const chips = new Set<number>();
+    for (let i = 0; i < 40; i++) {
+      const before = host.chips;
+      lobbies.setGame(lobby, host.id, 'blackjack');
+      lobbies.startGame(lobby, host.id, {});
+      lobbies.move(lobby, host.id, keyOf(), { type: 'bet', amount: 10 });
+      lobbies.endGame(lobby, host.id);
+      chips.add(host.chips - before);
+    }
+    expect([...chips].some((c) => c < 0)).toBe(true);
+    expect([...chips].every((c) => [-10, 0, 10, 15].includes(c))).toBe(true);
+  });
+});
+
+describe('Ein Platz pro Person', () => {
+  const enter = (visitor: object) => {
+    const result = lobbies.join(lobby.code, { name: 'Gast', avatar: 'a' }, visitor);
+    if (!result.ok) throw new Error(result.error);
+    return result.data;
+  };
+
+  it('gibt demselben Browser oder Konto den alten Platz', () => {
+    const first = enter({ device: 'd1' });
+    expect(enter({ device: 'd1' })).toMatchObject({ how: 'same', member: { id: first.member.id } });
+    const account = enter({ device: 'd2', account: 'konto' });
+    expect(enter({ device: 'd3', account: 'konto' }).member.id).toBe(account.member.id);
+    expect(lobby.members).toHaveLength(3);
+    // Ohne Kennung ist niemand gleich.
+    expect(enter({}).member.id).not.toBe(enter({}).member.id);
+  });
+
+  it('nimmt den zweiten Platz zurück, sobald dort dasselbe Konto auftaucht', () => {
+    enter({ device: 'd1', account: 'konto' });
+    const second = enter({ device: 'd2' }).member;
+    expect(lobbies.resume(lobby.code, second.token, { device: 'd2', account: 'konto' })).toEqual({ ok: false, error: 'seatLost' });
+    expect(lobby.members.map((m) => m.id)).not.toContain(second.id);
+  });
+});
+
+describe('Anstupsen', () => {
+  let guest: Member;
+  const start = () => {
+    guest = join('Gast');
+    lobbies.setGame(lobby, host.id, 'tictactoe');
+    expect(lobbies.startGame(lobby, host.id, { first: guest.id, second: host.id }).ok).toBe(true);
+  };
+  const seen = (id: string) => lobbies.view(lobby, host.id, false).members.find((m) => m.id === id)!;
+
+  it('geht erst nach zwei Minuten und nur bei der Person am Zug', () => {
+    start();
+    expect(lobbies.nudge(lobby, host.id, guest.id).ok).toBe(false);
+    time += NUDGE_AFTER_MS;
+    expect(lobbies.nudge(lobby, guest.id, guest.id).ok).toBe(false);
+    expect(lobbies.nudge(lobby, guest.id, host.id).ok).toBe(false);
+    expect(lobbies.nudge(lobby, 'fremd', guest.id).ok).toBe(false);
+    expect(lobbies.nudge(lobby, host.id, guest.id).ok).toBe(true);
+    expect(lobbies.nudge(lobby, host.id, guest.id).ok).toBe(false);
+    expect(seen(guest.id).nudgedUntil).toBe(time + NUDGE_ANSWER_MS);
+  });
+
+  it('macht den Platz frei, wenn niemand antwortet', () => {
+    start();
+    time += NUDGE_AFTER_MS;
+    lobbies.nudge(lobby, host.id, guest.id);
+    expect(lobbies.wake(lobby)).toEqual([]);
+    time += NUDGE_ANSWER_MS;
+    expect(lobbies.wake(lobby).map((m) => m.id)).toEqual([guest.id]);
+    expect(lobby.members).toHaveLength(1);
+  });
+
+  it('lässt sich zweimal beantworten, dann hilft nur ein Zug', () => {
+    start();
+    for (let i = 0; i < 2; i++) {
+      time += NUDGE_AFTER_MS;
+      expect(lobbies.nudge(lobby, host.id, guest.id).ok).toBe(true);
+      expect(lobbies.here(lobby, guest.id).ok).toBe(true);
+    }
+    time += NUDGE_AFTER_MS;
+    lobbies.nudge(lobby, host.id, guest.id);
+    expect(seen(guest.id).mustMove).toBe(true);
+    expect(lobbies.here(lobby, guest.id).ok).toBe(false);
+    lobbies.move(lobby, guest.id, lobbies.view(lobby, guest.id, false).table!.key, { type: 'place', at: 0 });
+    time += NUDGE_ANSWER_MS;
+    expect(lobbies.wake(lobby)).toEqual([]);
+    expect(lobby.members).toHaveLength(2);
   });
 });
 

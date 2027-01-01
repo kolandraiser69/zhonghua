@@ -302,6 +302,7 @@ export const poker: GameModule<PokerState, PokerMove, PokerOptions, PokerView> =
     return proceed(state, state.turn! - 1 + state.seats.length, ctx);
   },
 
+  locked: (state) => state.phase === 'play',
   key: (state) => `${state.hand}:${state.phase}:${state.actions}`,
   wakeAt: (state) => state.deadline,
 

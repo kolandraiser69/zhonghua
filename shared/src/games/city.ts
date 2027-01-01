@@ -150,6 +150,7 @@ export const city: GameModule<CityState, CityMove, Options, CityView> = {
     if (state.phase === 'write') compareIfReady(state, ctx);
     return { state };
   },
+  repeatable: (move) => move.type === 'draft' || move.type === 'finish',
   key: (state) => `${state.round}:${state.phase}`,
   wakeAt: (state) => (state.phase === 'write' && state.until !== null ? state.until + GRACE_MS : null),
   wake(old, ctx) {
