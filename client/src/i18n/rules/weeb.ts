@@ -357,4 +357,22 @@ export const weeb: Rules = {
     ['Das Phantom', 'Es braucht keine Fahrscheine. Alle sehen, womit es fuhr, aber nicht wohin. In den Fahrten mit Auge zeigt es sich. „Verdeckt“ verrät das Fahrzeug nicht und gilt auch für die gepunktete Fähre. „Doppelt“ sind zwei Fahrten direkt nacheinander.'],
     ['Ende', 'Die Jagd gewinnt, wenn sie das Phantom fasst oder es nicht mehr weiterkann. Hält es bis zur letzten Fahrt durch, gewinnt es: 13 Fahrten bei drei Figuren, 11 bei vier, 8 bei fünf. Geht jemand aus der Jagd, übernehmen die anderen die Figuren.'],
   ],
+  life: [
+    ['Ziel', 'Geht durchs Leben, vom ersten Beruf bis in den Ruhestand. Wer am Ende am meisten hat, gewinnt: Geld, Haus, Kinder und Erinnerungen zusammen, Schulden abgezogen.'],
+    ['Drehen', 'Dreh das Rad und geh so viele Felder weiter. Tippe ein Feld an, um zu sehen, was es tut. Auf dunklen Feldern bleibst du immer stehen, entscheidest etwas und drehst danach meist noch einmal.'],
+    ['Wege', 'Die Lehre ist umsonst, das Studium kostet 180 und bringt besser bezahlte Berufe. Später wählst du zwischen Familie und Weltreise und ob du dich für 20 weiterbildest. Kein Weg ist klar besser.'],
+    ['Geld', 'Gehalt gibt es schon beim Vorbeigehen am Zahltag. Reicht das Geld nicht, kommt von selbst ein Kredit über 50, am Ende kostet er 60. Ein Haus bringt am Ende einen von zwei Werten, der Zufall entscheidet.'],
+    ['Ende', 'Kinder zählen 30, Erinnerungen 10 bis 50. Wie viel, sieht niemand vor dem Schluss. Die ersten drei im Ruhestand bekommen 60, 40 und 20. Geht jemand, spielen die anderen weiter. Bleibt nur eine Person, endet die Partie ohne Wertung.'],
+  ],
+  isles: [
+    ['Ziel', 'Besiedelt die Insel mit Dörfern, Städten und Wegen. Wer im eigenen Zug zuerst die nötigen Punkte hat, gewinnt: 10 im Grundspiel und auf der großen Insel, 12 bei Seefahrt, 13 bei Mauern und Wächter.'],
+    ['Ertrag', 'Zu Beginn setzt reihum jede Person zwei Dörfer mit je einem Weg. Im Zug würfelst du. Jedes Feld mit dieser Zahl gibt allen daran eine Ware pro Dorf und zwei pro Stadt. Punkte unter der Zahl zeigen, wie oft sie fällt.'],
+    ['Bauen', 'Wege und Dörfer schließen an eigene Wege an. Zwischen zwei Häusern liegen immer mindestens zwei Kanten. Ein Dorf zählt 1 Punkt, eine Stadt 2. Die längste Route ab 5 bringt 2 Punkte. Schriftrollen spielst du frühestens im nächsten Zug, eine pro Zug.'],
+    ['Handeln', 'Die Bank tauscht 4 gleiche Waren gegen eine, mit einem Hafen 3 oder 2. Mit Personen handelt nur, wer am Zug ist. Ein Angebot an alle geht an die erste Person, die annimmt.'],
+    ['Die 7', 'Bei einer 7 wirft die halbe Hand ab, wer mehr als 7 Karten hat. Dann versetzt du den Räuber: Sein Feld bringt nichts, und du nimmst jemandem daran eine Karte weg.'],
+    ['Seefahrt', 'Schiffe verbinden wie Wege, aber auf dem Meer. Einmal pro Zug darfst du ein Schiff vom offenen Ende verlegen. Das erste Dorf auf jeder fremden Insel bringt 2 Punkte extra. Goldfelder geben eine Ware nach Wahl. Der Pirat blockiert Schiffe neben sich.'],
+    ['Mauern und Wächter', 'Statt des zweiten Dorfs beginnst du mit einer Stadt. Städte geben auch Papier, Tuch und Münzen. Damit baust du Handwerk, Handel und Hof aus: Dann ziehst du beim Würfeln Ausbaukarten, und ab Stufe 4 gibt es einen Palast für 2 Punkte. Zeigt der dritte Würfel das Schiff, rücken Angreifer vor. Nach 7 Schritten müssen alle wachen Wächter zusammen so stark sein wie alle Städte.'],
+    ['Große Insel', 'Für 5 und 6 Personen. Nach jedem Zug darf die Person drei Plätze weiter noch bauen und mit der Bank tauschen, damit niemand lange wartet.'],
+    ['Ende', 'Wer geht, lässt Häuser und Wege stehen, die Karten gehen an die Bank zurück. Bleibt nur eine Person, endet die Partie ohne Wertung.'],
+  ],
 };

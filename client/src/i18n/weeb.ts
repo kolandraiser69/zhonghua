@@ -536,6 +536,8 @@ export const weeb: Messages = {
   'game.drakes': 'Drachenstich, gao',
   'game.wires': 'Kurzschluss, bzzt',
   'game.chase': 'Phantomjagd, nin nin',
+  'game.life': 'Isekai no Lebenslauf',
+  'game.isles': 'Shima no Inselreich',
   'error.invalid': 'Gomen, das hat nicht geklappt. Prüfe deine Eingabe.',
   'error.nameNeeded': 'Kimi no Na wa? Gib einen Namen ein.',
   'error.lobbyNotFound': 'Nani? Zu diesem Code gibt es keine Lobby.',

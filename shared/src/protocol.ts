@@ -45,6 +45,8 @@ export const GAMES = [
   'fortune',
   'beans',
   'streets',
+  'isles',
+  'life',
   'mist',
   'world',
   'chess',

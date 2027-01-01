@@ -182,6 +182,10 @@ function Game({ table }: { table: TableView }) {
       return <Games.PegsGame view={table.view} />;
     case 'beans':
       return <Games.BeansGame view={table.view} />;
+    case 'life':
+      return <Games.LifeGame view={table.view} />;
+    case 'isles':
+      return <Games.IslesGame view={table.view} />;
     case 'streets':
       return <Games.StreetsGame view={table.view} />;
     case 'sketch':

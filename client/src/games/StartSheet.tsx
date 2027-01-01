@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BEAN_LENGTHS, CHASE_MAX, CHASE_MIN, WIRE_LEVELS, WIRES_MAX, WIRES_MIN, type WireLevel, DRAKE_LENGTHS, drakeRounds, DRAKES_MAX, DRAKES_MIN, type DrakeLength, CANASTA_GOALS, MAHJONG_VARIANTS, type MahjongVariant, SKAT_ROUNDS, WATTEN_GOALS, BLANK_GOALS, cleanText, HALMA_MAX, JADE_MAX, JADE_MIN, LOCK_LANGUAGES, LOCK_MODES, SUDOKU_LEVELS, LAST_CARD_RULES, LUDO_MAX, MIST_MAX, MIST_TALE_IDS, PAIR_COUNTS, STREET_ROUNDS, STREETS_MAX, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type LockLanguage, type LockMode, type MistTaleId, type SudokuLevel, type WordLanguage } from 'shared';
+import { BEAN_LENGTHS, ISLES_MODES, ISLES_SEATS, LIFE_MAX, type IslesMode, CHASE_MAX, CHASE_MIN, WIRE_LEVELS, WIRES_MAX, WIRES_MIN, type WireLevel, DRAKE_LENGTHS, drakeRounds, DRAKES_MAX, DRAKES_MIN, type DrakeLength, CANASTA_GOALS, MAHJONG_VARIANTS, type MahjongVariant, SKAT_ROUNDS, WATTEN_GOALS, BLANK_GOALS, cleanText, HALMA_MAX, JADE_MAX, JADE_MIN, LOCK_LANGUAGES, LOCK_MODES, SUDOKU_LEVELS, LAST_CARD_RULES, LUDO_MAX, MIST_MAX, MIST_TALE_IDS, PAIR_COUNTS, STREET_ROUNDS, STREETS_MAX, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type LockLanguage, type LockMode, type MistTaleId, type SudokuLevel, type WordLanguage } from 'shared';
 import { LANGUAGES, useI18n, wordsOf, type MessageKey } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
 import { savedRoles, savedRules, saveRoles, saveRules } from '../storage.ts';
@@ -32,14 +32,16 @@ const SIDES = {
 const sidesOf = (game: GameId): readonly MessageKey[] => (game in SIDES ? SIDES[game as keyof typeof SIDES] : []);
 
 /** Spiele mit fester Mindestzahl. Zuschauer zählen nicht mit. */
-const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3, halma: 2, ludo: 2, pairs: 2, sketch: 2, city: 2, whoami: 2, bluff: 3, memes: 3, beans: 2, streets: 2, mist: 2, jade: JADE_MIN, watten: 2, skat: 3, canasta: 2, drakes: DRAKES_MIN, wires: WIRES_MIN, chase: CHASE_MIN };
+const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3, halma: 2, ludo: 2, pairs: 2, sketch: 2, city: 2, whoami: 2, bluff: 3, memes: 3, beans: 2, streets: 2, mist: 2, jade: JADE_MIN, watten: 2, skat: 3, canasta: 2, drakes: DRAKES_MIN, wires: WIRES_MIN, chase: CHASE_MIN, isles: 2, life: 2 };
 const isParty = (game: GameId): game is PartyGame => game === 'sketch' || game === 'city' || game === 'fortune' || game === 'bluff' || game === 'memes';
-const MAXIMUM: Partial<Record<GameId, number>> = { halma: HALMA_MAX, ludo: LUDO_MAX, streets: STREETS_MAX, mist: MIST_MAX, jade: JADE_MAX, watten: 4, skat: 4, canasta: 4, drakes: DRAKES_MAX, wires: WIRES_MAX, chase: CHASE_MAX };
+const MAXIMUM: Partial<Record<GameId, number>> = { halma: HALMA_MAX, ludo: LUDO_MAX, streets: STREETS_MAX, mist: MIST_MAX, jade: JADE_MAX, watten: 4, skat: 4, canasta: 4, drakes: DRAKES_MAX, wires: WIRES_MAX, chase: CHASE_MAX, isles: 6, life: LIFE_MAX };
 
 /** Einstellungen vor dem Start. Nur der Host sieht sie. */
 export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyView; onClose: () => void }) {
   const { t, number, language } = useI18n();
   const people = [...view.members].sort((a, b) => Number(a.role === 'spectator') - Number(b.role === 'spectator'));
+  const playing = people.filter((m) => m.role === 'player' && m.connected);
+  const players = playing.length;
   const sides = sidesOf(game);
   const [seats, setSeats] = useState(() => people.slice(0, sides.length).map((m) => m.id));
   const [first, second] = seats;
@@ -59,7 +61,11 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const [skatRounds, setSkatRounds] = useState<number>(1);
   const [canastaGoal, setCanastaGoal] = useState<number>(5000);
   const [wireLevel, setWireLevel] = useState<WireLevel>('easy');
+  const [islesMode, setIslesMode] = useState<IslesMode>('base');
   const [phantom, setPhantom] = useState('');
+  // Es passen nur Varianten für so viele Personen, darum kann die gewählte wegfallen.
+  const islesModes = ISLES_MODES.filter((id) => players >= ISLES_SEATS[id][0] && players <= ISLES_SEATS[id][1]);
+  const islesVariant = islesModes.includes(islesMode) ? islesMode : (islesModes[0] ?? 'base');
   const [drakeLength, setDrakeLength] = useState<DrakeLength>('short');
   const [partner, setPartner] = useState<string | null>(null);
   const [party, setParty] = useState<Record<string, unknown> | null>(null);
@@ -137,9 +143,9 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     drakes: { length: drakeLength },
     wires: { level: wireLevel },
     chase: { phantom: phantom || null },
+    isles: { mode: islesVariant },
+    life: {},
   }[game];
-  const playing = people.filter((m) => m.role === 'player' && m.connected);
-  const players = playing.length;
   const needed: MessageKey | null =
     game === 'world'
       ? players < 3 || players > 6
@@ -372,6 +378,13 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
         <>
           <Choice label={t('sdLevel')} value={wireLevel} onChange={setWireLevel} options={WIRE_LEVELS.map((id) => ({ value: id, label: t(`sdLevel.${id}`) }))} />
           <p className="small muted">{t(`wrLevel.${wireLevel}`)}</p>
+        </>
+      )}
+      {game === 'isles' && !tooFew && (
+        <>
+          <Choice label={t('isMode')} value={islesVariant} onChange={setIslesMode} options={islesModes.map((id) => ({ value: id, label: t(`isMode.${id}`) }))} />
+          <p className="small muted">{t(`isModeText.${islesVariant}`)}</p>
+          {islesVariant !== 'big' && <p className="small muted">{t('isModeNeed')}</p>}
         </>
       )}
       {game === 'chase' && !tooFew && (

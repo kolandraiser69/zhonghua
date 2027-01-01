@@ -73,6 +73,11 @@ export function waitingFor(table: TableView, chips: Record<string, number>): str
       if (phase === 'auction') return ids(seats.filter((s) => !s.out && !s.bid));
       return [...one(turn), ...offers.map((o) => o.to)];
     }
+    case 'isles': {
+      const { phase, turn, owed, offers } = table.view;
+      if (phase === 'discard' || phase === 'gold') return Object.keys(owed);
+      return [...one(turn), ...offers.flatMap((o) => one(o.to))];
+    }
     case 'whoami': {
       const { phase, seats, turn, question } = table.view;
       if (phase === 'write') return ids(seats.filter((s) => !s.ready));

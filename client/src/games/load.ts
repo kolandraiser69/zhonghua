@@ -45,6 +45,8 @@ const files = {
   memes: () => import('./MemesGame.tsx'),
   fortune: () => import('./FortuneGame.tsx'),
   beans: () => import('./BeansGame.tsx'),
+  life: () => import('./LifeGame.tsx'),
+  isles: () => import('./IslesGame.tsx'),
   streets: () => import('./StreetsGame.tsx'),
   lock: () => import('./LockGame.tsx'),
   sudoku: () => import('./SudokuGame.tsx'),
@@ -105,6 +107,8 @@ export const MemesGame = lazy(() => files.memes().then((f) => only(f.MemesGame))
 export const WhoamiGame = lazy(() => files.whoami().then((f) => only(f.WhoamiGame)));
 export const FortuneGame = lazy(() => files.fortune().then((f) => only(f.FortuneGame)));
 export const BeansGame = lazy(() => files.beans().then((f) => only(f.BeansGame)));
+export const LifeGame = lazy(() => files.life().then((f) => only(f.LifeGame)));
+export const IslesGame = lazy(() => files.isles().then((f) => only(f.IslesGame)));
 export const StreetsGame = lazy(() => files.streets().then((f) => only(f.StreetsGame)));
 export const LockGame = lazy(() => files.lock().then((f) => only(f.LockGame)));
 export const SudokuGame = lazy(() => files.sudoku().then((f) => only(f.SudokuGame)));

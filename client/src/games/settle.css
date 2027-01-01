@@ -1,0 +1,529 @@
+/* Lebenslauf */
+.life,
+.isles {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto auto;
+}
+.lifeStage,
+.isleStage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.lifeBoard {
+  width: min(100%, (var(--view) - 424px) * 0.9, 640px);
+  min-width: min(100%, 250px);
+}
+.lifeRoad {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 0.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lifeSpot {
+  border-radius: 22%;
+  background: var(--piece);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.lifeSpot > svg {
+  width: 58%;
+  height: 58%;
+}
+.lifeSpot.stop {
+  background: var(--ink);
+  color: var(--piece);
+  box-shadow: inset 0 0 0 1.5px var(--piece);
+}
+.lifeSpot:is(.on-pay, .on-raise) {
+  color: var(--green);
+}
+.lifeSpot:is(.on-kid, .on-twins, .on-memory) {
+  color: var(--blue);
+}
+.lifeSpot:is(.on-tax, .on-risk, .on-duel) {
+  color: var(--red);
+}
+.lifePawn {
+  z-index: 1;
+  pointer-events: none;
+}
+.lifePawn.moving {
+  z-index: 2;
+  background: var(--accent);
+}
+.lifePawn svg {
+  display: block;
+  width: 100%;
+}
+.lifeNews {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  width: min(100%, 560px);
+  min-height: 76px;
+  margin-inline: auto;
+}
+.lifeNews ol,
+.isleNews ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  font-size: var(--size-s);
+  list-style: none;
+}
+.lifeWheel {
+  width: 72px;
+}
+.lifeWheel > g {
+  transition: rotate 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+:root[data-calm] .lifeWheel > g {
+  transition: none;
+}
+.lifeAsk:has(.lifeCard) {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-2);
+  width: min(100%, 560px);
+  align-items: stretch;
+}
+.ask-duel .lifeCard {
+  min-height: 52px;
+  overflow: hidden;
+}
+.ask-duel .lifeCard strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ask-duel:has(.lifeCard:nth-child(4)) .lifeCard {
+  font-size: var(--size-s);
+}
+.lifeCard {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-height: 72px;
+  min-width: 0;
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--radius-card);
+  background: var(--piece);
+  color: var(--ink);
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.lifeCard:disabled {
+  opacity: 0.45;
+}
+:root[data-theme='light'] .lifeCard {
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.lifeNumbers {
+  display: grid;
+  grid-template-columns: repeat(5, 48px);
+  justify-content: center;
+  gap: var(--space-1) var(--space-2);
+  width: 100%;
+}
+.lifeNumbers button {
+  width: 48px;
+  height: 44px;
+  border-radius: var(--radius-tile);
+  background: var(--piece);
+  color: var(--ink);
+  font-weight: 600;
+}
+.lifeNumbers button:disabled {
+  opacity: 0.35;
+}
+.lifeFinale {
+  display: grid;
+  align-content: center;
+  gap: var(--space-2);
+  width: min(100%, 560px);
+  margin-inline: auto;
+}
+.lifeFinale section {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.lifeFinale h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--size-m);
+}
+.lifeFinale h2 strong {
+  margin-left: auto;
+}
+.lifeFinale p {
+  margin: 2px 0 0;
+}
+
+@media (max-width: 767px) and (max-height: 720px) {
+  .lifeNews {
+    grid-template-columns: 56px minmax(0, 1fr);
+    min-height: 60px;
+  }
+  .lifeWheel {
+    width: 56px;
+  }
+  .lifeCard {
+    min-height: 64px;
+    padding-block: 4px;
+  }
+}
+
+/* Inselreich */
+.isles {
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+}
+.isleSeat {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.isleSeat svg {
+  vertical-align: -3px;
+}
+.isleNews {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: min(100%, 560px);
+  min-height: 38px;
+  margin-inline: auto;
+}
+.isleNews ol {
+  flex: 1;
+  min-width: 0;
+}
+.isleNews .streetDice {
+  flex: none;
+}
+.isleRaid {
+  flex: none;
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+  text-align: center;
+}
+.isleRaid.weak {
+  outline: 1.5px solid var(--strong);
+}
+.isleRaid svg {
+  vertical-align: -3px;
+}
+.raidWay {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  margin-bottom: 2px;
+}
+.raidWay i {
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+}
+.raidWay i[data-on] {
+  border-color: var(--strong);
+  background: var(--strong);
+}
+.isleBoard {
+  --tall: calc(var(--view) - 398px);
+  width: min(100%, var(--tall) * 1, 760px);
+  min-width: min(100%, 262px);
+}
+.isleBoard > svg {
+  overflow: visible;
+}
+.isleNews .streetDice {
+  gap: 4px;
+}
+.isleNews .streetDice svg {
+  width: 32px;
+  height: 32px;
+}
+.isleList + h3,
+dialog h3:has(+ .isleList) {
+  margin: 0;
+}
+.isleBoard.mode-sea {
+  width: min(100%, var(--tall) * 1.08, 820px);
+}
+.isleBoard.mode-big {
+  width: min(100%, var(--tall) * 0.9, 760px);
+}
+.goodSign {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.isleTile > path {
+  fill: var(--piece);
+  stroke: var(--edge);
+  stroke-width: 0.03;
+}
+.isleTile.kind-bamboo > path {
+  fill: color-mix(in srgb, var(--green) 26%, var(--piece));
+}
+.isleTile.kind-clay > path {
+  fill: color-mix(in srgb, var(--red) 24%, var(--piece));
+}
+.isleTile.kind-silk > path {
+  fill: color-mix(in srgb, var(--blue) 22%, var(--piece));
+}
+.isleTile.kind-rice > path {
+  fill: color-mix(in srgb, var(--yellow) 48%, var(--piece));
+}
+.isleTile.kind-ore > path {
+  fill: color-mix(in srgb, var(--back) 62%, var(--piece));
+}
+.isleTile.kind-sea > path {
+  fill: color-mix(in srgb, var(--blue) 18%, var(--table));
+}
+.islePort > path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 0.05;
+  stroke-dasharray: 0.1 0.08;
+}
+.islePort > circle {
+  fill: var(--piece);
+  stroke: var(--ink);
+  stroke-width: 0.02;
+}
+.islePort > text {
+  fill: var(--ink);
+}
+:is(.isleRoad, .isleShip) > path {
+  stroke-linecap: round;
+}
+.islePiece {
+  pointer-events: none;
+}
+.islePiece svg {
+  display: block;
+  width: 100%;
+}
+.isleGoal {
+  z-index: 1;
+}
+.isleGoal.reach::after {
+  width: 46%;
+  border: 2px solid var(--table);
+  background: var(--accent);
+}
+.isleGoal.on-tile.reach::after {
+  width: 92%;
+  border: 2.5px dashed var(--ink);
+  background: transparent;
+  opacity: 0.55;
+}
+.isleGoal.picked {
+  outline-color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.goodsRow {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.goodsRow li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 40px;
+  padding: 3px 6px 3px 3px;
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+}
+.goodsRow li.none {
+  opacity: 0.45;
+}
+.goodIcon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.goodsText {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  vertical-align: middle;
+}
+.goodsText > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.goodsText .goodIcon {
+  width: 22px;
+  height: 22px;
+}
+.isleActions .round {
+  min-width: 0;
+}
+.isleList button {
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+}
+.isleList button > span:first-child {
+  display: grid;
+  gap: 2px;
+}
+.isleList button:disabled {
+  opacity: 0.5;
+}
+.isleList .goodsText {
+  flex: none;
+}
+.isleChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.basket {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.basket li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 44px 24px 44px;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+.basket li > span {
+  text-align: left;
+}
+.basket .step {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--control);
+  font-size: var(--size-l);
+}
+.basket .step:disabled {
+  opacity: 0.4;
+}
+.goodsPick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.goodsPick button {
+  display: grid;
+  justify-items: center;
+  min-width: 52px;
+  padding: 6px;
+  border-radius: var(--radius-tile);
+  background: var(--control);
+}
+.goodsPick button:disabled {
+  opacity: 0.4;
+}
+.goodsPick button[aria-pressed='true'] {
+  outline: 3px solid var(--strong);
+  outline-offset: -2px;
+}
+.trackBar {
+  display: flex;
+  gap: 4px;
+}
+.trackBar i {
+  width: 22px;
+  height: 8px;
+  border: 1.5px solid var(--muted);
+  border-radius: 4px;
+}
+.trackBar i[data-on] {
+  border-color: var(--strong);
+  background: var(--strong);
+}
+.guardRow {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+.guardRow > span > .small {
+  display: block;
+}
+.guardRow > .isleChoices {
+  grid-column: 1 / -1;
+}
+@media (max-width: 767px) {
+  .members:has(.member:nth-child(5)) .isleSeat {
+    gap: 2px;
+  }
+  .isles .offers li {
+    flex-wrap: nowrap;
+    padding-left: var(--space-2);
+    font-size: var(--size-s);
+  }
+  .isles .offers .button {
+    padding-inline: var(--space-2);
+    font-size: var(--size-s);
+  }
+  .isleBoard.mode-big {
+    min-width: 236px;
+  }
+  .lifeFinale {
+    gap: var(--space-1);
+  }
+  .lifeFinale section {
+    padding-block: 4px;
+  }
+  .isleActions.many {
+    gap: 0;
+    width: 100%;
+  }
+  .isleActions.many .round {
+    flex: 1 1 0;
+  }
+  .isleActions.many .button.main {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding-inline: var(--space-2);
+  }
+  .isles:has(.goodsRow li:nth-child(8)) .goodsRow {
+    gap: 2px;
+  }
+  .isleNews.mode-guards {
+    min-height: 54px;
+  }
+  .isleBoard.mode-guards {
+    --tall: calc(var(--view) - 442px);
+    min-width: 236px;
+  }
+  .goodsRow:has(li:nth-child(8)) li {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0;
+    padding: 3px;
+    line-height: 18px;
+  }
+}

@@ -463,6 +463,22 @@ const PIECES: Record<GameId, ReactElement> = {
       ))}
     </>
   ),
+  life: (
+    <>
+      <circle cx="60" cy="60" r="48" fill="var(--piece)" className="cut" strokeWidth="3" />
+      <path d="M60 60V12A48 48 0 0 1 101.600 36ZM60 60 101.600 84A48 48 0 0 1 60 108ZM60 60 18.400 84A48 48 0 0 1 18.400 36Z" fill="var(--green)" />
+      <circle cx="60" cy="60" r="14" fill="var(--ink)" />
+      <path d="M60 30 48 2H72Z" fill="var(--red)" stroke="var(--piece)" strokeWidth="3" strokeLinejoin="round" />
+    </>
+  ),
+  isles: (
+    <>
+      <path d="M60 6 106 33V87L60 114 14 87V33Z" fill="var(--piece)" className="cut" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M30 78 60 95 90 78V62H30Z" fill="var(--green)" />
+      <path d="M60 24 92 48H28ZM38 48H82V70H38Z" fill="var(--red)" />
+      <path d="M53 54H67V70H53Z" fill="var(--piece)" />
+    </>
+  ),
   streets: (
     <>
       <rect x="10" y="10" width="100" height="100" rx="10" fill="var(--piece)" className="cut" strokeWidth="3" />

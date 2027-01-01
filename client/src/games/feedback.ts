@@ -409,6 +409,38 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
       if (v.offers.some((o) => o.forYou && !before.offers.some((b) => b.id === o.id))) sound('call');
       if (v.turn === you && before.turn !== you) sound('turn');
     }
+  } else if (old?.game === 'life' && next.game === 'life') {
+    const [before, v] = [old.view, next.view];
+    if (before.round === v.round) {
+      const since = before.log.at(-1)?.n ?? 0;
+      const fresh = v.log.filter((entry) => entry.n > since);
+      if (v.phase === 'done') {
+        if (before.phase !== 'done' && v.result === 'finished' && v.seats.some((s) => s.id === you)) sound(v.winners.includes(you) ? 'win' : 'lose');
+      } else {
+        if (v.spins !== before.spins) sound('dice');
+        if (fresh.some((entry) => entry.type === 'pay')) sound('chip');
+        if (fresh.some((entry) => entry.type === 'wed')) sound('clap');
+        if (v.turn === you && before.turn !== you) sound('turn');
+      }
+    }
+  } else if (old?.game === 'isles' && next.game === 'isles') {
+    const [before, v] = [old.view, next.view];
+    if (before.round === v.round) {
+      const since = before.log.at(-1)?.n ?? 0;
+      const fresh = v.log.filter((entry) => entry.n > since);
+      const has = (...types: string[]) => fresh.some((entry) => types.includes(entry.type));
+      if (v.phase === 'done') {
+        if (before.phase !== 'done' && v.result === 'finished' && v.seats.some((s) => s.id === you)) sound(v.winners.includes(you) ? 'win' : 'lose');
+      } else {
+        if (v.rolls !== before.rolls) sound('dice');
+        else if (has('build', 'sail', 'march', 'improve')) sound('place');
+        else if (has('scroll', 'play')) sound('flip');
+        else if (has('bank', 'deal')) sound('chip');
+        if (has('robbed', 'raidLost')) sound('caught');
+        if (v.offers.some((o) => o.from !== you && (o.to === you || o.to === null) && !before.offers.some((b) => b.id === o.id))) sound('call');
+        if ((v.turn === you && before.turn !== you) || (v.owed[you] && !before.owed[you])) sound('turn');
+      }
+    }
   } else if (old?.game === 'streets' && next.game === 'streets') {
     const [before, v] = [old.view, next.view];
     if (v.phase === 'done') {

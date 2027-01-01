@@ -356,4 +356,22 @@ export const gsw: Rules = {
     ['S Phantom', 'Es bruucht kei Billett. Alli gsehnd, mit was es gfahre isch, aber nöd wohi. I de Fahrte mit Aug zeigt s sich. „Verdeckt“ verrated s Fahrzüüg nöd und gilt au für di pünktlet Fähri. „Dopplet“ sind zwei Fahrte grad nachenand.'],
     ['Ändi', 'D Jagd günnt, wänn si s Phantom fasst oder s nüme wiiterchan. Haltet s bis zur letschte Fahrt dure, günnt s: 13 Fahrte bi drü Figure, 11 bi vier, 8 bi foif. Gaht öpper us de Jagd, übernämed di andere d Figure.'],
   ],
+  life: [
+    ['Ziil', 'Gönd dur s Läbe, vom erschte Bruef bis i d Pension. Wer am Schluss am meischte hät, gwünnt: Gäld, Huus, Chind und Erinnerige zäme, Schulde abzoge.'],
+    ['Dräihe', 'Dräih s Rad und gang so vil Fälder wiiter. Tipp es Fäld aa, zum gseh, was es macht. Uf dunkle Fälder bliibsch immer stah, entscheidisch öppis und dräihsch nachher meischtens nomal.'],
+    ['Wäg', 'D Lehr isch gratis, s Studium choschtet 180 und bringt besser zahlti Brüef. Spöter wählsch zwüsche Familie und Wältreis und öb di für 20 wiiterbildisch. Kein Wäg isch klar besser.'],
+    ['Gäld', 'Lohn gits scho bim Verbiigah am Zahltag. Langt s Gäld nöd, chunnt vo sälber en Kredit über 50, am Schluss choschtet er 60. Es Huus bringt am Schluss ein vo zwei Wärt, de Zuefall entscheidet.'],
+    ['Änd', 'Chind zelled 30, Erinnerige 10 bis 50. Wie vil, gseht niemert vor em Schluss. Di erschte drü i de Pension überchömed 60, 40 und 20. Gaht öpper, spiled di andere wiiter. Bliibt nur ei Person, ändet d Partie ohni Wertig.'],
+  ],
+  isles: [
+    ['Ziil', 'Bsidled d Insle mit Dörfer, Städt und Wäg. Wer im eigene Zug zerscht di nötige Pünkt hät, gwünnt: 10 im Grundspiil und uf de grosse Insle, 12 bi Seefahrt, 13 bi Muure und Wächter.'],
+    ['Ertrag', 'Am Aafang setzt reihum jedi Person zwei Dörfer mit je emene Wäg. Im Zug würflisch. Jedes Fäld mit dere Zahl git allne dra e Ware pro Dorf und zwei pro Stadt. Pünkt under de Zahl zeiged, wie oft si fallt.'],
+    ['Boue', 'Wäg und Dörfer schlüssed a eigeti Wäg aa. Zwüsche zwei Hüüser ligged immer mindeschtens zwei Kante. Es Dorf zellt 1 Punkt, e Stadt 2. Di längscht Route ab 5 bringt 2 Pünkt. Schriftrolle spillsch früeschtens im nächschte Zug, eini pro Zug.'],
+    ['Handle', 'D Bank tuuschet 4 gliichi Ware gäge eini, mit emene Hafe 3 oder 2. Mit Persone handlet nur, wer am Zug isch. Es Aagebot a alli gaht a di erscht Person, wo aanimmt.'],
+    ['D 7', 'Bi ere 7 wirft di halb Hand ab, wer meh als 7 Charte hät. Dänn versetzisch de Räuber: Sis Fäld bringt nüt, und du nimmsch öpperem dra e Charte wäg.'],
+    ['Seefahrt', 'Schiff verbinded wie Wäg, aber ufem Meer. Eimal pro Zug dörfsch es Schiff vom offene Änd verlegge. S erschte Dorf uf jedere frömde Insle bringt 2 Pünkt extra. Goldfälder gänd e Ware nach Wahl. De Pirat blockiert Schiff näbed sich.'],
+    ['Muure und Wächter', 'Statt em zweite Dorf fangsch mit ere Stadt aa. Städt gänd au Papier, Tuech und Münze. Demit bousch Handwärch, Handel und Hof uus: Dänn ziehsch bim Würfle Uusboucharte, und ab Stufe 4 gits en Palascht für 2 Pünkt. Zeigt de dritt Würfel s Schiff, rucked Aagriifer vor. Nach 7 Schritt müend alli wache Wächter zäme so starch sii wie alli Städt.'],
+    ['Grossi Insle', 'Für 5 und 6 Persone. Nach jedem Zug dörf d Person drü Plätz wiiter no boue und mit de Bank tuusche, demit niemert lang wartet.'],
+    ['Änd', 'Wer gaht, laht Hüüser und Wäg stah, d Charte gönd a d Bank zrugg. Bliibt nur ei Person, ändet d Partie ohni Wertig.'],
+  ],
 };

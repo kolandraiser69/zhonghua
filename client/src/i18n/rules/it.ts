@@ -356,4 +356,22 @@ export const it: Rules = {
     ['Il fantasma', 'Non ha bisogno di biglietti. Tutti vedono il mezzo, ma non la destinazione. Nei viaggi con l\'occhio si mostra. «Nascosto» non rivela il mezzo e vale anche per il traghetto punteggiato. «Doppia» sono due viaggi di fila.'],
     ['Fine', 'La caccia vince se prende il fantasma o se questo non può più muoversi. Se resiste fino all\'ultimo viaggio, vince lui: 13 viaggi con tre pedine, 11 con quattro, 8 con cinque. Se un cacciatore esce, gli altri ne guidano le pedine.'],
   ],
+  life: [
+    ['Scopo', 'Attraversate la vita, dal primo lavoro alla pensione. Vince chi alla fine ha di più: soldi, casa, figli e ricordi insieme, meno i debiti.'],
+    ['Girare', 'Gira la ruota e avanza di quel numero di caselle. Tocca una casella per vedere cosa fa. Sulle caselle scure ti fermi sempre, decidi qualcosa e di solito giri ancora.'],
+    ['Strade', 'L\'apprendistato è gratis, l\'università costa 180 e porta a lavori meglio pagati. Poi scegli tra famiglia e giro del mondo e se seguire un corso per 20. Nessuna strada è chiaramente migliore.'],
+    ['Soldi', 'Lo stipendio arriva già passando per il giorno di paga. Se i soldi non bastano, parte da solo un prestito di 50 che alla fine costa 60. La casa alla fine vale una di due cifre, decide il caso.'],
+    ['Fine', 'I figli valgono 30, i ricordi da 10 a 50: quanto, nessuno lo vede prima della fine. I primi tre in pensione ricevono 60, 40 e 20. Se qualcuno esce, gli altri continuano. Se resta una persona sola, la partita finisce senza punteggio.'],
+  ],
+  isles: [
+    ['Scopo', 'Popolate l\'isola con villaggi, città e strade. Vince chi nel proprio turno raggiunge per primo i punti: 10 nella base e sull\'isola grande, 12 con la navigazione, 13 con mura e guardiani.'],
+    ['Raccolto', 'All\'inizio ognuno piazza a turno due villaggi con una strada ciascuno. Nel turno tiri i dadi: ogni casella con quel numero dà una merce per villaggio e due per città vicine. I punti sotto il numero indicano quanto spesso esce.'],
+    ['Costruire', 'Strade e villaggi si collegano alle tue strade. Tra due edifici ci sono sempre almeno due lati. Un villaggio vale 1 punto, una città 2. La via più lunga, da 5 in su, dà 2 punti. Le pergamene si giocano dal turno dopo, una per turno.'],
+    ['Scambi', 'La banca cambia 4 merci uguali con una, con un porto 3 o 2. Con le persone scambia solo chi è di turno. Un\'offerta a tutti va a chi accetta per primo.'],
+    ['Il 7', 'Con un 7 chi ha più di 7 carte ne scarta metà. Poi sposti il brigante: la sua casella non rende e prendi una carta a qualcuno lì accanto.'],
+    ['Navigazione', 'Le navi collegano come le strade, ma sul mare. Una volta per turno puoi spostare una nave dall\'estremità libera. Il primo villaggio su ogni nuova isola dà 2 punti in più. I campi d\'oro danno una merce a scelta. Il pirata blocca le navi accanto.'],
+    ['Mura e guardiani', 'Al posto del secondo villaggio inizi con una città. Le città danno anche carta, stoffa e monete, con cui sviluppi artigianato, commercio e corte: così peschi carte sviluppo con i dadi, e dal livello 4 c\'è un palazzo da 2 punti. Se il terzo dado mostra la nave, gli assalitori avanzano. Dopo 7 passi i guardiani svegli di tutti devono essere forti quanto tutte le città.'],
+    ['Isola grande', 'Per 5 e 6 persone. Dopo ogni turno chi siede tre posti più avanti può ancora costruire e scambiare con la banca, così nessuno aspetta a lungo.'],
+    ['Fine', 'Chi esce lascia edifici e strade, le carte tornano alla banca. Se resta una persona sola, la partita finisce senza punteggio.'],
+  ],
 };

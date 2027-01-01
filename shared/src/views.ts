@@ -5,6 +5,8 @@ import type { SlotRound } from './slots.ts';
 import type { Ship } from './fleet.ts';
 import type { DrakesView } from './drakes.ts';
 import type { ChaseView } from './chase.ts';
+import type { IslesView } from './isles.ts';
+import type { LifeView } from './life.ts';
 import type { WiresView } from './wires.ts';
 import type { JadeView } from './jade.ts';
 import type { LockView } from './lock.ts';
@@ -67,6 +69,8 @@ export type TableView = { key: string } & (
   | { game: 'sudoku'; view: SudokuView }
   | { game: 'jade'; view: JadeView }
   | { game: 'wires'; view: WiresView }
+  | { game: 'isles'; view: IslesView }
+  | { game: 'life'; view: LifeView }
   | { game: 'chase'; view: ChaseView }
 );
 

@@ -4,6 +4,7 @@ import type { TableView } from '../views.ts';
 import { waitingFor } from '../waiting.ts';
 import { JADE_CARDS, JADE_PLACES, JADE_TOOLS, JADE_WHO } from '../jade.ts';
 import { canastaRank, isWild } from '../cardgames.ts';
+import { BUILDS, canBuild, geoOf, GOODS, openSpot } from '../isles.ts';
 import { markWord } from '../lock.ts';
 import { GAME_MODULES, type Ctx } from './index.ts';
 import { ALLOWED, ANSWERS } from './lockwords.ts';
@@ -23,7 +24,7 @@ const PLAYERS = ['ana', 'ben', 'cem', 'dia', 'eli'];
 const [A, B] = PLAYERS as [string, string];
 const WATCHER = 'zuschauer';
 const STRANGER = 'fremd';
-const COUNT: Partial<Record<GameId, number>> = { mahjong: 4, mist: 4, ludo: 4, watten: 4, skat: 3, canasta: 4, drakes: 4, wires: 4, chase: 4 };
+const COUNT: Partial<Record<GameId, number>> = { mahjong: 4, mist: 4, ludo: 4, watten: 4, skat: 3, canasta: 4, drakes: 4, wires: 4, chase: 4, isles: 4, life: 4 };
 const TWO = new Set<GameId>(['chess', 'backgammon', 'go', 'shogi', 'checkers', 'connect', 'tictactoe', 'ships', 'mill', 'xiangqi', 'lantern']);
 const OPTIONS: Partial<Record<GameId, unknown[]>> = {
   chess: [{ white: A, black: B, minutes: 5, increment: 0 }],
@@ -46,6 +47,8 @@ const OPTIONS: Partial<Record<GameId, unknown[]>> = {
   skat: [{ rounds: 1 }, { rounds: 4 }],
   wires: [{ level: 'easy' }, { level: 'medium' }, { level: 'hard' }],
   chase: [{ phantom: A }, { phantom: null }],
+  isles: [{ mode: 'base' }, { mode: 'sea' }, { mode: 'guards' }],
+  life: [{}],
   drakes: [{ length: 'short' }, { length: 'full' }],
   canasta: [{ goal: 1500 }, { goal: 5000, partner: B }],
 };
@@ -153,6 +156,44 @@ const SHAPES: Partial<Record<GameId, (r: Rnd, view: Any, who: string) => unknown
     // Meist richtig geraten, sonst wäre nach wenigen Zügen Schluss.
     if (v.phase === 'hint') return { type: 'hint', at: mine };
     return some<unknown>(r, [{ type: 'cut', id: other.id, at: [at], mine }, { type: 'cut', id: other.id, at: [at, at + 1], mine }, { type: 'solo', mine }, { type: 'solo', mine }, { type: 'solo', mine }, { type: 'next' }, { type: 'lamp', at: mine }, { type: 'fuse' }, { type: 'meter', id: other.id, at }]);
+  },
+  isles(r, v, who) {
+    const me = v.seats.find((x: Any) => x.id === who);
+    const geo = geoOf(v.mode);
+    const spots = geo.spots.map((_, i) => i);
+    const edges = geo.edges.map((_, i) => i);
+    const any = some(r, v.seats as Any[]).id;
+    const take = (n: number, from: Any) => {
+      const left = { ...from };
+      const out: Any = {};
+      for (let i = 0; i < n; i++) {
+        const good = some(r, GOODS.filter((g) => left[g] > 0));
+        left[good]--;
+        out[good] = (out[good] ?? 0) + 1;
+      }
+      return out;
+    };
+    if (v.phase === 'place') return v.setup.part === 'town' ? { type: 'build', what: 'town', at: some(r, spots.filter((i) => openSpot(v, i) && geo.spots[i]!.isle === 0)) } : { type: 'build', what: some(r, ['road', 'ship']), at: some(r, geo.spots[v.setup.at]!.edges) };
+    if (who in v.owed) return { type: v.phase, goods: take(v.owed[who], v.phase === 'gold' ? { ...v.bank, paper: 0, cloth: 0, coin: 0 } : v.hand) };
+    if (v.phase === 'robber') return { type: 'robber', at: r(v.tiles.length), from: r(2) ? any : null };
+    if (v.phase === 'roll') return r(4) ? { type: 'roll' } : { type: 'play', card: some(r, ['watch', 'stars']), with: { dice: [1 + r(6), 1 + r(6)] } };
+    const what = some(r, BUILDS);
+    const able = (what === 'road' || what === 'ship' ? edges : spots).filter((i) => canBuild(v, me, what, i));
+    const good = some(r, GOODS);
+    return some<unknown>(r, [
+      ...(able.length ? [0, 1, 2, 3].map(() => ({ type: 'build', what, at: some(r, able) })) : []), { type: 'scroll' }, { type: 'improve', track: some(r, ['craft', 'trade', 'court']) }, { type: 'bank', give: good, want: some(r, GOODS) },
+      { type: 'offer', to: r(2) ? null : any, give: { [good]: 1 }, want: { [some(r, GOODS)]: 1 } }, ...v.offers.map((o: Any) => ({ type: 'accept', offer: o.id })), { type: 'end' },
+      ...[...v.scrolls.map((x: Any) => x.kind), ...v.progress].map((card) => ({ type: 'play', card, with: { good, goods: { rice: 2 }, to: any, at: r(54), track: 'craft' } })),
+      ...me.guards.map((g: Any) => ({ type: some(r, ['wake', 'train', 'chase']), at: g.at })), ...me.ships.map((e: number) => ({ type: 'sail', from: e, to: some(r, edges) })),
+    ]);
+  },
+  life(r, v, who) {
+    if (v.phase === 'done') return { type: 'next' };
+    if (v.phase === 'spin') return { type: 'spin' };
+    if (v.ask === 'way') return { type: 'way', way: r(2) };
+    if (v.ask === 'wedding') return { type: 'wed', yes: r(2) === 1 };
+    if (v.ask === 'duel') return { type: 'duel', id: some<Any>(r, v.seats.filter((x: Any) => x.id !== who)).id };
+    return { type: 'pick', n: v.ask === 'risk' ? some(r, [0, 20, 50]) : some(r, v.offers) };
   },
   chase(r, v) {
     if (!v.legal.length) return { type: 'next' };
@@ -263,6 +304,26 @@ const HIDE: Partial<Record<GameId, (s: Any, v: string, r: Rnd) => void>> = {
   wires(s, v) {
     if (s.phase === 'done') return;
     for (const seat of s.seats) if (seat.id !== v) for (const w of seat.wires) if (!w.cut && !w.hint) Object.assign(w, { name: 99, after: null });
+  },
+  isles(s, v) {
+    if (s.phase === 'done') return;
+    const others = s.seats.filter((x: Any) => x.id !== v);
+    // Fremde Hände neu gemischt, gleich viele Karten wie vorher. Was die Bank hat, ist für alle sichtbar.
+    const pile: string[] = others.flatMap((x: Any) => GOODS.flatMap((g) => Array.from({ length: x.hand[g] }, () => g)));
+    pile.push(...pile.splice(0, 3));
+    for (const x of others) {
+      const cards = pile.splice(0, GOODS.reduce((n, g) => n + x.hand[g], 0));
+      for (const g of GOODS) x.hand[g] = cards.filter((c) => c === g).length;
+      x.scrolls = x.scrolls.map((c: Any) => ({ ...c, kind: 'roads' }));
+      x.progress = x.progress.map(() => 'water');
+    }
+    s.deck = s.deck.map(() => 'watch');
+    for (const track of Object.keys(s.decks)) s.decks[track] = s.decks[track].map(() => 'paths');
+    for (const entry of s.log) if (entry.secret && entry.id !== v && entry.to !== v) entry.secret = 'coin';
+    if (s.seats[s.turn].id !== v) s.fixed = s.fixed && [1, 1];
+  },
+  life(s) {
+    if (s.phase !== 'done') for (const x of s.seats) x.memories = x.memories.map(() => 99);
   },
   chase(s, v) {
     if (s.phase === 'done' || v === s.ids[0]) return;

@@ -31,6 +31,8 @@ import { pegs } from './pegs.ts';
 import { pairs } from './pairs.ts';
 import { skat } from './skat.ts';
 import { chase } from './chase.ts';
+import { isles } from './isles.ts';
+import { life } from './life.ts';
 import { wires } from './wires.ts';
 import { drakes } from './drakes.ts';
 import { watten } from './watten.ts';
@@ -96,6 +98,8 @@ export const GAME_MODULES: Record<GameId, AnyGame> = {
   watten,
   drakes,
   wires,
+  isles,
+  life,
   chase,
   skat,
   canasta,

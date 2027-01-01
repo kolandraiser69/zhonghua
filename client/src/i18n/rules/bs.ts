@@ -356,4 +356,22 @@ export const bs: Rules = {
     ['Fantom', 'Ne treba karte. Svi vide čime je putovao, ali ne i kuda. U vožnjama s okom se pokazuje. „Skriveno“ ne otkriva vozilo i važi i za tačkasti trajekt. „Duplo“ su dvije vožnje zaredom.'],
     ['Kraj', 'Lovci pobjeđuju ako uhvate fantoma ili on više ne može dalje. Ako izdrži do posljednje vožnje, pobjeđuje on: 13 vožnji kod tri figure, 11 kod četiri, 8 kod pet. Ako neko od lovaca ode, ostali preuzimaju figure.'],
   ],
+  life: [
+    ['Cilj', 'Prođite kroz život, od prvog posla do penzije. Pobjeđuje ko na kraju ima najviše: novac, kuća, djeca i uspomene zajedno, minus dugovi.'],
+    ['Okretanje', 'Zavrti točak i idi toliko polja naprijed. Dodirni polje da vidiš šta radi. Na tamnim poljima uvijek staješ, nešto odlučuješ i poslije obično opet vrtiš.'],
+    ['Putevi', 'Zanat je besplatan, studij košta 180 i donosi bolje plaćene poslove. Kasnije biraš između porodice i puta oko svijeta i da li se usavršavaš za 20. Nijedan put nije očito bolji.'],
+    ['Novac', 'Platu dobijaš već u prolazu kroz dan plate. Ako novca nema dovoljno, sam dolazi kredit od 50, a na kraju košta 60. Kuća na kraju vrijedi jednu od dvije cifre, odlučuje slučaj.'],
+    ['Kraj', 'Djeca vrijede 30, uspomene 10 do 50. Koliko tačno, niko ne vidi prije kraja. Prvih troje u penziji dobija 60, 40 i 20. Ako neko ode, ostali nastavljaju. Ako ostane samo jedna osoba, partija se završava bez bodovanja.'],
+  ],
+  isles: [
+    ['Cilj', 'Naselite ostrvo selima, gradovima i putevima. Pobjeđuje ko u svom potezu prvi skupi bodove: 10 u osnovnoj i na velikom ostrvu, 12 uz plovidbu, 13 uz zidine i čuvare.'],
+    ['Prinos', 'Na početku svako redom postavlja dva sela s po jednim putem. U potezu bacaš kockice. Svako polje s tim brojem daje jednu robu po selu i dvije po gradu uz njega. Tačke ispod broja pokazuju koliko često pada.'],
+    ['Gradnja', 'Putevi i sela se nastavljaju na tvoje puteve. Između dvije kuće su uvijek bar dvije ivice. Selo vrijedi 1 bod, grad 2. Najduži put od 5 naviše donosi 2 boda. Svitke igraš najranije u sljedećem potezu, jedan po potezu.'],
+    ['Trgovina', 'Banka mijenja 4 iste robe za jednu, s lukom 3 ili 2. S igračima trguje samo ko je na potezu. Ponuda svima ide prvome ko prihvati.'],
+    ['Sedmica', 'Kad padne 7, ko ima više od 7 karata odbacuje pola. Zatim pomjeraš razbojnika: njegovo polje ne donosi ništa, a ti nekome pored uzimaš kartu.'],
+    ['Plovidba', 'Brodovi povezuju kao putevi, ali na moru. Jednom po potezu smiješ premjestiti brod s otvorenog kraja. Prvo selo na svakom novom ostrvu donosi 2 boda više. Zlatna polja daju robu po izboru. Gusar blokira brodove pored sebe.'],
+    ['Zidine i čuvari', 'Umjesto drugog sela počinješ s gradom. Gradovi daju i papir, platno i novčiće. Njima razvijaš zanat, trgovinu i dvor: tada uz kockice vučeš razvojne karte, a od nivoa 4 dobijaš palatu za 2 boda. Ako treća kockica pokaže brod, napadači napreduju. Nakon 7 koraka svi budni čuvari zajedno moraju biti jaki kao svi gradovi.'],
+    ['Veliko ostrvo', 'Za 5 i 6 osoba. Nakon svakog poteza osoba tri mjesta dalje smije još graditi i mijenjati s bankom, da niko ne čeka dugo.'],
+    ['Kraj', 'Ko ode, ostavlja kuće i puteve, a karte idu nazad u banku. Ako ostane samo jedna osoba, partija se završava bez bodovanja.'],
+  ],
 };
