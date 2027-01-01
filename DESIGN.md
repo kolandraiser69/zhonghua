@@ -143,6 +143,7 @@ Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, 
 - Trophäen: eine Seite im Konto, oben Vorschau und Auswahl, darunter die Liste. Jede Trophäe ist ein heller Ziegel mit rotem Zeichen, noch nicht verdiente sind nur ein Umriss. Neue stehen 6 s oben in der Mitte und fangen keine Tipper ab. Animationen aus: kein Hereingleiten.
 - Rahmen: in den Spielfarben, flach, innen im Avatar und nur ab 40 px. Der Ring außen gehört weiter allein dem Zug. Titel stehen nur in der Lobby und im Spielmenü.
 - Tischfilz: ein ruhiger Ton je Modus und ein feines Linienmuster mit 13 % Deckkraft. Text bleibt darauf über 4,5:1.
+- 3D-Tisch (freiwillig, nur Poker und Blackjack): Dort sind Holz, Schatten und Spiegelungen erlaubt, sonst nirgends. Heller Modus Eiche, dunkler Nussbaum. Karten und Chips in den Spielfarben. Namen und Zahlen bleiben flacher Text auf `--table`. Zeiten wie in 2D, Kamerafahrt beim All-in 900 ms hin, 1,5 s Halt, 900 ms zurück. Am Handy ist der Tisch länglich, sonst rund. Die Knöpfe behalten ihren Platz, damit der Tisch nie die Form wechselt. „Zurückdrehen“ steht nur da, wenn die Ansicht verdreht ist.
 - Lange Spielnamen im Kopf werden abgeschnitten, sie brechen nie um.
 - Turniertisch: „Zum Abend“ steht nach dem Spiel oben statt des Titels, „Nochmal“ gibt es dort nicht.
 - Am Handy stehen „Verlassen“ und „Einladen“ in der Lobby ohne Zeichen, weil sonst der Platz fehlt.

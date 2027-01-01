@@ -35,6 +35,9 @@ export function InfoSheet({ onClose }: { onClose: () => void }) {
         <li>
           <a href={`${SOURCE}/blob/main/LICENSE`}>GPL-3.0</a>
         </li>
+        <li>
+          <a href="https://threejs.org">{t('threeCredit')}</a>
+        </li>
         <li>{t('emoteCredit')}</li>
       </ul>
       <OwnerAccount />

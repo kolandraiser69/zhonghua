@@ -59,6 +59,11 @@ export const saveMotion = (motion: Motion) => write('zh:motion', motion === 'aut
 export const savedSound = () => read('zh:sound') !== '0';
 export const saveSound = (on: boolean) => write('zh:sound', on ? null : '0');
 
+/** 3D-Tisch: `null` heißt aus, sonst die Stufe. */
+export type ThreeChoice = 'auto' | 'low' | 'medium' | 'high';
+export const savedThree = (): ThreeChoice | null => (['auto', 'low', 'medium', 'high'] as const).find((c) => c === read('zh:3d')) ?? null;
+export const saveThree = (choice: ThreeChoice | null) => write('zh:3d', choice);
+
 /** Sonderregeln, die der Host zuletzt für Letzte Karte gewählt hat. */
 export const savedRules = (): string[] => (read('zh:lcrules') ?? '').split(',').filter(Boolean);
 export const saveRules = (rules: string[]) => write('zh:lcrules', rules.join() || null);

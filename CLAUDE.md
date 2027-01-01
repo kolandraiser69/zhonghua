@@ -19,7 +19,7 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Laternenlauf (eigenes Zweierspiel, Wunsch „Shogun“ in klein): live.
 - Spielen an einem Gerät (30 Spiele, auch ohne Internet) und Pixelschachtel als Ladeanimation: live.
 - Nebelpfad (eigenes Rollenspiel, Wunsch „Dungeons & Dragons“), Schritt 1 mit Helden, Proben, Karte und Kämpfen: live. Drei Abenteuer für die Leitung: live. Spielstand auf dem Gerät der Leitung: live. Offen: Abenteuer in weiteren Sprachen.
-- Großer Ausbau in Phasen (Wunsch vom 31.12.2026): 0 Absturz und Lobby-Limit: live. 1 Konten: live (Neon, Frankfurt). 2 Cheat-Schutz: live. 3 Chat, Flüstern, Zurufe und Emotes: live, Emotes mit echten Twitch-Schlüsseln ungetestet. 4 Spieleabende und Turniere: live. 5 Adminpanel und Zuschauer-Effekte: live. 6 neue Spiele (Wortschloss, Sudoku, Jadedieb): live. 7 Trophäen: live. Danach 8 3D. Nach jeder Phase stoppen, Commit erst nach OK.
+- Großer Ausbau in Phasen (Wunsch vom 31.12.2026): 0 Absturz und Lobby-Limit: live. 1 Konten: live (Neon, Frankfurt). 2 Cheat-Schutz: live. 3 Chat, Flüstern, Zurufe und Emotes: live, Emotes mit echten Twitch-Schlüsseln ungetestet. 4 Spieleabende und Turniere: live. 5 Adminpanel und Zuschauer-Effekte: live. 6 neue Spiele (Wortschloss, Sudoku, Jadedieb): live. 7 Trophäen: live. 8 3D-Tisch für Poker und Blackjack: fertig, noch nicht live. Nach jeder Phase stoppen, Commit erst nach OK.
 - Markennamen bekommen eigene Namen und eigene Inhalte (Ludo, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede).
 - Push auf `main` startet Render neu und beendet laufende Lobbys, darum nur nach OK.
 
@@ -143,6 +143,16 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - „Champion“ braucht ein Turnier mit 4 Konten und 2 gespielte Siege darin, eingetragene Ergebnisse reichen nicht.
 - Partien von vor der Migration haben kein `fair` und zählen nicht.
 - Rahmen und Titel sehen alle in der Lobby, den Tischfilz nur die Person selbst (`felt` in der Sicht). Er gilt nur im Spiel, die Tischfarbe der Zuschauer geht vor.
+
+## 3D-Tisch
+- `client/src/three/`: `scene.ts` macht aus der Sicht des Servers eine `Scene` (reine Funktionen, mit Tests), `stage.ts` zeichnet sie mit Three.js und kennt keine Regeln, `Table3D.tsx` legt Namen und Zahlen als echten Text darüber, `three.ts` hält Schalter, Stufe und Laden. Bisher Poker und Blackjack (`THREE_GAMES`). Für ein weiteres Spiel reichen eine Funktion in `scene.ts` und der Zweig `Stage ? … : …` im Spiel.
+- Aus ist die Vorgabe. Eingeschaltet wird im Spielmenü, nur für diese Person auf diesem Gerät (`zh:3d`). Status, Knöpfe und Blätter sind dieselben wie in 2D.
+- Three.js (rund 160 KB gepackt, `THREE_KB` im Menütext) lädt erst beim Einschalten. `extra` in `vite.config.ts` hält die Datei aus der Liste von `sw.js`, `keep` dort behält sie nach dem ersten Benutzen. Nur `stage.ts` und `paint.ts` dürfen `three` importieren.
+- Ohne WebGL 2, ohne Datei oder nach einem Ausfall der Grafik gilt 2D, der Grund steht im Menü. Bis der 3D-Tisch bereit ist, läuft auch 2D.
+- Stufen: Niedrig (ohne Schatten, Spiegelung und Kantenglättung), Mittel, Hoch. Automatisch beginnt am PC mit Hoch, am Handy mit Mittel und geht zurück, wenn es anhaltend ruckelt.
+- Gezeichnet wird nur, solange sich etwas ändert. `calm()` schaltet Flüge und Kamerafahrten ab, Drehen geht weiter.
+- Beim All-in fährt die Kamera zur Person, beim Aufdecken danach zur Mitte (`allInSpot`). Wer selbst dreht, übernimmt sofort.
+- Keine fremden Bilder, Modelle oder Texturen: Holz, Karten und Chips zeichnet `paint.ts`. Three.js samt `OrbitControls` und `RoomEnvironment` steht unter MIT (`licenses/three.txt`), genannt im Info-Blatt.
 
 ## Spielregeln
 - Schnittstelle: `shared/src/games/module.ts`. `key` weist Züge zu einer alten Stellung ab, `sync` läuft bei jeder Änderung in der Lobby, `wakeAt` und `wake` steuern Uhren.

@@ -38,7 +38,12 @@ const offline = (): Plugin => ({
     order: 'post',
     handler(_options, bundle) {
       const html = bundle['index.html'];
-      const files = ['/', ...Object.keys(bundle).filter((f) => f.startsWith('assets/')).map((f) => `/${f}`)];
+      // Der 3D-Tisch ist groß und für die meisten unnötig. sw.js behält ihn erst, wenn ihn jemand benutzt.
+      const extra = (f: string) => {
+        const file = bundle[f];
+        return file?.type === 'chunk' && file.moduleIds.some((id) => id.includes('/node_modules/three/'));
+      };
+      const files = ['/', ...Object.keys(bundle).filter((f) => f.startsWith('assets/') && !extra(f)).map((f) => `/${f}`)];
       const source = readFileSync(new URL('sw.js', import.meta.url), 'utf8');
       const version = createHash('sha256')
         .update(source + files.join() + (html?.type === 'asset' ? String(html.source) : ''))

@@ -35,6 +35,16 @@ async function page(request) {
   return (await caches.match('/')) ?? (await network) ?? Response.error();
 }
 
+/** Was nicht in der Liste steht, zum Beispiel der 3D-Tisch, bleibt erst nach dem ersten Benutzen auf dem Gerät. */
+async function keep(request) {
+  const response = await fetch(request);
+  if (response.ok) {
+    const copy = response.clone();
+    void caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => undefined);
+  }
+  return response;
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(store());
   self.skipWaiting();
@@ -46,6 +56,6 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (request.mode === 'navigate' && !/^\/(api|healthz)/.test(url.pathname)) event.respondWith(page(request));
   else if (url.pathname.startsWith('/assets/')) {
-    event.respondWith(caches.match(request).then((known) => known ?? fetch(request)));
+    event.respondWith(caches.match(request).then((known) => known ?? keep(request)));
   }
 });

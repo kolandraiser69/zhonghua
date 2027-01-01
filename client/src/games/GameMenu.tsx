@@ -2,14 +2,15 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { FLAT_BOARDS, NUDGE_AFTER_MS, type GameId, type LobbyView, type MemberView } from 'shared';
 import { device as local } from '../device.ts';
 import { useI18n } from '../i18n/index.ts';
-import { savedTurning, saveTurning } from '../storage.ts';
+import { savedTurning, saveTurning, type ThreeChoice } from '../storage.ts';
 import { lobby, serverNow, type DeviceInfo, type Problem } from '../lobby.ts';
 import { EffectsSheet, effectsPossible } from '../screens/Effects.tsx';
 import { RulesSheet } from '../screens/RulesSheet.tsx';
 import { LeaveSheet, MemberSheet } from '../screens/sheets.tsx';
 import { useInvite } from '../screens/useInvite.ts';
 import { Avatar } from '../ui/Avatar.tsx';
-import { Button, Confirm, Sheet, Toggle } from '../ui/controls.tsx';
+import { Button, Choice, Confirm, Sheet, Toggle } from '../ui/controls.tsx';
+import { chooseThree, THREE_GAMES, useThree } from '../three/three.ts';
 import { Press } from '../ui/Press.tsx';
 
 const StandingSheet = lazy(() => import('../screens/Evening.tsx').then((f) => ({ default: f.StandingSheet })));
@@ -75,6 +76,7 @@ export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: 
     return (
       <Sheet title={t('dvTitle')} onClose={onClose}>
         <Button onClick={() => setOpen('rules')}>{t('rules')}</Button>
+        {view.table && THREE_GAMES.includes(view.table.game) && <ThreeChoices />}
         {view.table && FLAT_BOARDS.includes(view.table.game) && (
           <Toggle
             label={t('dvTurn')}
@@ -110,6 +112,7 @@ export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: 
       {isHost && effectsPossible(view) && <Button onClick={() => setOpen('effects')}>{t('fxTitle')}</Button>}
       <Button onClick={() => void invite()}>{t('invite')}</Button>
       {note && <p role="status">{note}</p>}
+      {view.table && THREE_GAMES.includes(view.table.game) && <ThreeChoices />}
       <div>
         <h2>{t('members')}</h2>
         {view.members.map((m) => {
@@ -146,6 +149,33 @@ export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: 
     </Sheet>
   );
 }
+
+/** Der 3D-Tisch gilt nur für diese Person auf diesem Gerät. */
+function ThreeChoices() {
+  const { t, number } = useI18n();
+  const { choice, trouble } = useThree();
+  return (
+    <>
+      <Toggle label={t('three')} text={t('threeText', { n: number(THREE_KB) })} on={choice !== null} onChange={(on) => chooseThree(on ? 'auto' : null)} />
+      {trouble && <p role="alert">{t(`threeTrouble.${trouble}`)}</p>}
+      {choice && !trouble && (
+        <Choice<ThreeChoice>
+          label={t('threeLevel')}
+          value={choice}
+          onChange={chooseThree}
+          options={[
+            { value: 'auto', label: t('threeAuto') },
+            { value: 'low', label: t('threeLow') },
+            { value: 'medium', label: t('threeMedium') },
+            { value: 'high', label: t('threeHigh') },
+          ]}
+        />
+      )}
+    </>
+  );
+}
+/** Gepackte Größe der Datei mit Three.js. */
+const THREE_KB = 160;
 
 /** Wie lange das Spiel schon auf jemanden wartet. Zählt weiter, solange das Menü offen ist. */
 function useWaited(): (m: MemberView) => number {

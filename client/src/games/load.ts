@@ -1,5 +1,6 @@
 import { lazy, type ComponentType } from 'react';
 import type { GameId } from 'shared';
+import { warmThree } from '../three/three.ts';
 
 /** Jedes Spiel ist eine eigene Datei und wird erst geladen, wenn die Lobby es ausgewählt hat. */
 const files = {
@@ -50,7 +51,10 @@ const files = {
 } satisfies Record<GameId, () => Promise<unknown>>;
 
 /** Lädt schon in der Lobby, damit der Start nicht wartet. Fehler zeigt erst der echte Aufruf. */
-export const preload = (game: GameId): void => void files[game]().catch(() => undefined);
+export const preload = (game: GameId): void => {
+  void files[game]().catch(() => undefined);
+  warmThree(game);
+};
 
 const only = <P>(component: ComponentType<P>) => ({ default: component });
 

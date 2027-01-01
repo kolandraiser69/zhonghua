@@ -8,6 +8,9 @@ import { PlayingCard } from './PlayingCard.tsx';
 import { Seat } from './Seat.tsx';
 import { Bubble, Status, useRemaining, useTable } from './useTable.tsx';
 import { Press } from '../ui/Press.tsx';
+import { fromYou, pokerScene } from '../three/scene.ts';
+import { Table3D } from '../three/Table3D.tsx';
+import { useThree } from '../three/three.ts';
 
 export function Poker({ view }: { view: PokerView }) {
   const { t, number } = useI18n();
@@ -15,8 +18,9 @@ export function Poker({ view }: { view: PokerView }) {
   const [open, setOpen] = useState<'raise' | 'call' | null>(null);
   const remaining = useRemaining(view.deadline);
   const mine = view.seats.find((s) => s.id === you);
-  const others = seatsAfter(view, you);
+  const others = fromYou(view.seats, you).filter((s) => s.id !== you);
   const { actions } = view;
+  const { Stage, level } = useThree();
   const callsAll = actions !== null && mine !== undefined && actions.call > 0 && actions.call === mine.stack;
 
   const needs = view.phase === 'done' ? handNeeds(members) : null;
@@ -42,53 +46,74 @@ export function Poker({ view }: { view: PokerView }) {
 
   return (
     <>
-      <ul className="members">
-        {others.map((seat) => (
-          <Seat
-            key={seat.id}
-            id={seat.id}
-            active={view.turn === seat.id}
-            faded={seat.folded}
-            mark={view.button === seat.id && 'D'}
-          >
-            <span className="muted tabular"><Tick>{number(seat.stack)}</Tick></span>
-            {!seat.folded && (
-              <span className="mini fixed">
-                {/* Verdeckte Karten sagen nichts aus, gezeigte schon. */}
-                {seat.cards.map((card, i) => card && <PlayingCard key={`${view.hand}-${i}`} card={card} order={i} />)}
-                {seat.bet > 0 && view.phase === 'play' && (
-                  <span className="wager tabular">{number(seat.bet)}</span>
-                )}
-              </span>
-            )}
-          </Seat>
-        ))}
-      </ul>
-
-      <section className="felt" aria-label={t('pot')}>
-        <div className="cards board">
-          {Array.from({ length: 5 }, (_, i) => (
-            <span key={i} className="slot">
-                {view.board[i] && (
-                  <PlayingCard key={`${view.hand}-${i}`} card={view.board[i]} order={i < 3 ? i : 0} />
-                )}
-            </span>
+      {Stage ? (
+        <Table3D
+          key={you}
+          Stage={Stage}
+          level={level}
+          scene={pokerScene(view, you)}
+          spoken={`${t('pot')}: ${number(view.pot)}. ${view.board.join(' ') || t('threeNone')}. ${t('you')}: ${mine?.cards.join(' ') ?? t('threeNone')}`}
+          seats={others.map((seat) => (
+            <Seat key={seat.id} id={seat.id} active={view.turn === seat.id} faded={seat.folded} mark={view.button === seat.id && 'D'}>
+              <span className="muted tabular"><Tick>{number(seat.stack)}</Tick></span>
+              {seat.bet > 0 && view.phase === 'play' && <span className="wager tabular">{number(seat.bet)}</span>}
+            </Seat>
           ))}
-        </div>
-        <p className="muted tabular">
-          {t('pot')} <Tick>{number(view.pot)}</Tick>
-        </p>
-      </section>
+          middle={<>{t('pot')} <Tick>{number(view.pot)}</Tick></>}
+        />
+      ) : (
+        <>
+          <ul className="members">
+            {others.map((seat) => (
+              <Seat
+                key={seat.id}
+                id={seat.id}
+                active={view.turn === seat.id}
+                faded={seat.folded}
+                mark={view.button === seat.id && 'D'}
+              >
+                <span className="muted tabular"><Tick>{number(seat.stack)}</Tick></span>
+                {!seat.folded && (
+                  <span className="mini fixed">
+                    {/* Verdeckte Karten sagen nichts aus, gezeigte schon. */}
+                    {seat.cards.map((card, i) => card && <PlayingCard key={`${view.hand}-${i}`} card={card} order={i} />)}
+                    {seat.bet > 0 && view.phase === 'play' && (
+                      <span className="wager tabular">{number(seat.bet)}</span>
+                    )}
+                  </span>
+                )}
+              </Seat>
+            ))}
+          </ul>
+
+          <section className="felt" aria-label={t('pot')}>
+            <div className="cards board">
+              {Array.from({ length: 5 }, (_, i) => (
+                <span key={i} className="slot">
+                    {view.board[i] && (
+                      <PlayingCard key={`${view.hand}-${i}`} card={view.board[i]} order={i < 3 ? i : 0} />
+                    )}
+                </span>
+              ))}
+            </div>
+            <p className="muted tabular">
+              {t('pot')} <Tick>{number(view.pot)}</Tick>
+            </p>
+          </section>
+        </>
+      )}
 
       <section className="hands" aria-label={t('you')}>
         <Bubble id={you} />
         {mine && (
           <div className={mine.folded ? 'hand idle' : 'hand'}>
-            <div className="cards">
+            {!Stage && (
+              <div className="cards">
                 {mine.cards.map((card, i) => (
                   <PlayingCard key={`${view.hand}-${i}`} card={card} order={i} />
                 ))}
-            </div>
+              </div>
+            )}
             <p className="tabular">
               <strong><Tick>{number(mine.stack)}</Tick></strong> <span className="muted">{t('chips')}</span>
               {view.button === you && <span className="mark inline">D</span>}
@@ -154,12 +179,6 @@ export function Poker({ view }: { view: PokerView }) {
       )}
     </>
   );
-}
-
-/** Mitspieler in Sitzreihenfolge, beginnend links von dir. */
-function seatsAfter(view: PokerView, you: string) {
-  const index = view.seats.findIndex((s) => s.id === you);
-  return index < 0 ? view.seats : [...view.seats.slice(index + 1), ...view.seats.slice(0, index)];
 }
 
 interface RaiseProps {
