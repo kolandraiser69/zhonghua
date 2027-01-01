@@ -3,6 +3,7 @@ import { Server, type Socket } from 'socket.io';
 import type { ClientEvents, EndReason, ErrorCode, Result, ServerEvents } from 'shared';
 import type { Lobbies, Lobby, Member } from '../lobby/lobbies.ts';
 import type { Owner } from '../owner.ts';
+import { addressOf } from './address.ts';
 import * as parse from './parse.ts';
 
 interface SocketData {
@@ -16,9 +17,43 @@ type Client = Socket<ClientEvents, ServerEvents, Record<string, never>, SocketDa
 const SWEEP_MS = 2_000;
 const BURST = 20;
 const REFILL_PER_SECOND = 5;
+/** Wie viele Werte jede Nachricht vor der Rückmeldung mitbringt. Alles andere stammt nicht von unserem Client. */
+const INPUTS: Record<keyof ClientEvents, 0 | 1> = {
+  'lobby:create': 1,
+  'lobby:join': 1,
+  'lobby:resume': 1,
+  'lobby:leave': 0,
+  'lobby:profile': 1,
+  'lobby:role': 1,
+  'lobby:game': 1,
+  'game:start': 1,
+  'game:move': 1,
+  'game:end': 0,
+  'lobby:release': 1,
+  'lobby:chips': 1,
+};
+const inputsOf = new Map<string, number>(Object.entries(INPUTS));
 const LOBBY_GONE: Result = { ok: false, error: 'seatLost' };
 
-export function attachSockets(http: HttpServer, lobbies: Lobbies, owner: Owner): { broadcast: (lobby: Lobby) => void } {
+/** Ein Fehler in einem Spiel darf nie alle anderen Lobbys mitreißen. */
+const guard =
+  <A extends unknown[]>(run: (...args: A) => void) =>
+  (...args: A): void => {
+    try {
+      run(...args);
+    } catch (error) {
+      console.error(error);
+      const ack = args.at(-1);
+      if (typeof ack === 'function') ack({ ok: false, error: 'invalid' });
+    }
+  };
+
+export function attachSockets(
+  http: HttpServer,
+  lobbies: Lobbies,
+  owner: Owner,
+  behindProxy: boolean,
+): { broadcast: (lobby: Lobby) => void } {
   const io: Io = new Server(http, {
     maxHttpBufferSize: 10_000,
     serveClient: false,
@@ -44,7 +79,7 @@ export function attachSockets(http: HttpServer, lobbies: Lobbies, owner: Owner):
       lobbies.wake(lobby);
       broadcast(lobby);
     };
-    alarms.set(lobby.code, setTimeout(ring, Math.max(0, at - Date.now())));
+    alarms.set(lobby.code, setTimeout(guard(ring), Math.max(0, at - Date.now())));
   };
 
   const broadcast = (lobby: Lobby) => {
@@ -76,6 +111,7 @@ export function attachSockets(http: HttpServer, lobbies: Lobbies, owner: Owner):
   };
 
   io.on('connection', (socket) => {
+    const from = addressOf(socket.request, behindProxy);
     socket.data.isOwner = owner.check(socket.handshake.headers.cookie);
 
     let budget = BURST;
@@ -85,7 +121,7 @@ export function attachSockets(http: HttpServer, lobbies: Lobbies, owner: Owner):
       budget = Math.min(BURST, budget + ((now - last) / 1000) * REFILL_PER_SECOND);
       last = now;
       const ack: unknown = packet.at(-1);
-      if (typeof ack !== 'function') return; // Ohne Rückmeldung ist es keine Nachricht unseres Clients.
+      if (typeof ack !== 'function' || packet.length - 2 !== inputsOf.get(String(packet[0]))) return;
       if (budget < 1) {
         ack({ ok: false, error: 'tooFast' });
         return;
@@ -111,19 +147,19 @@ export function attachSockets(http: HttpServer, lobbies: Lobbies, owner: Owner):
 
     const reject = (error: ErrorCode) => ({ ok: false as const, error });
 
-    socket.on('lobby:create', (input, ack) => {
+    socket.on('lobby:create', guard((input, ack) => {
       const profile = parse.profile(input);
       if (!profile) return ack(reject('invalid'));
       if (!profile.name) return ack(reject('nameNeeded'));
-      const result = lobbies.create(profile);
+      const result = lobbies.create(profile, from);
       if (!result.ok) return ack(result);
       leaveCurrent();
       sit(socket, result.data);
       ack({ ok: true, data: { code: result.data.lobby.code, token: result.data.member.token } });
       broadcast(result.data.lobby);
-    });
+    }));
 
-    socket.on('lobby:join', (input, ack) => {
+    socket.on('lobby:join', guard((input, ack) => {
       const profile = parse.profile(input);
       const code = parse.code(input);
       if (!profile) return ack(reject('invalid'));
@@ -136,9 +172,9 @@ export function attachSockets(http: HttpServer, lobbies: Lobbies, owner: Owner):
       sit(socket, result.data);
       ack({ ok: true, data: { code, token: result.data.member.token } });
       broadcast(result.data.lobby);
-    });
+    }));
 
-    socket.on('lobby:resume', (input, ack) => {
+    socket.on('lobby:resume', guard((input, ack) => {
       const code = parse.code(input);
       const token = parse.token(input);
       if (!code || !token) return ack(reject('invalid'));
@@ -148,12 +184,12 @@ export function attachSockets(http: HttpServer, lobbies: Lobbies, owner: Owner):
       sit(socket, result.data);
       ack({ ok: true, data: null });
       broadcast(result.data.lobby);
-    });
+    }));
 
-    socket.on('lobby:leave', (ack) => {
+    socket.on('lobby:leave', guard((ack) => {
       leaveCurrent();
       ack({ ok: true, data: null });
-    });
+    }));
 
     const change = (ack: (r: Result) => void, action: (lobby: Lobby, id: string) => Result) => {
       const seat = current();
@@ -163,26 +199,26 @@ export function attachSockets(http: HttpServer, lobbies: Lobbies, owner: Owner):
       if (result.ok) broadcast(seat.lobby);
     };
 
-    socket.on('lobby:profile', (input, ack) => {
+    socket.on('lobby:profile', guard((input, ack) => {
       const profile = parse.profile(input);
       change(ack, (lobby, id) => (profile ? lobbies.setProfile(lobby, id, profile) : reject('invalid')));
-    });
+    }));
 
-    socket.on('lobby:role', (input, ack) => {
+    socket.on('lobby:role', guard((input, ack) => {
       const role = parse.role(input);
       change(ack, (lobby, id) => (role ? lobbies.setRole(lobby, id, role) : reject('invalid')));
-    });
+    }));
 
-    socket.on('lobby:game', (input, ack) => {
+    socket.on('lobby:game', guard((input, ack) => {
       const game = parse.game(input);
       change(ack, (lobby, id) => (game ? lobbies.setGame(lobby, id, game) : reject('invalid')));
-    });
+    }));
 
-    socket.on('game:start', (input, ack) => {
+    socket.on('game:start', guard((input, ack) => {
       change(ack, (lobby, id) => lobbies.startGame(lobby, id, input));
-    });
+    }));
 
-    socket.on('game:move', (input, ack) => {
+    socket.on('game:move', guard((input, ack) => {
       const key = parse.key(input);
       const seat = current();
       if (!seat) return ack(LOBBY_GONE);
@@ -193,36 +229,36 @@ export function attachSockets(http: HttpServer, lobbies: Lobbies, owner: Owner):
       for (const { id } of seat.lobby.members) {
         if (id !== seat.id) seats.get(id)?.emit('game:relay', { key: input.key, data: result.data.relay });
       }
-    });
+    }));
 
-    socket.on('game:end', (ack) => {
+    socket.on('game:end', guard((ack) => {
       change(ack, (lobby, id) => lobbies.endGame(lobby, id));
-    });
+    }));
 
-    socket.on('lobby:release', (input, ack) => {
+    socket.on('lobby:release', guard((input, ack) => {
       const target = parse.memberId(input);
       change(ack, (lobby, id) => (target ? lobbies.release(lobby, id, target) : reject('invalid')));
-    });
+    }));
 
-    socket.on('lobby:chips', (input, ack) => {
+    socket.on('lobby:chips', guard((input, ack) => {
       const gift = parse.gift(input);
       change(ack, (lobby) =>
         gift
           ? lobbies.giveChips(lobby, socket.data.isOwner, gift.memberId, gift.amount)
           : reject('invalid'),
       );
-    });
+    }));
 
-    socket.on('disconnect', () => {
+    socket.on('disconnect', guard(() => {
       const seat = current();
       if (!seat || seats.get(seat.id) !== socket) return;
       seats.delete(seat.id);
       lobbies.disconnect(seat.lobby, seat.id);
       broadcast(seat.lobby);
-    });
+    }));
   });
 
-  const timer = setInterval(() => lobbies.sweep().forEach(broadcast), SWEEP_MS);
+  const timer = setInterval(guard(() => lobbies.sweep().forEach(broadcast)), SWEEP_MS);
   http.on('close', () => {
     clearInterval(timer);
     alarms.forEach((alarm) => clearTimeout(alarm));

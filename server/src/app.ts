@@ -38,21 +38,26 @@ export function createApp(options: AppOptions): Server {
     : (_req: IncomingMessage, res: ServerResponse) => json(res, 404, { error: 'notBuilt' });
 
   const lobbies = new Lobbies();
+  const failed = (res: ServerResponse) => (error: unknown) => {
+    console.error(error);
+    if (!res.headersSent) json(res, 500, { error: 'invalid' });
+    else res.end();
+  };
   const http = createServer((req, res) => {
     for (const [name, value] of Object.entries(HEADERS)) res.setHeader(name, value);
     const path = (req.url ?? '/').split('?')[0];
     if (path === '/healthz') return void res.end('ok');
-    if (path === '/api/owner') return void ownerRoute(req, res, owner, options.production);
+    if (path === '/api/owner') return void ownerRoute(req, res, owner, options.production).catch(failed(res));
     if (path === '/api/song' && req.method === 'GET') {
       const id = new URLSearchParams(req.url?.split('?')[1]).get('id');
       return void songs.info(id).then((info) => json(res, 200, info));
     }
     const photo = path?.match(/^\/api\/photo(?:\/([\w-]{1,40}))?$/);
-    if (photo) return void photoRoute(req, res, photo[1] ?? '', lobbies, sockets.broadcast);
+    if (photo) return void photoRoute(req, res, photo[1] ?? '', lobbies, sockets.broadcast).catch(failed(res));
     if (path?.startsWith('/api/')) return json(res, 404, { error: 'notFound' });
     files(req, res);
   });
-  const sockets = attachSockets(http, lobbies, owner);
+  const sockets = attachSockets(http, lobbies, owner, options.production);
   return http;
 }
 

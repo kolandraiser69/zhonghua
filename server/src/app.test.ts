@@ -1,11 +1,15 @@
 import type { AddressInfo } from 'node:net';
+import type { IncomingMessage } from 'node:http';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { io, type Socket } from 'socket.io-client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ClientEvents, LobbyView, Result, Seat, ServerEvents } from 'shared';
+import { GAME_MODULES } from 'shared/games';
 import { createApp } from './app.ts';
+import { MAX_LOBBIES_EACH } from './lobby/lobbies.ts';
+import { addressOf, network } from './net/address.ts';
 import { EXAMPLE_PASSWORD, Owner } from './owner.ts';
 
 type Client = Socket<ServerEvents, ClientEvents>;
@@ -95,6 +99,60 @@ describe('über echte Verbindungen', () => {
       expect(await raw.emitWithAck('lobby:create', bad)).toEqual({ ok: false, error: 'invalid' });
     }
     expect(await raw.emitWithAck('lobby:game', 'go')).toEqual({ ok: false, error: 'seatLost' });
+  });
+
+  it('verwirft Nachrichten mit falscher Zahl an Werten und läuft weiter', async () => {
+    const a = connect();
+    const raw = a as unknown as Socket;
+    const answers: unknown[] = [];
+    const ack = (r: unknown) => answers.push(r);
+    const events = ['lobby:create', 'lobby:join', 'lobby:resume', 'lobby:profile', 'lobby:role', 'lobby:game'];
+    for (const event of [...events, 'game:start', 'game:move', 'lobby:release', 'lobby:chips']) raw.emit(event, ack);
+    for (const event of ['lobby:leave', 'game:end', 'lobby:create', 'constructor']) raw.emit(event, 5, 6, ack);
+    raw.emit('lobby:leave', 5, ack);
+    raw.emit('game:end', 5, ack);
+    expect((await a.emitWithAck('lobby:create', { name: 'A', avatar: 'a' })).ok).toBe(true);
+    expect(answers).toEqual([]);
+  });
+
+  it('läuft weiter, wenn ein Spiel einen Fehler wirft', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const broken = vi.spyOn(GAME_MODULES.go, 'start').mockImplementation(() => {
+      throw new Error('kaputt');
+    });
+    try {
+      const a = connect();
+      await a.emitWithAck('lobby:create', { name: 'A', avatar: 'a' });
+      await a.emitWithAck('lobby:game', 'go');
+      const options = { size: 9, minutes: 0 };
+      vi.spyOn(GAME_MODULES.go, 'parseOptions').mockReturnValue(options);
+      expect(await a.emitWithAck('game:start', options)).toEqual({ ok: false, error: 'invalid' });
+      expect(broken).toHaveBeenCalled();
+      expect(quiet).toHaveBeenCalled();
+      expect((await a.emitWithAck('lobby:game', 'chess')).ok).toBe(true);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('begrenzt offene Lobbys pro Anschluss, auch über neue Verbindungen', async () => {
+    const open = async () => (await connect().emitWithAck('lobby:create', { name: 'A', avatar: 'a' })).ok;
+    for (let i = 0; i < MAX_LOBBIES_EACH; i++) expect(await open()).toBe(true);
+    expect(await open()).toBe(false);
+    // Lokal steht kein Cloudflare davor, also zählt die Kopfzeile nicht.
+    const faked = connect({ 'cf-connecting-ip': '203.0.113.9' });
+    expect((await faked.emitWithAck('lobby:create', { name: 'A', avatar: 'a' })).ok).toBe(false);
+  });
+
+  it('erkennt den Anschluss', () => {
+    const req = (header?: string) =>
+      ({ headers: { 'cf-connecting-ip': header }, socket: { remoteAddress: '::ffff:10.0.0.1' } }) as unknown as IncomingMessage;
+    expect(addressOf(req('203.0.113.9'), true)).toBe('203.0.113.9');
+    expect(addressOf(req('203.0.113.9'), false)).toBe('10.0.0.1');
+    expect(addressOf(req(), true)).toBe('10.0.0.1');
+    expect(network('2001:db8:1:2:3:4:5:6')).toBe(network('2001:DB8:1:2::9'));
+    expect(network('2001:db8:1:2::1')).not.toBe(network('2001:db8:1:3::1'));
+    expect([network('::1'), network('2001:db8::1'), network('')]).toEqual(['0:0:0:0', '2001:db8:0:0', '']);
   });
 
   it('bremst zu viele Nachrichten', async () => {

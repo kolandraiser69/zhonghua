@@ -20,6 +20,8 @@ export const HOST_GRACE_MS = 20_000;
 /** So lange bleibt eine Lobby ohne verbundene Person bestehen. */
 export const EMPTY_LOBBY_MS = 30 * 60_000;
 export const MAX_LOBBIES = 200;
+/** Offene Lobbys pro Anschluss, sonst könnte eine Person alle Plätze belegen. */
+export const MAX_LOBBIES_EACH = 10;
 /** Alle Bilder aller Lobbys zusammen. Der Server hat 512 MB. */
 export const MAX_PHOTO_BYTES = 96_000_000;
 
@@ -34,6 +36,8 @@ export interface Member extends Profile {
 
 export interface Lobby {
   code: string;
+  /** Anschluss, von dem aus die Lobby eröffnet wurde. Verlässt den Server nie. */
+  from: string;
   version: number;
   hostId: string;
   game: GameId | null;
@@ -59,13 +63,15 @@ export class Lobbies {
     return this.byCode.get(code);
   }
 
-  create(profile: Profile): Result<{ lobby: Lobby; member: Member }> {
-    if (this.byCode.size >= MAX_LOBBIES) return fail('lobbyFull');
+  create(profile: Profile, from: string): Result<{ lobby: Lobby; member: Member }> {
+    const mine = [...this.byCode.values()].filter((l) => l.from === from).length;
+    if (this.byCode.size >= MAX_LOBBIES || mine >= MAX_LOBBIES_EACH) return fail('lobbyFull');
     let code = newCode();
     while (this.byCode.has(code)) code = newCode();
     const member = this.newMember(profile, 'player');
     const lobby: Lobby = {
       code,
+      from,
       version: 1,
       hostId: member.id,
       game: null,

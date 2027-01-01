@@ -75,6 +75,8 @@ Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong
 - Einziges Konto ist der Besitzer der Website (`OWNER_PASSWORD`, mind. 12 Zeichen). Nur er vergibt Chips, der Host nicht.
 - Fällt der Host weg, rückt nach 20 Sekunden jemand nach. Der alte Host bekommt die Rolle nicht automatisch zurück.
 - Abbruch im Spiel: warten, der Host kann den Platz freigeben. Poker mit Timer schiebt oder passt automatisch.
+- Pro Anschluss höchstens 10 offene Lobbys (`from` in `Lobby`). Die Adresse kommt in Produktion aus `CF-Connecting-IP` (`net/address.ts`), bei IPv6 zählt das /64.
+- Jede neue Nachricht in `ClientEvents` braucht einen Eintrag in `INPUTS` (`sockets.ts`) und läuft in `guard`. So beendet weder eine falsche Nachricht noch ein Fehler in einem Spiel den Server.
 - Leere Lobbys verfallen nach 30 Minuten. Ein Neustart des Servers löscht alle Lobbys.
 - Sprachen: Deutsch, Schweizerdeutsch, Chinesisch (vereinfacht), Japanisch, Italienisch, Bosnisch. Jeder neue Text braucht alle sechs, TypeScript erzwingt das.
 - Dazu die Scherzsprache „Doitsu für Noah“ (`de-x-weeb`, `i18n/weeb.ts`): Was dort fehlt, erscheint auf Deutsch, nur die Spielregeln müssen vollständig sein. Wörter und Karten nimmt sie aus dem Deutschen (`wordsOf`).

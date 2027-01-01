@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { cleanName, MAX_PLAYERS, MAX_SPECTATORS, parseCode, START_CHIPS } from 'shared';
-import { EMPTY_LOBBY_MS, HOST_GRACE_MS, Lobbies, type Lobby, type Member } from './lobbies.ts';
+import { EMPTY_LOBBY_MS, HOST_GRACE_MS, Lobbies, MAX_LOBBIES_EACH, type Lobby, type Member } from './lobbies.ts';
 
 let time = 0;
 let lobbies: Lobbies;
@@ -16,7 +16,7 @@ const join = (name: string): Member => {
 beforeEach(() => {
   time = 1_000;
   lobbies = new Lobbies(() => time);
-  const result = lobbies.create({ name: 'Host', avatar: 'a' });
+  const result = lobbies.create({ name: 'Host', avatar: 'a' }, 'hier');
   if (!result.ok) throw new Error(result.error);
   ({ lobby, member: host } = result.data);
 });
@@ -75,6 +75,15 @@ describe('Reconnect und Host', () => {
     lobbies.setRole(lobby, first.id, 'spectator');
     lobbies.leave(lobby, host.id);
     expect(lobby.hostId).toBe(second.id);
+  });
+
+  it('lässt einen Anschluss nur begrenzt viele Lobbys öffnen', () => {
+    const open = (from: string) => lobbies.create({ name: 'X', avatar: 'a' }, from);
+    for (let i = 1; i < MAX_LOBBIES_EACH; i++) expect(open('hier').ok).toBe(true);
+    expect(open('hier')).toEqual({ ok: false, error: 'lobbyFull' });
+    expect(open('dort').ok).toBe(true);
+    lobbies.leave(lobby, host.id);
+    expect(open('hier').ok).toBe(true);
   });
 
   it('löscht leere Lobbys erst nach der Frist', () => {
