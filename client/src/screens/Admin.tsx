@@ -1,26 +1,29 @@
 import { ArrowLeft, Trash } from '@phosphor-icons/react';
 import { useCallback, useEffect, useState, type SubmitEvent } from 'react';
-import { AUDIT_KINDS, FEATURES, type AdminAction, type AdminAnswers, type AdminError, type AuditKind, type EventCard, type LogRow, type PersonRow, type Switch, type TableRow } from 'shared';
+import { AUDIT_KINDS, FEATURES, withPicture, type AdminAction, type AdminAnswers, type AdminError, type AuditKind, type EventCard, type LogRow, type PersonRow, type Switch, type TableRow } from 'shared';
 import { ask } from '../admin.ts';
 import { useI18n, type MessageKey } from '../i18n/index.ts';
 import { evenings, useLobby } from '../lobby.ts';
+import { useProfile } from '../profile.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Confirm, Quiet, Sheet } from '../ui/controls.tsx';
+import { PersonName } from '../ui/PersonName.tsx';
 import { Press } from '../ui/Press.tsx';
 import { GROUPS } from './sheets.tsx';
 import './account.css';
 import './admin.css';
 
-type Page = { at: 'home' | 'people' | 'tables' | 'events' | 'switches' | 'log' } | { at: 'table' | 'chat'; code: string };
+type Page = { at: 'home' | 'people' | 'tables' | 'events' | 'switches' | 'log' | 'picture' } | { at: 'table' | 'chat'; code: string };
 const SECTIONS = [
   ['people', 'adPeople'],
   ['tables', 'adTables'],
   ['events', 'evTitle'],
   ['switches', 'adSwitches'],
   ['log', 'adLog'],
+  ['picture', 'adPicture'],
 ] as const;
 const ERRORS: Record<AdminError, MessageKey> = {
-  invalid: 'error.invalid', denied: 'adDenied', offline: 'error.offline', gone: 'adGone', protected: 'adProtected', tooFast: 'error.tooFast',
+  invalid: 'error.invalid', denied: 'adDenied', offline: 'error.offline', gone: 'adGone', protected: 'adProtected', tooFast: 'error.tooFast', noPicture: 'adPictureBad',
 };
 /** Was eine Nachfrage braucht, bevor es passiert. */
 interface Sure {
@@ -62,6 +65,7 @@ export function AdminSheet({ onBack, onClose }: { onBack: () => void; onClose: (
         {page.at === 'events' && <Evenings {...props} />}
         {page.at === 'switches' && <Switches />}
         {page.at === 'log' && <Log />}
+        {page.at === 'picture' && <MyPicture />}
       </Sheet>
       {sure && <Confirm title={sure.title} text={sure.text} action={sure.action} onConfirm={sure.run} onClose={() => setSure(null)} />}
     </>
@@ -137,7 +141,7 @@ function People({ sure }: PageProps) {
             <Press kind="side" className="choice" aria-expanded={open === p.id} onClick={() => setOpen(open === p.id ? null : p.id)}>
               <Avatar seed={p.avatar} size={40} />
               <span>
-                {p.username}
+                <PersonName admin={p.role === 'admin'} friend={p.friend}>{p.username}</PersonName>
                 <span className="small muted">{[p.name, p.role === 'admin' && t('accAdmin'), p.blocked && t('adBlocked')].filter(Boolean).join(', ')}</span>
               </span>
             </Press>
@@ -154,6 +158,7 @@ function People({ sure }: PageProps) {
                 ) : (
                   <Button onClick={() => void createLink(p.id)}>{t('adLink')}</Button>
                 )}
+                {p.role !== 'admin' && <Button onClick={() => void act('friend', { id: p.id, on: !p.friend })}>{t(p.friend ? 'adUnfriend' : 'adFriend')}</Button>}
                 {p.blocked || !p.protected ? <Button onClick={() => block(p)}>{t(p.blocked ? 'adUnblock' : 'adBlock')}</Button> : p.role === 'admin' && <p className="small muted">{t('adProtected')}</p>}
               </div>
             )}
@@ -162,6 +167,49 @@ function People({ sure }: PageProps) {
       </ul>
       {data?.people.length === 100 && <p className="small muted">{t('adMax')}</p>}
     </>
+  );
+}
+
+/** Das eigene Profilbild. Der Server holt es ab und prüft es, bevor es gilt. */
+function MyPicture() {
+  const { t } = useI18n();
+  const { avatar } = useProfile();
+  const { data, act, note } = useAdmin('picture');
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const save = async (url: string | null) => {
+    setBusy(true);
+    if (await act('picture', { url })) setText('');
+    setBusy(false);
+  };
+  if (!data) return note;
+  return (
+    <form
+      className="stack"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (text.trim()) void save(text.trim());
+      }}
+    >
+      <div className="trophyLook">
+        <Avatar seed={data.id ? withPicture(avatar, data.id) : avatar} size={88} />
+      </div>
+      <p className="small muted">{t('adPictureText')}</p>
+      <label className="field">
+        <span>{t('adPictureUrl')}</span>
+        <input type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={500} placeholder={data.url ?? 'https://'} value={text} onChange={(event) => setText(event.target.value)} />
+      </label>
+      {note}
+      <Button main submit busy={busy}>
+        {t('adPictureSave')}
+      </Button>
+      {data.url && (
+        <Button busy={busy} onClick={() => void save(null)}>
+          {t('adPictureOff')}
+        </Button>
+      )}
+    </form>
   );
 }
 

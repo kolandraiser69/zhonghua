@@ -24,13 +24,13 @@
   align-content: end;
   justify-items: center;
 }
-:is(.watten, .skat, .canasta) .fan .deckCard {
+:is(.watten, .skat, .canasta, .drakes) .fan .deckCard {
   transition: opacity 120ms ease-out;
 }
-:is(.watten, .skat, .canasta) .fan .off .deckCard {
+:is(.watten, .skat, .canasta, .drakes) .fan .off .deckCard {
   opacity: 0.45;
 }
-:is(.watten, .skat, .canasta) .fan .picked .deckCard {
+:is(.watten, .skat, .canasta, .drakes) .fan .picked .deckCard {
   border-radius: 8px;
   outline: 2px solid var(--accent);
   outline-offset: 1px;
@@ -171,6 +171,22 @@
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
+/* Drachenstich: bis zu 21 Zahlen zum Ansagen. */
+.picks.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  max-width: 360px;
+}
+.picks.numbers button {
+  width: calc((100% - 24px) / 7);
+  min-width: 44px;
+  min-height: 44px;
+}
+.drakes .trick .shownCard figcaption {
+  overflow: visible;
+}
 /* Der Spielwert liegt noch unter dem Gebot. */
 .picks .low {
   opacity: 0.6;
@@ -183,7 +199,8 @@
   margin: 0;
   text-align: center;
 }
-.skat {
+.skat,
+.drakes {
   grid-template-rows: auto auto 1fr auto auto auto auto;
 }
 .skatEnd p {

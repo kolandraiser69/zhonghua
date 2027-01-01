@@ -19,6 +19,7 @@ export interface SocketData {
   isOwner: boolean;
   /** Angemeldet mit einem Konto, das Admin ist. */
   admin: boolean;
+  friend: boolean;
   account: string | null;
   look: Look;
   code?: string;
@@ -102,7 +103,7 @@ export interface TableHands {
   devicesOf: (account: string) => string[];
   /** Meldet neue Trophäen auf allen Geräten des Kontos. */
   won: (account: string, trophies: TrophyId[]) => void;
-  wear: (account: string, look: Look) => void;
+  wear: (account: string, look: Look, friend?: boolean) => void;
 }
 
 export function attachSockets(
@@ -207,6 +208,7 @@ export function attachSockets(
     void accounts.of(cookie).then((account) => {
       socket.data.account = account?.id ?? null;
       socket.data.look = account?.look ?? PLAIN;
+      socket.data.friend = account?.friend ?? false;
       const isOwner = owner.check(cookie);
       socket.data.admin = account?.role === 'admin' && !account.blocked;
       // Mit Datenbank hängt die Verwaltung allein am Konto. Ohne sie gibt es keine Konten, dann genügt das Passwort.
@@ -223,7 +225,7 @@ export function attachSockets(
   io.on('connection', (socket) => {
     const from = addressOf(socket.request, behindProxy);
     const { account } = socket.data;
-    const visitor = { account, from, device: deviceOf(socket.request), admin: socket.data.admin, get look() { return socket.data.look; } };
+    const visitor = { account, from, device: deviceOf(socket.request), admin: socket.data.admin, get look() { return socket.data.look; }, get friend() { return socket.data.friend; } };
     socketsFrom.set(from, (socketsFrom.get(from) ?? 0) + 1);
     socket.on('disconnect', () => {
       const left = (socketsFrom.get(from) ?? 1) - 1;
@@ -575,9 +577,9 @@ export function attachSockets(
     },
     devicesOf: (account) => devices(account).map((s) => deviceOf(s.request)),
     won: (account, trophies) => devices(account).forEach((s) => s.emit('trophy', trophies)),
-    wear: (account, look) => {
-      for (const socket of devices(account)) socket.data.look = look;
-      lobbies.wear(account, look).forEach(broadcast);
+    wear: (account, look, friend) => {
+      for (const socket of devices(account)) Object.assign(socket.data, { look }, friend === undefined ? {} : { friend });
+      lobbies.wear(account, look, friend).forEach(broadcast);
     },
   };
 }

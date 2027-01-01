@@ -1,5 +1,5 @@
 import {
-  ADMIN_TITLE, CHAMPION, COMEBACK_LOSSES, FELTS, FRAMES, HOUSE_GAMES, JACKPOT_CHIPS, mayWear, ORACLE_ODDS, PARTY, PLAIN, TROPHIES, TROPHY_DAILY, TROPHY_GAMES, TROPHY_GROUPS, TROPHY_IDS, TROPHY_PEOPLE, winsEach,
+  ADMIN_TITLE, FRIEND_TITLE, CHAMPION, COMEBACK_LOSSES, FELTS, FRAMES, HOUSE_GAMES, JACKPOT_CHIPS, mayWear, ORACLE_ODDS, PARTY, PLAIN, TROPHIES, TROPHY_DAILY, TROPHY_GAMES, TROPHY_GROUPS, TROPHY_IDS, TROPHY_PEOPLE, winsEach,
   type GameId, type Look, type TrophyId, type TrophyState,
 } from 'shared';
 import type { Database } from './database.ts';
@@ -175,16 +175,17 @@ export class Trophies {
     return fresh;
   }
 
-  async state(id: string, look: Look, all = false): Promise<TrophyState> {
+  async state(id: string, look: Look, all = false, friend = false): Promise<TrophyState> {
     const db = await this.open();
     const [won, measured] = [await this.won(db, id), await this.measure(db, id)];
-    return { won, ...measured, look, all };
+    return { won, ...measured, look, all, friend };
   }
 
   /** `false`: nicht verdient. Admins (`all`) dürfen jede Zier tragen, verdient ist sie damit nicht. */
-  async wear(id: string, look: Look, all = false): Promise<boolean> {
+  async wear(id: string, look: Look, all = false, friend = false): Promise<boolean> {
     const db = await this.open();
-    if (!all && !mayWear(look, Object.keys(await this.won(db, id)) as TrophyId[])) return false;
+    const earned = friend && look.title === FRIEND_TITLE ? { ...look, title: null } : look;
+    if (!all && !mayWear(earned, Object.keys(await this.won(db, id)) as TrophyId[])) return false;
     await db.updateTable('user').set(look).where('id', '=', id).execute();
     return true;
   }
@@ -193,13 +194,13 @@ export class Trophies {
 /** Aus der Datenbank oder von außen. Unbekanntes wird zu `undefined`. */
 export function parseLook(input: { title?: unknown; frame?: unknown; felt?: unknown }): Look | null {
   const pick = <T extends string>(value: unknown, list: readonly T[]): T | null | undefined => (value === null ? null : list.find((v) => v === value));
-  const [title, frame, felt] = [pick(input.title, [...TROPHY_IDS, ADMIN_TITLE]), pick(input.frame, FRAMES), pick(input.felt, FELTS)];
+  const [title, frame, felt] = [pick(input.title, [...TROPHY_IDS, ADMIN_TITLE, FRIEND_TITLE]), pick(input.frame, FRAMES), pick(input.felt, FELTS)];
   return title === undefined || frame === undefined || felt === undefined ? null : { title, frame, felt };
 }
 export const lookOf = (row: { title?: unknown; frame?: unknown; felt?: unknown }): Look =>
   parseLook({ title: row.title ?? null, frame: row.frame ?? null, felt: row.felt ?? null }) ?? PLAIN;
-/** Den Titel der Verwaltung trägt nur, wer gerade Admin ist. */
-export const worn = (row: Parameters<typeof lookOf>[0], admin: boolean): Look => {
+/** Den Titel der Verwaltung trägt nur, wer gerade Admin ist, „Freund“ nur, wer markiert ist. */
+export const worn = (row: Parameters<typeof lookOf>[0], admin: boolean, friend: boolean): Look => {
   const look = lookOf(row);
-  return look.title === ADMIN_TITLE && !admin ? { ...look, title: null } : look;
+  return !admin && (look.title === ADMIN_TITLE || (look.title === FRIEND_TITLE && !friend)) ? { ...look, title: null } : look;
 };

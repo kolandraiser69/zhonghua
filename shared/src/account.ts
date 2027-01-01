@@ -15,6 +15,8 @@ export interface AccountView {
   avatar: string;
   role: 'player' | 'admin';
   blocked: boolean;
+  /** Von Admins als Freund markiert. */
+  friend: boolean;
 }
 
 export interface GameStats {
@@ -36,6 +38,8 @@ export interface AccountState {
   account: AccountView | null;
   stats: GameStats[];
   look: Look;
+  /** Kennung des eigenen Profilbilds, nur bei Admins. */
+  picture: string | null;
 }
 
 export type AccountError =
@@ -50,3 +54,10 @@ export type AccountError =
   | 'switchedOff'
   | 'notEarned'
   | 'linkExpired';
+
+/** Ein Avatar ist ein Code, dahinter steht bei Admins nach `~` die Kennung ihres Profilbilds. Clients schicken nur den Code. */
+export const withPicture = (avatar: string, picture: string): string => `${avatar}~${picture}`;
+export function splitAvatar(avatar: string): { code: string; picture: string | null } {
+  const [code = '', picture = null] = avatar.split('~');
+  return { code, picture };
+}

@@ -52,7 +52,9 @@ it('lässt den Titel der Verwaltung nur Admins', async () => {
   const look = { ...PLAIN, title: 'developer' as const };
   expect(parseLook(look)).toEqual(look);
   expect(mayWear(look, [...TROPHY_IDS])).toBe(false);
-  expect([worn(look, true).title, worn(look, false).title]).toEqual(['developer', null]);
+  expect([worn(look, true, false).title, worn(look, false, true).title]).toEqual(['developer', null]);
+  const friend = { ...PLAIN, title: 'friend' as const };
+  expect([worn(friend, false, true).title, worn(friend, false, false).title]).toEqual(['friend', null]);
 });
 
 it('kennt volle Tische und eine lange Nacht', () => {

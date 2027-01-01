@@ -491,6 +491,24 @@ const PIECES: Record<GameId, ReactElement> = {
       <Card rank="J" suit={DIAMOND} red transform="translate(46 10) rotate(6)" />
     </>
   ),
+  drakes: (
+    <>
+      <g transform="translate(8 18) rotate(-7)">
+        <rect width="62" height="88" rx="8" fill="var(--green)" className="cut" strokeWidth="3" />
+        <path d="M12 50a7 7 0 0 1 8-10c4-3 18-3 22 0a7 7 0 0 1 8 10c4 12-6 20-19 20S8 62 12 50Z" fill="var(--piece)" />
+        <path d="M21 56c5 6 15 6 20 0" fill="none" stroke="var(--green)" strokeWidth="3" strokeLinecap="round" />
+      </g>
+      <g transform="translate(46 8) rotate(6)">
+        <rect width="66" height="94" rx="8" fill="var(--red)" className="cut" strokeWidth="3" />
+        <g transform="translate(33 50) scale(1.15)">
+          <path d="M-13 11C-21 10-24 16-20 23M13 11C21 10 24 16 20 23" stroke="var(--piece)" strokeWidth="2.400" strokeLinecap="round" fill="none" />
+          <path d="M-13-8C-15-10-18-15-19-24-14-21-9-18-7-13L0-23 7-13C9-18 14-21 19-24 18-15 15-10 13-8L11 2C17 5 17 15 8 18 4 20-4 20-8 18-17 15-17 5-11 2Z" fill="var(--piece)" />
+          <path d="M-10-6-3-2-8 1ZM10-6 3-2 8 1Z" fill="var(--red)" />
+          <path d="M-4 9v.1M4 9v.1" stroke="var(--red)" strokeWidth="3.600" strokeLinecap="round" />
+        </g>
+      </g>
+    </>
+  ),
   canasta: (
     <>
       <Card rank="A" suit={HEART} red transform="translate(8 24) rotate(-14)" />

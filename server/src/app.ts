@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import sirv from 'sirv';
 import { Accounts } from './account/accounts.ts';
+import { Pictures, pictureRoute } from './account/pictures.ts';
 import { accountRoute } from './account/route.ts';
 import { Trophies } from './account/trophies.ts';
 import { Bans } from './admin/bans.ts';
@@ -98,7 +99,12 @@ export function createApp(options: AppOptions): App {
     later(accounts.record(match).then(() => award(fair)), 'Partie nicht gespeichert:');
   }, switches.off, diary);
   const events = new Events(lobbies, accounts.enabled ? new EventStore(() => accounts.db(), (ids) => later(award(ids), 'Trophäen nicht geprüft:')) : null);
-  accounts.onDelete = (id) => events.forget(id);
+  const pictures = new Pictures(accounts);
+  lobbies.face = events.face = bets.face = pictures.face;
+  accounts.onDelete = async (id) => {
+    await events.forget(id);
+    pictures.forget(id);
+  };
   const failed = (res: ServerResponse) => (error: unknown) => {
     console.error(error);
     if (!res.headersSent) json(res, 500, { error: 'invalid' });
@@ -113,14 +119,14 @@ export function createApp(options: AppOptions): App {
     if (path === '/api/owner') return void ownerRoute(req, res, owner, accounts, audit, from, options.production).catch(failed(res));
     const account = path?.match(/^\/api\/account(?:\/([a-z]{1,10}))?$/);
     if (account) {
-      const deps = { accounts, owner, audit, behindProxy: options.production, closed: () => switches.off().includes('signup'), trophies, onLook: sockets.wear, onVisit: () => bets.tick() };
+      const deps = { accounts, owner, audit, behindProxy: options.production, closed: () => switches.off().includes('signup'), trophies, pictures, onLook: sockets.wear, onVisit: () => bets.tick() };
       return void accountRoute(req, res, account[1] ?? '', deps).catch(failed(res));
     }
     const bet = path?.match(/^\/api\/bets\/([a-z]{1,10})$/);
     if (bet) return void betRoute(req, res, bet[1]!, { bets, accounts, closed: () => switches.off().includes('sport') }).catch(failed(res));
     const admin = path?.match(/^\/api\/admin\/([a-z]{1,10})$/);
     if (admin) {
-      const deps = { accounts, owner, audit, lobbies, events, bans, switches, hands: sockets };
+      const deps = { accounts, owner, audit, lobbies, events, bans, switches, pictures, hands: sockets };
       return void adminRoute(req, res, admin[1]!, deps).catch(failed(res));
     }
     if (path === '/api/song' && req.method === 'GET') {
@@ -132,6 +138,8 @@ export function createApp(options: AppOptions): App {
       res.setHeader('Cache-Control', 'private, max-age=3600');
       return void emotes.list().then((list) => json(res, 200, { emotes: list })).catch(failed(res));
     }
+    const picture = path?.match(/^\/api\/picture\/([\w-]{1,40})$/);
+    if (picture) return void pictureRoute(req, res, picture[1]!, pictures).catch(failed(res));
     const photo = path?.match(/^\/api\/photo(?:\/([\w-]{1,40}))?$/);
     if (photo) return void photoRoute(req, res, photo[1] ?? '', lobbies, sockets.broadcast).catch(failed(res));
     if (path?.startsWith('/api/')) return json(res, 404, { error: 'notFound' });

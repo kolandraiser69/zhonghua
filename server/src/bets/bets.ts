@@ -3,6 +3,7 @@ import {
   combined, hasDraw, LEAGUES, MAX_LEGS, MAX_OPEN_SLIPS, MAX_STAKE, MIN_STAKE, payoutOf, SIDES, START_COINS, WEEKLY_COINS,
   type BetAnswers, type BetError, type Fixture, type League, type Leg, type LegResult, type Odds, type Pick, type Rank, type Slip,
 } from 'shared';
+import type { Face } from '../account/pictures.ts';
 import type { Database, Tables } from '../account/database.ts';
 import { newId } from '../random.ts';
 import type { Feed } from './feed.ts';
@@ -82,6 +83,8 @@ export class Bets {
   /** Gewonnene Wetten können Trophäen bringen. */
   onWon: (accounts: string[]) => void = () => undefined;
 
+  face: Face = (_, avatar) => avatar;
+
   constructor(
     private readonly db: () => Promise<Database | null>,
     private readonly feed: Feed,
@@ -141,7 +144,7 @@ export class Bets {
       .select(['user.id', 'user.name', 'user.avatar', 'wallet.coins', 'o.open'])
       .where('user.blockedAt', 'is', null).execute();
     const ranks = rows
-      .map((r): Rank => ({ id: r.id, name: r.name, avatar: r.avatar, coins: r.coins + Number(r.open ?? 0), you: r.id === id }))
+      .map((r): Rank => ({ id: r.id, name: r.name, avatar: this.face(r.id, r.avatar), coins: r.coins + Number(r.open ?? 0), you: r.id === id }))
       .sort((a, b) => b.coins - a.coins || a.name.localeCompare(b.name))
       .slice(0, 50);
     return { data: { ranks } };

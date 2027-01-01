@@ -72,6 +72,7 @@ export function outcomeOf({ game, view }: TableView): Outcome | null {
     case 'watten':
     case 'skat':
     case 'canasta':
+    case 'drakes':
       // Geht jemand mittendrin, endet die Partie ohne Wertung.
       return { players: ids(view.seats), end: view.phase === 'done' ? (view.winners.length ? { winners: view.winners } : 'void') : null };
     case 'whoami':

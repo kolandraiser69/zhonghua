@@ -3,7 +3,7 @@
 Verbindlich für jede Änderung an der Oberfläche. Bei Konflikten gilt diese Datei.
 
 ## Produkt
-Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede, Laternenlauf, Nebelpfad, Wortschloss, Sudoku, Jadedieb, Watten, Skat, Canasta, Kugelfall. Dazu Sportwetten mit Spielmünzen.
+Private Spiele-Lobby für Freunde: Blackjack, Poker, Schach, Go, Shogi, Hongkong-Mahjong, Baccarat, Pferderennen, Letzte Karte, Backgammon, Songbattle, Weltkarte, Vier gewinnt, Tic-Tac-Toe, Dame, Schiffe versenken, Kombiraten, Fünf Würfel, Roulette, Steinregen, Drei Ringe, Hühnerlauf, Wortnetz, Impostor, Werwölfe, Lückenfüller, Mühle, Xiangqi, Halma, Ludo, Paare finden, Glücksrad, Stadt Land Fluss, Wer bin ich, Kritzeln, Bohnenhandel, Mietshaie, Lügenquiz, Memeschmiede, Laternenlauf, Nebelpfad, Wortschloss, Sudoku, Jadedieb, Watten, Skat, Canasta, Drachenstich, Kugelfall. Dazu Sportwetten mit Spielmünzen.
 Lobbycode, Konto freiwillig, kein Echtgeld. Handy (Hochformat) zuerst, dann PC.
 
 ## Leitidee
@@ -113,6 +113,9 @@ Vorgabe ist die Einstellung des Geräts, umschaltbar im Zahnrad. Warmes Papier, 
 - Spielauswahl: drei Gruppen (Um Chips, In der Runde, Zu zweit). Am Handy eine zweispaltige Liste, am PC ein breites Blatt mit bis zu fünf Spalten. Die Seite „An einem Gerät“ ebenso.
 - Spiele vorschlagen: Alle sehen dieselbe Auswahl. Eine gehobene Hand ist ein Phosphor-Zeichen mit Zahl an der Zeile, in der Lobby stehen die Vorschläge beim Host.
 - Name eines Admins: davor 中华 als zwei rote Ziegel, der Name läuft langsam durch die Regenbogenfarben. Ausdrücklicher Wunsch und einzige Ausnahme von „Regenbogenfarben“ und „Nur als Antwort auf eine Aktion“, auch bei „Animationen aus“ farbig, dann ohne Bewegung.
+- Name eines Freundes: davor 友 als heller Ziegel, der Name ruhig in Gold, ohne Bewegung. Im hellen Modus ein dunkleres Gold (#7D5A00) für genug Kontrast.
+- Profilbild eines Admins: ein Foto statt des Avatars, rund beschnitten. Neben Fotos der Memeschmiede und Emotes die dritte Ausnahme von den Farben. Animationen aus: Es steht still.
+- Drachenstich: Flamme, Welle, Blatt und Stern sind eigene Zeichnungen in den Spielfarben. Drachen sind rote, Frösche grüne Karten mit heller Figur. Zum Ansagen stehen die Zahlen in Reihen zu sieben.
 - Watten mit deutschem Blatt: Eichel, Laub, Herz und Schelln sind eigene Zeichnungen in den Spielfarben. Skat und Canasta nutzen das französische Blatt. Canastas haben einen gelben Ring, gesperrt liegt der Haufen schräg. Am Handy liegt die Hand in zwei Reihen.
 - Skat: Die Ansage zeigt sechs Spiele als helle Felder mit ihrem Wert, was unter dem Gebot liegt, ist blass.
 - Mahjong Riichi: Jede Person hat eine eigene Abwurfreihe, der Ziegel mit Riichi liegt quer. Sichuan: Die abgewählte Farbe steht bei jeder Person, das Ergebnis ist eine Zeile pro Person. Nach der Hand liegt die eigene am Handy klein in einer Reihe.

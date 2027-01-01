@@ -1,3 +1,4 @@
+export * from './drakes.ts';
 export * from './protocol.ts';
 export * from './account.ts';
 export * from './beans.ts';

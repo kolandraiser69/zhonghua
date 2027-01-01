@@ -1,7 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { username } from 'better-auth/plugins';
 import { sql, type Kysely } from 'kysely';
-import { PASSWORD_MAX, PASSWORD_MIN, USERNAME, USERNAME_MAX, USERNAME_MIN, type AccountView, type AuditKind, type GameId, type GameStats, type LogRow, type Look, type Switch } from 'shared';
+import { FRIEND_TITLE, PASSWORD_MAX, PASSWORD_MIN, USERNAME, USERNAME_MAX, USERNAME_MIN, PLAIN, type AccountView, type AuditKind, type GameId, type GameStats, type LogRow, type Look, type Switch } from 'shared';
 import type { StoredEntry } from '../audit.ts';
 import { DIARY_MS, type DiaryRow } from '../lobby/diary.ts';
 import type { MatchReport } from '../lobby/matches.ts';
@@ -96,8 +96,8 @@ export class Accounts {
       const ready = await this.ready();
       const session = await ready?.auth.api.getSession({ headers: new Headers({ cookie }), query: { disableRefresh: true } });
       if (!session) return null;
-      const { id, username, name, avatar, role, blockedAt } = session.user;
-      return { id, username: username ?? '', name, avatar, role: role === 'admin' ? 'admin' : 'player', blocked: !!blockedAt, look: worn(session.user, role === 'admin') };
+      const { id, username, name, avatar, role, blockedAt, friend } = session.user;
+      return { id, username: username ?? '', name, avatar, role: role === 'admin' ? 'admin' : 'player', blocked: !!blockedAt, friend: !!friend, look: worn(session.user, role === 'admin', !!friend) };
     } catch (error) {
       console.error('Sitzung nicht lesbar:', messageOf(error));
       return null;
@@ -137,7 +137,7 @@ export class Accounts {
     const db = await this.db();
     const rows = await db
       .selectFrom('user')
-      .select(['id', 'username', 'name', 'avatar', 'role', 'blockedAt'])
+      .select(['id', 'username', 'name', 'avatar', 'role', 'blockedAt', 'friend'])
       .$if(text !== '', (q) => q.where((e) => e.or([e('username', 'ilike', contains(text)), e('name', 'ilike', contains(text))])))
       .orderBy(sql`"blockedAt" is null`)
       .orderBy('username')
@@ -147,7 +147,7 @@ export class Accounts {
   }
 
   async find(id: string): Promise<AccountView | null> {
-    const row = await (await this.db()).selectFrom('user').select(['id', 'username', 'name', 'avatar', 'role', 'blockedAt']).where('id', '=', id).executeTakeFirst();
+    const row = await (await this.db()).selectFrom('user').select(['id', 'username', 'name', 'avatar', 'role', 'blockedAt', 'friend']).where('id', '=', id).executeTakeFirst();
     if (!row) return null;
     const { blockedAt, ...rest } = row;
     return { ...rest, blocked: blockedAt !== null };
@@ -156,6 +156,23 @@ export class Accounts {
   /** Eine Sperre gilt sofort: Alle Verbindungen dieses Kontos enden. */
   async setBlocked(id: string, on: boolean): Promise<void> {
     await (await this.db()).updateTable('user').set({ blockedAt: on ? new Date() : null }).where('id', '=', id).execute();
+  }
+
+  /** Ein neuer Freund ohne Titel trägt gleich den passenden. Ohne Markierung ist der Titel wieder weg. */
+  async setFriend(id: string, on: boolean): Promise<Look> {
+    const db = await this.db();
+    await db.updateTable('user').set({ friend: on }).where('id', '=', id).execute();
+    await db.updateTable('user').set({ title: on ? FRIEND_TITLE : null }).where('id', '=', id).where('title', on ? 'is' : '=', on ? null : FRIEND_TITLE).execute();
+    const row = await db.selectFrom('user').select(['title', 'frame', 'felt', 'role']).where('id', '=', id).executeTakeFirst();
+    return row ? worn(row, row.role === 'admin', on) : PLAIN;
+  }
+
+  async loadPictures(): Promise<{ id: string; picture: string | null }[]> {
+    return (await this.db()).selectFrom('user').select(['id', 'picture']).where('picture', 'is not', null).where('role', '=', 'admin').execute();
+  }
+
+  async savePicture(id: string, picture: string | null): Promise<void> {
+    await (await this.db()).updateTable('user').set({ picture }).where('id', '=', id).execute();
   }
 
   async loadSwitches(): Promise<string[]> {
@@ -363,6 +380,7 @@ function createAuth(
         title: { type: 'string', required: false, input: false },
         frame: { type: 'string', required: false, input: false },
         felt: { type: 'string', required: false, input: false },
+        friend: { type: 'boolean', required: false, input: false },
       },
       deleteUser: { enabled: true, beforeDelete: (user) => on.leaving(user.id).then(() => forget(db, user.id)), afterDelete: async (user) => on.revoked(user.id) },
     },

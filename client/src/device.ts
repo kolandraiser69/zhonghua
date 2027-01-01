@@ -77,6 +77,7 @@ function view(): LobbyView {
       title: null,
       frame: null,
       admin: false,
+      friend: false,
       wishes: [],
     })),
   };

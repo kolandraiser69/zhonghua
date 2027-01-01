@@ -21,6 +21,7 @@ export const GAMES = [
   'watten',
   'skat',
   'canasta',
+  'drakes',
   'fives',
   'ludo',
   'halma',
@@ -89,6 +90,8 @@ export interface MemberView {
   frame: Frame | null;
   /** Konto mit der Rolle Admin. Alle am Tisch sehen es am Namen. */
   admin: boolean;
+  /** Von Admins als Freund markiert. */
+  friend: boolean;
   /** Für diese Spiele hebt die Person gerade die Hand. */
   wishes: GameId[];
 }

@@ -1,6 +1,6 @@
 import { ArrowLeft, Trash } from '@phosphor-icons/react';
 import { lazy, Suspense, useEffect, useState, type SubmitEvent } from 'react';
-import { PASSWORD_MAX, PASSWORD_MIN, USERNAME, USERNAME_MAX, type AccountError, type AccountState, type AccountView, type GameStats } from 'shared';
+import { PASSWORD_MAX, PASSWORD_MIN, USERNAME, USERNAME_MAX, withPicture, type AccountError, type AccountState, type AccountView, type GameStats } from 'shared';
 import { account } from '../account.ts';
 import { useI18n } from '../i18n/index.ts';
 import { useProfile } from '../profile.ts';
@@ -45,7 +45,7 @@ export function AccountSheet({ onClose }: { onClose: () => void }) {
       {state !== 'loading' && !ready && <p>{t(state && !state.enabled ? 'accOff' : 'accError.offline')}</p>}
       {ready && page === 'home' && (ready.account ? <Mine state={ready} me={ready.account} note={note} go={setPage} /> : <SignIn note={note} done={home} go={setPage} />)}
       {ready && page === 'signUp' && <SignUp done={home} />}
-      {ready && page === 'trophies' && ready.account && <Trophies avatar={ready.account.avatar} />}
+      {ready && page === 'trophies' && ready.account && <Trophies avatar={ready.picture ? withPicture(ready.account.avatar, ready.picture) : ready.account.avatar} />}
       {ready && page === 'password' && <ChangePassword done={home} />}
       {ready && page === 'delete' && <Delete done={home} />}
       {/* Mit dem Passwort des Besitzers geht die Verwaltung auch ohne Konto und ohne Datenbank. */}
@@ -160,9 +160,9 @@ function Mine({ state, me, note, go }: { state: AccountState; me: AccountView; n
   return (
     <>
       <div className="accMe">
-        <Avatar seed={me.avatar} frame={state.look.frame} size={56} />
+        <Avatar seed={state.picture ? withPicture(me.avatar, state.picture) : me.avatar} frame={state.look.frame} size={56} />
         <div>
-          <strong><PersonName admin={me.role === 'admin'}>{me.name}</PersonName></strong>
+          <strong><PersonName admin={me.role === 'admin'} friend={me.friend}>{me.name}</PersonName></strong>
           {state.look.title && <span className="small">{t(`trophy.${state.look.title}`)}</span>}
           <span className="small muted">
             {me.username}

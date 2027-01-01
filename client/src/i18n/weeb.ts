@@ -532,6 +532,8 @@ export const weeb: Messages = {
   'game.pegs': 'Kugelfall desu',
   trollTitle: 'Trollmodus, kukuku',
   btTitle: 'Sportwetten, ganbatte!',
+  'trophy.friend': 'Tomodachi',
+  'game.drakes': 'Drachenstich, gao',
   'error.invalid': 'Gomen, das hat nicht geklappt. Prüfe deine Eingabe.',
   'error.nameNeeded': 'Kimi no Na wa? Gib einen Namen ein.',
   'error.lobbyNotFound': 'Nani? Zu diesem Code gibt es keine Lobby.',

@@ -333,4 +333,12 @@ export const it: Rules = {
     ['Svolgimento', 'Scegli la puntata per pallina, il livello e 1, 3, 5 o 10 palline. A ognuno dei 12 pioli si va a caso a sinistra o a destra. Tutti giocano insieme, ognuno per sé.'],
     ['Livelli', 'Calmo al centro restituisce quasi tutto, Audace quasi niente, ma ai bordi moltissimo. I bordi sono rari: all’estremità finisce circa una pallina su 2.000. Alla lunga il banco trattiene circa il 3 %.'],
   ],
+  drakes: [
+    ['Obiettivo', 'Prima di ogni round dichiara quante prese farai e centra esattamente quel numero. Dopo l\'ultimo round vince chi ha più punti.'],
+    ['Carte', '60 carte: fiamma, onda, foglia e stella da 1 a 13, più quattro draghi e quattro rane. Nel primo round le carte sono poche, poi aumentano ogni volta finché nell\'ultimo si distribuiscono tutte.'],
+    ['Atout', 'Dopo la distribuzione si scopre una carta, il suo seme è l\'atout. Con un drago sceglie il mazziere, con una rana e nell\'ultimo round non c\'è atout.'],
+    ['Prese', 'Inizia chi sta a sinistra del mazziere, sia a dichiarare sia a giocare. Se puoi, devi rispondere al primo seme. Draghi e rane si possono sempre giocare. Se la prima carta è un drago, tutti sono liberi.'],
+    ['Chi prende', 'Vince sempre il primo drago. Altrimenti l\'atout più alto, altrimenti la carta più alta del seme d\'uscita. Le rane perdono: solo se tutti giocano rane vince la prima.'],
+    ['Punti', 'Centrato: 20 punti più 10 per ogni presa. Mancato: 10 punti in meno per ogni presa in più o in meno. La partita breve salta un round su due. Se qualcuno esce, la partita finisce senza punteggio.'],
+  ],
 };

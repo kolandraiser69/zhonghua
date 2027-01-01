@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ADMIN_TITLE, rewardOf, TROPHY_IDS, TROPHY_PEOPLE, winsEach, type AccountError, type Look, type Title, type TrophyId, type TrophyState } from 'shared';
+import { ADMIN_TITLE, FRIEND_TITLE, rewardOf, TROPHY_IDS, TROPHY_PEOPLE, winsEach, type AccountError, type Look, type Title, type TrophyId, type TrophyState } from 'shared';
 import { account } from '../account.ts';
 import { useI18n } from '../i18n/index.ts';
 import { Avatar } from '../ui/Avatar.tsx';
@@ -22,7 +22,7 @@ export function Trophies({ avatar }: { avatar: string }) {
   );
   if (!state) return problem || <p className="muted">{t('accLoading')}</p>;
 
-  const { won, have, people, look, all } = state;
+  const { won, have, people, look, all, friend } = state;
   /** Was man tragen darf. */
   const open = all ? TROPHY_IDS : TROPHY_IDS.filter((id) => id in won);
   const mine = TROPHY_IDS.filter((id) => id in won);
@@ -53,7 +53,7 @@ export function Trophies({ avatar }: { avatar: string }) {
   };
   return (
     <>
-      {open.length > 0 && (
+      {(open.length > 0 || friend) && (
         <>
           <div className="trophyLook">
             <Avatar seed={avatar} frame={look.frame} size={88} />
@@ -64,6 +64,7 @@ export function Trophies({ avatar }: { avatar: string }) {
             <select value={look.title ?? ''} onChange={(event) => wear({ title: (event.target.value || null) as Title | null })}>
               <option value="">{t('trNone')}</option>
               {all && <option value={ADMIN_TITLE}>{t(`trophy.${ADMIN_TITLE}`)}</option>}
+              {(all || friend) && <option value={FRIEND_TITLE}>{t(`trophy.${FRIEND_TITLE}`)}</option>}
               {open.map((id) => (
                 <option key={id} value={id}>
                   {t(`trophy.${id}`)}

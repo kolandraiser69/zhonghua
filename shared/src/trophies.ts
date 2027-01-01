@@ -65,7 +65,9 @@ export type TrophyId = keyof typeof TROPHIES;
 export const TROPHY_IDS = Object.keys(TROPHIES) as TrophyId[];
 /** Diesen Titel verdient niemand, ihn trägt nur ein Konto mit der Rolle Admin. */
 export const ADMIN_TITLE = 'developer';
-export type Title = TrophyId | typeof ADMIN_TITLE;
+/** Den Titel „Freund“ tragen nur Konten, die ein Admin markiert hat, und Admins. */
+export const FRIEND_TITLE = 'friend';
+export type Title = TrophyId | typeof ADMIN_TITLE | typeof FRIEND_TITLE;
 export const rewardOf = (id: TrophyId): Trophy => TROPHIES[id];
 
 /** Erst mit so vielen anderen Personen mit Konto gibt es Trophäen. */
@@ -88,12 +90,12 @@ export const winsEach = (need: number): number => Math.ceil(need / 3);
 const set = (...games: GameId[]): ReadonlySet<GameId> => new Set(games);
 export const TROPHY_GAMES = {
   thinker: set('chess', 'go', 'shogi', 'xiangqi', 'checkers', 'mill', 'backgammon', 'lantern', 'connect', 'tictactoe'),
-  shark: set('poker', 'lastcard', 'beans', 'blanks', 'mahjong', 'watten', 'skat', 'canasta'),
+  shark: set('poker', 'lastcard', 'beans', 'blanks', 'mahjong', 'watten', 'skat', 'canasta', 'drakes'),
   detective: set('jade', 'impostor', 'wolves', 'clues', 'whoami', 'code', 'lock', 'sudoku'),
   general: set('chess', 'shogi', 'xiangqi'),
   puzzler: set('code', 'lock', 'sudoku'),
   dragon: set('mahjong'),
-  stammtisch: set('watten', 'skat', 'canasta'),
+  stammtisch: set('watten', 'skat', 'canasta', 'drakes'),
   dice: set('fives', 'backgammon', 'ludo'),
   liar: set('bluff', 'impostor', 'wolves'),
   artist: set('sketch', 'memes'),
@@ -130,4 +132,5 @@ export interface TrophyState {
   look: Look;
   /** Admins dürfen alles tragen, auch was sie nicht verdient haben. */
   all: boolean;
+  friend: boolean;
 }

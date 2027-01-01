@@ -20,7 +20,7 @@ const StandingSheet = lazy(() => import('../screens/Evening.tsx').then((f) => ({
 const OPEN: GameId[] = [
   'blackjack', 'poker', 'baccarat', 'race', 'roulette', 'gems', 'rings', 'chicken', 'pegs', 'lastcard', 'songs', 'clues', 'impostor', 'wolves', 'blanks',
   'code', 'fives', 'halma', 'ludo', 'pairs', 'sketch', 'city', 'whoami', 'bluff', 'memes', 'fortune', 'beans', 'streets', 'mist',
-  'lock', 'sudoku', 'jade', 'watten', 'skat', 'canasta',
+  'lock', 'sudoku', 'jade', 'watten', 'skat', 'canasta', 'drakes',
 ];
 
 /** Alles, was nicht zum nächsten Zug gehört. */
@@ -130,7 +130,7 @@ export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: 
               onClick={() => setOpen({ member: m.id })}
             >
               <Avatar seed={m.avatar} frame={m.frame} size={40} />
-              <span className="grow"><PersonName admin={m.admin}>{m.id === view.youId ? t('you') : m.name}</PersonName>
+              <span className="grow"><PersonName admin={m.admin} friend={m.friend}>{m.id === view.youId ? t('you') : m.name}</PersonName>
                 {m.title && <span className="small muted">{t(`trophy.${m.title}`)}</span>}
               </span>
               <span className="muted tabular">

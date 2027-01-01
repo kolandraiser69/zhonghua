@@ -103,7 +103,7 @@ const boss = new Person('boss');
 const mod = new Person('mod');
 const anna = new Person('anna');
 const gast = new Person('gast');
-const ACTIONS: AdminAction[] = ['people', 'link', 'block', 'guest', 'tables', 'kick', 'close', 'chat', 'silence', 'erase', 'events', 'event', 'switches', 'switch', 'log'];
+const ACTIONS: AdminAction[] = ['people', 'link', 'block', 'guest', 'tables', 'kick', 'close', 'chat', 'silence', 'erase', 'events', 'event', 'switches', 'switch', 'log', 'friend', 'picture'];
 
 async function table(): Promise<string> {
   for (const p of [anna, gast]) expect(await p.connect()).toBeNull();
@@ -145,6 +145,29 @@ describe('Adminpanel', () => {
     await vi.waitFor(() => expect(stranger.view!.members.map((m) => m.admin)).toEqual([false, true]));
     await vi.waitFor(() => expect(boss.view).toMatchObject({ canGiveChips: true }));
     for (const p of [stranger, boss]) await p.socket.emitWithAck('lobby:leave');
+  });
+
+  it('markiert Freunde: Name und Titel gelten sofort am Tisch, ein Bild von innen holt der Server nie', async () => {
+    const id = (await boss.admin('people', { search: 'anna' })).people[0]!.id;
+    for (const p of [anna, boss]) expect(await p.connect()).toBeNull();
+    await boss.enter(await anna.enter());
+    const seen = () => boss.view!.members.find((m) => m.name === 'anna')!;
+    await vi.waitFor(() => expect(seen()).toMatchObject({ friend: false, title: null }));
+    expect(await anna.post('account/look', { title: 'friend', frame: null, felt: null })).toMatchObject({ status: 403 });
+    expect(await boss.admin('friend', { id, on: true })).toMatchObject({ status: 200 });
+    await vi.waitFor(() => expect(seen()).toMatchObject({ friend: true, admin: false, title: 'friend' }));
+    expect(await anna.post('account/look', { title: null, frame: null, felt: null })).toMatchObject({ status: 200 });
+    expect(await anna.post('account/look', { title: 'friend', frame: null, felt: null })).toMatchObject({ status: 200 });
+    expect((await boss.admin('people', { search: 'anna' })).people[0]).toMatchObject({ friend: true });
+    expect(await boss.admin('friend', { id, on: false })).toMatchObject({ status: 200 });
+    await vi.waitFor(() => expect(seen()).toMatchObject({ friend: false, title: null }));
+    const admin = (await boss.admin('people', { search: 'mod' })).people[0]!.id;
+    expect(await boss.admin('friend', { id: admin, on: true })).toMatchObject({ status: 400 });
+
+    for (const bad of ['https://127.0.0.1/x.png', 'http://bild.ch/x.png', 'nix', '', 5]) expect(await boss.admin('picture', { url: bad }), String(bad)).toMatchObject({ status: 422, error: 'noPicture' });
+    expect(await boss.admin('picture')).toEqual({ status: 200, url: null, id: null });
+    expect((await fetch(`${url}/api/picture/gibtesnicht`)).status).toBe(404);
+    for (const p of [anna, boss]) await p.socket.emitWithAck('lobby:leave');
   });
 
   it('findet Konten, ohne dass Platzhalter im Suchtext wirken', async () => {

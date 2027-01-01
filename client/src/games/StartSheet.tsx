@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BEAN_LENGTHS, CANASTA_GOALS, MAHJONG_VARIANTS, type MahjongVariant, SKAT_ROUNDS, WATTEN_GOALS, BLANK_GOALS, cleanText, HALMA_MAX, JADE_MAX, JADE_MIN, LOCK_LANGUAGES, LOCK_MODES, SUDOKU_LEVELS, LAST_CARD_RULES, LUDO_MAX, MIST_MAX, MIST_TALE_IDS, PAIR_COUNTS, STREET_ROUNDS, STREETS_MAX, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type LockLanguage, type LockMode, type MistTaleId, type SudokuLevel, type WordLanguage } from 'shared';
+import { BEAN_LENGTHS, DRAKE_LENGTHS, drakeRounds, DRAKES_MAX, DRAKES_MIN, type DrakeLength, CANASTA_GOALS, MAHJONG_VARIANTS, type MahjongVariant, SKAT_ROUNDS, WATTEN_GOALS, BLANK_GOALS, cleanText, HALMA_MAX, JADE_MAX, JADE_MIN, LOCK_LANGUAGES, LOCK_MODES, SUDOKU_LEVELS, LAST_CARD_RULES, LUDO_MAX, MIST_MAX, MIST_TALE_IDS, PAIR_COUNTS, STREET_ROUNDS, STREETS_MAX, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type LockLanguage, type LockMode, type MistTaleId, type SudokuLevel, type WordLanguage } from 'shared';
 import { LANGUAGES, useI18n, wordsOf, type MessageKey } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
 import { savedRoles, savedRules, saveRoles, saveRules } from '../storage.ts';
@@ -32,9 +32,9 @@ const SIDES = {
 const sidesOf = (game: GameId): readonly MessageKey[] => (game in SIDES ? SIDES[game as keyof typeof SIDES] : []);
 
 /** Spiele mit fester Mindestzahl. Zuschauer zählen nicht mit. */
-const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3, halma: 2, ludo: 2, pairs: 2, sketch: 2, city: 2, whoami: 2, bluff: 3, memes: 3, beans: 2, streets: 2, mist: 2, jade: JADE_MIN, watten: 2, skat: 3, canasta: 2 };
+const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3, halma: 2, ludo: 2, pairs: 2, sketch: 2, city: 2, whoami: 2, bluff: 3, memes: 3, beans: 2, streets: 2, mist: 2, jade: JADE_MIN, watten: 2, skat: 3, canasta: 2, drakes: DRAKES_MIN };
 const isParty = (game: GameId): game is PartyGame => game === 'sketch' || game === 'city' || game === 'fortune' || game === 'bluff' || game === 'memes';
-const MAXIMUM: Partial<Record<GameId, number>> = { halma: HALMA_MAX, ludo: LUDO_MAX, streets: STREETS_MAX, mist: MIST_MAX, jade: JADE_MAX, watten: 4, skat: 4, canasta: 4 };
+const MAXIMUM: Partial<Record<GameId, number>> = { halma: HALMA_MAX, ludo: LUDO_MAX, streets: STREETS_MAX, mist: MIST_MAX, jade: JADE_MAX, watten: 4, skat: 4, canasta: 4, drakes: DRAKES_MAX };
 
 /** Einstellungen vor dem Start. Nur der Host sieht sie. */
 export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyView; onClose: () => void }) {
@@ -58,6 +58,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const [wattenGoal, setWattenGoal] = useState<number>(11);
   const [skatRounds, setSkatRounds] = useState<number>(1);
   const [canastaGoal, setCanastaGoal] = useState<number>(5000);
+  const [drakeLength, setDrakeLength] = useState<DrakeLength>('short');
   const [partner, setPartner] = useState<string | null>(null);
   const [party, setParty] = useState<Record<string, unknown> | null>(null);
   const [size, setSize] = useState(9);
@@ -131,6 +132,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     watten: { goal: wattenGoal, partner },
     skat: { rounds: skatRounds },
     canasta: { goal: canastaGoal, partner },
+    drakes: { length: drakeLength },
   }[game];
   const playing = people.filter((m) => m.role === 'player' && m.connected);
   const players = playing.length;
@@ -361,6 +363,9 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
             </label>
           )}
         </>
+      )}
+      {game === 'drakes' && !tooFew && (
+        <Choice label={t('drLength')} value={drakeLength} onChange={setDrakeLength} options={DRAKE_LENGTHS.map((id) => ({ value: id, label: t(`drLength.${id}`, { n: drakeRounds(players, id).length }) }))} />
       )}
       {game === 'skat' && !tooFew && (
         <Choice label={t('skRounds')} value={skatRounds} onChange={setSkatRounds} options={SKAT_ROUNDS.map((n) => ({ value: n, label: t('skDeals', { n: n * players }) }))} />

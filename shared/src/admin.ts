@@ -13,7 +13,7 @@ export const AUDIT_KINDS = [
   'start', 'end', 'chips', 'released', 'nudged', 'idle', 'returned', 'sameSeat', 'sameNetwork', 'whisper', 'evening', 'effects', 'twist', 'troll',
   'rejected', 'denied', 'flood', 'codeGuessing',
   'ownerLogin', 'ownerWrong', 'ownerBlocked', 'loginBlocked', 'admin', 'link',
-  'block', 'unblock', 'kicked', 'closed', 'silenced', 'erased', 'chatRead', 'switched',
+  'block', 'unblock', 'kicked', 'closed', 'silenced', 'erased', 'chatRead', 'switched', 'friend', 'picture',
 ] as const;
 export type AuditKind = (typeof AUDIT_KINDS)[number];
 
@@ -67,6 +67,9 @@ export interface AdminAnswers {
   switches: { off: Switch[] };
   log: { rows: LogRow[]; more: boolean };
   link: { token: string };
+  friend: { ok: true };
+  /** Das eigene Profilbild: Adresse und Kennung, unter der es der Server ausliefert. */
+  picture: { url: string | null; id: string | null };
   block: { ok: true };
   guest: { ok: true };
   kick: { ok: true };
@@ -77,4 +80,4 @@ export interface AdminAnswers {
   switch: { ok: true };
 }
 export type AdminAction = keyof AdminAnswers;
-export type AdminError = 'invalid' | 'denied' | 'offline' | 'gone' | 'protected' | 'tooFast';
+export type AdminError = 'invalid' | 'denied' | 'offline' | 'gone' | 'protected' | 'tooFast' | 'noPicture';

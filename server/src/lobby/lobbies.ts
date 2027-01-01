@@ -41,6 +41,7 @@ import { CHIP_GAMES, GAME_MODULES, type Ctx, type Step } from 'shared/games';
 import { Scorer, type MatchReport } from './matches.ts';
 import { newCode, newId, newPhotoId, newToken, random } from '../random.ts';
 import { Diary } from './diary.ts';
+import type { Face } from '../account/pictures.ts';
 import { steer, type Troll } from './troll.ts';
 
 /** So lange darf der Host kurz weg sein, bevor jemand nachrückt. */
@@ -77,6 +78,8 @@ export interface Member extends Profile {
   /** Zier aus Trophäen, gehört zum Konto. */
   look: Look;
   admin: boolean;
+  /** Von Admins als Freund markiert. */
+  friend: boolean;
   wishes: GameId[];
 }
 
@@ -103,6 +106,7 @@ export interface Visitor {
   from?: string;
   look?: Look;
   admin?: boolean;
+  friend?: boolean;
 }
 
 /** Auf wen das Spiel wartet und wie oft schon nachgefragt wurde. */
@@ -169,6 +173,9 @@ export class Lobbies {
   /** Eine Partie ging zu Ende, auch ohne Konten. */
   onFinished: (lobby: Lobby, match: MatchReport) => void = () => undefined;
 
+  /** Setzt das Profilbild eines Kontos an den Avatar, wenn es eines hat. */
+  face: Face = (_, avatar) => avatar;
+
   constructor(
     private readonly now: () => number = Date.now,
     private readonly report: (match: MatchReport) => void = () => undefined,
@@ -228,7 +235,7 @@ export class Lobbies {
     let member = lobby.members.find((m) => m.player === player) ?? lobby.members.find((m) => m.player === null && same(m));
     const how = member ? 'same' : 'new';
     const match = lobby.event?.match;
-    if (member) Object.assign(member, { ...profile, connected: true, account: visitor.account ?? null, look: visitor.look ?? PLAIN, admin: visitor.admin ?? false, device: visitor.device ?? '', player });
+    if (member) Object.assign(member, { ...profile, connected: true, account: visitor.account ?? null, look: visitor.look ?? PLAIN, admin: visitor.admin ?? false, friend: visitor.friend ?? false, device: visitor.device ?? '', player });
     else {
       const role = match ? (plays ? 'player' : 'spectator') : (['player', 'spectator'] as const).find((r) => hasRoom(lobby, r));
       if (!role || !hasRoom(lobby, role)) return fail('lobbyFull');
@@ -274,7 +281,7 @@ export class Lobbies {
     const same = (m: Member) => (!!visitor.account && m.account === visitor.account) || (!!visitor.device && m.device === visitor.device);
     const seated = lobby.members.find(same);
     if (seated) {
-      Object.assign(seated, { ...profile, connected: true, account: visitor.account ?? null, look: visitor.look ?? PLAIN, admin: visitor.admin ?? false, device: visitor.device ?? '' });
+      Object.assign(seated, { ...profile, connected: true, account: visitor.account ?? null, look: visitor.look ?? PLAIN, admin: visitor.admin ?? false, friend: visitor.friend ?? false, device: visitor.device ?? '' });
       this.changed(lobby);
       return { ok: true, data: { lobby, member: seated, how: 'same' } };
     }
@@ -291,7 +298,7 @@ export class Lobbies {
     return { ok: true, data: { lobby, member, how: before ? 'back' : 'new' } };
   }
 
-  resume(code: string, token: string, { account = null, device = '', look = PLAIN, admin = false }: Visitor = {}): Result<Entry> {
+  resume(code: string, token: string, { account = null, device = '', look = PLAIN, admin = false, friend = false }: Visitor = {}): Result<Entry> {
     const lobby = this.byCode.get(code);
     if (!lobby) return fail('lobbyNotFound');
     const member = lobby.members.find((m) => m.token === token);
@@ -305,6 +312,7 @@ export class Lobbies {
     member.account = account;
     member.look = look;
     member.admin = admin;
+    member.friend = friend;
     member.device = device;
     this.changed(lobby);
     this.beginMatch(lobby);
@@ -334,10 +342,10 @@ export class Lobbies {
   }
 
   /** Zieht das Konto überall um, wo es gerade sitzt. Liefert die Tische. */
-  wear(account: string, look: Look): Lobby[] {
+  wear(account: string, look: Look, friend?: boolean): Lobby[] {
     return this.all().filter((lobby) => {
       const mine = lobby.members.filter((m) => m.account === account);
-      for (const member of mine) member.look = look;
+      for (const member of mine) Object.assign(member, { look }, friend === undefined ? {} : { friend });
       if (mine.length) lobby.version++;
       return mine.length > 0;
     });
@@ -866,6 +874,7 @@ export class Lobbies {
   }
 
   view(lobby: Lobby, memberId: string, isOwner: boolean): LobbyView {
+    const face = (m: Pick<Member, 'account' | 'avatar'>) => this.face(m.account, m.avatar);
     return {
       code: lobby.code,
       version: lobby.version,
@@ -893,12 +902,12 @@ export class Lobbies {
       prank: lobby.prank && { ...lobby.prank },
       reveal: lobby.reveal,
       troll: this.trollView(lobby, isOwner),
-      members: lobby.members.map(({ id, name, avatar, role, connected, chips, look, admin, wishes }, i) => {
+      members: lobby.members.map(({ id, account, name, avatar, role, connected, chips, look, admin, friend, wishes }, i) => {
         const wait = lobby.table?.waits.get(id);
         return {
           id,
           name: lobby.prank?.kind === 'names' ? [...name].reverse().join('') : name,
-          avatar: lobby.prank?.kind === 'swap' ? lobby.members[(i + 1) % lobby.members.length]!.avatar : avatar,
+          avatar: face(lobby.prank?.kind === 'swap' ? lobby.members[(i + 1) % lobby.members.length]! : { account, avatar }),
           role,
           connected,
           chips,
@@ -908,6 +917,7 @@ export class Lobbies {
           title: look.title === ADMIN_TITLE && !admin ? null : look.title,
           frame: look.frame,
           admin,
+          friend: friend && !admin,
           wishes,
         };
       }),
@@ -969,7 +979,7 @@ export class Lobbies {
     for (const lobby of this.byCode.values()) this.closeTable(lobby);
   }
 
-  private newMember({ name, avatar }: Profile, role: Role, { account = null, device = '', from = '', look = PLAIN, admin = false }: Visitor): Member {
+  private newMember({ name, avatar }: Profile, role: Role, { account = null, device = '', from = '', look = PLAIN, admin = false, friend = false }: Visitor): Member {
     return {
       id: newId(),
       token: newToken(),
@@ -988,6 +998,7 @@ export class Lobbies {
       player: null,
       look,
       admin,
+      friend,
       wishes: [],
     };
   }

@@ -35,7 +35,7 @@ export function Seat({ id, active, faded = false, mark, children, onOpen }: Seat
         <Taken id={id} />
         <Bubble id={id} />
       </span>
-      <span className="name"><PersonName admin={member?.admin}>{nameOf(id)}</PersonName></span>
+      <span className="name"><PersonName admin={member?.admin} friend={member?.friend}>{nameOf(id)}</PersonName></span>
       {children}
     </li>
   );
@@ -67,7 +67,7 @@ export function Side({ id, active, label, children }: { id: string; active: bool
         <Bubble id={id} />
       </span>
       <span className="who">
-        <span className="name"><PersonName admin={member?.admin}>{nameOf(id)}</PersonName></span>
+        <span className="name"><PersonName admin={member?.admin} friend={member?.friend}>{nameOf(id)}</PersonName></span>
         <span className="small muted">{label}</span>
       </span>
       <span className="extra">{children}</span>

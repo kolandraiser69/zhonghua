@@ -289,12 +289,12 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
     else if (spots(v) !== spots(before)) sound(v.last?.hit ? 'caught' : 'place');
     if (v.last?.hit && !before.last?.hit) say(v.last.id, 'ldHit', { about: v.last.hit });
     if (v.phase === 'done' && before.phase !== 'done') ended(v.winner, v.seats.map((s) => s.id));
-  } else if (next.game === 'watten' || next.game === 'skat' || next.game === 'canasta') {
+  } else if (next.game === 'watten' || next.game === 'skat' || next.game === 'canasta' || next.game === 'drakes') {
     const before = old?.game === next.game ? old.view : null;
     const v = next.view;
     if (!before || before.deal !== v.deal || before.round !== v.round) out.takes.push(...v.seats.filter((s) => s.count > 0).map((s) => ({ id: s.id, count: 3 })));
     else if (before.step !== v.step && v.said && v.said.what !== 'draw') {
-      const { id, what, n } = v.said;
+      const { id, what, n } = v.said as { id: string; what: string; n?: number };
       say(id, `said.${next.game}.${what}` as MessageKey, n === undefined ? {} : { values: { n } });
       if (what === 'raise' || what === 'canasta' || what === 'call') sound('call');
     }

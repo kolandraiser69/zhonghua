@@ -19,6 +19,7 @@ import {
   type Profile,
   type Result,
 } from 'shared';
+import type { Face } from '../account/pictures.ts';
 import type { Entry, Lobbies, Lobby, Visitor } from '../lobby/lobbies.ts';
 import type { MatchReport } from '../lobby/matches.ts';
 import { newCode, newId, newToken, random } from '../random.ts';
@@ -90,6 +91,8 @@ export class Events {
   onChange: (code: string, event: GameEvent | null) => void = () => undefined;
   /** An diesem Tisch hat sich von außen etwas geändert. */
   onTable: (lobby: Lobby) => void = () => undefined;
+
+  face: Face = (_, avatar) => avatar;
 
   constructor(
     private readonly lobbies: Lobbies,
@@ -404,7 +407,7 @@ export class Events {
       code, title, game, mode, setting, startsAt, status, hostName, totalRounds,
       youId: viewer.player && event.players.some((p) => p.id === viewer.player) ? viewer.player : null,
       manages: this.manages(event, viewer),
-      players: event.players.map(({ id, name, avatar, out }) => ({ id, name, avatar, out })),
+      players: event.players.map(({ id, name, avatar, account, out }) => ({ id, name, avatar: this.face(account, avatar), out })),
       rounds: event.rounds.map((round) => round.map(match)),
       canNext: this.canNext(event),
       table: this.ranking(event),

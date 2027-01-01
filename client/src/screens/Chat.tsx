@@ -1,6 +1,6 @@
 import { PaperPlaneRight, Smiley, Users, X } from '@phosphor-icons/react';
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { CHAT_MAX, hushed, mayWhisper, REACTION_MS, REACTIONS, type ChatMessage, type LobbyView } from 'shared';
+import { CHAT_MAX, hushed, mayWhisper, REACTION_MS, REACTIONS, type ChatMessage, type MemberView, type LobbyView } from 'shared';
 import { useChat } from '../chat.ts';
 import { useI18n } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
@@ -115,7 +115,7 @@ export function ChatSheet({ view, onClose }: { view: LobbyView; onClose: () => v
       <div className={picking ? 'chatLog short' : 'chatLog'} ref={list} role="log" tabIndex={0} aria-label={t('chat')}>
         {messages.length === 0 && <p className="muted">{t('chatEmpty')}</p>}
         {messages.map((m) => (
-          <Line key={m.id} message={m} you={view.youId} admin={view.members.some((p) => p.id === m.from && p.admin)} />
+          <Line key={m.id} message={m} you={view.youId} person={view.members.find((p) => p.id === m.from)} />
         ))}
       </div>
       <form className="chatForm" onSubmit={(e) => void send(e)}>
@@ -177,12 +177,12 @@ export function ChatSheet({ view, onClose }: { view: LobbyView; onClose: () => v
   );
 }
 
-function Line({ message: { from, name, to, text }, you, admin }: { message: ChatMessage; you: string; admin: boolean }) {
+function Line({ message: { from, name, to, text }, you, person }: { message: ChatMessage; you: string; person: MemberView | undefined }) {
   const { t } = useI18n();
   const who = from === you ? t('you') : name;
   return (
     <p className={to ? 'whisper' : undefined}>
-      <strong><PersonName admin={admin}>{who}</PersonName></strong>{' '}
+      <strong><PersonName admin={person?.admin} friend={person?.friend}>{who}</PersonName></strong>{' '}
       {to && <span className="small muted">{to.id === you ? t('whispersYou') : t('whisperTo', { name: to.name })} </span>}
       <ChatText text={text} />
     </p>

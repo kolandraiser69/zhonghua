@@ -333,4 +333,12 @@ export const bs: Rules = {
     ['Tok', 'Izaberi ulog po kuglici, nivo i 1, 3, 5 ili 10 kuglica. Na svakom od 12 klinova kuglica slučajno ide lijevo ili desno. Svi igraju istovremeno, svako za sebe.'],
     ['Nivoi', 'Mirno u sredini vraća skoro sve, Divlje skoro ništa, ali na rubu vrlo mnogo. Rub je rijedak: sasvim vani padne oko jedna od 2.000 kuglica. Dugoročno kuća zadržava oko 3 %.'],
   ],
+  drakes: [
+    ['Cilj', 'Prije svake runde najavi koliko štihova ćeš uzeti i pogodi tačno taj broj. Poslije posljednje runde pobjeđuje ko ima najviše bodova.'],
+    ['Karte', '60 karata: plamen, val, list i zvijezda od 1 do 13, uz četiri zmaja i četiri žabe. U prvoj rundi ima malo karata, zatim svaki put više, dok se u posljednjoj ne podijele sve.'],
+    ['Adut', 'Poslije dijeljenja otkriva se jedna karta, njena boja je adut. Kod zmaja boju bira djelitelj, kod žabe i u posljednjoj rundi nema aduta.'],
+    ['Štihovi', 'Prvi najavljuje i igra ko sjedi lijevo od djelitelja. Prvu boju u štihu moraš pratiti ako možeš. Zmajeve i žabe smiješ uvijek igrati. Ako je prva karta zmaj, svi su slobodni.'],
+    ['Ko nosi štih', 'Prvi zmaj uvijek dobija. Inače najviši adut, inače najviša karta prve boje. Žabe gube, a ako svi igraju žabe, dobija prva.'],
+    ['Bodovi', 'Tačno pogođeno: 20 bodova i 10 za svaki štih. Promašeno: 10 bodova manje za svaki štih viška ili manjka. Kratka partija preskače svaku drugu rundu. Ako neko ode, partija završava bez bodovanja.'],
+  ],
 };

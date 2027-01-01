@@ -333,4 +333,12 @@ export const gsw: Rules = {
     ['Ablauf', 'Wähl de Iisatz pro Chugle, d Stufe und 1, 3, 5 oder 10 Chugle. A jedem vo de 12 Stift gaht s zuefällig nach links oder rächts. Alli spiled gliichziitig für sich.'],
     ['Stufe', 'Ruhig zahlt i de Mitti fascht alles zrugg, Wild fascht nüt, defür am Rand sehr vil. De Rand isch sälte: Ganz usse landet öppe eini vo 2’000 Chugle. Uf langi Sicht bhaltet s Huus rund 3 %.'],
   ],
+  drakes: [
+    ['Ziil', 'Säg vor jedere Rundi aa, wie vil Stich du machsch, und triff gnau die Zahl. Nach de letschte Rundi günnt, wer am meischte Pünkt het.'],
+    ['Charte', '60 Charte: Flamme, Wälle, Blatt und Stern vo 1 bis 13, dezue vier Drache und vier Frösch. I de erschte Rundi git s wenig Charte, dänn jedes Mal meh, bis i de letschte Rundi alli verteilt sind.'],
+    ['Trumpf', 'Nach em Gää wird e Charte ufdeckt, iri Farb isch Trumpf. Bi eme Drache wählt de Geber d Farb, bi eme Frosch und i de letschte Rundi git s kei Trumpf.'],
+    ['Stich', 'Links vom Geber wird zerscht aagseit und usgspillt. Di erscht Farb im Stich muesch bediene, wänn d chasch. Drache und Frösch dörfsch immer legge. Liit en Drache als erschti Charte, sind alli frei.'],
+    ['Wer de Stich überchunt', 'De erscht Drache günnt immer. Susch de höchscht Trumpf, susch di höchscht Charte vo de usgspillte Farb. Frösch verlüüred, nur wänn alli Frösch legged, günnt de erscht.'],
+    ['Pünkt', 'Gnau troffe: 20 Pünkt und 10 für jede Stich. Denäbet: 10 Pünkt Abzug für jede Stich z vil oder z wenig. Di churz Partie laat jedi zweiti Rundi us. Gaht öpper, isch d Partie ohni Wertig fertig.'],
+  ],
 };

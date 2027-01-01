@@ -14,6 +14,7 @@ import {
   type TableRow,
 } from 'shared';
 import { LOG_PAGE, type Accounts } from '../account/accounts.ts';
+import { PICTURE_URL_MAX, type Pictures } from '../account/pictures.ts';
 import type { Audit, Person } from '../audit.ts';
 import type { Events } from '../events/events.ts';
 import { json, readJson } from '../http.ts';
@@ -32,6 +33,7 @@ export interface AdminDeps {
   events: Events;
   bans: Bans;
   switches: Switches;
+  pictures: Pictures;
   hands: TableHands;
 }
 /** Wer gerade fragt. Der Besitzer ist ein Admin, der in diesem Browser auch sein Passwort eingegeben hat. */
@@ -43,7 +45,7 @@ type Input = Record<string, unknown>;
 type Refusal = { error: AdminError };
 type Actions = { [A in AdminAction]: (input: Input, boss: Boss) => Promise<AdminAnswers[A] | Refusal> };
 
-const STATUS: Record<AdminError, number> = { invalid: 400, denied: 403, offline: 503, gone: 404, protected: 403, tooFast: 429 };
+const STATUS: Record<AdminError, number> = { invalid: 400, denied: 403, offline: 503, gone: 404, protected: 403, tooFast: 429, noPicture: 422 };
 const fine = { ok: true } as const;
 const no = (error: AdminError): Refusal => ({ error });
 const text = (v: unknown, max = 64): string => (typeof v === 'string' ? cleanText(v.slice(0, max * 4), max) : '');
@@ -78,7 +80,7 @@ export async function adminRoute(req: IncomingMessage, res: ServerResponse, acti
   }
 }
 
-function actions({ accounts, audit, lobbies, events, bans, switches, hands }: AdminDeps): Actions {
+function actions({ accounts, audit, lobbies, events, bans, switches, pictures, hands }: AdminDeps): Actions {
   const by = ({ me }: Boss): { by?: Person } => (me ? { by: { account: me.id, name: me.username } } : {});
   const person = (m: Member): Person => ({ account: m.account, name: m.name });
   const at = (lobby: Lobby) => ({ lobby: lobby.code, game: lobby.table?.game ?? lobby.game });
@@ -117,7 +119,7 @@ function actions({ accounts, audit, lobbies, events, bans, switches, hands }: Ad
       const guests = bans.list();
       if (!accounts.enabled) return { people: [], guests };
       const rows = await accounts.search(text(input.search, 40));
-      return { people: rows.map((p) => ({ ...p, protected: safe(boss, p) })), guests };
+      return { people: rows.map((p) => ({ ...p, avatar: pictures.face(p.id, p.avatar), protected: safe(boss, p) })), guests };
     },
 
     link: async (input, boss) => {
@@ -133,6 +135,28 @@ function actions({ accounts, audit, lobbies, events, bans, switches, hands }: Ad
     },
 
     block: (input, boss) => (typeof input.on === 'boolean' ? block(boss, text(input.id), input.on) : Promise.resolve(no('invalid'))),
+
+    friend: async (input, boss) => {
+      const target = await accounts.find(text(input.id));
+      if (!target) return no('gone');
+      if (typeof input.on !== 'boolean' || target.role === 'admin') return no('invalid');
+      const look = await accounts.setFriend(target.id, input.on);
+      hands.wear(target.id, look, input.on);
+      audit.add({ kind: 'friend', ...by(boss), to: { account: target.id, name: target.username }, detail: { on: input.on } });
+      return fine;
+    },
+
+    /** Nur das eigene Bild. Ohne `url` zeigt es nur den Stand, mit `null` kommt der Avatar zurück. */
+    picture: async (input, { me }) => {
+      if (!me) return no('denied');
+      if (input.url !== undefined) {
+        const url = input.url === null ? null : typeof input.url === 'string' && input.url.length <= PICTURE_URL_MAX ? input.url.trim() : '';
+        if (!(await pictures.set(me.id, url))) return no('noPicture');
+        audit.add({ kind: 'picture', by: { account: me.id, name: me.username }, detail: { on: url !== null } });
+        hands.broadcastAll();
+      }
+      return pictures.of(me.id);
+    },
 
     /** Hebt die Sperre eines Browsers auf. */
     guest: async (input, boss) => {
@@ -154,7 +178,7 @@ function actions({ accounts, audit, lobbies, events, bans, switches, hands }: Ad
         people: lobby.members.map((m) => ({
           id: m.id,
           name: m.name,
-          avatar: m.avatar,
+          avatar: pictures.face(m.account, m.avatar),
           role: m.role,
           host: m.id === lobby.hostId,
           connected: m.connected,

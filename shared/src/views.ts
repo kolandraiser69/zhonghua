@@ -3,6 +3,7 @@ import type { RingSign, PegRisk, RoadLevel } from './odds.ts';
 import type { WolfExtra, WolfRole, WordCategory, WordLanguage } from './words.ts';
 import type { SlotRound } from './slots.ts';
 import type { Ship } from './fleet.ts';
+import type { DrakesView } from './drakes.ts';
 import type { JadeView } from './jade.ts';
 import type { LockView } from './lock.ts';
 import type { SudokuView } from './sudoku.ts';
@@ -50,6 +51,7 @@ export type TableView = { key: string } & (
   | { game: 'watten'; view: WattenView }
   | { game: 'skat'; view: SkatView }
   | { game: 'canasta'; view: CanastaView }
+  | { game: 'drakes'; view: DrakesView }
   | { game: 'sketch'; view: SketchView }
   | { game: 'city'; view: CityView }
   | { game: 'whoami'; view: WhoamiView }

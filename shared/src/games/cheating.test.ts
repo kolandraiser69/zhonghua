@@ -23,7 +23,7 @@ const PLAYERS = ['ana', 'ben', 'cem', 'dia', 'eli'];
 const [A, B] = PLAYERS as [string, string];
 const WATCHER = 'zuschauer';
 const STRANGER = 'fremd';
-const COUNT: Partial<Record<GameId, number>> = { mahjong: 4, mist: 4, ludo: 4, watten: 4, skat: 3, canasta: 4 };
+const COUNT: Partial<Record<GameId, number>> = { mahjong: 4, mist: 4, ludo: 4, watten: 4, skat: 3, canasta: 4, drakes: 4 };
 const TWO = new Set<GameId>(['chess', 'backgammon', 'go', 'shogi', 'checkers', 'connect', 'tictactoe', 'ships', 'mill', 'xiangqi', 'lantern']);
 const OPTIONS: Partial<Record<GameId, unknown[]>> = {
   chess: [{ white: A, black: B, minutes: 5, increment: 0 }],
@@ -44,6 +44,7 @@ const OPTIONS: Partial<Record<GameId, unknown[]>> = {
   jade: [{}],
   watten: [{ goal: 11 }, { goal: 15, partner: B }],
   skat: [{ rounds: 1 }, { rounds: 4 }],
+  drakes: [{ length: 'short' }, { length: 'full' }],
   canasta: [{ goal: 1500 }, { goal: 5000, partner: B }],
 };
 const GUESSES = [
@@ -142,6 +143,7 @@ const SHAPES: Partial<Record<GameId, (r: Rnd, view: Any, who: string) => unknown
   watten: (r, v) => some<unknown>(r, [
     { type: 'rank', rank: some(r, ['7', 'K', 'O']) }, { type: 'suit', suit: some(r, ['E', 'H']) }, ...[0, 1, 2, 3].map(() => ({ type: 'play', card: some(r, v.hand) })), { type: some(r, ['raise', 'accept', 'fold', 'next']) },
   ]),
+  drakes: (r, v) => some<unknown>(r, [{ type: 'bid', n: r(v.cards + 1) }, { type: 'trump', suit: some(r, ['r', 'b', 'g', 'y']) }, { type: 'next' }, ...[0, 1, 2].map(() => ({ type: 'play', card: some(r, v.hand) }))]),
   skat: (r, v) => some<unknown>(r, [
     { type: 'bid' }, { type: r(3) ? 'bid' : 'pass' }, { type: 'take' }, { type: 'next' }, ...[0, 1, 2].map(() => ({ type: 'play', card: some(r, v.hand) })),
     { type: 'call', game: some(r, ['c', 's', 'h', 'd', 'grand', 'null']), push: v.phase === 'push' ? v.hand.slice(0, 2) : [], ouvert: r(6) === 0 },
@@ -241,6 +243,9 @@ const HIDE: Partial<Record<GameId, (s: Any, v: string, r: Rnd) => void>> = {
   },
   watten(s, v) {
     for (const seat of s.seats) if (seat.id !== v) seat.hand = seat.hand.map(() => 'E7');
+  },
+  drakes(s, v) {
+    for (const seat of s.seats) if (seat.id !== v) seat.hand = seat.hand.map(() => 'r1');
   },
   skat(s, v) {
     for (const id of Object.keys(s.hands)) if (id !== v && !(s.call?.ouvert && id === s.declarer)) s.hands[id] = s.hands[id].map(() => '7c');

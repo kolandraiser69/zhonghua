@@ -185,7 +185,7 @@ function Player({ member, you, host, onOpen }: SeatProps) {
         <Avatar seed={member.avatar} frame={member.frame} size={56} />
         {host && <span className="mark">{t('host')}</span>}
       </span>
-      <span className="name"><PersonName admin={member.admin}>{you ? t('you') : member.name}</PersonName></span>
+      <span className="name"><PersonName admin={member.admin} friend={member.friend}>{you ? t('you') : member.name}</PersonName></span>
       {member.title && <span className="wornTitle">{t(`trophy.${member.title}`)}</span>}
       <span className="muted tabular">{member.connected ? number(member.chips) : t('offline')}</span>
     </>
@@ -207,7 +207,7 @@ function Watcher({ member, you, host, onOpen }: SeatProps) {
       <span className="seat" data-at={member.id}>
         <Avatar seed={member.avatar} size={24} />
       </span>
-      <PersonName admin={member.admin}>{you ? t('you') : member.name}</PersonName>
+      <PersonName admin={member.admin} friend={member.friend}>{you ? t('you') : member.name}</PersonName>
       {host && ` (${t('host')})`}
     </>
   );

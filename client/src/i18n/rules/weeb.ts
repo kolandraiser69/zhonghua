@@ -334,4 +334,12 @@ export const weeb: Rules = {
     ['Ablauf', 'Wähle den Einsatz pro Kugel, die Stufe und 1, 3, 5 oder 10 Kugeln. An jedem der 12 Stifte geht es zufällig nach links oder rechts. Alle spielen gleichzeitig für sich.'],
     ['Stufen', 'Ruhig zahlt in der Mitte fast alles zurück, Wild fast nichts, dafür am Rand sehr viel. Der Rand ist selten: Ganz außen landet etwa eine von 2.000 Kugeln. Auf lange Sicht behält das Haus rund 3 %.'],
   ],
+  drakes: [
+    ['Ziel', 'Sag vor jeder Runde an, wie viele Stiche du machst, und triff genau diese Zahl. Nach der letzten Runde gewinnt, wer die meisten Punkte hat.'],
+    ['Karten', '60 Karten: Flamme, Welle, Blatt und Stern von 1 bis 13, dazu vier Drachen und vier Frösche. In der ersten Runde gibt es wenige Karten, danach jedes Mal mehr, bis in der letzten Runde alle verteilt sind.'],
+    ['Trumpf', 'Nach dem Geben wird eine Karte aufgedeckt, ihre Farbe ist Trumpf. Bei einem Drachen wählt der Geber die Farbe, bei einem Frosch und in der letzten Runde gibt es keinen Trumpf.'],
+    ['Stiche', 'Links vom Geber wird zuerst angesagt und ausgespielt. Die erste Farbe im Stich musst du bedienen, wenn du kannst. Drachen und Frösche darfst du immer legen. Liegt ein Drache als erste Karte, sind alle frei.'],
+    ['Wer den Stich bekommt', 'Der erste Drache gewinnt immer. Sonst der höchste Trumpf, sonst die höchste Karte der ausgespielten Farbe. Frösche verlieren, nur wenn alle Frösche legen, gewinnt der erste.'],
+    ['Punkte', 'Genau getroffen: 20 Punkte und 10 für jeden Stich. Daneben: 10 Punkte Abzug für jeden Stich zu viel oder zu wenig. Die kurze Partie lässt jede zweite Runde aus. Geht jemand, endet die Partie ohne Wertung.'],
+  ],
 };

@@ -88,6 +88,7 @@
   flex: none;
   border-radius: 50%;
   background: var(--surface);
+  object-fit: cover;
 }
 
 /* Sheet */
@@ -131,13 +132,13 @@
 }
 
 /* Ein Admin: die Marke in Rot, daneben der Name, durch den langsam die Farben wandern. */
-.admin {
+.marked {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   max-width: 100%;
 }
-.admin svg {
+.marked svg {
   flex: none;
   width: auto;
   height: 0.95em;
@@ -156,6 +157,17 @@
 }
 :root[data-theme='light'] .adminName {
   --hues: #b3261e, #974900, #755800, #1f6b3a, #0a5f7a, #4a45b5, #972a7b, #b3261e;
+}
+/* Ein Freund: heller Ziegel mit 友, der Name in ruhigem Gold. */
+.friendName {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--yellow);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-theme='light'] .friendName {
+  color: #7d5a00;
 }
 @keyframes hues {
   to {
