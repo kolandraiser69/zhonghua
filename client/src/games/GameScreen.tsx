@@ -236,6 +236,8 @@ function Game({ table }: { table: TableView }) {
       return <Games.ChaseGame view={table.view} />;
     case 'pablo':
       return <Games.PabloGame view={table.view} />;
+    case 'thread':
+      return <Games.ThreadGame view={table.view} />;
     case 'fever':
       return <Games.FeverGame view={table.view} />;
     case 'drakes':

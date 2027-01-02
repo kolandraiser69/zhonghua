@@ -6,6 +6,7 @@ import type { Ship } from './fleet.ts';
 import type { DrakesView } from './drakes.ts';
 import type { FeverView } from './fever.ts';
 import type { PabloView } from './pablo.ts';
+import type { ThreadView } from './thread.ts';
 import type { ChaseView } from './chase.ts';
 import type { IslesView } from './isles.ts';
 import type { LifeView } from './life.ts';
@@ -61,6 +62,7 @@ export type TableView = { key: string } & (
   | { game: 'drakes'; view: DrakesView }
   | { game: 'pablo'; view: PabloView }
   | { game: 'fever'; view: FeverView }
+  | { game: 'thread'; view: ThreadView }
   | { game: 'sketch'; view: SketchView }
   | { game: 'doodles'; view: ChainView }
   | { game: 'tales'; view: ChainView }

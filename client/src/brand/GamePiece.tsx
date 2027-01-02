@@ -581,6 +581,17 @@ const PIECES: Record<GameId, ReactElement> = {
       <path d="M38 19C50 15 70 15 82 19V24C70 20 50 20 38 24Z" fill="var(--ink)" />
     </>
   ),
+  thread: (
+    <>
+      <path d="M22 12H98V26H22ZM22 94H98V108H22Z" fill="var(--yellow)" className="cut" strokeWidth="3" />
+      <path d="M30 26H90V94H30Z" fill="var(--piece)" className="cut" strokeWidth="3" />
+      <path d="M36 32H84V42H36Z" fill="var(--red)" />
+      <path d="M36 46H84V56H36Z" fill="var(--blue)" />
+      <path d="M36 60 44 70 52 60 60 70 68 60 76 70 84 60" fill="none" stroke="var(--green)" strokeWidth="5" strokeLinejoin="round" />
+      <path d="M42 76V94M50 76V94M58 76V94M66 76V94M74 76V94M82 76V94" stroke="var(--ink)" strokeWidth="2.600" />
+      <path d="M60 82C76 74 92 82 100 72S112 52 104 48" fill="none" stroke="var(--red)" strokeWidth="4" strokeLinecap="round" />
+    </>
+  ),
   fever: (
     <>
       <Card rank="A" suit={DIAMOND} red transform="translate(8 20) rotate(-10)" />

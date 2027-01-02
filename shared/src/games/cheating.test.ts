@@ -7,6 +7,7 @@ import { canastaRank, isWild } from '../cardgames.ts';
 import { BUILDS, canBuild, geoOf, GOODS, openSpot } from '../isles.ts';
 import { markWord } from '../lock.ts';
 import { PABLO_ROLES } from '../pablo.ts';
+import { GOODS_T, PATHS, payFor } from '../thread.ts';
 import { chainOf } from './chains.ts';
 import { categoryOf, WORD_COUNT } from './words.ts';
 import { GAME_MODULES, type Ctx } from './index.ts';
@@ -27,7 +28,7 @@ const PLAYERS = ['ana', 'ben', 'cem', 'dia', 'eli'];
 const [A, B] = PLAYERS as [string, string];
 const WATCHER = 'zuschauer';
 const STRANGER = 'fremd';
-const COUNT: Partial<Record<GameId, number>> = { mahjong: 4, mist: 4, ludo: 4, watten: 4, skat: 3, canasta: 4, drakes: 4, wires: 4, chase: 4, isles: 4, life: 4, pablo: 4 };
+const COUNT: Partial<Record<GameId, number>> = { mahjong: 4, mist: 4, ludo: 4, watten: 4, skat: 3, canasta: 4, drakes: 4, wires: 4, chase: 4, isles: 4, life: 4, pablo: 4, thread: 4 };
 const TWO = new Set<GameId>(['chess', 'backgammon', 'go', 'shogi', 'checkers', 'connect', 'tictactoe', 'ships', 'mill', 'xiangqi', 'lantern']);
 const OPTIONS: Partial<Record<GameId, unknown[]>> = {
   chess: [{ white: A, black: B, minutes: 5, increment: 0 }],
@@ -59,6 +60,7 @@ const OPTIONS: Partial<Record<GameId, unknown[]>> = {
   life: [{}],
   pablo: [{ goal: 6 }, { goal: 8 }],
   fever: [{ stages: 4, minutes: 0 }, { stages: 8, minutes: 10 }],
+  thread: [{ length: 3 }, { length: 4 }],
   drakes: [{ length: 'short' }, { length: 'full' }],
   canasta: [{ goal: 1500 }, { goal: 5000, partner: B }],
 };
@@ -233,6 +235,16 @@ const SHAPES: Partial<Record<GameId, (r: Rnd, view: Any, who: string) => unknown
       { type: 'name', role: some(r, PABLO_ROLES) }, { type: 'swap', id: other.id }, { type: 'redraw', houses: v.hand.slice(0, r(3)) }, { type: 'raze', id: other.id, house: some(r, other.row.length ? other.row : ['well']) }, { type: 'next' },
     ]);
   },
+  thread: (r, v) => {
+    const me = v.seats.find((s: Any) => s.id === v.turn) ?? v.seats[0];
+    const path = some(r, PATHS);
+    return some<unknown>(r, [
+      v.phase === 'people' ? { type: 'people', people: some(r, v.offer ?? ['river']) } : { type: 'step', path, pay: payFor(me.goods, path, Math.min(11, me.paths[path]), 0) ?? me.goods },
+      { type: 'step', path, pay: { grain: r(2), folk: r(2), gold: r(2), idea: r(2) } }, { type: 'good', good: some(r, GOODS_T) }, { type: 'land', at: some(r, v.targets.length ? v.targets : [0]) },
+      { type: 'invent', invention: some(r, v.market.length ? v.market : ['wheel']) }, { type: 'place', at: r(36), turn: r(4) }, { type: 'place', at: r(36), turn: r(4) }, { type: 'next' },
+      r(4) ? null : { type: 'era', card: v.hand.length ? some(r, v.hand) : null }, r(4) ? null : { type: 'era', card: null },
+    ]);
+  },
   fever: (r, v) => {
     const ids = (v.mine?.stage === 'craft' ? v.mine.shown : (v.mine?.hand ?? [])).map((c: Any) => c.id).slice(0, 1 + r(5));
     const charm = some(r, [...(v.mine?.shop?.charms ?? []), ...(v.mine?.charms ?? []).map((c: Any) => c.id), 'fan']);
@@ -402,6 +414,13 @@ const HIDE: Partial<Record<GameId, (s: Any, v: string, r: Rnd) => void>> = {
       seat.hand = seat.hand.map(() => 'well');
       seat.roles = seat.roles.map((r: string) => (known.has(r) ? r : 'shadow'));
     }
+  },
+  thread(s, v) {
+    s.deck = s.deck.map(() => 'harvest');
+    s.pile = s.pile.map(() => 'harvest');
+    s.stock = s.stock.map(() => 'wheel');
+    for (const land of s.lands) if (land.find === null) land.hidden = 'pts';
+    for (const seat of s.seats) if (seat.id !== v) Object.assign(seat, { hand: seat.hand.map(() => 'harvest'), offer: ['river', 'star'] });
   },
   fever(s, v) {
     s.seed = 1;

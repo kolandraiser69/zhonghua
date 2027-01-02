@@ -391,6 +391,14 @@ export const it: Rules = {
     ['Negozio', 'Dopo ogni ostacolo ricevi da 3 a 5 monete, 1 per ogni mano avanzata e 1 di interessi ogni 5 monete risparmiate, al massimo 5. Compri talismani, pergamene per mani migliori e lavori sulle tue carte.'],
     ['Fine', 'Il round finisce quando nessuno gioca più o scade il tempo comune. Puoi smettere quando vuoi da «Mani», ciò che hai superato conta. Si può giocare da soli.'],
   ],
+  thread: [
+    ['Obiettivo', 'Guida il tuo popolo per 3 o 4 epoche. Ognuno inizia una nuova epoca quando vuole. Vince chi alla fine ha più punti.'],
+    ['Il tuo turno', 'Fai un passo su una delle quattro vie o inizia una nuova epoca. Un passo costa risorse: all’inizio 1 qualsiasi, poi 2, 3 e 4, di cui 1 o 2 della risorsa della via. Tocca le risorse per cambiare come paghi la parte a scelta.'],
+    ['Vie', 'Viaggio scopre terre, Sapere fa tirare il dado, Arti porta invenzioni, Potere conquista. Chi arriva per primo al passo 4, 7 o 10 costruisce lì una meraviglia.'],
+    ['Città', 'Ogni edificio porta di più in ogni nuova epoca. Un quartiere pieno di 4 caselle dà subito una risorsa a scelta, ogni fila piena conta in ogni epoca. L’acqua vale come piena.'],
+    ['Mappa', 'Ciò che scopri dà una risorsa o 3 punti. Puoi conquistare terre note accanto alle tue: 1 punto per ogni terra nota vicina. Se prendi una terra a qualcuno, quella persona riceve 3 punti e la terra non cambia più. Le terre d’origine sono al sicuro.'],
+    ['Nuova epoca', 'Ricevi 1 di ogni risorsa, tutto da edifici, invenzioni e popolo, 2 punti per terra, 1 per fila piena e una carta. Giochi anche una carta epoca. Dopo l’ultima epoca contano solo i punti, poi hai finito. Chi inizia dopo parte con 2 punti in più per posto. Se qualcuno esce, le sue terre tornano libere.'],
+  ],
   wires: [
     ['Obiettivo', 'Giocate insieme. Tagliate tutti i fili blu e gialli senza toccarne uno rosso. Ognuno vede solo i propri fili.'],
     ['Fili', 'I fili blu vanno da 1 a 12, quattro per numero, ordinati dal più piccolo al più grande. I gialli e i rossi stanno tra due numeri. In alto vedi dove possono essere e cosa resta.'],

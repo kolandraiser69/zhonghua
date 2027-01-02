@@ -100,7 +100,7 @@ export const TROPHY_GAMES = {
   liar: set('bluff', 'impostor', 'songspy', 'wolves'),
   artist: set('sketch', 'memes'),
   sailor: set('ships'),
-  tycoon: set('streets', 'beans', 'pablo'),
+  tycoon: set('streets', 'beans', 'pablo', 'thread'),
 };
 export const TROPHY_GROUPS = Object.keys(TROPHY_GAMES) as (keyof typeof TROPHY_GAMES)[];
 /** Hier gewinnt man gegen das Haus. Das zählt als gespielt, nie als Sieg. */

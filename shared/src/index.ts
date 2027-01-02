@@ -3,6 +3,7 @@ export * from './city.ts';
 export * from './drakes.ts';
 export * from './fever.ts';
 export * from './pablo.ts';
+export * from './thread.ts';
 export * from './isles.ts';
 export * from './life.ts';
 export * from './wires.ts';

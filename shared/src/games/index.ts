@@ -40,6 +40,7 @@ import { wires } from './wires.ts';
 import { drakes } from './drakes.ts';
 import { fever } from './fever.ts';
 import { pablo } from './pablo.ts';
+import { thread } from './thread.ts';
 import { watten } from './watten.ts';
 import { poker } from './poker.ts';
 import { race } from './race.ts';
@@ -104,6 +105,7 @@ export const GAME_MODULES: Record<GameId, AnyGame> = {
   drakes,
   pablo,
   fever,
+  thread,
   wires,
   isles,
   life,

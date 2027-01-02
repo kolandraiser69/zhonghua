@@ -6,7 +6,7 @@ import type { TableView } from './views.ts';
 export const DEVICE_GAMES: Partial<Record<GameId, readonly [from: number, to: number]>> = {
   blackjack: [1, 8], poker: [2, 8], baccarat: [1, 8], race: [1, 8], roulette: [1, 8], gems: [1, 1], rings: [1, 1], chicken: [1, 1], pegs: [1, 1],
   lastcard: [2, 8], clues: [4, 8], impostor: [3, 8], blanks: [3, 8], world: [3, 6], code: [1, 8], fives: [1, 8], halma: [2, 6], ludo: [2, 4],
-  pairs: [2, 8], fortune: [1, 8], streets: [2, 6], sudoku: [1, 1], jade: [3, 6], isles: [2, 6], life: [2, 6], wires: [3, 6], chase: [2, 6], watten: [2, 4], skat: [3, 4], canasta: [2, 4], drakes: [3, 6], pablo: [2, 7], fever: [1, 1],
+  pairs: [2, 8], fortune: [1, 8], streets: [2, 6], sudoku: [1, 1], jade: [3, 6], isles: [2, 6], life: [2, 6], wires: [3, 6], chase: [2, 6], watten: [2, 4], skat: [3, 4], canasta: [2, 4], drakes: [3, 6], pablo: [2, 7], fever: [1, 1], thread: [2, 5],
   chess: [2, 8], go: [2, 8], shogi: [2, 8], backgammon: [2, 8], checkers: [2, 8], connect: [2, 8], tictactoe: [2, 8], ships: [2, 8], mill: [2, 8], xiangqi: [2, 8], lantern: [2, 8],
 };
 /** Bretter, die liegen bleiben können, wenn die andere Seite zieht. Backgammon zählt die Felder pro Seite und dreht sich immer. */
@@ -40,6 +40,10 @@ export function nextUp(table: TableView, you: string, chips: Record<string, numb
     case 'chase':
       // Nur das Phantom sieht etwas Geheimes, die Jagd darf offen auf dem Tisch liegen.
       return table.view.turn ? { id: table.view.turn, secret: table.view.turn === table.view.phantom } : null;
+    case 'thread': {
+      const { phase, seats, turn } = table.view;
+      return phase === 'people' ? among(ids(seats.filter((s) => !s.people)), true) : turn ? { id: turn, secret: true } : null;
+    }
     case 'jade': {
       const id = table.view.shower ?? table.view.turn;
       return id ? { id, secret: true } : null;

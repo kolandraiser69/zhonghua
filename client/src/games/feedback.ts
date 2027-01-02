@@ -323,6 +323,16 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
       }
       if (phase === 'done' && before.phase !== 'done' && winners.length > 0 && seats.some((s) => s.id === you)) sound(winners.includes(you) ? 'win' : 'lose');
     }
+  } else if (next.game === 'thread') {
+    const before = old?.game === 'thread' && old.view.game === next.view.game ? old.view : null;
+    const { said, step, phase, winners, seats } = next.view;
+    if (before && before.step !== step) {
+      if (said) {
+        say(said.id, (said.what === 'step' ? `said.thread.${said.path!}` : `said.thread.${said.what}`) as MessageKey, { ...(said.n === undefined ? {} : { values: { n: said.n } }), ...(said.about ? { about: said.about } : {}) });
+        sound(said.what === 'era' || said.what === 'wonder' ? 'call' : said.what === 'took' ? 'caught' : said.what === 'roll' ? 'dice' : said.what === 'find' || said.what === 'invent' ? 'flip' : 'place');
+      } else if (next.view.turn === before.turn) sound('chip');
+      if (phase === 'done' && before.phase !== 'done' && winners.length > 0 && seats.some((s) => s.id === you)) sound(winners.includes(you) ? 'win' : 'lose');
+    }
   } else if (old?.game === 'fever' && next.game === 'fever') {
     const [before, v] = [old.view, next.view];
     const [was, now] = [before.mine, v.mine];

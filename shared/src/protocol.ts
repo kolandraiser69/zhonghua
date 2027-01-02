@@ -24,6 +24,7 @@ export const GAMES = [
   'drakes',
   'pablo',
   'fever',
+  'thread',
   'fives',
   'ludo',
   'halma',

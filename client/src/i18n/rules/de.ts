@@ -394,6 +394,14 @@ export const de: Rules = {
     ['Laden', 'Nach jeder Hürde gibt es 3 bis 5 Münzen, 1 für jede übrige Hand und 1 Zins pro 5 gesparte Münzen, höchstens 5. Dafür kaufst du Talismane, Schriftrollen für bessere Hände und Arbeiten an deinen Karten.'],
     ['Ende', 'Die Runde endet, wenn niemand mehr spielt oder die gemeinsame Zeit um ist. Aufhören geht jederzeit unter „Hände“, das Geschaffte zählt. Allein spielen ist erlaubt.'],
   ],
+  thread: [
+    ['Ziel', 'Führe dein Volk durch 3 oder 4 Zeitalter. Alle beginnen jedes Zeitalter dann, wenn es für sie passt. Wer am Ende die meisten Punkte hat, gewinnt.'],
+    ['Dein Zug', 'Geh einen Schritt auf einem der vier Pfade oder beginne ein neues Zeitalter. Ein Schritt kostet Waren: am Anfang 1 beliebige, später 2, 3 und 4, darunter 1 oder 2 von der Ware des Pfads. Womit du die beliebigen bezahlst, änderst du durch Antippen.'],
+    ['Pfade', 'Reise deckt Länder auf, Wissen lässt dich würfeln, Handwerk bringt Erfindungen, Macht erobert. Wer als Erstes den 4., 7. oder 10. Schritt erreicht, baut dort ein Wunder.'],
+    ['Stadt', 'Jedes Gebäude bringt ab sofort in jedem neuen Zeitalter mehr. Ein volles Viertel aus 4 Feldern gibt sofort eine Ware nach Wahl, jede volle Reihe zählt in jedem Zeitalter. Wasser gilt als voll.'],
+    ['Karte', 'Was du aufdeckst, gibt dir eine Ware oder 3 Punkte. Erobern kannst du bekannte Länder neben deinen, das gibt 1 Punkt für jedes bekannte Nachbarland. Nimmst du jemandem ein Land weg, bekommt die Person 3 Punkte und das Land wechselt nicht mehr. Heimatländer sind sicher.'],
+    ['Neues Zeitalter', 'Du bekommst 1 von jeder Ware, alles aus Gebäuden, Erfindungen und Volk, 2 Punkte pro Land, 1 pro volle Reihe und eine Karte. Dazu spielst du eine Zeitalterkarte. Nach dem letzten Zeitalter zählen nur noch die Punkte, dann bist du fertig. Wer später beginnt, startet mit 2 Punkten mehr pro Platz. Geht jemand, werden die Länder frei.'],
+  ],
   wires: [
     ['Ziel', 'Ihr spielt zusammen. Schneidet alle blauen und gelben Drähte durch, ohne einen roten zu treffen. Jede Person sieht nur ihre eigenen Drähte.'],
     ['Drähte', 'Blaue Drähte tragen 1 bis 12, jede Zahl gibt es viermal. Bei allen sind sie von klein nach groß sortiert. Gelbe und rote stecken zwischen zwei Zahlen. Oben siehst du, wo sie sein können, und was noch steckt.'],

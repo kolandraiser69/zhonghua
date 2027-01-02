@@ -391,6 +391,14 @@ export const gsw: Rules = {
     ['Lade', 'Nach jedere Hürde git s 3 bis 5 Münze, 1 für jedi übrigi Hand und 1 Zins pro 5 gsparti Münze, höchschtens 5. Dademit chaufsch Talismän, Schriftrolle für besseri Händ und Arbeite a dine Charte.'],
     ['Ändi', 'D Rundi isch fertig, wänn niemert meh spillt oder di gmeinsam Ziit verbii isch. Ufhöre chasch jederziit under «Händ», s Gschaffte zellt. Elei spile isch erlaubt.'],
   ],
+  thread: [
+    ['Ziel', 'Füer dis Volk dur 3 oder 4 Ziitalter. Alli fanged jedes Ziitalter denn aa, wenns für si passt. Wer am Schluss am meischte Pünkt hät, gwünnt.'],
+    ['Din Zug', 'Gang en Schritt uf eim vo de vier Pfäd oder fang es neus Ziitalter aa. En Schritt choschtet Waare: am Aafang 1 beliebigi, spöter 2, 3 und 4, drunter 1 oder 2 vo de Waar vom Pfad. Mit was du di beliebige zahlsch, ändersch dur Aatippe.'],
+    ['Pfäd', 'Reis deckt Länder uuf, Wüsse laat dich würfle, Handwärch bringt Erfindige, Macht eroberet. Wer als Erschts de 4., 7. oder 10. Schritt erreicht, bout det es Wunder.'],
+    ['Stadt', 'Jedes Gebäude bringt ab sofort i jedem neue Ziitalter meh. Es volls Viertel us 4 Fälder git sofort e Waar nach Wahl, jedi volli Reihe zellt i jedem Ziitalter. Wasser gilt als voll.'],
+    ['Charte', 'Was du uufdecksch, git der e Waar oder 3 Pünkt. Erobere chasch bekannti Länder näbed dine, das git 1 Punkt für jedes bekannte Nachberland. Nimmsch öpperem es Land wäg, überchunnt die Person 3 Pünkt und s Land wächslet nümm. Heimatländer sind sicher.'],
+    ['Neus Ziitalter', 'Du überchunnsch 1 vo jedere Waar, alles us Gebäude, Erfindige und Volk, 2 Pünkt pro Land, 1 pro volli Reihe und e Charte. Dezue spilsch e Ziitalterkarte. Nach em letschte Ziitalter zelled nur no d Pünkt, denn bisch fertig. Wer spöter aafangt, startet mit 2 Pünkt meh pro Platz. Gaht öpper, werded d Länder frei.'],
+  ],
   wires: [
     ['Ziil', 'Ihr spilled zäme. Schniided alli blaue und gääle Dräht dure, ohni en rote z träffe. Jedi Person gseht nur ihri eigene Dräht.'],
     ['Dräht', 'Blaui Dräht träged 1 bis 12, jedi Zahl git s viermal. Bi allne sind si vo chlii nach gross sortiert. Gääli und roti stecked zwüsche zwei Zahle. Obe gsehsch, wo si chönd sii, und was no steckt.'],

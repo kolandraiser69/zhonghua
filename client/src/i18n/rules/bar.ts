@@ -391,6 +391,14 @@ export const bar: Rules = {
     ['Lodn', 'Noch jeda Hürdn gibts 3 bis 5 Münzn, 1 fia jede übrige Hand und 1 Zins pro 5 gsparte Münzn, höchstns 5. Damit kaffst Talismane, Schriftroin fia bessane Händ und Arbatn an deine Kartn.'],
     ['End', 'De Rundn is aus, wenn koana mehr spuit oda de gmoansame Zeit um is. Aufhern geht jedazeit unta „Händ“, wosd gschafft host, zählt. Alloa spuin is erlaubt.'],
   ],
+  thread: [
+    ['Zui', 'Führ dei Voik durch 3 oda 4 Zeitoita. Olle fangan jeds Zeitoita dann o, wanns fia sie passt. Wer am End de meistn Punkt hod, gwinnt.'],
+    ['Dei Zug', 'Geh an Schritt auf oam vo de vier Pfad oda fang a neis Zeitoita o. A Schritt kost Warn: am Ofang 1 beliebige, späda 2, 3 und 4, drunta 1 oda 2 vo da War vom Pfad. Mit wos du de beliebign zoihst, änderst durchs Odippn.'],
+    ['Pfad', 'Roas deckt Lända auf, Wissn lasst di wirfen, Handwerk bringt Erfindunga, Macht erobert. Wer ois Easta an 4., 7. oda 10. Schritt dareicht, baut durt a Wunda.'],
+    ['Stodt', 'Jeds Gebäude bringt ab sofort in jedm nein Zeitoita mehra. A vois Viertl aus 4 Felda gibt glei a War noch Woih, jede voie Reih zählt in jedm Zeitoita. Wassa guit ois voi.'],
+    ['Kartn', 'Wosd aufdeckst, gibt da a War oda 3 Punkt. Erobern konnst bekannte Lända nebn deine, des gibt 1 Punkt fia jeds bekannte Nachbarland. Nimmst oam a Land weg, griagt de Person 3 Punkt und des Land wechselt nimma. Hoamatlända san sicha.'],
+    ['Neis Zeitoita', 'Du griagst 1 vo jeda War, ois aus Gebäude, Erfindunga und Voik, 2 Punkt pro Land, 1 pro voie Reih und a Kartn. Dazua spuist a Zeitoitakartn. Noch am letztn Zeitoita zähln bloß no de Punkt, dann bist firti. Wer späda ofangt, startet mit 2 Punkt mehra pro Platz. Geht wer, wern de Lända frei.'],
+  ],
   wires: [
     ['Ziel', 'Ihr spuits zamm. Schneidts olle blaua und gejbn Dräht durch, ohne dassts an roatn dawischts. Jeda siegt bloß seine eigna Dräht.'],
     ['Dräht', 'Blaue Dräht trong 1 bis 12, jede Zoi gibts viermoi. Bei olle san s vo kloa noch groß sortiert. Gejbe und roate steckan zwischn zwoa Zoin. Obn siegst, wo s sei kennan, und wos no steckt.'],

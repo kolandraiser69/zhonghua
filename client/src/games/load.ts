@@ -63,6 +63,7 @@ const files = {
   drakes: () => import('./DrakesGame.tsx'),
   pablo: () => import('./PabloGame.tsx'),
   fever: () => import('./FeverGame.tsx'),
+  thread: () => import('./ThreadGame.tsx'),
   canasta: () => import('./CanastaGame.tsx'),
 } satisfies Record<GameId, () => Promise<unknown>>;
 
@@ -127,6 +128,7 @@ export const SkatGame = lazy(() => files.skat().then((f) => only(f.SkatGame)));
 export const WiresGame = lazy(() => files.wires().then((f) => only(f.WiresGame)));
 export const ChaseGame = lazy(() => files.chase().then((f) => only(f.ChaseGame)));
 export const PabloGame = lazy(() => files.pablo().then((f) => only(f.PabloGame)));
+export const ThreadGame = lazy(() => files.thread().then((f) => only(f.ThreadGame)));
 export const FeverGame = lazy(() => files.fever().then((f) => only(f.FeverGame)));
 export const DrakesGame = lazy(() => files.drakes().then((f) => only(f.DrakesGame)));
 export const CanastaGame = lazy(() => files.canasta().then((f) => only(f.CanastaGame)));

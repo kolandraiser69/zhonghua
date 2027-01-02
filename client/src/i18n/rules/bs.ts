@@ -391,6 +391,14 @@ export const bs: Rules = {
     ['Prodavnica', 'Poslije svake prepreke dobijaš 3 do 5 novčića, 1 za svaku preostalu ruku i 1 kamate na svakih 5 ušteđenih, najviše 5. Kupuješ talismane, svitke za bolje ruke i radove na svojim kartama.'],
     ['Kraj', 'Runda završava kad niko više ne igra ili istekne zajedničko vrijeme. Odustati možeš uvijek pod „Ruke“, postignuto važi. Može se igrati i sam.'],
   ],
+  thread: [
+    ['Cilj', 'Vodi svoj narod kroz 3 ili 4 doba. Svako započinje novo doba kad mu odgovara. Pobjeđuje ko na kraju ima najviše bodova.'],
+    ['Tvoj potez', 'Napravi korak na jednoj od četiri staze ili započni novo doba. Korak košta dobra: na početku 1 bilo koje, kasnije 2, 3 i 4, od toga 1 ili 2 dobra te staze. Čime plaćaš ostatak mijenjaš dodirom.'],
+    ['Staze', 'Putovanje otkriva zemlje, Znanje baca kocku, Zanat donosi izume, Moć osvaja. Ko prvi stigne na 4., 7. ili 10. korak, tu gradi čudo.'],
+    ['Grad', 'Svaka zgrada od tada donosi više u svakom novom dobu. Puna četvrt od 4 polja odmah daje dobro po izboru, svaki pun red broji se u svakom dobu. Voda se računa kao puna.'],
+    ['Karta', 'Otkrivena zemlja daje dobro ili 3 boda. Osvojiti možeš poznate zemlje pored svojih, to daje 1 bod za svaku poznatu susjednu zemlju. Ako nekome uzmeš zemlju, ta osoba dobija 3 boda i zemlja se više ne mijenja. Matične zemlje su sigurne.'],
+    ['Novo doba', 'Dobijaš po 1 od svakog dobra, sve od zgrada, izuma i naroda, 2 boda po zemlji, 1 po punom redu i kartu. Uz to igraš kartu doba. Poslije zadnjeg doba broje se samo bodovi i gotov si. Ko kasnije počinje, ima 2 boda više po mjestu. Ako neko ode, njegove zemlje postaju slobodne.'],
+  ],
   wires: [
     ['Cilj', 'Igrate zajedno. Presijecite sve plave i žute žice, a da ne pogodite crvenu. Svako vidi samo svoje žice.'],
     ['Žice', 'Plave žice nose brojeve od 1 do 12, svaki četiri puta. Kod svih su poredane od manjeg ka većem. Žute i crvene su između dva broja. Gore vidiš gdje mogu biti i šta je ostalo.'],

@@ -81,6 +81,8 @@ export function waitingFor(table: TableView, chips: Record<string, number>): str
       return table.view.phase === 'done' ? [] : ids(table.view.seats.filter((s) => s.time === null && !s.quit));
     case 'fever':
       return table.view.phase === 'done' ? [] : ids(table.view.seats.filter((s) => s.stage !== 'out' && s.stage !== 'won'));
+    case 'thread':
+      return table.view.phase === 'people' ? ids(table.view.seats.filter((s) => !s.people)) : one(table.view.turn);
     case 'jade':
       return one(table.view.shower ?? table.view.turn);
     case 'streets': {
