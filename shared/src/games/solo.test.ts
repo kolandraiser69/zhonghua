@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PEG_RISKS, PEG_ROWS, pegSlot, PEGS, RINGS, RING_CHANCES, ROAD_LEVELS, roadFactor, ROADS, rouletteHits, ROULETTE_NUMBERS, ROULETTE_WHEEL } from '../odds.ts';
+import { PEG_RISKS, PEG_ROWS, pegSlot, PEGS, LUCKY_RING_CHANCES, RINGS, RING_CHANCES, ROAD_LEVELS, roadFactor, ROADS, rouletteHits, ROULETTE_NUMBERS, ROULETTE_WHEEL } from '../odds.ts';
 import { slotFrames, tumble } from '../slots.ts';
 import { chicken } from './chicken.ts';
 import { clusters, gems, SLOT_MAX, slotRound } from './gems.ts';
@@ -103,7 +103,11 @@ describe('Drei Ringe', () => {
     expect(cash.state.seats[0]!.table.filled).toEqual([0, 0, 0]);
   });
 
-  it('lässt auch beim besten Spiel einen kleinen Vorteil beim Haus', () => {
+  it.each([
+    ['lässt auch beim besten Spiel einen kleinen Vorteil beim Haus', RING_CHANCES, 0.95, 0.98],
+    ['ist mit dem Glück für Noah ungefähr ausgeglichen', LUCKY_RING_CHANCES, 1, 1.01],
+  ])('%s', (_, chances, least, most) => {
+    expect(Object.values(chances).reduce((a, b) => a + b, 0)).toBe(100);
     // Durchschnittlicher Ertrag pro Drehung bei perfektem Aussteigen, durch Wertiteration.
     const sizes = RINGS.map((r) => r.length);
     const states = Array.from({ length: sizes[0]! * sizes[1]! * sizes[2]! }, (_, i) => [
@@ -121,7 +125,7 @@ describe('Drei Ringe', () => {
           next[r]!--;
           win = RINGS[r]!.at(-1)!;
         }
-        return [RING_CHANCES[sign] / 100, at(next), win] as const;
+        return [chances[sign] / 100, at(next), win] as const;
       }),
     );
     let value = worth.map(() => 0);
@@ -131,8 +135,8 @@ describe('Drei Ringe', () => {
       gain = go[0]!;
       value = go.map((v, s) => Math.max(v, worth[s]! + go[0]!) - gain);
     }
-    expect(gain).toBeGreaterThan(0.95);
-    expect(gain).toBeLessThan(0.98);
+    expect(gain).toBeGreaterThan(least);
+    expect(gain).toBeLessThan(most);
   });
 });
 

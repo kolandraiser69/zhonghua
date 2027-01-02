@@ -1,23 +1,25 @@
-import { Check, Plus, X } from '@phosphor-icons/react';
-import { useRef, useState } from 'react';
-import { MEME_TEXT, PHOTO_EACH, type MemesView } from 'shared';
+import { Check, DownloadSimple, Plus, X } from '@phosphor-icons/react';
+import { useEffect, useRef, useState } from 'react';
+import { MEME_TEXT, PHOTO_EACH, type Meme, type MemesView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { lobby } from '../lobby.ts';
+import { memeAddress, saveMemes } from '../memeImage.ts';
 import { shrinkPhoto } from '../photos.ts';
-import { Button } from '../ui/controls.tsx';
+import { Button, Quiet, Sheet } from '../ui/controls.tsx';
 import { Press } from '../ui/Press.tsx';
 import { Clock, OneLine } from './BluffGame.tsx';
 import { TurnSeats, useRoundNote } from './TurnGame.tsx';
 import { Status, useRemaining, useTable } from './useTable.tsx';
-
-const address = (id: string) => `/api/photo/${id}`;
 
 export function MemesGame({ view }: { view: MemesView }) {
   const { t, number } = useI18n();
   const { you, nameOf, send, busy } = useTable();
   const roundNote = useRoundNote(view, view.winners);
   const left = useRemaining(view.until);
-  const { phase, task, meme, best } = view;
+  const [draft, setDraft] = useState('');
+  const [open, setOpen] = useState<Meme | null>(null);
+  const { phase, task, meme } = view;
+  const best = phase === 'done' ? view.made[0] : undefined;
   const mine = view.seats.find((s) => s.id === you);
   const writes = phase === 'write' && mine && task && task.text === null;
   const votes = phase === 'vote' && mine && !meme?.own && view.vote === null;
@@ -39,6 +41,7 @@ export function MemesGame({ view }: { view: MemesView }) {
               ? mine && t('blPoints', { n: mine.gained })
               : t('blWait'));
   const shown = meme ?? (phase === 'write' ? task : best);
+  useEffect(() => setDraft(''), [view.round, phase]);
   return (
     <>
       <TurnSeats
@@ -50,13 +53,30 @@ export function MemesGame({ view }: { view: MemesView }) {
       <section className="talkStage">
         {phase !== 'collect' && phase !== 'done' && <Clock round={view.round} rounds={view.rounds} left={phase === 'show' ? null : left} />}
         {phase === 'collect' && <Collect view={view} plays={!!mine} />}
-        {phase === 'scores' && <Ranking view={view} />}
+        {phase === 'scores' && <Ranking view={view} onOpen={setOpen} />}
         {phase === 'done' && best && <h2 className="bestMeme">{t('meBest', { name: nameOf(best.by), n: best.score })}</h2>}
-        {shown && <MemeCard key={shown.photo} photo={shown.photo} text={shown.text} />}
+        {shown && <MemeCard key={shown.photo} photo={shown.photo} text={shown.text ?? draft} {...(writes ? { empty: t('meCaption') } : {})} />}
+        {phase === 'done' && (
+          <ul className="memeRow">
+            {view.made.map((m, i) => (
+              <li key={i}>
+                <Thumb meme={m} onOpen={setOpen} />
+              </li>
+            ))}
+          </ul>
+        )}
+        {view.made.length > 0 && <SaveAll memes={view.made} />}
         {(phase === 'vote' || phase === 'show') && <p className="small muted tabular memeCount">{t('meOf', { n: view.at, of: view.of })}</p>}
       </section>
       <Status turn={writes || votes ? you : null} note={note} />
-      {writes && <OneLine key={view.round} max={MEME_TEXT} label={t('meCaption')} action={t('blSend')} over={left === 0} onSend={(text) => void send({ type: 'caption', text })} />}
+      {writes && <OneLine key={view.round} max={MEME_TEXT} label={t('meCaption')} action={t('blSend')} over={left === 0} onType={setDraft} onSend={(text) => void send({ type: 'caption', text })} />}
+      {open && (
+        <Sheet title={nameOf(open.by)} onClose={() => setOpen(null)}>
+          <MemeCard photo={open.photo} text={open.text} />
+          <p className="small muted tabular memeCount">{t('mePoints', { n: open.score })}</p>
+          <Save memes={[open]} main />
+        </Sheet>
+      )}
       {phase === 'vote' && mine && !meme?.own && (
         <div className="actions votes">
           {([0, 1, 2] as const).map((value) => (
@@ -77,29 +97,67 @@ export function MemesGame({ view }: { view: MemesView }) {
   );
 }
 
-function MemeCard({ photo, text }: { photo: string; text: string | null }) {
+/** `empty` steht blass da, solange noch nichts geschrieben ist. */
+function MemeCard({ photo, text, empty }: { photo: string; text: string; empty?: string }) {
   return (
     <figure className="memeCard">
-      {text && <figcaption>{text}</figcaption>}
-      <img src={address(photo)} alt={text ?? ''} />
+      {(text || empty) && <figcaption data-empty={!text || undefined}>{text || empty}</figcaption>}
+      <img src={memeAddress(photo)} alt={text} />
     </figure>
   );
 }
 
-function Ranking({ view }: { view: MemesView }) {
+function Thumb({ meme, onOpen }: { meme: Meme; onOpen: (meme: Meme) => void }) {
+  const { t } = useI18n();
+  const { nameOf } = useTable();
+  return (
+    <Press kind="play" className="memeThumb" aria-label={t('meLook', { name: nameOf(meme.by) })} onClick={() => onOpen(meme)}>
+      <img src={memeAddress(meme.photo)} alt="" loading="lazy" />
+    </Press>
+  );
+}
+
+const SaveAll = ({ memes }: { memes: Meme[] }) => <Save memes={memes} />;
+
+function Save({ memes, main }: { memes: Meme[]; main?: boolean }) {
+  const { t } = useI18n();
+  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
+  const save = async () => {
+    setState('busy');
+    setState((await saveMemes(memes)) ? 'idle' : 'failed');
+  };
+  return (
+    <div className="saveMeme">
+      {main ? (
+        <Button main busy={state === 'busy'} onClick={() => void save()}>
+          <DownloadSimple size={20} aria-hidden /> {t('meSave')}
+        </Button>
+      ) : (
+        <Quiet icon={DownloadSimple} label={t('meSaveAll')} onClick={() => void (state !== 'busy' && save())} />
+      )}
+      {state === 'failed' && <p role="alert">{t('meSaveFail')}</p>}
+    </div>
+  );
+}
+
+function Ranking({ view, onOpen }: { view: MemesView; onOpen: (meme: Meme) => void }) {
   const { t } = useI18n();
   const { nameOf } = useTable();
   return (
     <ol className="memeRanks">
       {[...view.seats]
         .sort((a, b) => b.points - a.points)
-        .map((seat) => (
+        .map((seat) => {
+          const meme = view.made.find((m) => m.by === seat.id);
+          return (
           <li key={seat.id}>
+            {meme ? <Thumb meme={meme} onOpen={onOpen} /> : <span />}
             <span className="name">{nameOf(seat.id)}</span>
             <span className="muted tabular">+{seat.gained}</span>
             <strong className="tabular">{t('mePoints', { n: seat.points })}</strong>
           </li>
-        ))}
+          );
+        })}
     </ol>
   );
 }
@@ -122,11 +180,12 @@ function Collect({ view, plays }: { view: MemesView; plays: boolean }) {
   if (!plays) return null;
   return (
     <div className="collect">
+      {view.missing && <p>{t('meMissing')}</p>}
       <h2>{t('meCollect', { n: PHOTO_EACH })}</h2>
       <ul className="photoGrid">
         {view.photos.map((id) => (
           <li key={id}>
-            <img src={address(id)} alt="" />
+            <img src={memeAddress(id)} alt="" />
             <Press kind="icon" className="dropPhoto" aria-label={t('meRemove')} onClick={() => void lobby.dropPhoto(id)}>
               <X size={18} aria-hidden />
             </Press>

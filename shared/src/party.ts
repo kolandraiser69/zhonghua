@@ -1,4 +1,6 @@
 /** Grenzen der Partyspiele, für Server und Eingabefelder gleich. */
+/** Songbattle: So viele Songs darf jede Person einreichen. */
+export const SONGS_EACH = [1, 2, 3, 4, 6, 8, 12, 16] as const;
 export const FORTUNE_MAX = 24;
 export const FORTUNE_TEXT = 28;
 /** So lange dreht das Glücksrad. */
@@ -19,6 +21,10 @@ export const SKETCH_SECONDS = [60, 80, 120] as const;
 export const SKETCH_WIDTH = 1000;
 export const SKETCH_HEIGHT = 750;
 export const SKETCH_COLORS = 7;
+/** Eigene Farben stehen als Zahl im Strich: diese Marke plus 0xRRGGBB. */
+export const SKETCH_OWN = 0x1000000;
+/** So viele gefüllte Flächen darf ein Bild haben. Jede rechnet das Gerät der anderen nach. */
+export const SKETCH_FILLS = 60;
 export const SKETCH_WIDTHS = [8, 18, 44] as const;
 /** So viele Zahlen darf ein einzelner Nachtrag und das ganze Bild haben. */
 export const SKETCH_CHUNK = 400;
@@ -45,6 +51,10 @@ export const GUESS_SECONDS = [10, 20, 30] as const;
 export const MEME_ROUNDS = [1, 2, 3] as const;
 export const MEME_SECONDS = [60, 90, 150] as const;
 export const MEME_TEXT = 100;
+export const MEME_SOURCES = ['known', 'own'] as const;
+export type MemeSource = (typeof MEME_SOURCES)[number];
+/** So beginnen die Kennungen der Vorlagen aus dem Netz. */
+export const MEME_MARK = 'm-';
 /** Bilder pro Person. Mindestens so viele wie Personen müssen zusammenkommen. */
 export const PHOTO_EACH = 5;
 export const PHOTO_BYTES = 300_000;

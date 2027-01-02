@@ -383,6 +383,27 @@
   inset: -4px -12px -20px;
   content: '';
 }
+/* Am Handy zwei volle Reihen zu fünf, am PC eine. */
+.countFilter .options {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-1);
+}
+.countFilter .options button {
+  min-width: 0;
+  padding-inline: var(--space-1);
+}
+.countFilter .options legend + button {
+  grid-column: span 2;
+}
+@media (min-width: 768px) {
+  .countFilter .options {
+    display: flex;
+  }
+  .countFilter .options button {
+    min-width: 52px;
+  }
+}
 .gameGroup + .gameGroup {
   margin-top: var(--space-2);
 }

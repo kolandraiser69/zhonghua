@@ -5,7 +5,7 @@ import { clues, type CluesState } from './clues.ts';
 import { impostor, type ImpostorState } from './impostor.ts';
 import type { Ctx } from './module.ts';
 import { rng, table } from './testing.ts';
-import { word, WORD_COUNT } from './words.ts';
+import { guessesWord, word, WORD_COUNT } from './words.ts';
 import { wolves, type WolvesState } from './wolves.ts';
 
 const ids = (n: number) => 'abcdefgh'.slice(0, n).split('');
@@ -85,6 +85,25 @@ describe('Wortnetz', () => {
     expect(clues.view(again, 'a')).toMatchObject({ cards: [], mayBegin: true });
   });
 
+  it('zeigt allen, was jemand vom ratenden Team im Auge hat', () => {
+    let state = begun();
+    const { turn } = state;
+    const [spy, guesser] = [roleOf(state, turn, true), roleOf(state, turn, false)];
+    const at = cell(state, turn);
+    expect(clues.move(state, guesser, { type: 'mark', at }, ctx)).toBeNull();
+    state = clues.move(state, spy, { type: 'clue', word: 'Xylofon', count: 3 }, ctx)!.state;
+    expect(clues.move(state, spy, { type: 'mark', at }, ctx)).toBeNull();
+    expect(clues.move(state, roleOf(state, turn === 0 ? 1 : 0, false), { type: 'mark', at }, ctx)).toBeNull();
+    const marked = clues.move(state, guesser, { type: 'mark', at }, ctx)!.state;
+    expect(clues.key(marked)).toBe(clues.key(state));
+    for (const id of [...ids(4), 'zuschauer']) expect(clues.view(marked, id).marks).toEqual({ [guesser]: at });
+    expect(clues.move(marked, guesser, { type: 'mark', at: null }, ctx)!.state.marks).toEqual({});
+    const opened = clues.move(marked, guesser, { type: 'guess', at }, ctx)!.state;
+    expect(opened.marks).toEqual({});
+    expect(clues.move(opened, guesser, { type: 'mark', at }, ctx)).toBeNull();
+    expect(clues.move(clues.move(opened, guesser, { type: 'mark', at: cell(opened, turn) }, ctx)!.state, guesser, { type: 'pass' }, ctx)!.state.marks).toEqual({});
+  });
+
   it('gewinnt mit dem letzten Wort und endet, wenn ein Team zu klein wird', () => {
     let state = begun();
     const { turn } = state;
@@ -100,9 +119,15 @@ describe('Impostor', () => {
   const start = () => impostor.start({ language: 'de' }, ctx)!.state;
   const toVote = () => {
     let state = start();
-    for (let i = 0; i < 8; i++) state = impostor.move(state, state.seats[state.at]!.id, { type: 'hint', word: `Hinweis${i}` }, ctx)!.state;
+    state = lap(state, 'x');
+    return call(state, 4);
+  };
+  const lap = (state: ImpostorState, tag: string) => {
+    for (let i = 0; i < 4; i++) state = impostor.move(state, state.seats[state.at]!.id, { type: 'hint', word: `Hinweis${tag}${i}` }, ctx)!.state;
     return state;
   };
+  /** Alle entscheiden, die ersten `yes` wollen abstimmen. */
+  const call = (state: ImpostorState, yes: number) => state.seats.reduce((s, { id }, i) => impostor.move(s, id, { type: 'call', vote: i < yes }, ctx)!.state, state);
   const vote = (state: ImpostorState, votes: Record<string, string>) =>
     Object.entries(votes).reduce((s, [id, target]) => impostor.move(s, id, { type: 'vote', id: target }, ctx)!.state, state);
   const groupOf = (state: ImpostorState) => state.seats.map((s) => s.id).filter((id) => id !== state.impostor);
@@ -138,15 +163,41 @@ describe('Impostor', () => {
 
     const found = vote(state, { [x]: state.impostor, [y]: state.impostor, [z]: state.impostor, [state.impostor]: x });
     expect(found.phase).toBe('guess');
-    expect(impostor.view(found, x).choices).toBeNull();
-    const right = found.choices.indexOf(found.row);
-    expect(impostor.move(found, state.impostor, { type: 'guess', choice: right }, ctx)!.state.result).toBe('guessed');
-    const wrong = impostor.move(found, state.impostor, { type: 'guess', choice: (right + 1) % 8 }, ctx)!.state;
+    expect(impostor.move(found, x, { type: 'guess', word: 'Quark' }, ctx)).toBeNull();
+    expect(impostor.move(found, state.impostor, { type: 'guess', word: word(found.row, 'de') }, ctx)!.state.result).toBe('guessed');
+    const wrong = impostor.move(found, state.impostor, { type: 'guess', word: 'Quark' }, ctx)!.state;
+    expect(impostor.view(wrong, x).guess).toBe('Quark');
     expect(wrong.result).toBe('found');
     expect(wrong.seats.map((s) => s.points).sort()).toEqual([0, 1, 1, 1]);
     const next = impostor.move(wrong, x, { type: 'next' }, ctx)!.state;
     expect(next).toMatchObject({ phase: 'hints', round: 2 });
     expect(next.row).not.toBe(state.row);
+  });
+
+  it('fragt nach jeder Runde, ob abgestimmt wird, und hört nach vier Runden auf', () => {
+    let state = lap(start(), 'a');
+    expect(state).toMatchObject({ phase: 'call', lap: 1 });
+    const one = impostor.move(state, 'a', { type: 'call', vote: true }, ctx)!.state;
+    expect(impostor.move(one, 'a', { type: 'call', vote: false }, ctx)).toBeNull();
+    expect(JSON.stringify(impostor.view(one, 'b'))).not.toContain('call":true');
+    expect(call(state, 3).phase).toBe('vote');
+    // Zwei zu zwei reicht nicht.
+    for (const tag of ['b', 'c', 'd']) state = lap(call(state, 2), tag);
+    expect(state).toMatchObject({ phase: 'vote', lap: 4 });
+    expect(state.seats.every((s) => s.hints.length === 4)).toBe(true);
+  });
+
+  it('versteht den geschriebenen Versuch auch mit Tippfehler, Artikel oder in einer anderen Sprache', () => {
+    const row = (text: string) => Array.from({ length: WORD_COUNT }, (_, i) => i).find((i) => word(i, 'de').replace('\u00AD', '') === text)!;
+    const says = (text: string, of: string) => guessesWord(text, row(of), 'de');
+    expect(says('die flasche', 'Flasche')).toBe(true);
+    expect(says('Flashce', 'Flasche')).toBe(true);
+    expect(says('Bottiglia', 'Flasche')).toBe(true);
+    expect(says('Zaehne', 'Zahn')).toBe(false);
+    expect(says('Handschue', 'Handschuh')).toBe(true);
+    expect(says('Hand', 'Handschuh')).toBe(false);
+    expect(says('Hammer', 'Flasche')).toBe(false);
+    for (let i = 0; i < WORD_COUNT; i++) for (const id of WORD_LANGUAGES) expect(guessesWord(word(i, id), i, id), word(i, id)).toBe(true);
   });
 
   it('hält Stimmen geheim und bricht ab, wenn der Impostor geht', () => {

@@ -23,7 +23,7 @@ const at = (angle: number, r: number) => {
 const point = (angle: number, r: number) => at(angle, r).map((n) => n.toFixed(2)).join(' ');
 
 export function RingsGame({ view }: { view: SoloView<RingsMine> }) {
-  const { t, number } = useI18n();
+  const { t, number, language } = useI18n();
   const solo = useSolo(view);
   const { mine, worth } = solo;
   // Nur eine neue Drehung bewegt etwas, nicht das Laden der Seite.
@@ -101,7 +101,7 @@ export function RingsGame({ view }: { view: SoloView<RingsMine> }) {
           <Button busy={solo.busy || worth === 0} onClick={() => solo.play('cash')}>
             {worth > 0 ? t('soCashN', { n: number(worth) }) : t('soCash')}
           </Button>
-          <Button main busy={!solo.canBet} onClick={() => solo.play('spin')}>
+          <Button main busy={!solo.canBet} onClick={() => solo.play('spin', language === 'de-x-weeb' ? { lucky: true } : {})}>
             {t('soSpin')}
           </Button>
         </div>

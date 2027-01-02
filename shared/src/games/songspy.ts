@@ -1,11 +1,10 @@
 import type { Song, SongspyMove, SongspyView } from '../views.ts';
 import { isWordLanguage, plainWord, type WordLanguage } from '../words.ts';
 import { shuffle } from './cards.ts';
-import { cell } from './duel.ts';
-import { CHOICES, countVotes, deal, finish, type Suspicion } from './impostor.ts';
+import { countVotes, deal, finish, parseWord, type Suspicion } from './impostor.ts';
 import { copy, isRecord, type Ctx, type GameModule } from './module.ts';
 import { parseSong } from './songs.ts';
-import { categoryOf, word } from './words.ts';
+import { categoryOf, guessesWord, word } from './words.ts';
 
 interface Options {
   language: WordLanguage;
@@ -70,7 +69,7 @@ export const songspy: GameModule<SongspyState, SongspyMove, Options, SongspyView
   start({ language, perPerson }, ctx) {
     if (players(ctx).length < 3) return null;
     const empty: SongspyState = {
-      language, perPerson, phase: 'submit', round: 1, step: 0, lap: 1, seats: [], queue: [], leader: null, row: 0, used: [], impostor: '', choices: [], guess: null, accused: null, result: null,
+      language, perPerson, phase: 'submit', round: 1, step: 0, lap: 1, seats: [], queue: [], leader: null, row: 0, used: [], impostor: '', guess: null, accused: null, result: null,
     };
     return { state: begin(empty, ctx) };
   },
@@ -80,8 +79,8 @@ export const songspy: GameModule<SongspyState, SongspyMove, Options, SongspyView
     if (input.type === 'next' || input.type === 'remove') return { type: input.type };
     if (input.type === 'vote') return typeof input.id === 'string' ? { type: 'vote', id: input.id } : null;
     if (input.type === 'guess') {
-      const choice = cell(input.choice, CHOICES);
-      return choice === null ? null : { type: 'guess', choice };
+      const text = parseWord(input.word);
+      return text ? { type: 'guess', word: text } : null;
     }
     const song = input.type === 'add' ? parseSong(input) : null;
     return song && { type: 'add', ...song };
@@ -124,8 +123,8 @@ export const songspy: GameModule<SongspyState, SongspyMove, Options, SongspyView
     }
     if (state.phase !== 'guess' || id !== state.impostor) return null;
     state.step++;
-    state.guess = move.choice;
-    finish(state, state.choices[move.choice] === state.row ? 'guessed' : 'found');
+    state.guess = move.word;
+    finish(state, guessesWord(move.word, state.row, state.language) ? 'guessed' : 'found');
     return { state };
   },
 
@@ -182,7 +181,6 @@ export const songspy: GameModule<SongspyState, SongspyMove, Options, SongspyView
         points: s.points,
       })),
       playing: current ? { by: current.id, song: current.songs.at(-1)!, number: state.seats.length - state.queue.length + 1, of: state.seats.length } : null,
-      choices: (isImpostor && state.phase === 'guess') || (done && state.guess !== null) ? state.choices.map((r) => word(r, state.language)) : null,
       guess: done ? state.guess : null,
       impostor: counted ? (done || state.accused === state.impostor ? state.impostor : null) : null,
       result: state.result,

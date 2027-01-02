@@ -544,7 +544,7 @@ export type SongspyMove =
   | { type: 'add'; video: string; title: string }
   | { type: 'remove' }
   | { type: 'vote'; id: string }
-  | { type: 'guess'; choice: number }
+  | { type: 'guess'; word: string }
   | { type: 'next' };
 /** Songpostor: wie Impostor, nur sind die Hinweise Songs. */
 export interface SongspyView {
@@ -564,8 +564,7 @@ export interface SongspyView {
   /** `songs` enthält nur, was schon gelaufen ist. */
   seats: { id: string; songs: Song[]; ready: boolean; voted: boolean; vote: string | null; points: number }[];
   playing: { by: string; song: Song; number: number; of: number } | null;
-  choices: string[] | null;
-  guess: number | null;
+  guess: string | null;
   impostor: string | null;
   result: ImpostorView['result'];
 }
@@ -590,6 +589,8 @@ export interface SongsView {
     voted: number;
     voters: number;
     mine: 0 | 1 | null;
+    /** Einer der beiden Songs ist von dieser Person. Dann stimmt sie nicht ab. */
+    barred: boolean;
     /** Erst nach der Abstimmung, und nur als Summe. */
     votes: [number, number] | null;
     winner: 0 | 1 | null;
@@ -794,7 +795,9 @@ export type CluesMove =
   | { type: 'join'; team: 0 | 1; spy: boolean }
   | { type: 'shuffle' | 'begin' | 'pass' | 'next' }
   | { type: 'clue'; word: string; count: number }
-  | { type: 'guess'; at: number };
+  | { type: 'guess'; at: number }
+  /** Vorauswahl, die alle sehen. */
+  | { type: 'mark'; at: number | null };
 export interface CluesView {
   phase: 'teams' | 'clue' | 'guess' | 'done';
   round: number;
@@ -804,6 +807,8 @@ export interface CluesView {
   teams: { id: string; team: 0 | 1; spy: boolean }[];
   /** `owner` ist nur für aufgedeckte Wörter da, für `spy` und am Ende für alle. */
   cards: { word: string; open: boolean; owner: CluesOwner | null }[];
+  /** Welches Wort wer vom ratenden Team gerade im Auge hat. */
+  marks: Record<string, number>;
   turn: 0 | 1 | null;
   clue: { word: string; count: number } | null;
   left: number;
@@ -819,11 +824,15 @@ export interface CluesView {
 export type ImpostorMove =
   | { type: 'hint'; word: string }
   | { type: 'vote'; id: string }
-  | { type: 'guess'; choice: number }
+  | { type: 'call'; vote: boolean }
+  | { type: 'guess'; word: string }
   | { type: 'next' };
 export interface ImpostorView {
-  phase: 'hints' | 'vote' | 'guess' | 'done';
+  /** `call`: Alle entscheiden, ob sie jetzt abstimmen. */
+  phase: 'hints' | 'call' | 'vote' | 'guess' | 'done';
   round: number;
+  /** Die wievielte Runde mit Hinweisen. */
+  lap: number;
   language: WordLanguage;
   category: WordCategory;
   /** Fehlt dem Impostor und allen, die nicht mitspielen. */
@@ -831,9 +840,8 @@ export interface ImpostorView {
   youAre: 'impostor' | 'group' | null;
   seats: { id: string; hints: string[]; voted: boolean; vote: string | null; points: number }[];
   turn: string | null;
-  /** Der Impostor wählt daraus, wenn er erwischt wurde. */
-  choices: string[] | null;
-  guess: number | null;
+  /** Was der Impostor nach dem Erwischen geschrieben hat, erst am Ende. */
+  guess: string | null;
   impostor: string | null;
   result: 'found' | 'guessed' | 'escaped' | 'left' | null;
 }
@@ -1003,9 +1011,12 @@ export interface PairsView {
 
 /** Ein Strich: Farbe, Breite, dann x und y im Wechsel (0 bis 1000 breit, 0 bis 750 hoch). */
 export interface Stroke {
+  /** Nummer des Stifts oder `SKETCH_OWN` plus 0xRRGGBB. */
   c: number;
   w: number;
   p: number[];
+  /** Füllt die Fläche um den einen Punkt, statt zu zeichnen. */
+  f?: true;
 }
 export type SketchMove =
   | { type: 'pick'; choice: number }
@@ -1129,6 +1140,13 @@ export interface BluffView {
 }
 
 export type MemesMove = { type: 'caption'; text: string } | { type: 'vote'; value: 0 | 1 | 2 } | { type: 'next' };
+/** Ein fertiges Meme mit 0 bis 100 Punkten. */
+export interface Meme {
+  by: string;
+  photo: string;
+  text: string;
+  score: number;
+}
 export interface MemesView {
   phase: 'collect' | 'write' | 'vote' | 'show' | 'scores' | 'done';
   round: number;
@@ -1139,13 +1157,16 @@ export interface MemesView {
   photos: string[];
   total: number;
   needed: number;
+  /** Die Vorlagen aus dem Netz fehlen gerade, darum eigene Bilder. */
+  missing: boolean;
   task: { photo: string; text: string | null } | null;
   /** Von wem es ist, steht erst nach der Bewertung darin. */
   meme: { photo: string; text: string; own: boolean; by: string | null; score: number | null } | null;
   at: number;
   of: number;
   vote: number | null;
-  best: { by: string; photo: string; text: string; score: number } | null;
+  /** Nach einer Runde die Memes der Runde, am Ende alle, das beste zuerst. */
+  made: Meme[];
   seats: { id: string; points: number; gained: number; photos: number; ready: boolean }[];
   winners: string[];
 }

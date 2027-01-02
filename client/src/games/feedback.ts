@@ -179,7 +179,7 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
     if (before.round === v.round) {
       const hints = (view: typeof v) => view.seats.reduce((n, s) => n + s.hints.length, 0);
       if (hints(v) > hints(before)) sound('place');
-      if (v.phase === 'vote' && before.phase !== 'vote' && v.youAre) sound('turn');
+      if ((v.phase === 'vote' || v.phase === 'call') && before.phase !== v.phase && v.youAre) sound('turn');
       if (v.result && !before.result && v.result !== 'left' && v.youAre) {
         sound((v.youAre === 'impostor') === (v.result !== 'found') ? 'win' : 'lose');
       }

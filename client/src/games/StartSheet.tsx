@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BEAN_LENGTHS, ISLES_MODES, ISLES_SEATS, LIFE_MAX, type IslesMode, CHASE_MAX, CHASE_MIN, WIRE_LEVELS, WIRES_MAX, WIRES_MIN, type WireLevel, DRAKE_LENGTHS, drakeRounds, DRAKES_MAX, DRAKES_MIN, type DrakeLength, FEVER_LENGTHS, FEVER_MINUTES, FEVER_STEPS, PABLO_GOALS, THREAD_LENGTHS, THREAD_MAX, THREAD_MIN, PABLO_MAX, PABLO_MIN, CANASTA_GOALS, MAHJONG_VARIANTS, type MahjongVariant, SKAT_ROUNDS, WATTEN_GOALS, BLANK_GOALS, cleanText, HALMA_MAX, JADE_MAX, JADE_MIN, LOCK_LANGUAGES, LOCK_MODES, SUDOKU_LEVELS, LAST_CARD_RULES, LUDO_MAX, MIST_MAX, MIST_TALE_IDS, PAIR_COUNTS, STREET_ROUNDS, STREETS_MAX, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type LockLanguage, type LockMode, type MistTaleId, type SudokuLevel, type WordLanguage } from 'shared';
+import { BEAN_LENGTHS, ISLES_MODES, ISLES_SEATS, type IslesMode, WIRE_LEVELS, type WireLevel, DRAKE_LENGTHS, drakeRounds, type DrakeLength, FEVER_LENGTHS, FEVER_MINUTES, FEVER_STEPS, PABLO_GOALS, THREAD_LENGTHS, CANASTA_GOALS, MAHJONG_VARIANTS, type MahjongVariant, SKAT_ROUNDS, WATTEN_GOALS, BLANK_GOALS, cleanText, LOCK_LANGUAGES, LOCK_MODES, SUDOKU_LEVELS, LAST_CARD_RULES, MIST_TALE_IDS, PAIR_COUNTS, PLAYERS_OF, SONGS_EACH, STREET_ROUNDS, WOLF_EXTRAS, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type LockLanguage, type LockMode, type MistTaleId, type SudokuLevel, type WordLanguage } from 'shared';
 import { LANGUAGES, useI18n, wordsOf, type MessageKey } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
 import { savedRoles, savedRules, saveRoles, saveRules } from '../storage.ts';
@@ -31,10 +31,7 @@ const SIDES = {
 
 const sidesOf = (game: GameId): readonly MessageKey[] => (game in SIDES ? SIDES[game as keyof typeof SIDES] : []);
 
-/** Spiele mit fester Mindestzahl. Zuschauer zählen nicht mit. */
-const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3, halma: 2, ludo: 2, pairs: 2, sketch: 2, doodles: 3, tales: 2, songspy: 3, city: 2, whoami: 2, bluff: 3, memes: 3, beans: 2, streets: 2, mist: 2, jade: JADE_MIN, watten: 2, skat: 3, canasta: 2, drakes: DRAKES_MIN, pablo: PABLO_MIN, thread: THREAD_MIN, wires: WIRES_MIN, chase: CHASE_MIN, isles: 2, life: 2 };
 const isParty = (game: GameId): game is PartyGame => game === 'sketch' || game === 'doodles' || game === 'tales' || game === 'city' || game === 'fortune' || game === 'bluff' || game === 'flags' || game === 'runes' || game === 'memes';
-const MAXIMUM: Partial<Record<GameId, number>> = { halma: HALMA_MAX, ludo: LUDO_MAX, streets: STREETS_MAX, mist: MIST_MAX, jade: JADE_MAX, watten: 4, skat: 4, canasta: 4, drakes: DRAKES_MAX, pablo: PABLO_MAX, thread: THREAD_MAX, wires: WIRES_MAX, chase: CHASE_MAX, isles: 6, life: LIFE_MAX };
 
 /** Einstellungen vor dem Start. Nur der Host sieht sie. */
 export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyView; onClose: () => void }) {
@@ -162,22 +159,24 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     isles: { mode: islesVariant },
     life: {},
   }[game];
+  // Bei Brettern mit festen Seiten wählt der Host die Personen, darum zählen dort alle in der Lobby.
+  const count = sides.length > 0 ? people.length : players;
+  const [minimum, most] = PLAYERS_OF[game];
+  const maximum = sides.length > 0 ? Infinity : most;
   const needed: MessageKey | null =
-    game === 'world'
-      ? players < 3 || players > 6
-        ? 'needThree'
+    game === 'songs'
+      ? players < 2 || people.filter((m) => m.connected).length < minimum
+        ? 'songNeedThree'
         : null
-      : game === 'mahjong'
-        ? people.length < 2
-          ? 'needTwo'
-          : null
-        : (sides.length > 0 ? people.length : players) < (sides.length > 0 || game === 'lastcard' || game === 'songs' ? 2 : 0)
-          ? 'needTwo'
-          : null;
-  const minimum = MINIMUM[game] ?? 0;
-  const maximum = MAXIMUM[game] ?? Infinity;
-  const tooMany = players > maximum;
-  const tooFew = needed !== null || players < minimum || tooMany;
+      : count >= minimum
+        ? null
+        : game === 'world'
+          ? 'needThree'
+          : minimum === 2
+            ? 'needTwo'
+            : null;
+  const tooMany = count > maximum;
+  const tooFew = needed !== null || (game !== 'songs' && count < minimum) || tooMany;
   const crowded = game === 'wolves' && wolvesFor(players) + extras.length > players;
 
   return (
@@ -295,7 +294,7 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
         />
       )}
       {(game === 'songs' || game === 'songspy') && !tooFew && (
-        <Choice label={t('songPerPerson')} value={perPerson} onChange={setPerPerson} options={[1, 2].map((n) => ({ value: n, label: number(n) }))} />
+        <Choice label={t('songPerPerson')} value={perPerson} onChange={setPerPerson} options={(game === 'songs' ? SONGS_EACH : [1, 2]).map((n) => ({ value: n, label: number(n) }))} />
       )}
       {game === 'blanks' && !tooFew && (
         <>

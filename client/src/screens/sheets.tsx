@@ -1,12 +1,14 @@
 import { HandPalm } from '@phosphor-icons/react';
-import { useEffect, useState, type SubmitEvent } from 'react';
-import { GAMES, MAX_CHIP_GIFT, MAX_WISHES, type GameId, type LobbyView, type MemberView } from 'shared';
+import { lazy, Suspense, useEffect, useState, type SubmitEvent } from 'react';
+import { GAMES, MAX_CHIP_GIFT, MAX_PLAYERS, MAX_WISHES, suits, type GameId, type LobbyView, type MemberView, type ProfileCard as Card } from 'shared';
 import { GamePiece } from '../brand/GamePiece.tsx';
 import { useI18n, type MessageKey } from '../i18n/index.ts';
 import { useInstall } from '../install.ts';
 import { lobby, type Problem } from '../lobby.ts';
-import { Button, Sheet } from '../ui/controls.tsx';
+import { Button, Choice, Sheet } from '../ui/controls.tsx';
+import { PersonName } from '../ui/PersonName.tsx';
 import { Press } from '../ui/Press.tsx';
+import { ProfileCard } from '../ui/ProfileCard.tsx';
 
 const SOURCE = 'https://github.com/kolandraiser69/zhonghua';
 
@@ -41,6 +43,9 @@ export function InfoSheet({ onClose }: { onClose: () => void }) {
         </li>
         <li>
           <a href="https://github.com/lipis/flag-icons">{t('flagCredit')}</a>
+        </li>
+        <li>
+          <a href="https://imgflip.com">{t('memeCredit')}</a>
         </li>
         <li>{t('runesCredit')}</li>
         <li>{t('emoteCredit')}</li>
@@ -135,13 +140,17 @@ export function wishesOf(view: LobbyView): { game: GameId; names: string[]; mine
   }).sort((a, b) => b.names.length - a.names.length);
 }
 
+/** Bleibt gewählt, bis die Seite neu lädt. 0 heißt alle. */
+let lastCount = 0;
+
 /** Der Host wählt hier das Spiel. Alle anderen sehen dieselbe Auswahl und heben die Hand. */
 export function GameSheet({ view, onClose }: { view: LobbyView; onClose: () => void }) {
-  const { t } = useI18n();
+  const { t, number } = useI18n();
   const [problem, setProblem] = useState<Problem | null>(null);
   const isHost = view.hostId === view.youId;
   const host = view.members.find((m) => m.id === view.hostId);
   const wishes = new Map(wishesOf(view).map((w) => [w.game, w]));
+  const [count, setCount] = useState(lastCount);
   const choose = async (game: GameId) => {
     const result = isHost ? await lobby.setGame(game) : await lobby.wish(game, !wishes.get(game)?.mine);
     setProblem(result);
@@ -168,18 +177,29 @@ export function GameSheet({ view, onClose }: { view: LobbyView; onClose: () => v
     <Sheet title={t(isHost ? 'chooseGame' : 'wishTitle')} onClose={onClose} wide>
       {!isHost && <p>{t('wishText', { name: host?.name ?? '', n: MAX_WISHES })}</p>}
       {problem && <p role="alert">{t(`error.${problem}`, { n: MAX_WISHES })}</p>}
+      <div className="countFilter">
+        <Choice
+          label={t('filterPeople')}
+          value={count}
+          onChange={(n) => setCount((lastCount = n))}
+          options={Array.from({ length: MAX_PLAYERS + 1 }, (_, n) => ({ value: n, label: n ? number(n) : t('filterAll') }))}
+        />
+      </div>
       {isHost && wishes.size > 0 && (
         <section className="gameGroup" aria-label={t('wished')}>
           <h3>{t('wished')}</h3>
           <div className="gameList">{[...wishes.keys()].map(row)}</div>
         </section>
       )}
-      {GROUPS.map(([group, games]) => (
-        <section key={group} className="gameGroup" aria-label={t(group)}>
-          <h3>{t(group)}</h3>
-          <div className="gameList">{games.map(row)}</div>
-        </section>
-      ))}
+      {GROUPS.map(([group, games]) => [group, count ? games.filter((game) => suits(game, count)) : games] as const).map(
+        ([group, games]) =>
+          games.length > 0 && (
+            <section key={group} className="gameGroup" aria-label={t(group)}>
+              <h3>{t(group)}</h3>
+              <div className="gameList">{games.map(row)}</div>
+            </section>
+          ),
+      )}
     </Sheet>
   );
 }
@@ -208,8 +228,11 @@ export function LeaveSheet({ view, onClose }: { view: LobbyView; onClose: () => 
   );
 }
 
+const AccountSheet = lazy(() => import('./Account.tsx').then((f) => ({ default: f.AccountSheet })));
+
 interface MemberSheetProps {
   member: MemberView;
+  you?: boolean;
   canGiveChips: boolean;
   canRelease: boolean;
   /** Alle warten schon lange auf diese Person. */
@@ -217,17 +240,33 @@ interface MemberSheetProps {
   onClose: () => void;
 }
 
-export function MemberSheet({ member, canGiveChips, canRelease, canNudge = false, onClose }: MemberSheetProps) {
+export function MemberSheet({ member, you = false, canGiveChips, canRelease, canNudge = false, onClose }: MemberSheetProps) {
   const { t, number } = useI18n();
+  const [card, setCard] = useState<Card | null | undefined>(undefined);
+  const [editing, setEditing] = useState(false);
+  useEffect(() => {
+    let here = true;
+    void lobby.card(member.id).then((next) => here && setCard(next));
+    return () => void (here = false);
+  }, [member.id]);
   const [amount, setAmount] = useState('1000');
   const [problem, setProblem] = useState<Problem | null>(null);
   const finish = (result: Problem | null) => (result ? setProblem(result) : onClose());
+  if (editing) {
+    return (
+      <Suspense>
+        <AccountSheet start="profile" onClose={onClose} />
+      </Suspense>
+    );
+  }
 
   return (
-    <Sheet title={member.name} onClose={onClose}>
+    <Sheet title={t('pfTitle')} onClose={onClose}>
+      <ProfileCard name={<PersonName admin={member.admin} friend={member.friend}>{member.name}</PersonName>} avatar={member.avatar} frame={member.frame} title={member.title} card={card} />
       <p className="muted tabular">
         {number(member.chips)} {t('chips')}
       </p>
+      {you && card && <Button onClick={() => setEditing(true)}>{t('pfEdit')}</Button>}
       {canGiveChips && (
         <form
           className="stack"

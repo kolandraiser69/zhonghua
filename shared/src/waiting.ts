@@ -61,7 +61,7 @@ export function waitingFor(table: TableView, chips: Record<string, number>): str
     }
     case 'impostor': {
       const { phase, seats, turn } = table.view;
-      return phase === 'vote' ? ids(seats.filter((s) => !s.voted)) : one(turn);
+      return phase === 'vote' || phase === 'call' ? ids(seats.filter((s) => !s.voted)) : one(turn);
     }
     case 'blanks': {
       const { phase, seats, judge, leader } = table.view;

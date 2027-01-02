@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  FLAG_SETS, GUESS_ROUNDS, GUESS_SECONDS, type FlagSet, DOODLE_SECONDS, TALE_PARTS, TALE_SECONDS, CITY_CATEGORY, CITY_MAX, CITY_MIN, CITY_ROUNDS, CITY_SECONDS, cleanText, FORTUNE_MAX, FORTUNE_TEXT, MEME_ROUNDS, MEME_SECONDS, QUIZ_ROUNDS, QUIZ_SECONDS, SKETCH_ROUNDS, SKETCH_SECONDS, WORD_LANGUAGES, type WordLanguage,
+  FLAG_SETS, GUESS_ROUNDS, GUESS_SECONDS, type FlagSet, DOODLE_SECONDS, TALE_PARTS, TALE_SECONDS, CITY_CATEGORY, CITY_MAX, CITY_MIN, CITY_ROUNDS, CITY_SECONDS, cleanText, FORTUNE_MAX, FORTUNE_TEXT, MEME_ROUNDS, MEME_SECONDS, MEME_SOURCES, type MemeSource, QUIZ_ROUNDS, QUIZ_SECONDS, SKETCH_ROUNDS, SKETCH_SECONDS, WORD_LANGUAGES, type WordLanguage,
 } from 'shared';
 import { LANGUAGES, useI18n, wordsOf, type MessageKey } from '../i18n/index.ts';
 import { savedEntries, saveEntries } from '../storage.ts';
@@ -89,9 +89,11 @@ function TalkOptions({ quiz, onChange }: Props & { quiz: boolean }) {
   const [allRounds, allSeconds] = quiz ? [QUIZ_ROUNDS, QUIZ_SECONDS] : [MEME_ROUNDS, MEME_SECONDS];
   const [rounds, setRounds] = useState<number>(allRounds[1]);
   const [seconds, setSeconds] = useState<number>(allSeconds[1]);
-  useReport({ rounds, seconds }, onChange);
+  const [source, setSource] = useState<MemeSource>('known');
+  useReport({ rounds, seconds, ...(quiz ? {} : { source }) }, onChange);
   return (
     <>
+      {!quiz && <Choice label={t('meSource')} value={source} onChange={setSource} options={MEME_SOURCES.map((id) => ({ value: id, label: t(`meSource.${id}`) }))} />}
       {quiz && wordsOf(language) !== 'de' && <p>{t('blGerman')}</p>}
       <Choice label={t('rounds')} value={rounds} onChange={setRounds} options={allRounds.map((n) => ({ value: n, label: number(n) }))} />
       <Choice label={t('timer')} value={seconds} onChange={setSeconds} options={allSeconds.map((n) => ({ value: n, label: t('seconds', { n }) }))} />

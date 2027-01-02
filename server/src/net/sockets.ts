@@ -49,6 +49,7 @@ const INPUTS: Record<keyof ClientEvents, 0 | 1> = {
   'lobby:role': 1,
   'lobby:game': 1,
   'lobby:wish': 1,
+  'lobby:card': 1,
   'game:start': 1,
   'game:move': 1,
   'game:end': 0,
@@ -376,6 +377,17 @@ export function attachSockets(
     socket.on('lobby:wish', guard((input, ack) => {
       const wish = parse.wish(input);
       change(ack, (lobby, id) => (wish ? lobbies.wish(lobby, id, wish.game, wish.on) : reject('invalid')));
+    }));
+
+    socket.on('lobby:card', guard((input, ack) => {
+      const member = current()?.lobby.members.find((m) => m.id === input);
+      if (!member) return ack(reject('seatLost'));
+      const { account } = member;
+      if (!account) return ack({ ok: true, data: null });
+      void accounts.card(account, member.admin).then(
+        (data) => ack({ ok: true, data }),
+        () => ack(reject('invalid')),
+      );
     }));
 
     socket.on('game:start', guard((input, ack) => {

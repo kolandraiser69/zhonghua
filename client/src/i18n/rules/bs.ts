@@ -34,8 +34,8 @@ export const bs: Rules = {
   ],
   songs: [
     ['Cilj', 'Zajedno nađite najbolju pjesmu na neku temu.'],
-    ['Prijava', 'Svako doda jedan ili dva YouTube linka. Ko je šta prijavio, ostaje tajna do kraja.'],
-    ['Dueli', 'Uvijek se takmiče dvije pjesme, onda svi glasaju, i gledaoci. Pobjednik ide dalje dok ne ostane jedna. Kod izjednačenja odlučuje žrijeb. Kod neparnog broja jedna pjesma prolazi bez duela.'],
+    ['Prijava', 'Svako doda YouTube linkove, zavisno od postavke od 1 do 16. Trebaju pjesme od najmanje dvije osobe i treća koja glasa. Ko je šta prijavio, ostaje tajna do kraja.'],
+    ['Dueli', 'Uvijek se takmiče dvije pjesme, onda svi glasaju, i gledaoci. Ko je prijavio jednu od njih, ne glasa. Pobjednik ide dalje dok ne ostane jedna. Kod izjednačenja odlučuje žrijeb. Kod neparnog broja jedna pjesma prolazi bez duela.'],
     ['Host', 'Samo host nastavlja dalje.'],
   ],
   world: [
@@ -153,14 +153,14 @@ export const bs: Rules = {
     ['Timovi', 'Od 4 osobe. U svakom timu jedna osoba vidi plan i daje znakove, ostali pogađaju. Poslije svake partije ta se osoba mijenja.'],
     ['Plan', 'Tim koji počinje ima 9 riječi, drugi 8. Tu je još 7 neutralnih i jedna bomba.'],
     ['Znak', 'Jedna riječ i broj: toliko riječi ima veze s njom. Znak ne smije sadržavati neotkrivenu riječ sa stola.'],
-    ['Pogađanje', 'Tim mora otkriti najmanje jednu riječ i smije pokušati jednom više nego što broj kaže. Kod neutralne ili tuđe riječi odmah je na redu drugi tim.'],
-    ['Bomba', 'Ko je otkrije, odmah gubi.'],
+    ['Pogađanje', 'Tim mora otkriti najmanje jednu riječ i smije pokušati jednom više nego što broj kaže. Kad neko dodirne riječ, svi na njoj vide njegovu malu glavu, ali otkriva se tek dugmetom. Kod neutralne ili tuđe riječi odmah je na redu drugi tim.'],
+    ['Bomba', 'Ko je otkrije, odmah gubi. Poslije partije otvoreno je svih 25 karata.'],
   ],
   impostor: [
     ['Cilj', 'Svi znaju istu tajnu riječ, samo impostor ne. On vidi samo kategoriju. Pronađite ga.'],
-    ['Znakovi', 'Od 3 osobe. Redom svako daje po jedan znak, dva kruga. Znak ne smije sadržavati riječ niti biti već rečen.'],
-    ['Glasanje', 'Svi glasaju tajno. Kod izjednačenja impostor bježi.'],
-    ['Posljednja prilika', 'Ako je otkriven, bira između osam riječi. Ako pogodi, ipak pobjeđuje.'],
+    ['Znakovi', 'Od 3 osobe. Redom svako daje po jedan znak. Znak ne smije sadržavati riječ niti biti već rečen.'],
+    ['Glasanje', 'Poslije svakog kruga odlučujete: glasati ili još jedan krug znakova. Glasa se kad to želi više od polovine, najkasnije poslije četiri kruga. Glasovi su tajni, kod izjednačenja impostor bježi.'],
+    ['Posljednja prilika', 'Ako je otkriven, sam napiše riječ. Male greške u kucanju ne računaju se. Ako je tačna, ipak pobjeđuje.'],
     ['Bodovi', 'Impostor dobija 2 boda ako pobijedi. Inače svi ostali dobijaju po 1 bod.'],
   ],
   wolves: [
@@ -215,7 +215,7 @@ export const bs: Rules = {
   ],
   sketch: [
     ['Cilj', 'Skupi najviše bodova pogađajući riječi i crtajući tako da drugi pogode.'],
-    ['Crtanje', 'Redom svako bira jednu od tri riječi i crta je. Nakon 15 sekundi odlučuje slučaj. Pisanje nije dozvoljeno.'],
+    ['Crtanje', 'Redom svako bira jednu od tri riječi i crta je. Tu su olovke, vlastita boja, pipeta i popunjavanje. Nakon 15 sekundi odlučuje slučaj. Pisanje nije dozvoljeno.'],
     ['Pogađanje', 'Ostali pišu šta vide. Na pola vremena i na tri četvrtine pojavi se po jedno slovo, kod kratkih riječi manje.'],
     ['Bodovi', 'Što ranije, to više: od 100 do 20. Ko crta, dobija prosjek svih koji pogađaju.'],
   ],
@@ -237,7 +237,7 @@ export const bs: Rules = {
     ['Cilj', 'Svi znaju istu tajnu riječ, samo impostor ne. On vidi samo kategoriju. Pronađite ga po pjesmama.'],
     ['Predaja', 'Od 3 osobe. Svi istovremeno predaju YouTube link na pjesmu koja odgovara riječi. Naslov ne smije sadržavati riječ.'],
     ['Slušanje', 'Pjesme idu redom, s imenom. Host vodi dalje. Kod dvije pjesme po osobi slijedi drugi krug.'],
-    ['Glasanje', 'Svi glasaju tajno. Kod izjednačenja impostor bježi. Ako je otkriven, bira između osam riječi. Ako pogodi, ipak pobjeđuje.'],
+    ['Glasanje', 'Svi glasaju tajno. Kod izjednačenja impostor bježi. Ako je otkriven, sam napiše riječ. Ako je tačna, ipak pobjeđuje.'],
     ['Bodovi', 'Impostor dobija 2 boda ako pobijedi. Inače svi ostali dobijaju po 1 bod.'],
   ],
   city: [
@@ -292,10 +292,10 @@ export const bs: Rules = {
     ['Bodovi', 'Tačan odgovor donosi 100 bodova i još do 50 za brzinu. Netačan ne košta ništa.'],
   ],
   memes: [
-    ['Cilj', 'Napiši najsmješnije tekstove za vaše slike.'],
-    ['Slike', 'Prvo svako učita do 5 slika, ukupno najmanje koliko ima osoba i nikad manje od 3. Vidi ih samo ovaj lobi. Kad host završi igru, server ih briše.'],
-    ['Tekstovi', 'Svako dobija drugu sliku, po mogućnosti tuđu, i piše nešto uz nju.'],
-    ['Ocjene', 'Memovi se prikazuju redom i bez imena. Svi ostali ih ocjenjuju. Prosjek daje 0 do 100 bodova.'],
+    ['Cilj', 'Napiši najsmješnije tekstove za poznate memove ili za vaše slike.'],
+    ['Slike', 'Host bira na početku. Poznati memovi dolaze sa Imgflipa, niko ne mora ništa učitavati. Kod vlastitih slika svako učita do 5, ukupno najmanje koliko ima osoba i nikad manje od 3. Vidi ih samo ovaj lobi, a na kraju ih server briše.'],
+    ['Tekstovi', 'Svako dobija drugu sliku i piše nešto uz nju. Tekst se odmah vidi iznad slike.'],
+    ['Ocjene', 'Memovi se prikazuju redom i bez imena. Svi ostali ih ocjenjuju. Prosjek daje 0 do 100 bodova. Poslije svake runde možete sačuvati gotove slike.'],
   ],
   lantern: [
     ['Cilj', 'Uzmi protivnički lampion ili dovedi svoj u posljednji red na drugoj strani. Bijeli počinje.'],

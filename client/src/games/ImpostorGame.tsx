@@ -1,12 +1,14 @@
-import { useEffect, useState, type SubmitEvent } from 'react';
-import { HINT_MAX, type ImpostorView } from 'shared';
+import { useEffect, useState } from 'react';
+import { IMPOSTOR_LAPS, type ImpostorView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button } from '../ui/controls.tsx';
 import { Status, useTable } from './useTable.tsx';
 import { Press } from '../ui/Press.tsx';
+import { WordForm } from './WordForm.tsx';
 
 const RESULTS = { found: 'imFound', guessed: 'imGuessed', escaped: 'imEscaped', left: 'imLeft' } as const;
+const MY_RESULTS = { found: 'imFoundYou', guessed: 'imGuessedYou', escaped: 'imEscapedYou', left: 'imLeft' } as const;
 
 export function ImpostorGame({ view }: { view: ImpostorView }) {
   const { t } = useI18n();
@@ -18,15 +20,20 @@ export function ImpostorGame({ view }: { view: ImpostorView }) {
   const voting = view.phase === 'vote' && mine !== undefined && !mine.voted;
   const hinting = view.phase === 'hints' && view.turn === you;
   const guessing = view.phase === 'guess' && view.turn === you;
+  const calling = view.phase === 'call' && mine !== undefined && !mine.voted;
   const counted = done || view.phase === 'guess';
   const player = memberOf(you)?.role === 'player';
 
   const note = view.result
-    ? t(RESULTS[view.result], view.result === 'left' ? {} : { name: view.impostor ? nameOf(view.impostor) : '' })
+    ? t((view.impostor === you ? MY_RESULTS : RESULTS)[view.result], { name: view.impostor ? nameOf(view.impostor) : '' })
     : guessing
       ? t('imCaught')
       : view.phase === 'guess'
         ? t('imGuessing', { name: nameOf(view.impostor!) })
+        : calling
+          ? t('imCallAsk')
+        : view.phase === 'call'
+          ? t('imCalled', { n: view.seats.filter((s) => s.voted).length, of: view.seats.length })
         : voting
           ? t('imVoteNow')
           : view.phase === 'vote'
@@ -40,7 +47,11 @@ export function ImpostorGame({ view }: { view: ImpostorView }) {
   return (
     <>
       <section className="secretWordCard">
-        <p className="small muted">{t(`cat.${view.category}`)}</p>
+        <p className="small muted tabular">
+          {t(`cat.${view.category}`)}
+          {view.guess !== null && ` · ${t('imGuessWas', { word: view.guess })}`}
+          {view.phase === 'hints' && ` · ${t('imLap', { n: view.lap, of: IMPOSTOR_LAPS })}`}
+        </p>
         {view.word ? (
           <p className="slip" lang={view.language} aria-label={`${t('imWord')}: ${view.word}`}>
             {view.word}
@@ -49,64 +60,63 @@ export function ImpostorGame({ view }: { view: ImpostorView }) {
           <p className="slip fake">{t('imYou')}</p>
         ) : null}
       </section>
-      {guessing && view.choices ? (
-        <section className="wordChoices" lang={view.language}>
-          <p className="muted">{view.seats.filter((s) => s.id !== you).flatMap((s) => s.hints).join(', ')}</p>
-          <div>
-            {view.choices.map((word, i) => (
-              <Press kind="play" key={word} className="slip" aria-pressed={picked === String(i)} onClick={() => setPicked(String(i))}>
-                {word}
-              </Press>
-            ))}
-          </div>
-        </section>
-      ) : (
-        <ul className="hintTable">
-          {view.seats.map((seat) => {
-            const votes = view.seats.filter((s) => s.vote === seat.id).length;
-            const inner = (
-              <>
-                <span className="seat">
-                  <Avatar seed={memberOf(seat.id)?.avatar ?? 'leer'} size={32} />
-                </span>
-                <span className="name">
-                  {nameOf(seat.id)}
-                  <span className="small muted tabular">{counted ? t('imVotes', { n: votes }) : t('lcPoints', { n: seat.points })}</span>
-                </span>
-                <span className="slips" lang={view.language}>
-                  {seat.hints.map((hint, i) => (
-                    <span key={i} className="slip">
-                      {hint}
-                    </span>
-                  ))}
-                </span>
-              </>
-            );
-            const look = `hintRow${view.turn === seat.id ? ' active' : ''}${memberOf(seat.id)?.connected ? '' : ' away'}${view.impostor === seat.id ? ' exposed' : ''}`;
-            return (
-              <li key={seat.id}>
-                {voting && seat.id !== you ? (
-                  <Press kind="play" className={look} aria-pressed={picked === seat.id} onClick={() => setPicked(seat.id)}>
-                    {inner}
-                  </Press>
-                ) : (
-                  <div className={look}>{inner}</div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+      <ul className="hintTable">
+        {view.seats.map((seat) => {
+          const votes = view.seats.filter((s) => s.vote === seat.id).length;
+          const inner = (
+            <>
+              <span className="seat">
+                <Avatar seed={memberOf(seat.id)?.avatar ?? 'leer'} size={32} />
+              </span>
+              <span className="name">
+                {nameOf(seat.id)}
+                <span className="small muted tabular">{counted ? t('imVotes', { n: votes }) : t('lcPoints', { n: seat.points })}</span>
+              </span>
+              <span className="slips" lang={view.language}>
+                {seat.hints.map((hint, i) => (
+                  <span key={i} className="slip">
+                    {hint}
+                  </span>
+                ))}
+                {view.phase === 'hints' && seat.hints.length < view.lap && <span className="slip blank" />}
+              </span>
+            </>
+          );
+          const look = `hintRow${view.turn === seat.id ? ' active' : ''}${memberOf(seat.id)?.connected ? '' : ' away'}${view.impostor === seat.id ? ' exposed' : ''}`;
+          return (
+            <li key={seat.id}>
+              {voting && seat.id !== you ? (
+                <Press kind="play" className={look} aria-pressed={picked === seat.id} onClick={() => setPicked(seat.id)}>
+                  {inner}
+                </Press>
+              ) : (
+                <div className={look}>{inner}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <Status turn={view.turn ?? (voting || calling ? you : null)} note={note} hints={hinting ? { illegal: t('imBadHint') } : {}} />
+      {hinting && <WordForm key={mine?.hints.length} type="hint" label={t('imHint')} action={t('imGive')} />}
+      {guessing && <WordForm type="guess" label={t('imGuess')} action={t('imGuessGo')} />}
+      {calling && (
+        <div className="actions evenActions">
+          <Button busy={busy} onClick={() => void send({ type: 'call', vote: false })}>
+            {t('imCallMore')}
+          </Button>
+          <Button main busy={busy} onClick={() => void send({ type: 'call', vote: true })}>
+            {t('imCallNow')}
+          </Button>
+        </div>
       )}
-      <Status turn={view.turn} note={note} hints={hinting ? { illegal: t('imBadHint') } : {}} />
-      {hinting && <HintForm key={mine?.hints.length} />}
-      {(voting || guessing) && (
+      {voting && (
         <div className="actions">
           <Button
             main
             busy={busy || picked === null}
-            onClick={() => void send(guessing ? { type: 'guess', choice: Number(picked) } : { type: 'vote', id: picked })}
+            onClick={() => void send({ type: 'vote', id: picked })}
           >
-            {t(guessing ? 'wwChoose' : 'imVote')}
+            {t('imVote')}
           </Button>
         </div>
       )}
@@ -118,30 +128,5 @@ export function ImpostorGame({ view }: { view: ImpostorView }) {
         </div>
       )}
     </>
-  );
-}
-
-function HintForm() {
-  const { t } = useI18n();
-  const { send, busy } = useTable();
-  const [word, setWord] = useState('');
-  const submit = (event: SubmitEvent) => {
-    event.preventDefault();
-    void send({ type: 'hint', word });
-  };
-  return (
-    <form className="actions hintForm" onSubmit={submit}>
-      <input
-        aria-label={t('imHint')}
-        placeholder={t('imHint')}
-        autoComplete="off"
-        maxLength={HINT_MAX}
-        value={word}
-        onChange={(event) => setWord(event.target.value)}
-      />
-      <Button submit main busy={busy || !word.trim()}>
-        {t('imGive')}
-      </Button>
-    </form>
   );
 }

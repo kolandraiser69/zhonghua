@@ -18,6 +18,8 @@ export interface Ctx {
   seats: readonly SeatInfo[];
   /** Hochgeladene Bilder, ohne Inhalt. */
   photos?: readonly { id: string; by: string }[];
+  /** Kennungen der bekannten Meme-Vorlagen, leer, wenn sie gerade nicht zu haben sind. */
+  memes?: readonly string[];
   /** Immer dieselbe Zahl von 0 bis max - 1 zum selben Text. Ohne das Geheimnis des Servers lässt sie sich nicht vorhersagen. */
   fixed?: (label: string, max: number) => number;
   /** Zufällige Kennung für ein Bild, das der Server unter `/api/flag` zeigt. */

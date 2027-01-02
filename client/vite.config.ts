@@ -7,7 +7,7 @@ import { GLYPHS } from './src/brand/glyphs.ts';
 const server = 'http://localhost:3000';
 
 /** Läuft vor dem ersten Bild, damit die Seite nicht im falschen Modus aufblitzt. Siehe src/theme.ts. */
-const THEME = `(()=>{let t,l;try{t=localStorage.getItem('zh:theme');l=localStorage.getItem('zh:language')}catch{}t??=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t;if(l==='de-x-weeb')document.documentElement.dataset.look='weeb'})()`;
+const THEME = `(()=>{let t,l;try{t=localStorage.getItem('zh:theme');l=localStorage.getItem('zh:language')}catch{}t??=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t;l={'de-x-weeb':'weeb',bs:'bs',bar:'bar'}[l];if(l)document.documentElement.dataset.look=l})()`;
 const themeFile = `assets/theme-${createHash('sha256').update(THEME).digest('hex').slice(0, 8)}.js`;
 const theme = (): Plugin => ({
   name: 'theme',

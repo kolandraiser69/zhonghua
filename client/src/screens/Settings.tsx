@@ -3,7 +3,7 @@ import { lazy, Suspense, useState } from 'react';
 import { cleanName, NAME_MAX } from 'shared';
 import { LANGUAGE_IDS, LANGUAGES, useI18n, type Language } from '../i18n/index.ts';
 import { setProfile, useProfile } from '../profile.ts';
-import { setSound, soundOn } from '../sound.ts';
+import { musicOn, setMusic, setSound, soundOn } from '../sound.ts';
 import { randomSeed, savedMotion, savedProfile, savedTheme, type Motion, type Theme } from '../storage.ts';
 import { setMotion, setTheme } from '../theme.ts';
 import { Avatar } from '../ui/Avatar.tsx';
@@ -39,6 +39,7 @@ function Settings({ onClose }: { onClose: () => void }) {
   const [theme, pickTheme] = useState(savedTheme);
   const [motion, pickMotion] = useState(savedMotion);
   const [sound, pickSound] = useState(soundOn);
+  const [music, pickMusic] = useState(musicOn);
 
   if (editing) {
     return (
@@ -128,6 +129,20 @@ function Settings({ onClose }: { onClose: () => void }) {
           { value: 0, label: t('off') },
         ]}
       />
+      {sound && (language === 'bar' || language === 'bs') && (
+        <Choice
+          label={t('music')}
+          value={music ? 1 : 0}
+          onChange={(next) => {
+            setMusic(next === 1);
+            pickMusic(next === 1);
+          }}
+          options={[
+            { value: 1, label: t('on') },
+            { value: 0, label: t('off') },
+          ]}
+        />
+      )}
     </Sheet>
   );
 }

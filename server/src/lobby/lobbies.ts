@@ -171,6 +171,8 @@ const done: Result = { ok: true, data: null };
 /** Verwaltet alle Lobbys im Arbeitsspeicher. Kennt weder Netzwerk noch Spielregeln. */
 export class Lobbies {
   readonly flags = new Flags();
+  /** Meme-Vorlagen aus dem Netz. `warm` holt die Liste, `ids` sagt, was da ist. */
+  memes: { warm: () => void; ids: () => string[] } = { warm: () => undefined, ids: () => [] };
   private readonly byCode = new Map<string, Lobby>();
   /** Eine Partie ging zu Ende, auch ohne Konten. */
   onFinished: (lobby: Lobby, match: MatchReport) => void = () => undefined;
@@ -368,6 +370,7 @@ export class Lobbies {
     if (lobby.hostId !== byId || lobby.table) return fail('notAllowed');
     if (this.off().includes(game)) return fail('switchedOff');
     lobby.game = game;
+    if (game === 'memes') this.memes.warm();
     this.changed(lobby);
     return done;
   }
@@ -946,7 +949,7 @@ export class Lobbies {
       const member = lobby.members.find((m) => m.id === id);
       return member ? this.diary.read(member, key) : null;
     };
-    return { now: this.now(), random, seats, photos, diary, fixed: this.diary.fixed, seal: this.flags.seal };
+    return { now: this.now(), random, seats, photos, diary, fixed: this.diary.fixed, seal: this.flags.seal, memes: lobby.game === 'memes' ? this.memes.ids() : [] };
   }
 
   private apply(lobby: Lobby, step: Step<unknown>): void {

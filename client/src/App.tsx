@@ -12,6 +12,7 @@ import { saveLanguage } from './storage.ts';
 import { applyLook } from './theme.ts';
 
 const WeebLayer = lazy(() => import('./weeb/WeebLayer.tsx').then((f) => ({ default: f.WeebLayer })));
+const FolkLayer = lazy(() => import('./folk/FolkLayer.tsx').then((f) => ({ default: f.FolkLayer })));
 const Evenings = lazy(() => import('./screens/Evenings.tsx').then((f) => ({ default: f.Evenings })));
 const Bets = lazy(() => import('./screens/Bets.tsx').then((f) => ({ default: f.Bets })));
 const Evening = lazy(() => import('./screens/Evening.tsx').then((f) => ({ default: f.Evening })));
@@ -44,6 +45,11 @@ export function App({ first }: { first: Translator }) {
       {language === 'de-x-weeb' && (
         <Suspense>
           <WeebLayer />
+        </Suspense>
+      )}
+      {(language === 'bar' || language === 'bs') && (
+        <Suspense>
+          <FolkLayer key={language} folk={language} />
         </Suspense>
       )}
     </I18nContext>

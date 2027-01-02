@@ -1,5 +1,5 @@
 import {
-  SKETCH_CHUNK, SKETCH_COLORS, SKETCH_HEIGHT, SKETCH_LIMIT, SKETCH_ROUNDS, SKETCH_SECONDS, SKETCH_WIDTH, SKETCH_WIDTHS,
+  SKETCH_CHUNK, SKETCH_COLORS, SKETCH_FILLS, SKETCH_HEIGHT, SKETCH_LIMIT, SKETCH_OWN, SKETCH_ROUNDS, SKETCH_SECONDS, SKETCH_WIDTH, SKETCH_WIDTHS,
 } from '../party.ts';
 import { cleanText } from '../protocol.ts';
 import type { SketchMove, SketchView, Stroke } from '../views.ts';
@@ -121,9 +121,18 @@ const allSolved = (state: SketchState, ctx: Ctx): boolean =>
 
 export function readStroke(input: unknown): Stroke | null {
   if (!isRecord(input) || !Array.isArray(input.p) || input.p.length < 2 || input.p.length > SKETCH_CHUNK || input.p.length % 2) return null;
-  const [c, w] = [cell(input.c, SKETCH_COLORS), cell(input.w, SKETCH_WIDTHS.length)];
+  const own = Number.isInteger(input.c) && (input.c as number) >= SKETCH_OWN && (input.c as number) < 2 * SKETCH_OWN;
+  const [c, w] = [own ? (input.c as number) : cell(input.c, SKETCH_COLORS), cell(input.w, SKETCH_WIDTHS.length)];
   const fits = input.p.every((n: unknown, i) => cell(n, (i % 2 ? SKETCH_HEIGHT : SKETCH_WIDTH) + 1) !== null);
-  return c !== null && w !== null && fits ? { c, w, p: input.p as number[] } : null;
+  if (c === null || w === null || !fits || (input.f && input.p.length !== 2)) return null;
+  return { c, w, p: input.p as number[], ...(input.f ? { f: true as const } : {}) };
+}
+
+/** Hängt einen Strich an oder verlängert den letzten. Eine Füllung steht immer für sich. */
+export function addInk(ink: Stroke[], stroke: Stroke, fresh: boolean): Stroke[] | null {
+  const last = ink.at(-1);
+  if (stroke.f ? !fresh || ink.filter((s) => s.f).length >= SKETCH_FILLS : !fresh && last?.f) return null;
+  return fresh || !last ? [...ink, stroke] : [...ink.slice(0, -1), { ...last, p: [...last.p, ...stroke.p] }];
 }
 
 export const sketch: GameModule<SketchState, SketchMove, Options, SketchView> = {
@@ -169,8 +178,8 @@ export const sketch: GameModule<SketchState, SketchMove, Options, SketchView> = 
       if (move.type === 'undo') return last ? { state: { ...old, ink: old.ink.slice(0, -1), size: old.size - last.p.length } } : null;
       const size = old.size + move.stroke.p.length;
       if (size > SKETCH_LIMIT) return null;
-      if (move.fresh || !last) return { state: { ...old, size, ink: [...old.ink, move.stroke] } };
-      return { state: { ...old, size, ink: [...old.ink.slice(0, -1), { ...last, p: [...last.p, ...move.stroke.p] }] } };
+      const ink = addInk(old.ink, move.stroke, move.fresh);
+      return ink && { state: { ...old, size, ink } };
     }
     const state = copy(old);
     if (move.type === 'pick') {

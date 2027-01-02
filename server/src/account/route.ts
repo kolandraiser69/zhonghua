@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { PLAIN, PASSWORD_MAX, PASSWORD_MIN, USERNAME, type AccountError, type AccountState, type Look } from 'shared';
+import { BANNERS, cleanBio, cleanText, PLAIN, PASSWORD_MAX, PASSWORD_MIN, PROFILE_PRONOUNS, USERNAME, type AccountError, type AccountState, type Look } from 'shared';
 import { addressOf } from '../net/address.ts';
 import { sameOrigin } from '../net/origin.ts';
 import * as parse from '../net/parse.ts';
@@ -111,6 +111,14 @@ export async function accountRoute(req: IncomingMessage, res: ServerResponse, ac
     const profile = parse.profile(body);
     if (!profile?.name) return fail(400, 'invalid');
     await accounts.setProfile(me.id, profile);
+    return json(res, 200, { ok: true });
+  }
+  if (action === 'card') return json(res, 200, await accounts.card(me.id, me.role === 'admin', true));
+  if (action === 'about') {
+    const banner = BANNERS.find((b) => b === body.banner);
+    const [pronouns, bio] = [text(body.pronouns, 200), text(body.bio, 1_000)];
+    if (!banner || pronouns === null || bio === null || typeof body.numbers !== 'boolean') return fail(400, 'invalid');
+    await accounts.setAbout(me.id, { banner, pronouns: cleanText(pronouns, PROFILE_PRONOUNS), bio: cleanBio(bio), numbers: body.numbers });
     return json(res, 200, { ok: true });
   }
   if (action === 'trophies') return json(res, 200, await deps.trophies.state(me.id, me.look, me.role === 'admin', me.friend));

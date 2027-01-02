@@ -36,7 +36,7 @@ function Next({ view, label, note }: { view: SongsView; label: MessageKey; note:
 }
 
 function Submit({ view }: { view: SongsView }) {
-  const { t } = useI18n();
+  const { t, number } = useI18n();
   const { you, memberOf, send, busy } = useTable();
   const player = memberOf(you)?.role === 'player';
 
@@ -55,7 +55,16 @@ function Submit({ view }: { view: SongsView }) {
       </ul>
       <section className="songList">
         <h2>{view.theme}</h2>
-        {view.mine.map((song) => (
+        {player && view.mine.length < view.perPerson && (
+          <SongForm known={(video) => (view.mine.some((s) => s.video === video) ? 'songTwice' : null)} onAdd={(song) => send({ type: 'add', ...song })} />
+        )}
+        <p className="small muted">{t('songPrivacy')}</p>
+        {player && (
+          <p className="tabular">
+            {number(view.mine.length)} / {number(view.perPerson)}
+          </p>
+        )}
+        {[...view.mine].reverse().map((song) => (
           <div key={song.video} className="song">
             <span className="title">{song.title}</span>
             <Press
@@ -69,10 +78,6 @@ function Submit({ view }: { view: SongsView }) {
             </Press>
           </div>
         ))}
-        {player && view.mine.length < view.perPerson && (
-          <SongForm known={(video) => (view.mine.some((s) => s.video === video) ? 'songTwice' : null)} onAdd={(song) => send({ type: 'add', ...song })} />
-        )}
-        <p className="small muted">{t('songPrivacy')}</p>
       </section>
       <Next view={view} label="songStart" note={view.leader === you && !view.mayNext ? t('songNeedTwo') : null} />
     </>
@@ -84,7 +89,7 @@ function Duel({ view, duel }: { view: SongsView; duel: NonNullable<SongsView['du
   const { send, busy } = useTable();
   const [pick, setPick] = useState<0 | 1 | null>(null);
   const { phase } = view;
-  const open = phase === 'vote' && duel.mine === null;
+  const open = phase === 'vote' && duel.mine === null && !duel.barred;
   const shown = phase === 'play' ? duel.playing : (duel.winner ?? pick ?? duel.playing);
   const marked = phase === 'play' ? duel.playing : (duel.winner ?? duel.mine ?? pick);
 
@@ -117,6 +122,7 @@ function Duel({ view, duel }: { view: SongsView; duel: NonNullable<SongsView['du
             {duel.votes && <strong className="tabular">{number(duel.votes[i]!)}</strong>}
           </Press>
         ))}
+        {duel.barred && phase !== 'result' && <p className="small muted">{t('songBarred')}</p>}
       </section>
       {open && pick !== null ? (
         <>

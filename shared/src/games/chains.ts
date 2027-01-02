@@ -7,7 +7,7 @@ import { isWordLanguage, type WordLanguage } from '../words.ts';
 import { shuffle } from './cards.ts';
 import { cell } from './duel.ts';
 import { copy, isRecord, type Ctx, type GameModule } from './module.ts';
-import { readStroke } from './sketch.ts';
+import { addInk, readStroke } from './sketch.ts';
 import { WORD_COUNT, word } from './words.ts';
 
 /**
@@ -185,8 +185,8 @@ function chainGame(kind: ChainState['kind'], parseOptions: (input: Record<string
       if (move.type === 'undo') return last ? put({ ink: work.ink.slice(0, -1), size: work.size - last.p.length }) : null;
       const size = work.size + move.stroke.p.length;
       if (size > DOODLE_LIMIT + SKETCH_CHUNK) return null;
-      if (move.fresh || !last) return put({ size, ink: [...work.ink, move.stroke] });
-      return put({ size, ink: [...work.ink.slice(0, -1), { ...last, p: [...last.p, ...move.stroke.p] }] });
+      const ink = addInk(work.ink, move.stroke, move.fresh);
+      return ink && put({ size, ink });
     },
     sync(old, ctx) {
       const stay = new Set(players(ctx).map((p) => p.id));

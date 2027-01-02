@@ -177,6 +177,36 @@
 .clue.plan.open {
   opacity: 0.35;
 }
+/* Am Ende liegt alles offen und gleich hell. Was niemand aufgedeckt hat, ist gestrichelt. */
+.clue.shown.neutral {
+  background: var(--back);
+}
+.clue.shown:not(.open)::after {
+  position: absolute;
+  inset: 3px;
+  border: 1.5px dashed currentcolor;
+  border-radius: 5px;
+  opacity: 0.75;
+  content: '';
+}
+.clueDashed {
+  text-align: center;
+}
+/* Wer vom Team gerade auf ein Wort schaut. */
+.clue .eyes {
+  position: absolute;
+  bottom: -5px;
+  left: 2px;
+  display: flex;
+  z-index: 1;
+  pointer-events: none;
+}
+.clue .eyes .avatar + .avatar {
+  margin-inline-start: -8px;
+}
+.clue .eyes .avatar {
+  outline: 2px solid var(--strong);
+}
 .clue.latest {
   outline: 2px solid var(--strong);
   outline-offset: 1px;
@@ -317,26 +347,16 @@ button.hintRow {
   text-align: center;
   hyphens: auto;
 }
-.wordChoices {
-  display: grid;
-  align-content: center;
-  gap: var(--space-3);
-  width: min(100%, 520px);
-  margin: 0 auto;
-  text-align: center;
+.slips .blank {
+  background: none;
+  box-shadow: none;
+  border: 1.5px dashed var(--muted);
+  opacity: 0.5;
 }
-.wordChoices > div {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-2);
-}
-.wordChoices .slip {
-  min-height: 52px;
-  padding: var(--space-1) var(--space-2);
-}
-.wordChoices .slip[aria-pressed='true'] {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
+/* Ab der dritten Runde liegen die Zettel enger, damit auf ein kleines Handy alles passt. */
+.slips:has(> :nth-child(3)) .slip {
+  min-height: 25px;
+  padding-block: 0;
 }
 
 /* Werwölfe */

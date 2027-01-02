@@ -1,5 +1,5 @@
 /** Sprachen der Wortspiele, in der Reihenfolge der Wortliste. Gleiche Kürzel wie in der Oberfläche. */
-export const WORD_LANGUAGES = ['de', 'gsw', 'zh-Hans', 'ja', 'it', 'bs'] as const;
+export const WORD_LANGUAGES = ['de', 'gsw', 'zh-Hans', 'ja', 'it', 'bs', 'hr-x-kaj', 'en-x-atl'] as const;
 export type WordLanguage = (typeof WORD_LANGUAGES)[number];
 export const WORD_CATEGORIES = [
   'animals', 'food', 'home', 'places', 'nature', 'jobs', 'leisure', 'travel', 'body', 'things',
@@ -8,6 +8,8 @@ export type WordCategory = (typeof WORD_CATEGORIES)[number];
 export const isWordLanguage = (v: unknown): v is WordLanguage => WORD_LANGUAGES.includes(v as WordLanguage);
 
 export const HINT_MAX = 24;
+/** Impostor: nach so vielen Runden mit Hinweisen wird auf jeden Fall abgestimmt. */
+export const IMPOSTOR_LAPS = 4;
 /** Zum Vergleichen: Großschreibung, Zeichen und Abstände zählen nicht. */
 export const plainWord = (text: string): string => text.toLocaleLowerCase('de').normalize('NFKC').replace(/[^\p{L}\p{N}]/gu, '');
 

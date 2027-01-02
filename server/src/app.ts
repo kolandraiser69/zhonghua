@@ -18,6 +18,7 @@ import { json, readJson } from './http.ts';
 import { Emotes } from './emotes.ts';
 import { Diary } from './lobby/diary.ts';
 import { Lobbies } from './lobby/lobbies.ts';
+import { Memes } from './memes.ts';
 import { addressOf } from './net/address.ts';
 import { Limiter } from './net/limits.ts';
 import { attachSockets } from './net/sockets.ts';
@@ -37,6 +38,8 @@ export interface AppOptions {
   twitchSecret?: string | undefined;
   /** The Odds API. Ohne Schlüssel gibt es keine Sportwetten. */
   oddsKey?: string | undefined;
+  /** Darf der Server Meme-Vorlagen aus dem Netz holen? In Tests nicht. */
+  memes?: boolean;
   /** Andere Adresse statt der echten, nur zum Testen. */
   oddsUrl?: string | undefined;
 }
@@ -100,6 +103,8 @@ export function createApp(options: AppOptions): App {
   }, switches.off, diary);
   const events = new Events(lobbies, accounts.enabled ? new EventStore(() => accounts.db(), (ids) => later(award(ids), 'Trophäen nicht geprüft:')) : null);
   const pictures = new Pictures(accounts);
+  const memes = new Memes();
+  if (options.memes) lobbies.memes = { warm: () => void memes.warm(), ids: memes.ids };
   lobbies.face = events.face = bets.face = pictures.face;
   accounts.onDelete = async (id) => {
     await events.forget(id);
@@ -140,6 +145,18 @@ export function createApp(options: AppOptions): App {
     }
     const picture = path?.match(/^\/api\/picture\/([\w-]{1,40})$/);
     if (picture) return void pictureRoute(req, res, picture[1]!, pictures).catch(failed(res));
+    const meme = path?.match(/^\/api\/meme\/(m-\d{1,20})$/);
+    if (meme && req.method === 'GET') {
+      return void memes
+        .image(meme[1]!)
+        .then((image) => {
+          if (!image) return json(res, 404, { error: 'notFound' });
+          res.setHeader('Content-Type', image.type);
+          res.setHeader('Cache-Control', 'private, max-age=86400');
+          res.end(image.data);
+        })
+        .catch(failed(res));
+    }
     const flag = path?.match(/^\/api\/flag\/([\w-]{1,40})$/);
     if (flag && req.method === 'GET') {
       const svg = lobbies.flags.svg(flag[1]!);

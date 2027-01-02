@@ -185,16 +185,6 @@
 .arena > .fortuneWheel {
   width: min(100%, 560px, calc(var(--view) - 300px));
 }
-.field textarea {
-  width: 100%;
-  padding: var(--space-2) var(--space-3);
-  border: 0;
-  border-radius: var(--radius-button);
-  background: var(--control);
-  color: inherit;
-  font: inherit;
-  resize: vertical;
-}
 
 /* Stadt, Land, Fluss */
 .city.game {
@@ -409,22 +399,48 @@
 }
 .pens {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
+  width: min(100%, 400px);
 }
 .inks {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
 }
 .pen {
+  position: relative;
   display: grid;
-  flex: none;
+  flex: 1 1 0;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  min-width: 0;
+  max-width: 44px;
+  aspect-ratio: 1;
   border: 2px solid var(--edge);
 }
+.ownInk {
+  overflow: hidden;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+}
+/* Das Zeichen bleibt auf jeder Farbe lesbar. */
+.ownInk svg {
+  filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink));
+}
+.ownInk input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ownInk:focus-within,
+.ownInk[data-on],
 .pen[aria-pressed='true'] {
   outline: 3px solid var(--strong);
   outline-offset: 1px;
@@ -1002,6 +1018,9 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
+.memeCard figcaption[data-empty] {
+  opacity: 0.45;
+}
 .memeCard img {
   display: block;
   min-width: min(260px, 70vw);
@@ -1042,9 +1061,10 @@
 }
 .memeRanks li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 56px 104px;
+  grid-template-columns: 44px minmax(0, 1fr) 56px 104px;
   align-items: center;
-  min-height: 40px;
+  gap: var(--space-1);
+  min-height: 44px;
   text-align: end;
 }
 .memeRanks .name {
@@ -1052,6 +1072,51 @@
   text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.memeThumb {
+  display: block;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+}
+.memeThumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.memeRow {
+  display: flex;
+  justify-content: safe center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+}
+.memeRow .memeThumb {
+  width: 56px;
+  height: 56px;
+}
+.game:has(.memeRow) .memeCard img {
+  max-height: max(140px, calc(var(--view) - 570px));
+}
+@media (max-height: 740px) {
+  .game:has(.memeRow) .memeCard img {
+    min-height: 88px;
+    max-height: max(88px, calc(var(--view) - 580px));
+  }
+  .game:has(.memeRow) .memeCard figcaption {
+    padding-block: var(--space-1);
+    font-size: var(--size-m);
+  }
+}
+.saveMeme {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
 }
 .collect {
   display: grid;

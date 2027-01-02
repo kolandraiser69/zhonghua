@@ -5,7 +5,7 @@ import {
   type BetAnswers, type BetError, type Fixture, type League, type Leg, type Rank, type Side, type Slip,
 } from 'shared';
 import { askBets } from '../bets.ts';
-import { LANGUAGES, useI18n } from '../i18n/index.ts';
+import { datesOf, LANGUAGES, useI18n } from '../i18n/index.ts';
 import { lobby } from '../lobby.ts';
 import { play } from '../sound.ts';
 import { Avatar } from '../ui/Avatar.tsx';
@@ -23,11 +23,10 @@ const LEAGUE_NAMES: Record<League, string> = { bundesliga: 'Bundesliga', bundesl
 /** Was gerade auf dem Wettschein steht. */
 type Draft = { fixture: Fixture; side: Side }[];
 
-/** Chrome formatiert Bosnisch englisch. Kroatische Wochentage heißen gleich. */
 function useFormats() {
   const { language } = useI18n();
   const { numbers } = LANGUAGES[language];
-  const dates = language === 'bs' ? 'hr-HR' : numbers;
+  const dates = datesOf(language);
   const two = new Intl.NumberFormat(numbers, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const day = new Intl.DateTimeFormat(dates, { weekday: 'long', day: 'numeric', month: 'numeric' });
   const time = new Intl.DateTimeFormat(dates, { hour: '2-digit', minute: '2-digit' });

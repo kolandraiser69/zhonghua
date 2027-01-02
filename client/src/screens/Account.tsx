@@ -1,11 +1,12 @@
 import { ArrowLeft, Trash } from '@phosphor-icons/react';
 import { lazy, Suspense, useEffect, useState, type SubmitEvent } from 'react';
-import { PASSWORD_MAX, PASSWORD_MIN, USERNAME, USERNAME_MAX, withPicture, type AccountError, type AccountState, type AccountView, type GameStats } from 'shared';
+import { BANNERS, cleanBio, PASSWORD_MAX, PASSWORD_MIN, PROFILE_BIO, PROFILE_PRONOUNS, USERNAME, USERNAME_MAX, withPicture, type About, type ProfileCard as Card, type AccountError, type AccountState, type AccountView, type GameStats } from 'shared';
 import { account } from '../account.ts';
 import { useI18n } from '../i18n/index.ts';
 import { useProfile } from '../profile.ts';
-import { Avatar } from '../ui/Avatar.tsx';
-import { Button, Quiet, Sheet } from '../ui/controls.tsx';
+import { Button, Quiet, Sheet, Toggle } from '../ui/controls.tsx';
+import { Press } from '../ui/Press.tsx';
+import { ProfileCard } from '../ui/ProfileCard.tsx';
 import { AdminName, PersonName } from '../ui/PersonName.tsx';
 import { Frame } from './Simple.tsx';
 import { Trophies } from './Trophies.tsx';
@@ -13,13 +14,13 @@ import './account.css';
 
 const AdminSheet = lazy(() => import('./Admin.tsx').then((f) => ({ default: f.AdminSheet })));
 
-type Page = 'home' | 'signUp' | 'password' | 'delete' | 'admin' | 'trophies';
-const TITLES = { home: 'account', signUp: 'accNew', password: 'accPassword', delete: 'accDelete', admin: 'adTitle', trophies: 'trTitle' } as const;
+type Page = 'home' | 'profile' | 'signUp' | 'password' | 'delete' | 'admin' | 'trophies';
+const TITLES = { home: 'account', profile: 'pfTitle', signUp: 'accNew', password: 'accPassword', delete: 'accDelete', admin: 'adTitle', trophies: 'trTitle' } as const;
 
-export function AccountSheet({ onClose }: { onClose: () => void }) {
+export function AccountSheet({ start = 'home', onClose }: { start?: 'home' | 'profile'; onClose: () => void }) {
   const { t } = useI18n();
   const [state, setState] = useState<AccountState | 'loading' | null>('loading');
-  const [page, setPage] = useState<Page>('home');
+  const [page, setPage] = useState<Page>(start);
   const [note, setNote] = useState('');
   const reload = () => void account.load().then(setState);
   useEffect(reload, []);
@@ -45,6 +46,7 @@ export function AccountSheet({ onClose }: { onClose: () => void }) {
       {state !== 'loading' && !ready && <p>{t(state && !state.enabled ? 'accOff' : 'accError.offline')}</p>}
       {ready && page === 'home' && (ready.account ? <Mine state={ready} me={ready.account} note={note} go={setPage} /> : <SignIn note={note} done={home} go={setPage} />)}
       {ready && page === 'signUp' && <SignUp done={home} />}
+      {ready && page === 'profile' && ready.account && <EditProfile state={ready} me={ready.account} done={home} />}
       {ready && page === 'trophies' && ready.account && <Trophies avatar={ready.picture ? withPicture(ready.account.avatar, ready.picture) : ready.account.avatar} />}
       {ready && page === 'password' && <ChangePassword done={home} />}
       {ready && page === 'delete' && <Delete done={home} />}
@@ -156,21 +158,17 @@ function Mine({ state, me, note, go }: { state: AccountState; me: AccountView; n
   const { t } = useI18n();
   const { send, busy, problem } = useSend();
   const [out, setOut] = useState(false);
+  const card = useCard();
   if (out) return <SignIn note="" done={() => go('home')} go={go} />;
   return (
     <>
-      <div className="accMe">
-        <Avatar seed={state.picture ? withPicture(me.avatar, state.picture) : me.avatar} frame={state.look.frame} size={56} />
-        <div>
-          <strong><PersonName admin={me.role === 'admin'} friend={me.friend}>{me.name}</PersonName></strong>
-          {state.look.title && <span className="small">{t(`trophy.${state.look.title}`)}</span>}
-          <span className="small muted">
-            {me.username}
-            {me.role === 'admin' && `, ${t('accAdmin')}`}
-          </span>
-        </div>
-      </div>
+      <ProfileCard {...faceOf(state, me)} card={card} />
+      <p className="small muted">
+        {t('accUsername')}: {me.username}
+        {me.role === 'admin' && `, ${t('accAdmin')}`}
+      </p>
       {note && <p role="status">{note}</p>}
+      <Button onClick={() => go('profile')}>{t('pfEdit')}</Button>
       <Stats stats={state.stats} />
       {problem}
       <Button onClick={() => go('trophies')}>{t('trTitle')}</Button>
@@ -181,6 +179,60 @@ function Mine({ state, me, note, go }: { state: AccountState; me: AccountView; n
       </Button>
       <Quiet icon={Trash} label={t('accDelete')} onClick={() => go('delete')} />
     </>
+  );
+}
+
+const faceOf = (state: AccountState, me: AccountView) => ({
+  name: <PersonName admin={me.role === 'admin'} friend={me.friend}>{me.name}</PersonName>,
+  avatar: state.picture ? withPicture(me.avatar, state.picture) : me.avatar,
+  frame: state.look.frame,
+  title: state.look.title,
+});
+
+/** Die eigene Karte, `undefined` bis sie da ist. */
+function useCard(): Card | undefined {
+  const [card, setCard] = useState<Card | undefined>();
+  useEffect(() => void account.card().then((next) => next && setCard(next)), []);
+  return card;
+}
+
+/** Profil bearbeiten: oben die Karte, wie sie die anderen sehen, darunter die Felder. */
+function EditProfile({ state, me, done }: { state: AccountState; me: AccountView; done: (note: string) => void }) {
+  const { t, number } = useI18n();
+  const card = useCard();
+  const [change, setChange] = useState<Partial<About>>({});
+  const { send, busy, problem } = useSend();
+  if (!card) return <ProfileCard {...faceOf(state, me)} card={undefined} />;
+  const about: About = { banner: card.banner, pronouns: card.pronouns, bio: card.bio, numbers: card.numbers, ...change };
+  const set = (next: Partial<About>) => setChange({ ...change, ...next });
+  const hidden = about.numbers ? {} : { played: null, won: null, games: [] };
+  return (
+    <form className="stack" noValidate onSubmit={onSubmit(() => void send(() => account.setAbout(about), () => done(t('pfSaved'))))}>
+      <ProfileCard {...faceOf(state, me)} card={{ ...card, ...about, ...hidden, bio: cleanBio(about.bio) }} />
+      <fieldset className="plain">
+        <legend>{t('pfBanner')}</legend>
+        <div className="bannerDots">
+          {BANNERS.map((banner) => (
+            <Press key={banner} kind="chip" className="bannerDot" data-banner={banner} aria-pressed={about.banner === banner} aria-label={t(`pfBanner.${banner}`)} onClick={() => set({ banner })} />
+          ))}
+        </div>
+      </fieldset>
+      <label className="field">
+        <span>{t('pfPronouns')}</span>
+        <input maxLength={PROFILE_PRONOUNS} placeholder={t('pfPronounsHint')} value={about.pronouns} onChange={(event) => set({ pronouns: event.target.value })} />
+      </label>
+      <label className="field">
+        <span>{t('pfBio')}</span>
+        <textarea rows={4} maxLength={PROFILE_BIO} value={about.bio} onChange={(event) => set({ bio: event.target.value })} />
+        <span className="small muted tabular">{t('pfLeft', { n: number(PROFILE_BIO - [...about.bio].length) })}</span>
+      </label>
+      <Toggle label={t('pfNumbers')} text={t('pfNumbersText')} on={about.numbers} onChange={(numbers) => set({ numbers })} />
+      {problem}
+      <Button main submit busy={busy}>
+        {t('pfSave')}
+      </Button>
+      <p className="small muted">{t('pfWho')}</p>
+    </form>
   );
 }
 

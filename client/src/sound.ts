@@ -1,4 +1,4 @@
-import { savedSound, saveSound } from './storage.ts';
+import { savedMusic, savedSound, saveMusic, saveSound } from './storage.ts';
 
 /** Alle Töne entstehen im Browser, ohne Tondateien. Bewusst leise und kurz. */
 export type Sound = 'card' | 'flip' | 'place' | 'chip' | 'dice' | 'turn' | 'call' | 'caught' | 'no' | 'win' | 'lose' | 'clap';
@@ -23,6 +23,14 @@ export function setSound(next: boolean): void {
   if (!on) return;
   unlock();
   play('turn');
+}
+
+/** Die Musik selbst liegt in folk/music.ts und lädt nur mit ihrer Sprache. */
+let music = savedMusic();
+export const musicOn = (): boolean => music;
+export function setMusic(next: boolean): void {
+  music = next;
+  saveMusic(next);
 }
 
 function output(ctx: AudioContext, at: number, volume: number, length: number): GainNode {

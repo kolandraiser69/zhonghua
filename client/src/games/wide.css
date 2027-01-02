@@ -444,7 +444,11 @@
     margin-inline: auto;
   }
   /* Stifte, Stärken und „Fertig“ in einer Reihe: So bleibt mehr Platz für das Papier. */
+  main.doodles .pens .inks {
+    width: 360px;
+  }
   main.doodles .pens {
+    width: auto;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -588,6 +592,26 @@
   }
   main.game:is(.impostor, .songspy) .hintRow {
     grid-template-columns: 48px minmax(0, 5fr) minmax(0, 9fr);
+  }
+  /* Eine Zeile pro Person, mit Platz für alle vier Hinweise. */
+  main.game.impostor .hintTable {
+    gap: var(--space-2);
+    width: min(100%, 1240px);
+    max-width: none;
+  }
+  main.game.impostor .hintRow {
+    grid-template-columns: 48px 220px minmax(0, 1fr);
+    gap: var(--space-3);
+    min-height: clamp(56px, 7.6vh, 76px);
+    padding-inline: var(--space-3);
+  }
+  main.game.impostor .slips {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  main.game.impostor .slips .slip {
+    min-height: 44px;
+    font-size: var(--size-m);
   }
 
   /* Mietshaie: Das Brett füllt die Seite, in der Mitte liegen Personen, Würfel und Aktionen. */

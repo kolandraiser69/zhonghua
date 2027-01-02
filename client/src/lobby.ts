@@ -16,6 +16,7 @@ import {
   type GameId,
   type LobbyView,
   type Profile,
+  type ProfileCard,
   type Reaction,
   type Result,
   type Role,
@@ -362,6 +363,15 @@ export const lobby = {
       : null,
   setRole: (role: Role) => askSeated((ack) => socket.emit('lobby:role', role, ack)),
   setGame: (game: GameId) => askSeated((ack) => socket.emit('lobby:game', game, ack)),
+  /** `null` bei Gästen, `undefined`, wenn nichts kam. */
+  card: (memberId: string): Promise<ProfileCard | null | undefined> =>
+    new Promise((done) => {
+      const late = setTimeout(() => done(undefined), 6_000);
+      socket.emit('lobby:card', memberId, (answer) => {
+        clearTimeout(late);
+        done(answer.ok ? answer.data : undefined);
+      });
+    }),
   wish: (game: GameId, on: boolean) => askSeated((ack) => socket.emit('lobby:wish', { game, on }, ack)),
   startGame: (options: unknown) => local ? local.startGame(options) : askSeated((ack) => socket.emit('game:start', options, ack)),
   move: (key: string, move: unknown) => local ? local.move(key, move) : askSeated((ack) => socket.emit('game:move', { key, move }, ack)),

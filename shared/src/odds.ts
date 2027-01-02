@@ -9,6 +9,8 @@ export const RINGS = [
 export type RingSign = 'water' | 'earth' | 'fire' | 'wind' | 'skull';
 /** Von 100 Drehungen. */
 export const RING_CHANCES: Record<RingSign, number> = { water: 21, earth: 18, fire: 15, wind: 8, skull: 38 };
+/** Insider: Wer „Doitsu für Noah“ eingestellt hat, zieht einmal von hundert Wind statt Totenkopf. Damit verliert das Haus seinen Vorteil. */
+export const LUCKY_RING_CHANCES: Record<RingSign, number> = { ...RING_CHANCES, wind: 9, skull: 37 };
 
 /** Hühnerlauf: Spuren und Chance pro Spur, in Prozent heil anzukommen. */
 export const ROADS = {

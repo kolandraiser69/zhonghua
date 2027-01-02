@@ -34,8 +34,8 @@ export const bar: Rules = {
   ],
   songs: [
     ['Ziel', 'Findts mitnand as beste Liad zu am Thema.'],
-    ['Eireicha', 'Jeda duat oan oder zwoa YouTube-Links nei. Wer wos eigreicht hod, bleibt bis zum Schluss ghoam.'],
-    ['Duelle', 'Oiwei zwoa Liada drettn gegnanand o, dann stimman olle ob, aa Zuaschaua. Da Sieger kimmt weida, bis oans übrig is. Bei Gleichstand entscheidt as Los. Bei ana ungrodn Zoi kimmt oa Liad ohne Duell weida.'],
+    ['Eireicha', 'Jeda duat YouTube-Links nei, je noch Eistellung 1 bis 16. Es braucht Liada vo mindestns zwoa Leit und an Drittn, der wo obstimmt. Wer wos eigreicht hod, bleibt bis zum Schluss ghoam.'],
+    ['Duelle', 'Oiwei zwoa Liada drettn gegnanand o, dann stimman olle ob, aa Zuaschaua. Wer oans vo de zwoa eigreicht hod, stimmt ned mit. Da Sieger kimmt weida, bis oans übrig is. Bei Gleichstand entscheidt as Los. Bei ana ungrodn Zoi kimmt oa Liad ohne Duell weida.'],
     ['Host', 'Bloß da Host schoit weida.'],
   ],
   world: [
@@ -153,14 +153,14 @@ export const bar: Rules = {
     ['Mannschaftn', 'Ab 4 Leit. In jeda Mannschaft gibt oa Person d Hinweis und siegt an Plan, de andern ratn. Noch jedm Spui wechslt de Person.'],
     ['Plan', 'De Mannschaft, de ofangt, hod 9 Wörta, de andere 8. Dazua kemman 7 neutrale und a Bombn.'],
     ['Hinweis', 'Oa oanzigs Wort und a Zoi: so vui Wörta bassn dazua. Da Hinweis derf koa offns Wort vom Disch enthoitn.'],
-    ['Ratn', 'De Mannschaft muass mindestns oa Wort aufdecka und derf oamoi öfta ratn, ois de Zoi sogt. Bei am neutraln oder fremdn Wort is sofort de andere Mannschaft dro.'],
-    ['Bombn', 'Wer s aufdeckt, verliert sofort.'],
+    ['Ratn', 'De Mannschaft muass mindestns oa Wort aufdecka und derf oamoi öfta ratn, ois de Zoi sogt. Tippt oana a Wort o, sehng olle as kloane Köpfal drauf, aufdeckt is s erst mim Knopf. Bei am neutraln oder fremdn Wort is sofort de andere Mannschaft dro.'],
+    ['Bombn', 'Wer s aufdeckt, verliert sofort. Noch am Spui liegn olle 25 Kartn offn do.'],
   ],
   impostor: [
     ['Ziel', 'Olle kennan as selbe ghoame Wort, bloß da Impostor ned. Der siegt bloß d Kategorie. Findts eam.'],
-    ['Hinweis', 'Ab 3 Leit. Reihum gibt jeda zwoa Rundn lang an Hinweis. Der derf as Wort ned enthoitn und ned scho gsogt worn sei.'],
-    ['Obstimma', 'Olle stimman ghoam ob. Bei Gleichstand kimmt da Impostor aus.'],
-    ['Letzta Versuach', 'Werd er dawischt, suacht er aus acht Wörta aus. Trifft er as richtige, gwinnt er trotzdem.'],
+    ['Hinweis', 'Ab 3 Leit. Reihum gibt jeda an Hinweis. Der derf as Wort ned enthoitn und ned scho gsogt worn sei.'],
+    ['Obstimma', 'Noch jeda Rundn entscheidts: obstimma oda no a Rundn Hinweis. Obgstimmt werd, wenn mehra ois d Häiftn wui, spaadestns noch vier Rundn. De Stimma san ghoam, bei Gleichstand kimmt da Impostor aus.'],
+    ['Letzta Versuach', 'Werd er dawischt, schreibt er as Wort seiba auf. Kloane Tippfehla zoin ned. Stimmts, gwinnt er trotzdem.'],
     ['Punkt', 'Da Impostor kriagt 2 Punkt, wenn er gwinnt. Sonst kriang olle andern 1 Punkt.'],
   ],
   wolves: [
@@ -215,7 +215,7 @@ export const bar: Rules = {
   ],
   sketch: [
     ['Ziel', 'Sammel de meistn Punkt, indem d Wörta daratst und so moist, dass s de andern daratn.'],
-    ['Moin', 'Reihum suacht si oa Person oans vo drei Wörta aus und moit s. Wer noch 15 Sekundn nix ausgsuacht hod, kriagt oans zuaglost. Schreim zoit ned.'],
+    ['Moin', 'Reihum suacht si oa Person oans vo drei Wörta aus und moit s. Es gibt Stift, a eigne Farb, de Pipettn und as Ausfuin. Wer noch 15 Sekundn nix ausgsuacht hod, kriagt a Wort zuaglost. Schreim zoit ned.'],
     ['Ratn', 'Olle andern tippn, wos s sehng. Noch da hoibn Zeit und noch drei Viertl kimmt je a Buachstab, bei kurze Wörta weniga.'],
     ['Punkt', 'Je friahra richtig, desto mehr, vo 100 bis 20. Wer moit, kriagt an Durchschnitt vo olle, de ratn.'],
   ],
@@ -237,7 +237,7 @@ export const bar: Rules = {
     ['Ziel', 'Olle kennan as selbe ghoame Wort, bloß da Impostor ned. Der siegt bloß d Kategorie. Findts eam an seine Liada.'],
     ['Eireichn', 'Ab 3 Leit. Olle reichan gleichzeitig an YouTube-Link zu am Liad ei, des zum Wort passt. Da Titl derf as Wort ned enthoitn.'],
     ['Ohearn', 'D Liada laffan da Reih noch, mit Nam. Da Host schoit weida. Bei zwoa Liada pro Person kimmt a zwoata Durchgang.'],
-    ['Obstimma', 'Olle stimman ghoam ob. Bei Gleichstand kimmt da Impostor aus. Werd er dawischt, suacht er aus acht Wörta aus. Trifft er as richtige, gwinnt er trotzdem.'],
+    ['Obstimma', 'Olle stimman ghoam ob. Bei Gleichstand kimmt da Impostor aus. Werd er dawischt, schreibt er as Wort seiba auf. Stimmts, gwinnt er trotzdem.'],
     ['Punkt', 'Da Impostor kriagt 2 Punkt, wenn er gwinnt. Sonst kriang olle andern 1 Punkt.'],
   ],
   city: [
@@ -292,10 +292,10 @@ export const bar: Rules = {
     ['Punkt', 'Richtig gibt 100 Punkt und bis zu 50 dazua, je schneller du bist. Foisch kost nix.'],
   ],
   memes: [
-    ['Ziel', 'Schreib de lustigstn Sprüch zu eire eigna Buidl.'],
-    ['Buidl', 'Zerst ladt jeda bis zu 5 Buidl aufe, zamm mindestns so vui wia Leit und nia weniga wia 3. Bloß de Lobby siegt s. Beendt da Host as Spui, löscht s da Server.'],
-    ['Sprüch', 'Jeda kriagt a anders Buidl, meglichst a fremds, und schreibt wos dazua.'],
-    ['Bewertn', 'De Memes kemman nochanand und ohne Nam. Olle andern bewertn s. Da Durchschnitt gibt 0 bis 100 Punkt.'],
+    ['Ziel', 'Schreib de lustigstn Sprüch zu bekannte Memes oda zu eire eigna Buidl.'],
+    ['Buidl', 'Da Host suacht am Ofang aus. Bekannte Memes kemman vo Imgflip, koana muass wos aufelodn. Bei eigna Buidl ladt jeda bis zu 5 aufe, zamm mindestns so vui wia Leit und nia weniga wia 3. De siegt bloß de Lobby, und am End löscht s da Server.'],
+    ['Sprüch', 'Jeda kriagt a anders Buidl und schreibt wos dazua. Da Spruch steht glei überm Buidl.'],
+    ['Bewertn', 'De Memes kemman nochanand und ohne Nam. Olle andern bewertn s. Da Durchschnitt gibt 0 bis 100 Punkt. Noch jeda Rundn kennts de fertign Buidl speichern.'],
   ],
   lantern: [
     ['Ziel', 'Schlog de Latern vom andern oder bring dei eigne in de letzte Reihn auf da andern Seitn. Hej fangt o.'],

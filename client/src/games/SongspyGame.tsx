@@ -7,9 +7,11 @@ import { Button } from '../ui/controls.tsx';
 import { Press } from '../ui/Press.tsx';
 import { Player, SongForm } from './SongParts.tsx';
 import { TurnSeats } from './TurnGame.tsx';
+import { WordForm } from './WordForm.tsx';
 import { Status, useTable } from './useTable.tsx';
 
 const RESULTS = { found: 'imFound', guessed: 'imGuessed', escaped: 'imEscaped', left: 'imLeft' } as const;
+const MY_RESULTS = { found: 'imFoundYou', guessed: 'imGuessedYou', escaped: 'imEscapedYou', left: 'imLeft' } as const;
 
 /** Wie Impostor, nur sind die Hinweise Songs: Alle reichen gleichzeitig ein, dann hört man sie der Reihe nach. */
 export function SongspyGame({ view }: { view: SongspyView }) {
@@ -26,7 +28,7 @@ export function SongspyGame({ view }: { view: SongspyView }) {
   const heard = view.seats.some((s) => s.songs.length > 0);
 
   const note = view.result
-    ? t(RESULTS[view.result], view.result === 'left' ? {} : { name: view.impostor ? nameOf(view.impostor) : '' })
+    ? t((view.impostor === you ? MY_RESULTS : RESULTS)[view.result], { name: view.impostor ? nameOf(view.impostor) : '' })
     : guessing
       ? t('imCaught')
       : phase === 'guess'
@@ -48,7 +50,10 @@ export function SongspyGame({ view }: { view: SongspyView }) {
   return (
     <>
       <section className="secretWordCard">
-        <p className="small muted">{t(`cat.${view.category}`)}</p>
+        <p className="small muted">
+          {t(`cat.${view.category}`)}
+          {view.guess !== null && ` · ${t('imGuessWas', { word: view.guess })}`}
+        </p>
         {view.word ? (
           <p className="slip" lang={view.language} aria-label={`${t('imWord')}: ${view.word}`}>
             {view.word}
@@ -96,8 +101,9 @@ export function SongspyGame({ view }: { view: SongspyView }) {
           <p>{playing.song.title}</p>
         </section>
       )}
-      {guessing && view.choices ? <Guess choices={view.choices} language={view.language} /> : heard && !playing && <Suspects view={view} voting={voting} number={number} />}
+      {heard && !playing && <Suspects view={view} voting={voting} number={number} />}
       <Status turn={submits || voting || guessing ? you : null} note={note} hints={submits ? { illegal: t('syTitle') } : {}} />
+      {guessing && <WordForm type="guess" label={t('imGuess')} action={t('imGuessGo')} />}
       {phase === 'play' && leads && (
         <div className="actions">
           <Button main busy={busy} onClick={() => void send({ type: 'next' })}>
@@ -168,30 +174,6 @@ function Suspects({ view, voting, number }: { view: SongspyView; voting: boolean
           </Button>
         </div>
       )}
-    </>
-  );
-}
-
-function Guess({ choices, language }: { choices: string[]; language: string }) {
-  const { t } = useI18n();
-  const { send, busy } = useTable();
-  const [picked, setPicked] = useState<number | null>(null);
-  return (
-    <>
-      <section className="wordChoices" lang={language}>
-        <div>
-          {choices.map((word, i) => (
-            <Press kind="play" key={word} className="slip" aria-pressed={picked === i} onClick={() => setPicked(i)}>
-              {word}
-            </Press>
-          ))}
-        </div>
-      </section>
-      <div className="actions lateActions">
-        <Button main busy={busy || picked === null} onClick={() => void send({ type: 'guess', choice: picked })}>
-          {t('wwChoose')}
-        </Button>
-      </div>
     </>
   );
 }

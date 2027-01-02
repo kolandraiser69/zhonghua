@@ -25,6 +25,7 @@ export interface CluesState extends Options {
   left: number;
   log: { team: Team; word: string; count: number }[];
   last: number | null;
+  marks: Record<string, number>;
   winner: Team | null;
   reason: CluesView['reason'];
   leader: string | null;
@@ -41,11 +42,11 @@ function deal(state: CluesState, ctx: Ctx): void {
 }
 
 function finish(state: CluesState, winner: Team, reason: CluesState['reason']): void {
-  Object.assign(state, { phase: 'done', winner, reason, clue: null });
+  Object.assign(state, { phase: 'done', winner, reason, clue: null, marks: {} });
 }
 
 function pass(state: CluesState): void {
-  Object.assign(state, { phase: 'clue', clue: null, left: 0, turn: other(state.turn) });
+  Object.assign(state, { phase: 'clue', clue: null, left: 0, turn: other(state.turn), marks: {} });
 }
 
 /** Ein Hinweis ist ein einzelnes Wort, das kein offenes Wort enthält und in keinem steckt. */
@@ -78,6 +79,7 @@ export const clues: GameModule<CluesState, CluesMove, Options, CluesView> = {
       left: 0,
       log: [],
       last: null,
+      marks: {},
       winner: null,
       reason: null,
       leader: ctx.seats.find((s) => s.host)?.id ?? null,
@@ -94,7 +96,8 @@ export const clues: GameModule<CluesState, CluesMove, Options, CluesView> = {
       const { team, spy } = input;
       return (team === 0 || team === 1) && typeof spy === 'boolean' ? { type, team, spy } : null;
     }
-    if (type === 'guess') {
+    if (type === 'mark' && input.at === null) return { type, at: null };
+    if (type === 'guess' || type === 'mark') {
       const { at } = input;
       return Number.isInteger(at) && (at as number) >= 0 && (at as number) < BOARD ? { type, at: at as number } : null;
     }
@@ -162,6 +165,12 @@ export const clues: GameModule<CluesState, CluesMove, Options, CluesView> = {
       return { state };
     }
     if (state.phase !== 'guess' || me.spy) return null;
+    if (move.type === 'mark') {
+      if (move.at === null) delete state.marks[id];
+      else if (state.open[move.at]) return null;
+      else state.marks[id] = move.at;
+      return { state };
+    }
     if (move.type === 'pass') {
       // Mindestens ein Wort muss das Team versuchen.
       if (state.left > state.clue!.count) return null;
@@ -173,6 +182,7 @@ export const clues: GameModule<CluesState, CluesMove, Options, CluesView> = {
     state.step++;
     state.open[move.at] = true;
     state.last = move.at;
+    state.marks = Object.fromEntries(Object.entries(state.marks).filter(([, at]) => at !== move.at));
     state.left--;
     const owner = state.owners[move.at]!;
     if (owner === 'bomb') finish(state, other(state.turn), 'bomb');
@@ -187,6 +197,7 @@ export const clues: GameModule<CluesState, CluesMove, Options, CluesView> = {
     const players = ctx.seats.filter((s) => s.role === 'player');
     const before = state.teams;
     state.teams = before.filter((s) => players.some((p) => p.id === s.id));
+    for (const id of Object.keys(state.marks)) if (!state.teams.some((s) => s.id === id)) delete state.marks[id];
     if (state.phase === 'teams') {
       for (const { id } of players) {
         if (state.teams.some((s) => s.id === id)) continue;
@@ -207,6 +218,8 @@ export const clues: GameModule<CluesState, CluesMove, Options, CluesView> = {
     return { state };
   },
 
+  // Eine Vorauswahl ändert die Stellung nicht und darf sich beliebig oft ändern.
+  repeatable: (move) => move.type === 'mark',
   key: (state) => `${state.round}:${state.step}:${state.phase}`,
   wakeAt: () => null,
   wake: (state) => ({ state }),
@@ -230,6 +243,7 @@ export const clues: GameModule<CluesState, CluesMove, Options, CluesView> = {
               open: state.open[i]!,
               owner: plan || state.open[i] ? state.owners[i]! : null,
             })),
+      marks: state.marks,
       turn: state.phase === 'clue' || state.phase === 'guess' ? state.turn : null,
       clue: state.clue,
       left: state.left,

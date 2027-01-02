@@ -24,6 +24,7 @@ import './games/feedback.css';
 import './ui/looks.css';
 import './three/three.css';
 import './weeb/weeb.css';
+import './folk/folk.css';
 import './games/wide.css';
 
 applyMotion();

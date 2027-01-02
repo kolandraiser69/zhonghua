@@ -1,16 +1,13 @@
-import { MEME_ROUNDS, MEME_SECONDS, MEME_TEXT } from '../party.ts';
+import { MEME_ROUNDS, MEME_SECONDS, MEME_SOURCES, MEME_TEXT, type MemeSource } from '../party.ts';
 import { cleanText } from '../protocol.ts';
-import type { MemesMove, MemesView } from '../views.ts';
+import type { Meme, MemesMove, MemesView } from '../views.ts';
 import { copy, isRecord, type Ctx, type GameModule } from './module.ts';
 
 interface Options {
   rounds: number;
   seconds: number;
-}
-interface Meme {
-  by: string;
-  photo: string;
-  text: string;
+  /** `known`: bekannte Vorlagen aus dem Netz, `own`: selbst hochgeladene Bilder. */
+  source: MemeSource;
 }
 interface MemeSeat {
   id: string;
@@ -33,10 +30,11 @@ export interface MemesState extends Options {
   photos: { id: string; by: string }[];
   uses: Record<string, number>;
   /** In gemischter Reihenfolge, wird nacheinander gezeigt. */
-  shown: Meme[];
+  shown: Omit<Meme, 'score'>[];
   at: number;
   score: number;
-  best: (Meme & { score: number }) | null;
+  /** Alles schon Bewertete dieser Partie. */
+  made: (Meme & { round: number })[];
 }
 
 export const VOTE_MS = 25_000;
@@ -75,12 +73,15 @@ function nextRound(state: MemesState, ctx: Ctx): void {
   }
 }
 
-function collect(options: Options, ctx: Ctx, game: number): MemesState {
+/** Sind keine Vorlagen da, nehmen alle eigene Bilder. */
+function open(options: Options, ctx: Ctx, game: number, uses: Record<string, number> = {}): MemesState {
+  const known = options.source === 'known' ? (ctx.memes ?? []) : [];
   const state: MemesState = {
-    rounds: options.rounds, seconds: options.seconds, phase: 'collect', game, round: 0, until: null, leader: leaderOf(ctx),
-    seats: [], photos: [...(ctx.photos ?? [])], uses: {}, shown: [], at: 0, score: 0, best: null,
+    rounds: options.rounds, seconds: options.seconds, source: options.source, phase: 'collect', game, round: 0, until: null, leader: leaderOf(ctx),
+    seats: [], photos: known.length > 0 ? known.map((id) => ({ id, by: '' })) : [...(ctx.photos ?? [])], uses, shown: [], at: 0, score: 0, made: [],
   };
   addSeats(state, ctx);
+  if (known.length > 0) nextRound(state, ctx);
   return state;
 }
 
@@ -113,7 +114,7 @@ function count(state: MemesState, ctx: Ctx): void {
     author.gained = state.score;
     author.points += state.score;
   }
-  if (!state.best || state.score > state.best.score) state.best = { ...meme, score: state.score };
+  state.made.push({ ...meme, score: state.score, round: state.round });
   state.phase = 'show';
   state.until = ctx.now + SHOW_MS;
 }
@@ -134,10 +135,11 @@ export const memes: GameModule<MemesState, MemesMove, Options, MemesView> = {
     if (!isRecord(input)) return null;
     const rounds = MEME_ROUNDS.find((n) => n === input.rounds);
     const seconds = MEME_SECONDS.find((n) => n === input.seconds);
-    return rounds && seconds ? { rounds, seconds } : null;
+    const source = MEME_SOURCES.find((s) => s === input.source);
+    return rounds && seconds && source ? { rounds, seconds, source } : null;
   },
   start(options, ctx) {
-    return players(ctx).length < 3 ? null : { state: collect(options, ctx, 1) };
+    return players(ctx).length < 3 ? null : { state: open(options, ctx, 1) };
   },
   parseMove(input) {
     if (!isRecord(input)) return null;
@@ -158,7 +160,7 @@ export const memes: GameModule<MemesState, MemesMove, Options, MemesView> = {
       } else if (state.phase === 'scores') {
         if (state.round >= state.rounds) state.phase = 'done';
         else nextRound(state, ctx);
-      } else if (state.phase === 'done') return { state: collect(state, ctx, state.game + 1) };
+      } else if (state.phase === 'done') return players(ctx).length < 3 ? null : { state: open(state, ctx, state.game + 1, state.uses) };
       else return null;
       return { state };
     }
@@ -206,6 +208,8 @@ export const memes: GameModule<MemesState, MemesMove, Options, MemesView> = {
     const meme = state.phase === 'vote' || state.phase === 'show' ? state.shown[state.at]! : null;
     const best = Math.max(0, ...state.seats.map((s) => s.points));
     const writing = state.phase === 'write';
+    const over = state.phase === 'done';
+    const bare = ({ by, photo, text, score }: Meme): Meme => ({ by, photo, text, score });
     return {
       phase: state.phase,
       round: state.round,
@@ -215,12 +219,13 @@ export const memes: GameModule<MemesState, MemesMove, Options, MemesView> = {
       photos: state.phase === 'collect' ? state.photos.filter((p) => p.by === viewer).map((p) => p.id) : [],
       total: state.photos.length,
       needed: photosNeeded(state.seats.length),
+      missing: state.phase === 'collect' && state.source === 'known',
       task: writing && mine?.photo ? { photo: mine.photo, text: mine.text } : null,
       meme: meme && { photo: meme.photo, text: meme.text, own: meme.by === viewer, by: state.phase === 'show' ? meme.by : null, score: state.phase === 'show' ? state.score : null },
       at: state.at + 1,
       of: state.shown.length,
       vote: mine?.vote ?? null,
-      best: state.phase === 'done' ? state.best : null,
+      made: over || state.phase === 'scores' ? state.made.filter((m) => over || m.round === state.round).map(bare).sort((a, b) => b.score - a.score) : [],
       seats: state.seats.map((s) => ({
         id: s.id,
         points: s.points,
@@ -229,7 +234,7 @@ export const memes: GameModule<MemesState, MemesMove, Options, MemesView> = {
         // Wer das gezeigte Bild gemacht hat, bewertet nicht. Das soll niemand an der Reihe oben ablesen.
         ready: writing && s.text !== null,
       })),
-      winners: state.phase === 'done' ? state.seats.filter((s) => s.points === best).map((s) => s.id) : [],
+      winners: over ? state.seats.filter((s) => s.points === best).map((s) => s.id) : [],
     };
   },
 };

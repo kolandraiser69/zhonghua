@@ -71,7 +71,7 @@ export function Clock({ round, rounds, left }: { round: number; rounds: number; 
 }
 
 /** Ein Feld mit Knopf. Läuft die Zeit ab, geht raus, was dasteht. */
-export function OneLine({ max, label, action, over, lang, onSend }: { max: number; label: string; action: string; over: boolean; lang?: string; onSend: (text: string) => void }) {
+export function OneLine({ max, label, action, over, lang, onSend, onType }: { max: number; label: string; action: string; over: boolean; lang?: string; onSend: (text: string) => void; onType?: (text: string) => void }) {
   const { busy } = useTable();
   const [text, setText] = useState('');
   const sent = useRef(false);
@@ -88,7 +88,7 @@ export function OneLine({ max, label, action, over, lang, onSend }: { max: numbe
         if (text.trim()) onSend(text);
       }}
     >
-      <input aria-label={label} placeholder={label} autoComplete="off" enterKeyHint="send" lang={lang} maxLength={max} value={text} onChange={(event) => setText(event.target.value)} />
+      <input aria-label={label} placeholder={label} autoComplete="off" enterKeyHint="send" lang={lang} maxLength={max} value={text} onChange={(event) => (setText(event.target.value), onType?.(event.target.value))} />
       <Button submit main busy={busy || !text.trim()}>
         {action}
       </Button>

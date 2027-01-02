@@ -1,3 +1,4 @@
+import type { ProfileCard } from './account.ts';
 import type { ChatMessage, Reaction } from './chat.ts';
 import type { Switch } from './admin.ts';
 import type { EffectShown, EffectsView, EffectWish } from './effects.ts';
@@ -193,6 +194,8 @@ export interface ClientEvents {
   'lobby:game': (game: GameId, ack: Ack) => void;
   /** Hand heben oder senken, als Vorschlag an den Host. */
   'lobby:wish': (input: { game: GameId; on: boolean }, ack: Ack) => void;
+  /** Die Profilkarte einer Person in dieser Lobby, `null` bei Gästen. */
+  'lobby:card': (memberId: string, ack: Ack<ProfileCard | null>) => void;
   'game:start': (options: unknown, ack: Ack) => void;
   'game:move': (input: { key: string; move: unknown }, ack: Ack) => void;
   'game:end': (ack: Ack) => void;

@@ -90,7 +90,7 @@ describe('Lügenquiz', () => {
 
 describe('Memes', () => {
   const photos = [{ id: 'p1', by: 'a' }, { id: 'p2', by: 'b' }, { id: 'p3', by: 'c' }, { id: 'p4', by: 'c' }];
-  const open = () => memes.start({ rounds: 2, seconds: 60 }, people('abc', 0, photos))!.state;
+  const open = () => memes.start({ rounds: 2, seconds: 60, source: 'own' }, people('abc', 0, photos))!.state;
   const run = (s: MemesState, id: string, move: unknown, now = 0) => memes.move(s, id, memes.parseMove(move)!, people('abc', now, photos))?.state ?? null;
   const write = () => run(open(), 'a', { type: 'next' })!;
   const vote = () => ['a', 'b', 'c'].reduce((s, id) => run(s, id, { type: 'caption', text: `Spruch ${id}` })!, write());
@@ -142,8 +142,26 @@ describe('Memes', () => {
     s = memes.wake(s, people('abc', now, photos)).state;
     expect(s.phase).toBe('scores');
     s = memes.move({ ...s, round: 2 }, 'a', { type: 'next' }, people('abc', now, photos))!.state;
-    expect(memes.view(s, 'a')).toMatchObject({ phase: 'done', winners: [by], best: { score: 75 } });
+    expect(memes.view(s, 'a')).toMatchObject({ phase: 'done', winners: [by], made: [{ score: 75, by }, { score: 0 }, { score: 0 }] });
+    expect(memes.view({ ...s, phase: 'scores', round: 1 }, 'a').made).toHaveLength(3);
+    expect(memes.view({ ...s, phase: 'scores', round: 2 }, 'a').made).toHaveLength(0);
     expect(memes.move(s, 'a', { type: 'next' }, people('abc', now, photos))!.state).toMatchObject({ phase: 'collect', game: 2, round: 0 });
+  });
+  it('nimmt bekannte Vorlagen ohne Hochladen und wiederholt sie auch danach nicht', () => {
+    const known = { ...people('abc', 0, photos), memes: Array.from({ length: 9 }, (_, i) => `m-${i}`) };
+    let s = memes.start({ rounds: 2, seconds: 60, source: 'known' }, known)!.state;
+    expect(s).toMatchObject({ phase: 'write', round: 1 });
+    expect(memes.takesPhotos!(s)).toBe(false);
+    expect(memes.view(s, 'a')).toMatchObject({ photos: [], missing: false, made: [] });
+    s = memes.move({ ...s, phase: 'scores' }, 'a', { type: 'next' }, known)!.state;
+    s = memes.move({ ...s, phase: 'done' }, 'a', { type: 'next' }, known)!.state;
+    expect(s).toMatchObject({ phase: 'write', game: 2, round: 1, made: [] });
+    expect(Object.values(s.uses)).toEqual(Array(9).fill(1));
+  });
+  it('fragt nach eigenen Bildern, wenn keine Vorlagen da sind', () => {
+    const s = memes.start({ rounds: 2, seconds: 60, source: 'known' }, people('abc', 0, photos))!.state;
+    expect(memes.view(s, 'a')).toMatchObject({ phase: 'collect', missing: true });
+    expect(memes.parseOptions({ rounds: 2, seconds: 60 })).toBeNull();
   });
   it('überspringt, wer nichts schreibt, und bleibt auch ohne Sprüche nicht hängen', () => {
     const s = run(write(), 'a', { type: 'caption', text: 'Nur ich' })!;

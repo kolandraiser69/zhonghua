@@ -35,8 +35,8 @@ export const weeb: Rules = {
   ],
   songs: [
     ['Euer Ziel, Nakama', 'Findet gemeinsam das beste Opening zu einem Thema. Andere Songs gehen auch, shouganai.'],
-    ['Einreichen', 'Jeder fügt einen oder zwei YouTube-Links ein. Wer was eingereicht hat, bleibt bis zum Schluss himitsu.'],
-    ['Batoru', 'Immer zwei Songs treten an, dann stimmen alle ab, auch Zuschauer. Der Sieger kommt weiter, bis einer übrig ist. Bei Gleichstand entscheidet Kami-sama per Los. Bei ungerader Zahl kommt ein Song ohne Duell weiter.'],
+    ['Einreichen', 'Jeder fügt YouTube-Links ein, je nach Einstellung 1 bis 16. Es braucht Songs von mindestens zwei Nakama und jemanden, der abstimmt. Wer was eingereicht hat, bleibt bis zum Schluss himitsu.'],
+    ['Batoru', 'Immer zwei Songs treten an, dann stimmen alle ab, auch Zuschauer. Wer einen der beiden eingereicht hat, stimmt nicht mit. Der Sieger kommt weiter, bis einer übrig ist. Bei Gleichstand entscheidet Kami-sama per Los. Bei ungerader Zahl kommt ein Song ohne Duell weiter.'],
     ['Host-sama', 'Nur der Host-sama schaltet weiter.'],
   ],
   world: [
@@ -141,7 +141,7 @@ export const weeb: Rules = {
     ['Guru guru', 'Jede Drehung kostet den Einsatz. Mizu füllt ein Feld im inneren Ring, Tsuchi im mittleren, Hi im äußeren. Kaze tut nichts, nani.'],
     ['Shinigami', 'Der Totenkopf nimmt jedem Ring ein Feld.'],
     ['Okane', 'Von jedem Ring zählt das letzte volle Feld, mal Einsatz. Du kannst jederzeit alles auszahlen, dann sind die Ringe leer. Ein voller Ring zahlt sein letztes Feld von selbst und geht nur ein Feld zurück, Bankai.'],
-    ['Einsatz', 'Er bleibt gleich, solange etwas in den Ringen liegt. Wer immer im besten Moment aufhört, bekommt etwa 97 % zurück.'],
+    ['Einsatz', 'Er bleibt gleich, solange etwas in den Ringen liegt. Wer immer im besten Moment aufhört, bekommt etwa 97 % zurück. Himitsu: Mit „Doitsu für Noah“ zieht man etwas seltener den Shinigami, dann sind es rund 100 %.'],
   ],
   chicken: [
     ['Dein Ziel, Senpai', 'Bring Tori-chan möglichst weit über die Straße und zahl aus, bevor Truck-kun kommt. Alle spielen gleichzeitig, jede Person für sich.'],
@@ -154,14 +154,14 @@ export const weeb: Rules = {
     ['Teams', 'Ab 4 Personen. In jedem Team ist eine Person Sensei, gibt die Hinweise und sieht den Plan, die anderen raten. Nach jedem Spiel wechselt der Sensei.'],
     ['Himitsu-Plan', 'Das Team, das beginnt, hat 9 Wörter, das andere 8. Dazu kommen 7 neutrale und eine Bombe.'],
     ['Hinweis', 'Ein einzelnes Wort und eine Zahl: so viele Wörter passen dazu. Der Hinweis darf kein offenes Wort vom Tisch enthalten.'],
-    ['Raten', 'Das Team muss mindestens ein Wort aufdecken und darf einmal öfter raten, als die Zahl sagt. Bei einem neutralen oder fremden Wort ist sofort das andere Team dran.'],
-    ['Bakudan', 'Wer die Bombe aufdeckt, verliert sofort. Bakuhatsu.'],
+    ['Raten', 'Das Team muss mindestens ein Wort aufdecken und darf einmal öfter raten, als die Zahl sagt. Tippt jemand ein Wort an, sehen alle den kleinen Kopf darauf, aufgedeckt ist es erst mit dem Knopf. Bei einem neutralen oder fremden Wort ist sofort das andere Team dran.'],
+    ['Bakudan', 'Wer die Bombe aufdeckt, verliert sofort. Bakuhatsu. Nach dem Spiel liegen alle 25 Karten offen.'],
   ],
   impostor: [
     ['Euer Ziel, Nakama', 'Alle kennen dasselbe Himitsu-Wort, nur der Impostor nicht. Er sieht bloß die Kategorie. Findet ihn.'],
-    ['Hinweise', 'Ab 3 Personen. Reihum gibt jeder zwei Runden lang einen Hinweis. Er darf das Wort nicht enthalten und nicht schon gesagt sein.'],
-    ['Wer ist sus?', 'Alle stimmen geheim ab. Bei Gleichstand entkommt der Impostor.'],
-    ['Letzte Chance', 'Wird er erwischt, wählt er aus acht Wörtern. Trifft er das richtige, gewinnt er trotzdem. Plot Twist.'],
+    ['Hinweise', 'Ab 3 Personen. Reihum gibt jeder einen Hinweis. Er darf das Wort nicht enthalten und nicht schon gesagt sein.'],
+    ['Wer ist sus?', 'Nach jeder Runde entscheidet ihr: abstimmen oder noch eine Runde Hinweise. Abgestimmt wird, wenn mehr als die Hälfte will, spätestens nach vier Runden. Die Stimmen sind himitsu, bei Gleichstand entkommt der Impostor.'],
+    ['Letzte Chance', 'Wird er erwischt, schreibt er das Wort selbst auf. Kleine Tippfehler zählen nicht. Stimmt es, gewinnt er trotzdem. Plot Twist.'],
     ['Punkte', 'Der Impostor bekommt 2 Punkte, wenn er gewinnt. Sonst bekommen alle anderen 1 Punkt.'],
   ],
   wolves: [
@@ -216,7 +216,7 @@ export const weeb: Rules = {
   ],
   sketch: [
     ['Dein Ziel, Senpai', 'Sammle die meisten Punkte, indem du Wörter errätst und so zeichnest, dass deine Nakama sie erraten.'],
-    ['Zeichnen', 'Reihum sucht sich eine Person eines von drei Wörtern aus und zeichnet es. Wer nach 15 Sekunden nichts gewählt hat, bekommt eines zugelost. Schreiben gilt nicht.'],
+    ['Zeichnen', 'Reihum sucht sich eine Person eines von drei Wörtern aus und zeichnet es. Es gibt Stifte, eine eigene Farbe, die Pipette und das Füllen wie bei echten Mangaka. Wer nach 15 Sekunden nichts gewählt hat, bekommt ein Wort zugelost. Schreiben gilt nicht.'],
     ['Raten', 'Alle anderen tippen, was sie sehen. Nach der halben Zeit und nach drei Vierteln erscheint je ein Buchstabe, bei kurzen Wörtern weniger.'],
     ['Punkte', 'Je früher richtig, desto mehr, von 100 bis 20. Wer zeichnet, bekommt den Durchschnitt aller Ratenden.'],
   ],
@@ -238,7 +238,7 @@ export const weeb: Rules = {
     ['Euer Ziel, Nakama', 'Alle kennen dasselbe Himitsu-Wort, nur der Impostor nicht. Er sieht bloß die Kategorie. Findet ihn an seinen Songs.'],
     ['Einreichen', 'Ab 3 Personen. Alle reichen gleichzeitig einen YouTube-Link zu einem Song ein, der zum Wort passt. Der Titel darf das Wort nicht enthalten.'],
     ['Anhören', 'Die Songs laufen der Reihe nach, mit Namen. Der Host schaltet weiter. Bei zwei Songs pro Person folgt ein zweiter Durchgang.'],
-    ['Wer ist sus?', 'Alle stimmen geheim ab. Bei Gleichstand entkommt der Impostor. Wird er erwischt, wählt er aus acht Wörtern. Trifft er das richtige, gewinnt er trotzdem.'],
+    ['Wer ist sus?', 'Alle stimmen geheim ab. Bei Gleichstand entkommt der Impostor. Wird er erwischt, schreibt er das Wort selbst auf. Stimmt es, gewinnt er trotzdem.'],
     ['Punkte', 'Der Impostor bekommt 2 Punkte, wenn er gewinnt. Sonst bekommen alle anderen 1 Punkt.'],
   ],
   city: [
@@ -293,10 +293,10 @@ export const weeb: Rules = {
     ['Punkte', 'Richtig bringt 100 Punkte und bis zu 50 dazu, je schneller du bist. Falsch kostet nichts.'],
   ],
   memes: [
-    ['Dein Ziel, Senpai', 'Schreib die lustigsten Sprüche zu euren eigenen Bildern.'],
-    ['Bilder', 'Zuerst lädt jede Person bis zu 5 Bilder hoch, zusammen mindestens so viele wie Personen und nie weniger als 3. Nur diese Lobby sieht sie. Beendet der Host das Spiel, löscht der Server sie.'],
-    ['Sprüche', 'Jede Person bekommt ein anderes Bild, möglichst ein fremdes, und schreibt etwas dazu.'],
-    ['Bewerten', 'Die Memes erscheinen nacheinander und ohne Namen. Alle anderen bewerten sie. Der Durchschnitt ergibt 0 bis 100 Punkte.'],
+    ['Dein Ziel, Senpai', 'Schreib die lustigsten Sprüche zu bekannten Memes oder zu euren eigenen Bildern.'],
+    ['Bilder', 'Der Host-sama wählt beim Start. Bekannte Memes kommen von Imgflip, niemand muss etwas hochladen. Bei eigenen Bildern lädt jede Person bis zu 5 hoch, zusammen mindestens so viele wie Personen und nie weniger als 3. Die sieht nur diese Lobby, und am Ende löscht sie der Server.'],
+    ['Sprüche', 'Jede Person bekommt ein anderes Bild und schreibt etwas dazu. Der Spruch steht sofort über dem Bild, sugoi.'],
+    ['Bewerten', 'Die Memes erscheinen nacheinander und ohne Namen. Alle anderen bewerten sie. Der Durchschnitt ergibt 0 bis 100 Punkte. Nach jeder Runde könnt ihr die fertigen Bilder speichern.'],
   ],
   lantern: [
     ['Dein Ziel, Senpai', 'Schlag die gegnerische Laterne oder bring deine eigene in die letzte Reihe auf der anderen Seite. Hell beginnt.'],

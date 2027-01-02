@@ -1,9 +1,11 @@
-.accMe {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+.plain {
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
-.accMe > div,
+.plain legend {
+  padding: 0 0 var(--space-1);
+}
 .accPeople .choice > span {
   display: grid;
   min-width: 0;

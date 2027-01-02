@@ -1,5 +1,6 @@
 import { cleanText } from '../protocol.ts';
 import type { Song, SongsMove, SongsView } from '../views.ts';
+import { SONGS_EACH } from '../party.ts';
 import { VIDEO_ID } from '../youtube.ts';
 import { shuffle } from './cards.ts';
 import { copy, isRecord, type Ctx, type GameModule, type Step } from './module.ts';
@@ -116,17 +117,22 @@ function decide(state: SongsState, ctx: Ctx): void {
   state.step++;
 }
 
-/** Alle, die gerade verbunden sind, haben abgestimmt. */
+/** Wer einen der beiden Songs eingereicht hat, stimmt bei diesem Duell nicht ab. */
+const barred = (state: SongsState, id: string): boolean => state.duel?.songs.some((i) => state.entries[i]!.by.includes(id)) ?? false;
+const voters = (state: SongsState) => state.people.filter((p) => p.connected && !barred(state, p.id));
+
+/** Alle, die gerade verbunden sind und abstimmen dürfen, haben es getan. */
 function decideIfReady(state: SongsState, ctx: Ctx): Step<SongsState> {
   const votes = state.duel?.votes ?? {};
-  const all = state.people.every((p) => !p.connected || p.id in votes);
+  const all = voters(state).every((p) => p.id in votes);
   if (state.phase === 'vote' && Object.keys(votes).length > 0 && all) decide(state, ctx);
   return { state };
 }
 
 function mayNext(state: SongsState): boolean {
   if (state.phase === 'submit') return collect(state.submitted).length >= 2;
-  if (state.phase === 'vote') return Object.keys(state.duel!.votes).length > 0;
+  // Ist niemand mehr da, der abstimmen darf, entscheidet das Los.
+  if (state.phase === 'vote') return Object.keys(state.duel!.votes).length > 0 || voters(state).length === 0;
   return state.phase !== 'done';
 }
 
@@ -135,11 +141,12 @@ export const songs: GameModule<SongsState, SongsMove, Options, SongsView> = {
     if (!isRecord(input)) return null;
     const theme = parseTheme(input.theme);
     const { perPerson } = input;
-    return theme && (perPerson === 1 || perPerson === 2) ? { theme, perPerson } : null;
+    return theme && Number.isInteger(perPerson) && (perPerson as number) >= 1 && (perPerson as number) <= SONGS_EACH.at(-1)! ? { theme, perPerson: perPerson as number } : null;
   },
 
   start(options, ctx) {
-    if (ctx.seats.filter((s) => s.role === 'player').length < 2) return null;
+    // Zwei reichen ein, und jemand Drittes muss abstimmen können. Das geht auch beim Zuschauen.
+    if (ctx.seats.filter((s) => s.role === 'player').length < 2 || ctx.seats.length < 3) return null;
     return { state: meet(begin(options, 1), ctx) };
   },
 
@@ -179,7 +186,7 @@ export const songs: GameModule<SongsState, SongsMove, Options, SongsView> = {
       return { state };
     }
     if (move.type === 'vote') {
-      if (state.phase !== 'vote' || id in state.duel!.votes) return null;
+      if (state.phase !== 'vote' || id in state.duel!.votes || barred(state, id)) return null;
       state.duel!.votes[id] = move.choice;
       return decideIfReady(state, ctx);
     }
@@ -243,7 +250,8 @@ export const songs: GameModule<SongsState, SongsMove, Options, SongsView> = {
         number: duel.number,
         of: duel.of,
         voted: Object.keys(duel.votes).length,
-        voters: state.people.filter((p) => p.connected || p.id in duel.votes).length,
+        voters: state.people.filter((p) => (p.connected && !barred(state, p.id)) || p.id in duel.votes).length,
+        barred: barred(state, viewer),
         mine: duel.votes[viewer] ?? null,
         votes: state.phase === 'result' ? tally(duel.votes) : null,
         winner: duel.winner,

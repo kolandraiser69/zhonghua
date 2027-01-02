@@ -1,4 +1,4 @@
-import type { AccountError, AccountState, Look, TrophyState } from 'shared';
+import type { About, AccountError, AccountState, Look, ProfileCard, TrophyState } from 'shared';
 import { lobby } from './lobby.ts';
 import { adoptProfile, onProfile } from './profile.ts';
 import { saveAccount, savedAccount } from './storage.ts';
@@ -56,6 +56,11 @@ export const account = {
     const answer = await post<TrophyState>('trophies');
     return 'data' in answer ? answer.data : null;
   },
+  card: async (): Promise<ProfileCard | null> => {
+    const answer = await post<ProfileCard | null>('card');
+    return 'data' in answer ? answer.data : null;
+  },
+  setAbout: ({ banner, pronouns, bio, numbers }: About) => errorOf(post('about', { banner, pronouns, bio, numbers })),
   wear: (look: Look) => errorOf(post('look', { ...look })),
   setPassword: (password: string, next: string) => errorOf(post('password', { password, next })),
   reset: (token: string, next: string) => errorOf(post('reset', { token, next })),

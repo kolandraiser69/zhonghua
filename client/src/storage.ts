@@ -59,6 +59,10 @@ export const saveMotion = (motion: Motion) => write('zh:motion', motion === 'aut
 export const savedSound = () => read('zh:sound') !== '0';
 export const saveSound = (on: boolean) => write('zh:sound', on ? null : '0');
 
+/** Volksmusik, die nur zu zwei Sprachen gehört. */
+export const savedMusic = () => read('zh:music') !== '0';
+export const saveMusic = (on: boolean) => write('zh:music', on ? null : '0');
+
 /** 3D-Tisch: `null` heißt aus, sonst die Stufe. */
 export type ThreeChoice = 'auto' | 'low' | 'medium' | 'high';
 export const savedThree = (): ThreeChoice | null => (['auto', 'low', 'medium', 'high'] as const).find((c) => c === read('zh:3d')) ?? null;

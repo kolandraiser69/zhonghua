@@ -55,7 +55,7 @@ export function nextUp(table: TableView, you: string, chips: Record<string, numb
     case 'impostor': {
       const { phase, seats, turn, impostor } = table.view;
       if (phase === 'hints') return turn ? { id: turn, secret: true } : null;
-      if (phase === 'vote') return among(ids(seats.filter((s) => !s.voted)), true);
+      if (phase === 'vote' || phase === 'call') return among(ids(seats.filter((s) => !s.voted)), true);
       return phase === 'guess' && impostor ? { id: impostor, secret: false } : null;
     }
     case 'blanks': {

@@ -54,10 +54,9 @@ describe('Songpostor', () => {
     s = lap(s, 2);
     expect(s.phase).toBe('vote');
     s = go(go(go(s, 'a', { type: 'vote', id: 'b' })!, 'b', { type: 'vote', id: 'a' })!, 'c', { type: 'vote', id: 'b' })!;
-    expect(songspy.view(s, 'b').choices).toHaveLength(8);
-    expect(songspy.view(s, 'a').choices).toBeNull();
-    const wrong = s.choices.findIndex((r) => r !== s.row);
-    s = go(s, 'b', { type: 'guess', choice: wrong })!;
+    expect(go(s, 'a', { type: 'guess', word: 'Quark' })).toBeNull();
+    expect(go(s, 'b', { type: 'guess', word: word(s.row, 'de') })!.result).toBe('guessed');
+    s = go(s, 'b', { type: 'guess', word: 'Quark' })!;
     expect(s.result).toBe('found');
     expect(s.seats.map((x) => x.points)).toEqual([1, 0, 1]);
     const next = go(s, 'c', { type: 'next' })!;

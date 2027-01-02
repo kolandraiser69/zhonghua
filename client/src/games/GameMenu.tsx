@@ -100,6 +100,7 @@ export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: 
     return (
       <MemberSheet
         member={member}
+        you={member.id === view.youId}
         canGiveChips={view.canGiveChips}
         canRelease={isHost && !member.connected}
         canNudge={canNudge(member)}
@@ -120,15 +121,8 @@ export function GameMenu({ view, device, onClose }: { view: LobbyView; device?: 
       <div>
         <h2>{t('members')}</h2>
         {view.members.map((m) => {
-          const usable = view.canGiveChips || (isHost && !m.connected && m.id !== view.youId) || canNudge(m);
           return (
-            <Press
-              kind="side"
-              key={m.id}
-              className="choice"
-              disabled={!usable}
-              onClick={() => setOpen({ member: m.id })}
-            >
+            <Press kind="side" key={m.id} className="choice" onClick={() => setOpen({ member: m.id })}>
               <Avatar seed={m.avatar} frame={m.frame} size={40} />
               <span className="grow"><PersonName admin={m.admin} friend={m.friend}>{m.id === view.youId ? t('you') : m.name}</PersonName>
                 {m.title && <span className="small muted">{t(`trophy.${m.title}`)}</span>}

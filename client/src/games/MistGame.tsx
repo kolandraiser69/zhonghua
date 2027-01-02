@@ -4,7 +4,7 @@ import {
   CHECKS, cleanText, lifeOf, MIST_FOE_IDS, MIST_FOES, MIST_NAME, MIST_PLACE_IDS, MIST_ROLE_IDS, MIST_ROLES, MIST_SIZE, MIST_TALE_IDS, mistDanger, mistZone, STAT_MAX, STAT_POINTS, STATS, statsFit,
   type MistCheck, type MistFoeId, type MistRoleId, type MistSceneView, type MistTaleId, type MistUnit, type MistView, type Stat, type StatValues,
 } from 'shared';
-import { LANGUAGES, useI18n } from '../i18n/index.ts';
+import { datesOf, useI18n } from '../i18n/index.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { forgets } from '../install.ts';
 import type { Problem } from '../lobby.ts';
@@ -574,7 +574,7 @@ function SaveSheet({ view, onClose }: { view: MistView; onClose: () => void }) {
   const [picked, setPicked] = useState<SavedMist | null>(null);
   const [sure, setSure] = useState(false);
   const [note, setNote] = useState<'mistSaved' | 'mistSaveFailed' | 'mistLoadFailed' | `error.${Problem}` | null>(null);
-  const date = new Intl.DateTimeFormat(LANGUAGES[language].numbers, { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const date = new Intl.DateTimeFormat(datesOf(language), { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const nameOf = ({ save }: SavedMist) => (save.tale ? `${t(`mistTale.${save.tale.id}`)}, ${t('mistScene')} ${save.tale.at + 1}` : t(`mistPlace.${save.place}`));
   const inPlay = view.units.some((u) => u.hero);
   const empty = !inPlay && view.waiting.length === 0;

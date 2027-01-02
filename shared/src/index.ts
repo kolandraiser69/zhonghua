@@ -7,6 +7,7 @@ export * from './thread.ts';
 export * from './isles.ts';
 export * from './life.ts';
 export * from './wires.ts';
+export * from './players.ts';
 export * from './protocol.ts';
 export * from './account.ts';
 export * from './beans.ts';

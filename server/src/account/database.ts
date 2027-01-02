@@ -6,7 +6,7 @@ export type AccountRole = 'player' | 'admin';
 
 /** Nur die Spalten, die wir selbst lesen. Die übrigen gehören Better Auth. */
 export interface Tables {
-  user: { id: string; email: string; name: string; username: string; avatar: string; role: AccountRole; createdAt: Date; blockedAt: Date | null; title: string | null; frame: string | null; felt: string | null; friend: boolean; picture: string | null };
+  user: { id: string; email: string; name: string; username: string; avatar: string; role: AccountRole; createdAt: Date; blockedAt: Date | null; title: string | null; frame: string | null; felt: string | null; friend: boolean; picture: string | null; banner: string | null; pronouns: string | null; bio: string | null; numbers: boolean };
   match: { id: string; game: string; players: number; startedAt: Date; endedAt: Date; event: string | null };
   audit: {
     id: string; at: Date; kind: string; lobby: string | null; game: string | null;
@@ -238,6 +238,11 @@ const MIGRATIONS: Record<string, Migration> = {
   '008_friends': {
     async up(db: Kysely<unknown>) {
       await db.schema.alterTable('user').addColumn('friend', 'boolean', (c) => c.notNull().defaultTo(false)).addColumn('picture', 'text').execute();
+    },
+  },
+  '009_profile': {
+    async up(db: Kysely<unknown>) {
+      await db.schema.alterTable('user').addColumn('banner', 'text').addColumn('pronouns', 'text').addColumn('bio', 'text').addColumn('numbers', 'boolean', (c) => c.notNull().defaultTo(true)).execute();
     },
   },
 };

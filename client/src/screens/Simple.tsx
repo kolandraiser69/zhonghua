@@ -9,7 +9,7 @@ import { setProfile, useProfile } from '../profile.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button, Quiet } from '../ui/controls.tsx';
 import { Loading } from '../ui/Loading.tsx';
-import { WeebMascot } from '../weeb/WeebMascot.tsx';
+import { LookMascot } from '../ui/LookMascot.tsx';
 import { SettingsButton } from './Settings.tsx';
 import { InfoSheet } from './sheets.tsx';
 
@@ -107,7 +107,7 @@ export function Start() {
             <p className="muted" lang="zh-Latn">
               Zhōnghuá
             </p>
-            <WeebMascot />
+            <LookMascot />
           </>
         )}
       </Frame>

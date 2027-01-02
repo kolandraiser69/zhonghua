@@ -2,6 +2,7 @@ import { Bomb } from '@phosphor-icons/react';
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { HINT_MAX, type CluesOwner, type CluesView } from 'shared';
 import { useI18n } from '../i18n/index.ts';
+import { lobby } from '../lobby.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button } from '../ui/controls.tsx';
 import { Status, useTable } from './useTable.tsx';
@@ -81,11 +82,18 @@ function Person({ id, note }: { id: string; note: string }) {
 
 function Play({ view }: { view: CluesView }) {
   const { t, number } = useI18n();
-  const { you, nameOf, memberOf, send, busy } = useTable();
-  const [picked, setPicked] = useState<number | null>(null);
+  const { you, nameOf, memberOf, send, busy, tableKey } = useTable();
+  const [chosen, setChosen] = useState<number | null>(view.marks[you] ?? null);
   const me = view.teams.find((s) => s.id === you);
-  const opened = view.cards.filter((c) => c.open).length;
-  useEffect(() => setPicked(null), [opened, view.phase, view.turn]);
+  const picked = chosen !== null && !view.cards[chosen]!.open ? chosen : null;
+  useEffect(() => {
+    if (view.phase !== 'guess') setChosen(null);
+  }, [view.phase, view.turn]);
+  // Alle sehen sofort, was jemand im Auge hat.
+  const choose = (at: number | null) => {
+    setChosen(at);
+    void lobby.move(tableKey, { type: 'mark', at });
+  };
 
   const done = view.phase === 'done';
   const mine = me !== undefined && me.team === view.turn;
@@ -139,21 +147,32 @@ function Play({ view }: { view: CluesView }) {
           {view.clue ? `${view.clue.word} ${number(view.clue.count)}` : ''}
         </p>
         <div className="clueBoard" lang={view.language}>
-          {view.cards.map((card, at) => (
+          {view.cards.map((card, at) => {
+            const eyes = Object.keys(view.marks).filter((id) => view.marks[id] === at);
+            return (
             <Press
               kind="play"
               key={at}
-              className={`clue ${looks(card.owner)}${card.open ? ' open' : ''}${plan ? ' plan' : ''}${at === view.last && card.open ? ' latest' : ''}`}
+              className={`clue ${looks(card.owner)}${card.open ? ' open' : ''}${done ? ' shown' : plan ? ' plan' : ''}${at === view.last && card.open ? ' latest' : ''}`}
               aria-pressed={picked === at}
-              aria-label={`${card.word}, ${card.owner === null ? t('clClosed') : ownerName(card.owner)}`}
+              aria-label={`${card.word}, ${card.owner === null ? t('clClosed') : ownerName(card.owner)}${eyes.length ? `, ${t('clMarked', { names: eyes.map(nameOf).join(', ') })}` : ''}`}
               disabled={!guessing || card.open || busy}
-              onClick={() => setPicked(picked === at ? null : at)}
+              onClick={() => choose(picked === at ? null : at)}
             >
               {card.owner !== null && card.owner !== 'neutral' && <Shape owner={card.owner} />}
               <span>{card.word}</span>
+              {eyes.length > 0 && (
+                <span className="eyes" aria-hidden>
+                  {eyes.slice(0, 3).map((id) => (
+                    <Avatar key={id} seed={memberOf(id)?.avatar ?? 'leer'} size={22} />
+                  ))}
+                </span>
+              )}
             </Press>
-          ))}
+            );
+          })}
         </div>
+        {done && view.cards.some((c) => !c.open) && <p className="small muted clueDashed">{t('clDashed')}</p>}
         <p className="small muted clueLog">
           {view.log.slice(-4).map((entry, i) => (
             <span key={i}>

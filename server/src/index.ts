@@ -11,6 +11,7 @@ const app = createApp({
   twitchSecret: process.env.TWITCH_CLIENT_SECRET,
   oddsKey: process.env.ODDS_API_KEY,
   oddsUrl: process.env.ODDS_API_URL,
+  memes: true,
   production: process.env.NODE_ENV === 'production',
 });
 

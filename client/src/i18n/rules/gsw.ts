@@ -34,8 +34,8 @@ export const gsw: Rules = {
   ],
   songs: [
     ['Ziil', 'Finded zäme de bescht Song zumene Thema.'],
-    ['Iireiche', 'Jede füegt ein oder zwei YouTube-Links ii. Wer was iigreicht het, bliibt bis zum Schluss ghäim.'],
-    ['Duell', 'Immer zwei Songs träted aa, denn stimmed alli ab, au Zueschauer. De Sieger chunnt wiiter, bis eine übrig isch. Bi Gliichstand entscheidet s Los. Bi unggrader Zahl chunnt en Song ohni Duell wiiter.'],
+    ['Iireiche', 'Jede füegt YouTube-Links ii, je nach Iistellig 1 bis 16. Es bruucht Songs vo mindeschtens zwei Lüüt und öpper Dritts, wo abstimmt. Wer was iigreicht het, bliibt bis zum Schluss ghäim.'],
+    ['Duell', 'Immer zwei Songs träted aa, denn stimmed alli ab, au Zueschauer. Wer eine vo beidne iigreicht hät, stimmt nöd mit. De Sieger chunnt wiiter, bis eine übrig isch. Bi Gliichstand entscheidet s Los. Bi unggrader Zahl chunnt en Song ohni Duell wiiter.'],
     ['Host', 'Nur de Host schaltet wiiter.'],
   ],
   world: [
@@ -153,14 +153,14 @@ export const gsw: Rules = {
     ['Teams', 'Ab 4 Lüüt. I jedem Team git eis d Hiiwiis und gseht de Plan, di andere rated. Nach jedem Spiel wächslet die Person.'],
     ['Plan', 'S Team, wo aafangt, hät 9 Wörter, s ander 8. Dezue chömed 7 neutrali und e Bombe.'],
     ['Hiiwiis', 'Es einzelns Wort und e Zahl: so vil Wörter passed dezue. De Hiiwiis dörf keis offes Wort vom Tisch enthalte.'],
-    ['Rate', 'S Team mues mindeschtens eis Wort ufdecke und dörf eimal meh rate, als d Zahl seit. Bi emene neutrale oder frömde Wort isch sofort s ander Team dra.'],
-    ['Bombe', 'Wer si ufdeckt, verlüürt sofort.'],
+    ['Rate', 'S Team mues mindeschtens eis Wort ufdecke und dörf eimal meh rate, als d Zahl seit. Tippt öpper es Wort aa, gsehnd alli s chline Chöpfli druff, ufdeckt isch es erscht mit em Chnopf. Bi emene neutrale oder frömde Wort isch sofort s ander Team dra.'],
+    ['Bombe', 'Wer si ufdeckt, verlüürt sofort. Nach em Spiel liged alli 25 Charte offe.'],
   ],
   impostor: [
     ['Ziil', 'Alli känned s gliich ghaime Wort, nur de Impostor nöd. Er gseht bloss d Kategorie. Finded en.'],
-    ['Hiiwiis', 'Ab 3 Lüüt. De Reihe nah git jede zwei Runde lang en Hiiwiis. Er dörf s Wort nöd enthalte und nöd scho gsait si.'],
-    ['Abstimme', 'Alli stimmed ghaim ab. Bi Gliichstand entwütscht de Impostor.'],
-    ['Letschte Versuech', 'Wird er verwütscht, wählt er us acht Wörter. Trifft er s richtige, gwünnt er trotzdem.'],
+    ['Hiiwiis', 'Ab 3 Lüüt. De Reihe nah git jede en Hiiwiis. Er dörf s Wort nöd enthalte und nöd scho gsait si.'],
+    ['Abstimme', 'Nach jedere Rundi entscheided ihr: abstimme oder no e Rundi Hiiwiis. Abgstimmt wird, wenn meh als d Hälfti wott, spötischtens nach vier Runde. D Stimme sind ghaim, bi Gliichstand entwütscht de Impostor.'],
+    ['Letschte Versuech', 'Wird er verwütscht, schriibt er s Wort sälber uuf. Chlini Tippfähler zelled nöd. Stimmt s, gwünnt er trotzdem.'],
     ['Pünkt', 'De Impostor überchunnt 2 Pünkt, wenn er gwünnt. Susch überchömed alli andere 1 Punkt.'],
   ],
   wolves: [
@@ -215,7 +215,7 @@ export const gsw: Rules = {
   ],
   sketch: [
     ['Ziil', 'Sammle di meischte Pünkt: Wörter errate und so zeichne, dass anderi si erratet.'],
-    ['Zeichne', 'Reihum suecht sich e Person eis vo drü Wörter us und zeichnet s. Wer noch 15 Sekunde nüt gwählt hät, chunnt eis zueglost über. Schriibe gilt nöd.'],
+    ['Zeichne', 'Reihum suecht sich e Person eis vo drü Wörter us und zeichnet s. Es git Stift, en eigeti Farb, d Pipette und s Fülle. Wer noch 15 Sekunde nüt gwählt hät, chunnt es Wort zueglost über. Schriibe gilt nöd.'],
     ['Rate', 'All andere tipped, was si gsehnd. Noch de halbe Ziit und noch drü Viertel chunnt je en Buechstabe, bi churze Wörter weniger.'],
     ['Pünkt', 'Je früener richtig, desto meh, vo 100 bis 20. Wer zeichnet, chunnt de Durchschnitt vo allne Ratende über.'],
   ],
@@ -237,7 +237,7 @@ export const gsw: Rules = {
     ['Ziil', 'Alli känned s gliich ghaime Wort, nur de Impostor nöd. Er gseht bloss d Kategorie. Finded en a sine Songs.'],
     ['Iireiche', 'Ab 3 Lüüt. Alli reiched gliichziitig en YouTube-Link zu eme Song ii, wo zum Wort passt. De Titel dörf s Wort nöd enthalte.'],
     ['Aalose', 'D Songs laufed de Reihe nah, mit Name. De Host schaltet wiiter. Bi zwei Songs pro Person chunnt en zweite Durchgang.'],
-    ['Abstimme', 'Alli stimmed ghaim ab. Bi Gliichstand entwütscht de Impostor. Wird er verwütscht, wählt er us acht Wörter. Trifft er s richtige, gwünnt er trotzdem.'],
+    ['Abstimme', 'Alli stimmed ghaim ab. Bi Gliichstand entwütscht de Impostor. Wird er verwütscht, schriibt er s Wort sälber uuf. Stimmt s, gwünnt er trotzdem.'],
     ['Pünkt', 'De Impostor überchunnt 2 Pünkt, wenn er gwünnt. Susch überchömed alli andere 1 Punkt.'],
   ],
   city: [
@@ -292,10 +292,10 @@ export const gsw: Rules = {
     ['Pünkt', 'Richtig git 100 Pünkt und bis zu 50 dezue, je schneller du bisch. Falsch choschtet nüt.'],
   ],
   memes: [
-    ['Ziil', 'Schriib di luschtigschte Sprüch zu eune eigete Bilder.'],
-    ['Bilder', 'Zerscht ladt jedi Person bis zu 5 Bilder ufe, zäme mindeschtens so vill wie Persone und nie weniger als 3. Nume die Lobby gseht si. Beändet de Host s Spiil, löscht de Server si.'],
-    ['Sprüch', 'Jedi Person überchunnt es anders Bild, mögligscht es frömds, und schriibt öppis dezue.'],
-    ['Bewärte', 'D Memes chömed nachenand und ohni Name. Alli andere bewärted si. De Durchschnitt git 0 bis 100 Pünkt.'],
+    ['Ziil', 'Schriib di luschtigschte Sprüch zu bekannte Memes oder zu eune eigete Bilder.'],
+    ['Bilder', 'De Host wählt bim Start. Bekannti Memes chömed vo Imgflip, niemert mues öppis ufelade. Bi eigete Bilder ladt jedi Person bis zu 5 ufe, zäme mindeschtens so vill wie Persone und nie weniger als 3. Die gseht nume die Lobby, und am Schluss löscht si de Server.'],
+    ['Sprüch', 'Jedi Person überchunnt es anders Bild und schriibt öppis dezue. De Spruch staht sofort über em Bild.'],
+    ['Bewärte', 'D Memes chömed nachenand und ohni Name. Alli andere bewärted si. De Durchschnitt git 0 bis 100 Pünkt. Nach jedere Rundi chönd ihr di fertige Bilder spichere.'],
   ],
   lantern: [
     ['Ziel', 'Schlag di gägnerischi Laterne oder bring dini eigeni i di letscht Reihe uf de andere Siite. Hell fangt aa.'],

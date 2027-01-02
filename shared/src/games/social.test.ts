@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FORTUNE_MS } from '../party.ts';
+import { FORTUNE_MS, SKETCH_FILLS, SKETCH_OWN } from '../party.ts';
 import { city, GRACE_MS, LAST_CALL_MS, type CityState } from './city.ts';
 import { fortune } from './fortune.ts';
 import type { Ctx } from './module.ts';
@@ -165,6 +165,19 @@ describe('Kritzeln', () => {
     for (const p of [[1], [1, 2, 3], [1001, 0], [0, 751], [-1, 0], [0.5, 1], []]) expect(sketch.parseMove(ink(true, p))).toBeNull();
     expect(sketch.relay!(ink(true))).toEqual(ink(true));
     expect(sketch.relay!({ type: 'guess', text: 'x' })).toBeNull();
+  });
+  it('nimmt eigene Farben und begrenzt Füllungen', () => {
+    const ink = (c: number, fresh: boolean, p: number[], f?: true) => ({ type: 'ink', fresh, stroke: { c, w: 0, p, ...(f ? { f } : {}) } }) as const;
+    for (const c of [SKETCH_OWN, SKETCH_OWN + 0x7ec8e3, 2 * SKETCH_OWN - 1]) expect(sketch.parseMove(ink(c, true, [1, 2]))).toEqual(ink(c, true, [1, 2]));
+    for (const c of [7, -1, SKETCH_OWN - 1, 2 * SKETCH_OWN, SKETCH_OWN + 0.5]) expect(sketch.parseMove(ink(c, true, [1, 2]))).toBeNull();
+    expect(sketch.parseMove(ink(1, true, [1, 2, 3, 4], true))).toBeNull();
+    let s = sketch.move(draw(), 'a', ink(1, true, [1, 2], true), people('abc'))!.state;
+    // Eine Füllung steht für sich: nichts verlängert sie, und sie verlängert nichts.
+    expect(sketch.move(s, 'a', ink(1, false, [3, 4]), people('abc'))).toBeNull();
+    expect(sketch.move(s, 'a', ink(1, false, [3, 4], true), people('abc'))).toBeNull();
+    for (let i = 1; i < SKETCH_FILLS; i++) s = sketch.move(s, 'a', ink(1, true, [1, 2], true), people('abc'))!.state;
+    expect(sketch.move(s, 'a', ink(1, true, [1, 2], true), people('abc'))).toBeNull();
+    expect(sketch.move(s, 'a', ink(1, true, [1, 2]), people('abc'))).not.toBeNull();
   });
   it('gibt früh mehr Punkte und verrät richtige Tipps nicht im Verlauf', () => {
     let s = draw();

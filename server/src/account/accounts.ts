@@ -1,7 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { username } from 'better-auth/plugins';
 import { sql, type Kysely } from 'kysely';
-import { FRIEND_TITLE, PASSWORD_MAX, PASSWORD_MIN, USERNAME, USERNAME_MAX, USERNAME_MIN, PLAIN, type AccountView, type AuditKind, type GameId, type GameStats, type LogRow, type Look, type Switch } from 'shared';
+import { BANNERS, FRIEND_TITLE, NO_ABOUT, TROPHY_IDS, type About, type ProfileCard, type TrophyId, PASSWORD_MAX, PASSWORD_MIN, USERNAME, USERNAME_MAX, USERNAME_MIN, PLAIN, type AccountView, type AuditKind, type GameId, type GameStats, type LogRow, type Look, type Switch } from 'shared';
 import type { StoredEntry } from '../audit.ts';
 import { DIARY_MS, type DiaryRow } from '../lobby/diary.ts';
 import type { MatchReport } from '../lobby/matches.ts';
@@ -283,6 +283,31 @@ export class Accounts {
         .onConflict((c) => c.doNothing())
         .execute();
     });
+  }
+
+  /** Die Profilkarte. Wer sie selbst ansieht, sieht auch verborgene Zahlen. */
+  async card(id: string, admin: boolean, own = false): Promise<ProfileCard | null> {
+    const db = await this.db();
+    const row = await db.selectFrom('user').select(['banner', 'pronouns', 'bio', 'numbers', 'createdAt']).where('id', '=', id).executeTakeFirst();
+    if (!row) return null;
+    const won = await db.selectFrom('trophy').select('key').where('userId', '=', id).orderBy('at', 'desc').execute();
+    const stats = row.numbers || own ? await this.stats(id) : null;
+    const sum = (key: 'played' | 'won') => stats && stats.reduce((n, s) => n + s[key], 0);
+    return {
+      banner: BANNERS.find((b) => b === row.banner) ?? (admin ? 'red' : NO_ABOUT.banner),
+      pronouns: row.pronouns ?? '',
+      bio: row.bio ?? '',
+      numbers: row.numbers,
+      since: row.createdAt.getTime(),
+      trophies: won.map(({ key }) => key).filter((key): key is TrophyId => (TROPHY_IDS as readonly string[]).includes(key)),
+      played: sum('played'),
+      won: sum('won'),
+      games: (stats ?? []).sort((a, b) => b.played - a.played).slice(0, 3).map((s) => s.game),
+    };
+  }
+
+  async setAbout(id: string, { banner, pronouns, bio, numbers }: About): Promise<void> {
+    await (await this.db()).updateTable('user').set({ banner, pronouns, bio, numbers }).where('id', '=', id).execute();
   }
 
   async stats(id: string): Promise<GameStats[]> {

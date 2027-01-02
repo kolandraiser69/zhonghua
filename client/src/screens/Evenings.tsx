@@ -2,7 +2,7 @@ import { ArrowLeft } from '@phosphor-icons/react';
 import { lazy, Suspense, useEffect, useState, type SubmitEvent } from 'react';
 import { EVENT_CHESS, EVENT_GO, EVENT_MODES, EVENT_TITLE_MAX, TOURNAMENT_GAMES, type EventCard, type EventMode, type GameId } from 'shared';
 import { GamePiece } from '../brand/GamePiece.tsx';
-import { LANGUAGES, useI18n } from '../i18n/index.ts';
+import { datesOf, useI18n } from '../i18n/index.ts';
 import { evenings, lobby, useLobby, type Problem } from '../lobby.ts';
 import { useProfile } from '../profile.ts';
 import { savedAccount } from '../storage.ts';
@@ -15,10 +15,9 @@ import './evening.css';
 
 const AccountSheet = lazy(() => import('./Account.tsx').then((f) => ({ default: f.AccountSheet })));
 
-/** Chrome formatiert Bosnisch englisch. Kroatische Wochentage heißen gleich. */
 export function useWhen(): (at: number) => string {
   const { language } = useI18n();
-  const locale = language === 'bs' ? 'hr-HR' : LANGUAGES[language].numbers;
+  const locale = datesOf(language);
   return (at) => {
     const year = new Date(at).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' as const };
     return new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'numeric', ...year, hour: '2-digit', minute: '2-digit' }).format(at);

@@ -7,6 +7,7 @@ import { canastaRank, isWild } from '../cardgames.ts';
 import { BUILDS, canBuild, geoOf, GOODS, openSpot } from '../isles.ts';
 import { markWord } from '../lock.ts';
 import { PABLO_ROLES } from '../pablo.ts';
+import { PLAYERS_OF, suits } from '../players.ts';
 import { GOODS_T, PATHS, payFor } from '../thread.ts';
 import { chainOf } from './chains.ts';
 import { categoryOf, WORD_COUNT } from './words.ts';
@@ -63,6 +64,7 @@ const OPTIONS: Partial<Record<GameId, unknown[]>> = {
   thread: [{ length: 3 }, { length: 4 }],
   drakes: [{ length: 'short' }, { length: 'full' }],
   canasta: [{ goal: 1500 }, { goal: 5000, partner: B }],
+  memes: [{ rounds: 1, seconds: 60, source: 'known' }, { rounds: 2, seconds: 60, source: 'own' }],
 };
 const GUESSES = [
   {}, { white: A, black: B, minutes: 0 }, { white: A, black: B }, { first: A, second: B }, { sente: A, gote: B }, { language: 'de' }, { rounds: 5 }, { count: 12 }, { count: 10 },
@@ -76,7 +78,7 @@ const context = (game: GameId, chips: Record<string, number>, random: Rnd, now: 
     id, role: 'player', connected: true, chips: chips[id] ?? 0, host: i === 0,
   }));
   seats.push({ id: WATCHER, role: 'spectator', connected: true, chips: 1_000 });
-  return { now, random, seats, photos: seats.flatMap(({ id, role }) => (role === 'player' ? [0, 1, 2].map((n) => ({ id: `bild-${id}-${n}`, by: id })) : [])) };
+  return { now, random, seats, photos: seats.flatMap(({ id, role }) => (role === 'player' ? [0, 1, 2].map((n) => ({ id: `bild-${id}-${n}`, by: id })) : [])), memes: Array.from({ length: 20 }, (_, i) => `m-${i}`) };
 };
 
 const chainShape = (r: Rnd) =>
@@ -288,14 +290,14 @@ const SHAPES: Partial<Record<GameId, (r: Rnd, view: Any, who: string) => unknown
     { type: r(5) ? 'begin' : 'next' }, { type: 'next' }, { type: 'choose', at: r(4) }, { type: 'play', cards: [r(7)] }, { type: 'play', cards: [r(3), 3 + r(4)] },
     { type: 'write', kind: 'answer', text: `Ein Quark ${r(9)}` }, { type: 'write', kind: 'question', text: 'Was ist _?' }, { type: 'erase', at: v.written.length },
   ]),
-  impostor: (r) => some<unknown>(r, [{ type: 'hint', word: `Quark${some(r, ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'])}${some(r, ['a', 'b', 'c', 'd', 'e'])}` }, { type: 'vote', id: some(r, PLAYERS) }, { type: 'guess', choice: r(8) }, { type: 'next' }]),
+  impostor: (r) => some<unknown>(r, [{ type: 'hint', word: `Quark${some(r, ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'])}${some(r, ['a', 'b', 'c', 'd', 'e'])}` }, { type: 'call', vote: r(2) === 0 }, { type: 'call', vote: r(2) === 0 }, { type: 'vote', id: some(r, PLAYERS) }, { type: 'guess', word: some(r, ['Quark', 'Katze', 'Zug']) }, { type: 'next' }]),
   wolves: (r) => some<unknown>(r, [
     { type: 'sleep' }, { type: 'peek' }, { type: 'next' }, { type: 'pick', id: some(r, PLAYERS) }, { type: 'shoot', id: some(r, PLAYERS) }, { type: 'vote', id: some(r, [...PLAYERS, null]) },
     { type: 'love', ids: [some(r, PLAYERS), some(r, PLAYERS)] }, { type: 'brew', heal: r(2) === 0, poison: some(r, [null, null, ...PLAYERS]) },
   ]),
   pairs: (r, v) => (r(9) ? { type: 'flip', at: r(v.cards.length) } : { type: 'next' }),
   ships: (r) => (r(8) ? { type: 'shoot', at: r(100) } : { type: 'ready', ships: [5, 4, 3, 3, 2].map((size, i) => ({ at: i * 20 + r(4), size, down: false })) }),
-  clues: (r) => some<unknown>(r, [{ type: 'clue', word: `Quark${some(r, ['a', 'b'])}`, count: 1 + r(3) }, { type: 'pick', at: r(25) }, { type: 'guess', at: r(25) }, { type: 'pass' }, null]),
+  clues: (r) => some<unknown>(r, [{ type: 'clue', word: `Quark${some(r, ['a', 'b'])}`, count: 1 + r(3) }, { type: 'pick', at: r(25) }, { type: 'guess', at: r(25) }, { type: 'mark', at: r(25) }, { type: 'mark', at: null }, { type: 'pass' }, null]),
   mill: (r) => some<unknown>(r, [{ type: 'place', at: r(24) }, { type: 'take', at: r(24) }, { type: 'move', from: r(24), to: r(24) }, { type: 'move', from: r(24), to: r(24), take: r(24) }, { type: 'place', at: r(24), to: r(24) }, { type: 'place', to: r(24) }]),
   xiangqi: steps(90),
   lantern: steps(49),
@@ -303,7 +305,7 @@ const SHAPES: Partial<Record<GameId, (r: Rnd, view: Any, who: string) => unknown
   songs: (r) => some<unknown>(r, [{ type: 'add', video: `${some(r, ['a', 'b', 'c', 'd', 'e', 'f', 'g'])}bcdefghijk`, title: 'Lied' }, { type: 'vote', choice: r(2) }, { type: 'vote', choice: r(2) }, r(6) ? { type: 'remove', video: 'abcdefghijk' } : { type: 'next' }]),
   doodles: chainShape,
   tales: chainShape,
-  songspy: (r) => some<unknown>(r, [{ type: 'add', video: `video${100000 + r(900000)}`, title: `Lied ${r(99)}` }, { type: 'add', video: `video${100000 + r(900000)}`, title: `Lied ${r(99)}` }, r(6) ? null : { type: 'remove' }, { type: 'vote', id: some(r, PLAYERS) }, { type: 'guess', choice: r(8) }, { type: 'next' }]),
+  songspy: (r) => some<unknown>(r, [{ type: 'add', video: `video${100000 + r(900000)}`, title: `Lied ${r(99)}` }, { type: 'add', video: `video${100000 + r(900000)}`, title: `Lied ${r(99)}` }, r(6) ? null : { type: 'remove' }, { type: 'vote', id: some(r, PLAYERS) }, { type: 'guess', word: some(r, ['Quark', 'Katze', 'Zug']) }, { type: 'next' }]),
   bluff: (r) => some<unknown>(r, [{ type: 'lie', text: `Quark${some(r, ['a', 'b', 'c'])}` }, { type: 'pick', choice: r(6) }, { type: 'next' }]),
   beans: (r, v) => some<unknown>(r, [
     ...['buy', 'flip', 'withdraw', 'finish', 'next'].map((type) => ({ type })),
@@ -474,9 +476,9 @@ const HIDE: Partial<Record<GameId, (s: Any, v: string, r: Rnd) => void>> = {
     if (s.phase === 'done') return;
     if (s.phase !== 'guess') {
       for (const seat of s.seats) if (seat.id !== v && seat.vote) seat.vote = s.seats.find((x: Any) => x.id !== seat.vote).id;
+      if (s.phase === 'call') for (const seat of s.seats) if (seat.id !== v && seat.call !== null) seat.call = !seat.call;
       if (s.impostor !== v) s.impostor = s.seats.find((x: Any) => x.id !== v && x.id !== s.impostor).id;
-      s.choices = [];
-    } else if (v !== s.impostor) s.choices = [1, 2, 3];
+    }
     if (v === s.impostor || !s.seats.some((x: Any) => x.id === v)) s.row = s.row % 14 === 13 ? s.row - 1 : s.row + 1;
   },
   wolves(s, v) {
@@ -592,7 +594,6 @@ const HIDE: Partial<Record<GameId, (s: Any, v: string, r: Rnd) => void>> = {
       if (seat.vote !== null && s.phase === 'vote') seat.vote = 'x';
     }
     if (s.phase === 'done') return;
-    if (s.phase !== 'guess' || v !== s.impostor) s.choices = s.choices.map(() => 0);
     // Wer nicht dazugehört, kennt auch das Wort nicht, höchstens die Kategorie.
     if (v === s.impostor || !s.seats.some((x: Any) => x.id === v)) s.row = Array.from({ length: WORD_COUNT }, (_, i) => i).find((i) => i !== s.row && categoryOf(i) === categoryOf(s.row));
     else if (s.phase !== 'guess') s.impostor = s.seats.find((x: Any) => x.id !== v && x.id !== s.impostor).id;
@@ -614,6 +615,7 @@ const HIDE: Partial<Record<GameId, (s: Any, v: string, r: Rnd) => void>> = {
   },
   memes(s, v) {
     if (s.phase === 'done') return;
+    if (s.phase !== 'scores') s.made = [];
     for (const seat of s.seats) {
       if (seat.id === v) continue;
       if (seat.text !== null) seat.text = 'x';
@@ -631,8 +633,11 @@ const HIDE: Partial<Record<GameId, (s: Any, v: string, r: Rnd) => void>> = {
   },
   songs(s, v) {
     for (const id of Object.keys(s.submitted)) if (id !== v) s.submitted[id] = s.submitted[id].map((song: Any) => ({ video: `${song.video}x`, title: 'x' }));
-    if (s.phase !== 'done') for (const e of s.entries) e.by = ['x'];
-    if (s.phase === 'vote' && s.duel) for (const id of Object.keys(s.duel.votes)) if (id !== v) s.duel.votes[id] = 1 - s.duel.votes[id];
+    // Von wem etwas ist, weiß nur die Person selbst. Alle anderen Spielenden tauschen hier die Rollen.
+    const others = PLAYERS.filter((id) => id !== v);
+    const swap = (id: string) => (others.includes(id) ? others[(others.indexOf(id) + 1) % others.length]! : id);
+    if (s.phase !== 'done') for (const e of s.entries) e.by = e.by.map(swap);
+    if (s.phase !== 'done' && s.duel) s.duel.votes = Object.fromEntries(Object.entries(s.duel.votes).map(([id, c]: Any) => [swap(id), id === v || s.phase !== 'vote' ? c : 1 - c]));
   },
   mist(s, v) {
     if (v !== s.lead) s.tale = null;
@@ -657,6 +662,35 @@ const OPEN: GameId[] = [
   'chess', 'backgammon', 'go', 'shogi', 'checkers', 'connect', 'tictactoe', 'fives', 'gems', 'rings', 'chicken', 'pegs', 'mill', 'xiangqi', 'lantern', 'halma', 'ludo', 'fortune',
 ];
 const ZERO_SUM = new Set<GameId>(['poker', 'mahjong']);
+
+describe('Spielerzahl', () => {
+  const OPTION: Partial<Record<GameId, (n: number) => unknown[]>> = {
+    mahjong: (n) => [{ players: PLAYERS.slice(0, n) }],
+    isles: () => [{ mode: 'base' }, { mode: 'big' }],
+    chess: (n) => [{ white: A, black: n > 1 ? B : A, minutes: 0, increment: 0 }],
+  };
+  /** Startet das Spiel, wenn genau so viele mitspielen? */
+  const starts = (game: GameId, people: number): boolean => {
+    const module = GAME_MODULES[game];
+    const ids = [...PLAYERS, 'fay', 'gus', 'hal', 'ida'].slice(0, people);
+    const ctx: Ctx = { ...context(game, {}, rng(5), 1_000), seats: ids.map((id, i) => ({ id, role: 'player', connected: true, chips: 1_000, host: i === 0 })) };
+    return (OPTION[game]?.(people) ?? OPTIONS[game] ?? GUESSES).some((o) => {
+      const options = module.parseOptions(o);
+      return options !== null && module.start(options, ctx) !== null;
+    });
+  };
+  it.each(GAMES)('%s startet genau mit der angegebenen Zahl', (game) => {
+    const [from, to] = PLAYERS_OF[game];
+    expect(starts(game, from), `mit ${from}`).toBe(true);
+    expect(starts(game, to), `mit ${to}`).toBe(true);
+    // Poker merkt erst beim Geben, dass jemand fehlt. Bei Brettern für zwei schauen weitere Personen zu.
+    if (from > 1 && game !== 'poker') expect(starts(game, from - 1), `mit ${from - 1}`).toBe(false);
+    if (to < 8 && to > 2) expect(starts(game, to + 1), `mit ${to + 1}`).toBe(false);
+  });
+  it('kennt Mahjong nur zu zweit und zu viert', () => {
+    expect([1, 2, 3, 4, 5].map((n) => suits('mahjong', n))).toEqual([false, true, false, true, false]);
+  });
+});
 
 describe('Schummeln', () => {
   it('kennt für jedes Spiel, was geheim ist', () => {

@@ -3,21 +3,30 @@ import { savedMotion, savedTheme, saveMotion, saveTheme, type Motion, type Theme
 
 const system = matchMedia('(prefers-color-scheme: light)');
 const TABLE = { light: '#FAF9F5', dark: '#1E2226' };
-const WEEB_TABLE = { light: '#FFEBF4', dark: '#26123A' };
+/** Sprachen mit eigenem Aussehen. Dieselbe Liste steht im Skript in vite.config.ts. */
+const LOOKS: Record<string, { look: string; table: typeof TABLE }> = {
+  'de-x-weeb': { look: 'weeb', table: { light: '#FFEBF4', dark: '#26123A' } },
+  bs: { look: 'bs', table: { light: '#EAF0FF', dark: '#0B1B4D' } },
+  bar: { look: 'bar', table: TABLE },
+};
+let table = TABLE;
 
 /** Setzt Hell oder Dunkel am html-Element. Dasselbe tut schon beim Laden das kleine Skript aus vite.config.ts. */
 export function applyTheme(): void {
   const saved = savedTheme();
   const theme = saved === 'auto' ? (system.matches ? 'light' : 'dark') : saved;
   document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', (document.documentElement.dataset.look ? WEEB_TABLE : TABLE)[theme]);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', table[theme]);
 }
 
-/** „Doitsu für Noah“ hat ein eigenes Aussehen (weeb/weeb.css). Auch das setzt beim Laden schon das Skript aus vite.config.ts. */
+/** Drei Sprachen haben ein eigenes Aussehen (weeb/weeb.css, folk/folk.css). Auch das setzt beim Laden schon das Skript aus vite.config.ts. */
 export function applyLook(language: string): void {
   const { dataset } = document.documentElement;
-  if (language === 'de-x-weeb') dataset.look = 'weeb';
+  const own = LOOKS[language];
+  if (own) dataset.look = own.look;
   else delete dataset.look;
+  table = own?.table ?? TABLE;
+  document.title = own?.look === 'bs' ? 'Dins Frittenbude' : '中华';
   applyTheme();
 }
 system.addEventListener('change', applyTheme);

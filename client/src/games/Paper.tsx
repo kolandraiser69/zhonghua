@@ -1,14 +1,13 @@
-import { ArrowCounterClockwise, Trash } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, Eyedropper, PaintBucket, Palette, Trash } from '@phosphor-icons/react';
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { SKETCH_CHUNK, SKETCH_HEIGHT, SKETCH_LIMIT, SKETCH_WIDTH, SKETCH_WIDTHS, type SketchMove, type Stroke } from 'shared';
+import { SKETCH_CHUNK, SKETCH_FILLS, SKETCH_HEIGHT, SKETCH_LIMIT, SKETCH_OWN, SKETCH_WIDTH, SKETCH_WIDTHS, type SketchMove, type Stroke } from 'shared';
 import { useI18n, type MessageKey } from '../i18n/index.ts';
 import { lobby, onRelay } from '../lobby.ts';
-import { Button, Round } from '../ui/controls.tsx';
+import { Button } from '../ui/controls.tsx';
 import { Press } from '../ui/Press.tsx';
+import { colorAt, hexOf, INKS, ownColor, Sheet } from './ink.ts';
 import { useTable } from './useTable.tsx';
 
-/** Farben der Stifte, die letzte ist das Papier und damit der Radierer. */
-const INKS = ['ink', 'red', 'blue', 'yellow', 'green', 'muted', 'piece'] as const;
 const INK_NAMES: MessageKey[] = ['skInk.black', 'skInk.red', 'skInk.blue', 'skInk.yellow', 'skInk.green', 'skInk.grey', 'skInk.eraser'];
 
 function apply(ink: Stroke[], move: SketchMove): Stroke[] {
@@ -38,7 +37,10 @@ export function Paper({ ink: saved, active, shared = false, limit = SKETCH_LIMIT
   const canvas = useRef<HTMLCanvasElement>(null);
   const ink = useRef<Stroke[]>(saved);
   const [color, setColor] = useState(0);
+  const [own, setOwn] = useState(ownColor('#e0559a'));
   const [width, setWidth] = useState(1);
+  const [tool, setTool] = useState<'pen' | 'fill' | 'pick'>('pen');
+  const [sheet] = useState(() => new Sheet());
   const [full, setFull] = useState(false);
   const [empty, setEmpty] = useState(saved.length === 0);
   const [sending, setSending] = useState(false);
@@ -48,31 +50,15 @@ export function Paper({ ink: saved, active, shared = false, limit = SKETCH_LIMIT
 
   const paint = useCallback(() => {
     const node = canvas.current;
-    const pen = node?.getContext('2d');
-    if (!node || !pen) return;
+    if (!node) return;
     const scale = Math.min(2, devicePixelRatio || 1);
     const size = Math.round(node.clientWidth * scale);
     if (node.width !== size) {
       node.width = size;
       node.height = Math.round((size * SKETCH_HEIGHT) / SKETCH_WIDTH);
     }
-    const style = getComputedStyle(node);
-    pen.setTransform(node.width / SKETCH_WIDTH, 0, 0, node.width / SKETCH_WIDTH, 0, 0);
-    pen.clearRect(0, 0, SKETCH_WIDTH, SKETCH_HEIGHT);
-    pen.lineCap = 'round';
-    pen.lineJoin = 'round';
-    for (const { c, w, p } of ink.current) {
-      pen.strokeStyle = style.getPropertyValue(`--${INKS[c]}`);
-      pen.lineWidth = SKETCH_WIDTHS[w]!;
-      pen.beginPath();
-      pen.moveTo(p[0]!, p[1]!);
-      if (p.length === 2) pen.lineTo(p[0]! + 0.1, p[1]!);
-      // Weiche Linie: Die Punkte ziehen, der Strich läuft durch die Mitten.
-      for (let i = 2; i < p.length - 2; i += 2) pen.quadraticCurveTo(p[i]!, p[i + 1]!, (p[i]! + p[i + 2]!) / 2, (p[i + 1]! + p[i + 3]!) / 2);
-      if (p.length > 2) pen.lineTo(p.at(-2)!, p.at(-1)!);
-      pen.stroke();
-    }
-  }, []);
+    if (size > 0) sheet.paint(node, ink.current);
+  }, [sheet]);
 
   // Wer zeichnet, kennt das Bild am besten. Alle anderen übernehmen den Stand des Servers.
   useEffect(() => {
@@ -135,7 +121,17 @@ export function Paper({ ink: saved, active, shared = false, limit = SKETCH_LIMIT
   };
   const down = (event: PointerEvent<HTMLCanvasElement>) => {
     if (!active || sending || pointer.current !== null || event.button !== 0) return;
+    if (tool === 'pick') {
+      const found = colorAt(event.currentTarget, ...spot(event));
+      if (found >= SKETCH_OWN) setOwn(found);
+      setColor(found);
+      return setTool('pen');
+    }
     if (size() + SKETCH_CHUNK > limit) return setFull(true);
+    if (tool === 'fill') {
+      if (ink.current.filter((s) => s.f).length >= SKETCH_FILLS) return setFull(true);
+      return add({ type: 'ink', fresh: true, stroke: { c: color, w: 0, p: spot(event), f: true } });
+    }
     pointer.current = event.pointerId;
     event.currentTarget.setPointerCapture(event.pointerId);
     add({ type: 'ink', fresh: true, stroke: { c: color, w: width, p: spot(event) } });
@@ -165,6 +161,11 @@ export function Paper({ ink: saved, active, shared = false, limit = SKETCH_LIMIT
     add({ type });
   };
 
+  const choose = (next: number) => {
+    setColor(next);
+    if (tool === 'pick') setTool('pen');
+  };
+
   return (
     <div className="paperArea">
       <div className="paper">
@@ -175,17 +176,40 @@ export function Paper({ ink: saved, active, shared = false, limit = SKETCH_LIMIT
         <div className="actions pens">
           <div className="inks" role="group" aria-label={t('skInks')}>
             {INKS.map((ink, i) => (
-              <Press kind="chip" key={ink} className={`pen${i === INKS.length - 1 ? ' eraser' : ''}`} style={{ background: `var(--${ink})` }} aria-label={t(INK_NAMES[i]!)} aria-pressed={color === i} onClick={() => setColor(i)} />
+              <Press kind="chip" key={ink} className={`pen${i === INKS.length - 1 ? ' eraser' : ''}`} style={{ background: `var(--${ink})` }} aria-label={t(INK_NAMES[i]!)} aria-pressed={color === i} onClick={() => choose(i)} />
             ))}
+            {/* Das Gerät bringt seinen eigenen Farbwähler mit. */}
+            <label className="pen ownInk" style={{ background: hexOf(own) }} data-on={color >= SKETCH_OWN || undefined} title={t('skOwn')}>
+              <Palette size={22} aria-hidden />
+              <input
+                type="color"
+                aria-label={t('skOwn')}
+                value={hexOf(own)}
+                onClick={() => choose(own)}
+                onChange={(event) => {
+                  const next = ownColor(event.target.value);
+                  setOwn(next);
+                  choose(next);
+                }}
+              />
+            </label>
           </div>
           <div className="inks" role="group" aria-label={t('skWidths')}>
             {SKETCH_WIDTHS.map((w, i) => (
-              <Press kind="chip" key={w} className="pen thick" aria-label={t('skWidth', { n: i + 1 })} aria-pressed={width === i} onClick={() => setWidth(i)}>
+              <Press kind="chip" key={w} className="pen thick" aria-label={t('skWidth', { n: i + 1 })} aria-pressed={tool === 'pen' && width === i} onClick={() => { setWidth(i); setTool('pen'); }}>
                 <span style={{ width: 5 + i * 7, height: 5 + i * 7 }} />
               </Press>
             ))}
-            <Round icon={ArrowCounterClockwise} label={t('undo')} onClick={() => erase('undo')} />
-            <Round icon={Trash} label={t('skClear')} onClick={() => erase('clear')} />
+            {([['fill', PaintBucket, 'skFill'], ['pick', Eyedropper, 'skPick']] as const).map(([id, Icon, label]) => (
+              <Press kind="chip" key={id} className="pen thick" aria-label={t(label)} title={t(label)} aria-pressed={tool === id} onClick={() => setTool(tool === id ? 'pen' : id)}>
+                <Icon size={22} aria-hidden />
+              </Press>
+            ))}
+            {([['undo', ArrowCounterClockwise, 'undo'], ['clear', Trash, 'skClear']] as const).map(([id, Icon, label]) => (
+              <Press kind="chip" key={id} className="pen thick" aria-label={t(label)} title={t(label)} onClick={() => erase(id)}>
+                <Icon size={22} aria-hidden />
+              </Press>
+            ))}
           </div>
           {finish && (
             <Button

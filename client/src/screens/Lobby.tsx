@@ -16,7 +16,7 @@ import { GameSheet, Hands, LeaveSheet, MemberSheet, wishesOf } from './sheets.ts
 import { useInvite } from './useInvite.ts';
 import { Press } from '../ui/Press.tsx';
 import { PersonName } from '../ui/PersonName.tsx';
-import { WeebMascot } from '../weeb/WeebMascot.tsx';
+import { LookMascot } from '../ui/LookMascot.tsx';
 
 type Open = { sheet: 'game' | 'start' | 'leave' | 'rules' | 'effects' } | { sheet: 'member'; id: string } | null;
 
@@ -42,9 +42,7 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
     member,
     you: member.id === view.youId,
     host: member.id === view.hostId,
-    ...(view.canGiveChips || canRelease(member)
-      ? { onOpen: () => setOpen({ sheet: 'member', id: member.id }) }
-      : {}),
+    onOpen: () => setOpen({ sheet: 'member', id: member.id }),
   });
 
   const wishes = wishesOf(view);
@@ -96,7 +94,7 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
       </section>
 
       <section className="stage">
-        {view.game ? <GamePiece game={view.game} /> : <WeebMascot />}
+        {view.game ? <GamePiece game={view.game} /> : <LookMascot />}
         {view.event && <p className="muted">{view.event.title}</p>}
         <h1>{view.game ? t(`game.${view.game}`) : t('noGame')}</h1>
         <p className="muted">
@@ -161,6 +159,7 @@ export function Lobby({ view, connected }: { view: LobbyView; connected: boolean
         <MemberSheet
           key={selected.id}
           member={selected}
+          you={selected.id === view.youId}
           canGiveChips={view.canGiveChips}
           canRelease={canRelease(selected)}
           onClose={close}
@@ -174,14 +173,14 @@ interface SeatProps {
   member: MemberView;
   you: boolean;
   host: boolean;
-  onOpen?: () => void;
+  onOpen: () => void;
 }
 
 function Player({ member, you, host, onOpen }: SeatProps) {
   const { t, number } = useI18n();
   const className = member.connected ? 'member' : 'member away';
-  const content = (
-    <>
+  return (
+    <Press kind="side" className={className} onClick={onOpen}>
       <span className="seat" data-at={member.id}>
         <Avatar seed={member.avatar} frame={member.frame} size={56} />
         {host && <span className="mark">{t('host')}</span>}
@@ -189,34 +188,20 @@ function Player({ member, you, host, onOpen }: SeatProps) {
       <span className="name"><PersonName admin={member.admin} friend={member.friend}>{you ? t('you') : member.name}</PersonName></span>
       {member.title && <span className="wornTitle">{t(`trophy.${member.title}`)}</span>}
       <span className="muted tabular">{member.connected ? number(member.chips) : t('offline')}</span>
-    </>
-  );
-  return onOpen ? (
-    <Press kind="side" className={className} onClick={onOpen}>
-      {content}
     </Press>
-  ) : (
-    <div className={className}>{content}</div>
   );
 }
 
 function Watcher({ member, you, host, onOpen }: SeatProps) {
   const { t } = useI18n();
   const className = member.connected ? 'watcher' : 'watcher away';
-  const content = (
-    <>
+  return (
+    <Press kind="side" className={className} onClick={onOpen}>
       <span className="seat" data-at={member.id}>
         <Avatar seed={member.avatar} size={24} />
       </span>
       <PersonName admin={member.admin} friend={member.friend}>{you ? t('you') : member.name}</PersonName>
       {host && ` (${t('host')})`}
-    </>
-  );
-  return onOpen ? (
-    <Press kind="side" className={className} onClick={onOpen}>
-      {content}
     </Press>
-  ) : (
-    <span className={className}>{content}</span>
   );
 }

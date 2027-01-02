@@ -57,6 +57,10 @@ describe('Ein Gerät für alle', () => {
       pass(table);
       expect(go(table, { type: 'hint', word: `Quark${i}` })).toBeNull();
     }
+    while (see(table, 'impostor').phase === 'call') {
+      if (table.data.pass) pass(table);
+      expect(go(table, { type: 'call', vote: true })).toBeNull();
+    }
     const voters = new Set<string>();
     while (see(table, 'impostor').phase === 'vote') {
       if (table.data.pass) pass(table);

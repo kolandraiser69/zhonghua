@@ -31,6 +31,9 @@ it('wählt gespeicherte Sprache vor Browsersprache, sonst Deutsch', () => {
   expect(pickLanguage(null, ['de-CH'])).toBe('de');
   expect(pickLanguage(null, ['fr'])).toBe('de');
   expect(pickLanguage('de-x-weeb', ['it-IT'])).toBe('de-x-weeb');
+  expect(pickLanguage(null, ['hr-HR', 'en-US'])).toBe('hr-x-kaj');
+  expect(pickLanguage('en-x-atl', ['de-DE'])).toBe('en-x-atl');
+  expect(pickLanguage(null, ['en-US'])).toBe('de');
 });
 
 it('setzt Werte ein', async () => {

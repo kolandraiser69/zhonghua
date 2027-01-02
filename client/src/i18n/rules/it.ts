@@ -34,8 +34,8 @@ export const it: Rules = {
   ],
   songs: [
     ['Obiettivo', 'Trovate insieme la canzone migliore per un tema.'],
-    ['Proposte', 'Ognuno inserisce uno o due link di YouTube. Chi ha proposto cosa resta segreto fino alla fine.'],
-    ['Duelli', 'Si sfidano due canzoni alla volta, poi votano tutti, anche gli spettatori. Chi vince va avanti, finché ne resta una. In parità decide la sorte. Se sono dispari, una canzone passa senza duello.'],
+    ['Proposte', 'Ognuno inserisce link di YouTube, da 1 a 16 secondo l’impostazione. Servono canzoni di almeno due persone e una terza che voti. Chi ha proposto cosa resta segreto fino alla fine.'],
+    ['Duelli', 'Si sfidano due canzoni alla volta, poi votano tutti, anche gli spettatori. Chi ha proposto una delle due non vota. Chi vince va avanti, finché ne resta una. In parità decide la sorte. Se sono dispari, una canzone passa senza duello.'],
     ['Host', 'Solo l’host passa al punto successivo.'],
   ],
   world: [
@@ -153,14 +153,14 @@ export const it: Rules = {
     ['Squadre', 'Da 4 persone. In ogni squadra una persona vede la mappa e dà gli indizi, le altre indovinano. Dopo ogni partita il ruolo passa a un’altra persona.'],
     ['Mappa', 'La squadra che inizia ha 9 parole, l’altra 8. Ci sono poi 7 parole neutre e una bomba.'],
     ['Indizio', 'Una sola parola e un numero: quante parole c’entrano. L’indizio non può contenere una parola ancora coperta sul tavolo.'],
-    ['Indovinare', 'La squadra deve scoprire almeno una parola e può provare una volta in più del numero. Con una parola neutra o avversaria tocca subito all’altra squadra.'],
-    ['Bomba', 'Chi la scopre perde subito.'],
+    ['Indovinare', 'La squadra deve scoprire almeno una parola e può provare una volta in più del numero. Se qualcuno tocca una parola, tutti vedono lì il suo piccolo volto, ma si scopre solo con il pulsante. Con una parola neutra o avversaria tocca subito all’altra squadra.'],
+    ['Bomba', 'Chi la scopre perde subito. Dopo la partita tutte le 25 carte sono scoperte.'],
   ],
   impostor: [
     ['Obiettivo', 'Tutti conoscono la stessa parola segreta, tranne l’impostore, che vede solo la categoria. Trovatelo.'],
-    ['Indizi', 'Da 3 persone. A turno ognuno dà un indizio, per due giri. Non può contenere la parola né ripetere un indizio già detto.'],
-    ['Voto', 'Tutti votano in segreto. In caso di parità l’impostore sfugge.'],
-    ['Ultima possibilità', 'Se viene scoperto, sceglie tra otto parole. Se indovina, vince lo stesso.'],
+    ['Indizi', 'Da 3 persone. A turno ognuno dà un indizio. Non può contenere la parola né ripetere un indizio già detto.'],
+    ['Voto', 'Dopo ogni giro decidete: votare o fare un altro giro di indizi. Si vota se lo vuole più della metà, al massimo dopo quattro giri. Il voto è segreto, in caso di parità l’impostore sfugge.'],
+    ['Ultima possibilità', 'Se viene scoperto, scrive lui stesso la parola. I piccoli errori di battitura non contano. Se è giusta, vince lo stesso.'],
     ['Punti', 'L’impostore riceve 2 punti se vince. Altrimenti tutti gli altri ricevono 1 punto.'],
   ],
   wolves: [
@@ -215,7 +215,7 @@ export const it: Rules = {
   ],
   sketch: [
     ['Obiettivo', 'Fai più punti indovinando parole e disegnando in modo che gli altri indovinino.'],
-    ['Disegnare', 'A turno si sceglie una di tre parole e la si disegna. Dopo 15 secondi decide il caso. Scrivere non vale.'],
+    ['Disegnare', 'A turno si sceglie una di tre parole e la si disegna. Ci sono matite, un colore a scelta, il contagocce e il riempimento. Dopo 15 secondi decide il caso. Scrivere non vale.'],
     ['Indovinare', 'Gli altri scrivono ciò che vedono. A metà tempo e a tre quarti appare una lettera, meno per le parole corte.'],
     ['Punti', 'Prima indovini, più punti: da 100 a 20. Chi disegna riceve la media di chi indovina.'],
   ],
@@ -237,7 +237,7 @@ export const it: Rules = {
     ['Obiettivo', 'Tutti conoscono la stessa parola segreta, tranne l’impostore, che vede solo la categoria. Trovatelo dalle sue canzoni.'],
     ['Proporre', 'Da 3 persone. Tutti inviano nello stesso momento un link di YouTube a una canzone adatta alla parola. Il titolo non può contenerla.'],
     ['Ascoltare', 'Le canzoni passano una dopo l’altra, con il nome. L’host manda avanti. Con due canzoni a testa c’è un secondo giro.'],
-    ['Voto', 'Tutti votano in segreto. In caso di parità l’impostore sfugge. Se viene scoperto, sceglie tra otto parole. Se indovina, vince lo stesso.'],
+    ['Voto', 'Tutti votano in segreto. In caso di parità l’impostore sfugge. Se viene scoperto, scrive lui stesso la parola. Se è giusta, vince lo stesso.'],
     ['Punti', 'L’impostore riceve 2 punti se vince. Altrimenti tutti gli altri ricevono 1 punto.'],
   ],
   city: [
@@ -292,10 +292,10 @@ export const it: Rules = {
     ['Punti', 'Una risposta giusta vale 100 punti, più un massimo di 50 se sei veloce. Sbagliare non costa nulla.'],
   ],
   memes: [
-    ['Obiettivo', 'Scrivi le battute più divertenti per le vostre immagini.'],
-    ['Immagini', 'Prima ognuno carica fino a 5 immagini, in totale almeno quante le persone e mai meno di 3. Le vede solo questa lobby. Quando l’host chiude il gioco, il server le elimina.'],
-    ['Battute', 'Ognuno riceve un’immagine diversa, se possibile di altri, e ci scrive qualcosa.'],
-    ['Voti', 'I meme appaiono uno alla volta e senza nome. Votano tutti gli altri. La media vale da 0 a 100 punti.'],
+    ['Obiettivo', 'Scrivi le battute più divertenti per meme famosi o per le vostre immagini.'],
+    ['Immagini', 'Sceglie l’host all’inizio. I meme famosi vengono da Imgflip, nessuno deve caricare nulla. Con le vostre immagini ognuno ne carica fino a 5, in totale almeno quante le persone e mai meno di 3. Le vede solo questa lobby e alla fine il server le elimina.'],
+    ['Battute', 'Ognuno riceve un’immagine diversa e ci scrive qualcosa. La battuta appare subito sopra l’immagine.'],
+    ['Voti', 'I meme appaiono uno alla volta e senza nome. Votano tutti gli altri. La media vale da 0 a 100 punti. Dopo ogni turno potete salvare le immagini finite.'],
   ],
   lantern: [
     ['Obiettivo', 'Prendi la lanterna avversaria o porta la tua nell\'ultima fila dall\'altra parte. Comincia il bianco.'],

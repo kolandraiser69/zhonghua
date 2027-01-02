@@ -48,7 +48,7 @@ describe('Bilder über den Server', () => {
       seats.push(r.data);
     }
     await new Promise((done) => clients[0]!.emit('lobby:game', 'memes', done));
-    await new Promise((done) => clients[0]!.emit('game:start', { rounds: 1, seconds: 60 }, done));
+    await new Promise((done) => clients[0]!.emit('game:start', { rounds: 1, seconds: 60, source: 'own' }, done));
   });
   afterEach(async () => {
     clients.forEach((c) => c.disconnect());
