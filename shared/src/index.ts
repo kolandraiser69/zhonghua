@@ -1,6 +1,8 @@
 export * from './chase.ts';
 export * from './city.ts';
 export * from './drakes.ts';
+export * from './fever.ts';
+export * from './pablo.ts';
 export * from './isles.ts';
 export * from './life.ts';
 export * from './wires.ts';
@@ -12,6 +14,7 @@ export * from './device.ts';
 export * from './fleet.ts';
 export * from './cardgames.ts';
 export * from './jade.ts';
+export * from './flags.ts';
 export * from './lock.ts';
 export * from './mist.ts';
 export * from './odds.ts';

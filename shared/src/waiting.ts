@@ -21,6 +21,10 @@ export function waitingFor(table: TableView, chips: Record<string, number>): str
     case 'pegs':
     case 'fortune':
       return [];
+    case 'flags':
+    case 'runes':
+      // Hier läuft eine kurze Uhr, niemand hält das Spiel auf.
+      return table.view.phase === 'done' ? one(table.view.leader) : [];
     case 'wolves':
     case 'songs':
     case 'mist':
@@ -45,6 +49,16 @@ export function waitingFor(table: TableView, chips: Record<string, number>): str
       const { phase, seas, turn } = table.view;
       return phase === 'place' ? ids(seas.filter((s) => !s.ready)) : one(turn);
     }
+    case 'songspy': {
+      const { phase, seats, turn } = { ...table.view, turn: table.view.phase === 'guess' ? table.view.impostor : table.view.leader };
+      if (phase === 'done') return [];
+      return phase === 'submit' ? ids(seats.filter((s) => !s.ready)) : phase === 'vote' ? ids(seats.filter((s) => !s.voted)) : one(turn);
+    }
+    case 'doodles':
+    case 'tales': {
+      const { phase, seats, leader } = table.view;
+      return phase === 'make' ? ids(seats.filter((s) => !s.ready)) : phase === 'show' ? one(leader) : [];
+    }
     case 'impostor': {
       const { phase, seats, turn } = table.view;
       return phase === 'vote' ? ids(seats.filter((s) => !s.voted)) : one(turn);
@@ -65,6 +79,8 @@ export function waitingFor(table: TableView, chips: Record<string, number>): str
       return table.view.phase === 'done' ? [] : ids(table.view.seats.filter((s) => !s.finished));
     case 'sudoku':
       return table.view.phase === 'done' ? [] : ids(table.view.seats.filter((s) => s.time === null && !s.quit));
+    case 'fever':
+      return table.view.phase === 'done' ? [] : ids(table.view.seats.filter((s) => s.stage !== 'out' && s.stage !== 'won'));
     case 'jade':
       return one(table.view.shower ?? table.view.turn);
     case 'streets': {

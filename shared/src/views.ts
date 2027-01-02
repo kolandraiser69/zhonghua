@@ -4,6 +4,8 @@ import type { WolfExtra, WolfRole, WordCategory, WordLanguage } from './words.ts
 import type { SlotRound } from './slots.ts';
 import type { Ship } from './fleet.ts';
 import type { DrakesView } from './drakes.ts';
+import type { FeverView } from './fever.ts';
+import type { PabloView } from './pablo.ts';
 import type { ChaseView } from './chase.ts';
 import type { IslesView } from './isles.ts';
 import type { LifeView } from './life.ts';
@@ -39,6 +41,7 @@ export type TableView = { key: string } & (
   | { game: 'fives'; view: FivesView }
   | { game: 'clues'; view: CluesView }
   | { game: 'impostor'; view: ImpostorView }
+  | { game: 'songspy'; view: SongspyView }
   | { game: 'wolves'; view: WolvesView }
   | { game: 'blanks'; view: BlanksView }
   | { game: 'roulette'; view: RouletteView }
@@ -56,13 +59,19 @@ export type TableView = { key: string } & (
   | { game: 'skat'; view: SkatView }
   | { game: 'canasta'; view: CanastaView }
   | { game: 'drakes'; view: DrakesView }
+  | { game: 'pablo'; view: PabloView }
+  | { game: 'fever'; view: FeverView }
   | { game: 'sketch'; view: SketchView }
+  | { game: 'doodles'; view: ChainView }
+  | { game: 'tales'; view: ChainView }
   | { game: 'city'; view: CityView }
   | { game: 'whoami'; view: WhoamiView }
   | { game: 'fortune'; view: FortuneView }
   | { game: 'beans'; view: BeansView }
   | { game: 'streets'; view: StreetsView }
   | { game: 'bluff'; view: BluffView }
+  | { game: 'flags'; view: QuizView }
+  | { game: 'runes'; view: QuizView }
   | { game: 'memes'; view: MemesView }
   | { game: 'mist'; view: MistView }
   | { game: 'lock'; view: LockView }
@@ -529,6 +538,36 @@ export type SongsMove =
   | { type: 'next' }
   | { type: 'again'; theme: string };
 
+export type SongspyMove =
+  | { type: 'add'; video: string; title: string }
+  | { type: 'remove' }
+  | { type: 'vote'; id: string }
+  | { type: 'guess'; choice: number }
+  | { type: 'next' };
+/** Songpostor: wie Impostor, nur sind die Hinweise Songs. */
+export interface SongspyView {
+  phase: 'submit' | 'play' | 'vote' | 'guess' | 'done';
+  round: number;
+  /** Durchgang und wie viele Songs jede Person einreicht. */
+  lap: number;
+  perPerson: number;
+  language: WordLanguage;
+  category: WordCategory;
+  word: string | null;
+  youAre: 'impostor' | 'group' | null;
+  /** Der Host. Nur er schaltet beim Anhören weiter. */
+  leader: string | null;
+  /** Der eigene eingereichte Song, den noch niemand gehört hat. */
+  mine: Song | null;
+  /** `songs` enthält nur, was schon gelaufen ist. */
+  seats: { id: string; songs: Song[]; ready: boolean; voted: boolean; vote: string | null; points: number }[];
+  playing: { by: string; song: Song; number: number; of: number } | null;
+  choices: string[] | null;
+  guess: number | null;
+  impostor: string | null;
+  result: ImpostorView['result'];
+}
+
 export interface SongsView {
   /** Einreichen, beide Songs hören, abstimmen, Ergebnis des Duells, Ende. */
   phase: 'submit' | 'play' | 'vote' | 'result' | 'done';
@@ -993,6 +1032,45 @@ export interface SketchView {
   winners: string[];
 }
 
+/** Ein Glied einer Kette: ein Satz, ein Stück Geschichte oder eine Zeichnung. */
+export interface ChainPart {
+  by: string;
+  text: string | null;
+  ink: Stroke[] | null;
+}
+/** Kritzelpost und Fortsetzung folgt: Alle arbeiten gleichzeitig, jede Kette wandert weiter. */
+export type ChainMove =
+  | { type: 'ink'; fresh: boolean; stroke: Stroke }
+  | { type: 'undo' }
+  | { type: 'clear' }
+  | { type: 'draft'; text: string }
+  | { type: 'ready'; text: string }
+  | { type: 'look'; chain: number }
+  | { type: 'next' };
+export interface ChainView {
+  phase: 'make' | 'show' | 'done';
+  step: number;
+  steps: number;
+  until: number | null;
+  /** Der Host. Nur er blättert am Ende weiter. */
+  leader: string | null;
+  language: WordLanguage;
+  /** Was diese Person gerade tun soll. */
+  task: 'text' | 'draw' | null;
+  /** Das letzte Glied der eigenen Kette, ohne Namen. `null`: Man fängt an. */
+  prompt: Omit<ChainPart, 'by'> | null;
+  /** Ein Vorschlag für den ersten Satz. */
+  idea: string | null;
+  /** Der eigene Stand, damit er ein Neuladen übersteht. */
+  text: string;
+  ink: Stroke[];
+  seats: { id: string; ready: boolean }[];
+  /** Am Ende: eine Kette, so weit sie schon aufgedeckt ist. */
+  album: { owner: string; index: number; of: number; parts: ChainPart[]; more: boolean } | null;
+  /** Erst wenn alles aufgedeckt ist: wer jede Kette begonnen hat. */
+  owners: string[];
+}
+
 export type CityMove =
   | { type: 'draft' | 'finish'; answers: string[] }
   | { type: 'doubt'; id: string; category: number }
@@ -1012,6 +1090,24 @@ export interface CityView {
   winners: string[];
 }
 
+export type QuizMove = { type: 'pick'; choice: number } | { type: 'next' };
+export interface QuizView {
+  phase: 'ask' | 'reveal' | 'done';
+  round: number;
+  rounds: number;
+  until: number | null;
+  leader: string | null;
+  /** Genau eines von beiden: die Frage oder die Kennung der Flagge für `/api/flag`. */
+  question: string | null;
+  image: string | null;
+  /** Antworten, beim Flaggenquiz die Kennungen der Länder. */
+  choices: string[];
+  /** Erst nach der Auflösung. */
+  truth: number | null;
+  pick: number | null;
+  seats: { id: string; points: number; right: number; gained: number; ready: boolean; pick: number | null }[];
+  winners: string[];
+}
 export type BluffMove = { type: 'lie'; text: string } | { type: 'pick'; choice: number } | { type: 'next' };
 export interface BluffView {
   phase: 'write' | 'pick' | 'reveal' | 'done';

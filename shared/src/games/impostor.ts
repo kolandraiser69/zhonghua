@@ -6,18 +6,16 @@ import { copy, isRecord, type Ctx, type GameModule } from './module.ts';
 import { categoryOf, rowsOf, word, WORD_COUNT } from './words.ts';
 
 export const HINT_ROUNDS = 2;
-const CHOICES = 8;
+export const CHOICES = 8;
 
 interface Options {
   language: WordLanguage;
 }
-export interface ImpostorState extends Options {
-  phase: ImpostorView['phase'];
-  round: number;
+/** Was Impostor und Songpostor gemeinsam haben: ein Wort, eine Person ohne Wort, eine Abstimmung. */
+export interface Suspicion {
+  phase: string;
   step: number;
-  seats: { id: string; hints: string[]; vote: string | null; points: number }[];
-  /** Wer den nächsten Hinweis gibt, als Platz in `seats`. */
-  at: number;
+  seats: { id: string; vote: string | null; points: number }[];
   row: number;
   used: number[];
   impostor: string;
@@ -27,15 +25,18 @@ export interface ImpostorState extends Options {
   accused: string | null;
   result: ImpostorView['result'];
 }
+export interface ImpostorState extends Options, Suspicion {
+  phase: ImpostorView['phase'];
+  round: number;
+  seats: { id: string; hints: string[]; vote: string | null; points: number }[];
+  /** Wer den nächsten Hinweis gibt, als Platz in `seats`. */
+  at: number;
+}
 
 const playersOf = (ctx: Ctx) => ctx.seats.filter((s) => s.role === 'player');
 
-function begin(state: ImpostorState, ctx: Ctx): ImpostorState {
-  const old = new Map(state.seats.map((s) => [s.id, s.points]));
-  // Jede Runde beginnt jemand anderes.
-  const ids = playersOf(ctx).map((s) => s.id);
-  const first = state.round === 1 ? ctx.random(ids.length) : (state.round - 1) % ids.length;
-  state.seats = [...ids.slice(first), ...ids.slice(0, first)].map((id) => ({ id, hints: [], vote: null, points: old.get(id) ?? 0 }));
+/** Neues Wort und neuer Impostor. */
+export function deal(state: Suspicion, ids: string[], ctx: Ctx): void {
   if (state.used.length > WORD_COUNT / 2) state.used = [];
   const open = Array.from({ length: WORD_COUNT }, (_, i) => i).filter((i) => !state.used.includes(i));
   state.row = open[ctx.random(open.length)]!;
@@ -43,10 +44,20 @@ function begin(state: ImpostorState, ctx: Ctx): ImpostorState {
   state.impostor = ids[ctx.random(ids.length)]!;
   const rest = shuffle(rowsOf(categoryOf(state.row)).filter((r) => r !== state.row), ctx.random);
   state.choices = shuffle([state.row, ...rest.slice(0, CHOICES - 1)], ctx.random);
-  return Object.assign(state, { phase: 'hints', at: 0, guess: null, accused: null, result: null });
+  Object.assign(state, { guess: null, accused: null, result: null });
 }
 
-function finish(state: ImpostorState, result: NonNullable<ImpostorState['result']>): void {
+function begin(state: ImpostorState, ctx: Ctx): ImpostorState {
+  const old = new Map(state.seats.map((s) => [s.id, s.points]));
+  // Jede Runde beginnt jemand anderes.
+  const ids = playersOf(ctx).map((s) => s.id);
+  const first = state.round === 1 ? ctx.random(ids.length) : (state.round - 1) % ids.length;
+  state.seats = [...ids.slice(first), ...ids.slice(0, first)].map((id) => ({ id, hints: [], vote: null, points: old.get(id) ?? 0 }));
+  deal(state, ids, ctx);
+  return Object.assign(state, { phase: 'hints', at: 0 });
+}
+
+export function finish(state: Suspicion, result: NonNullable<Suspicion['result']>): void {
   state.phase = 'done';
   state.result = result;
   if (result === 'left') return;
@@ -63,7 +74,7 @@ function moveOn(state: ImpostorState): void {
   else state.at = state.seats.findIndex((s) => s.hints.length === fewest);
 }
 
-function countVotes(state: ImpostorState): void {
+export function countVotes(state: Suspicion): void {
   if (state.phase !== 'vote' || state.seats.some((s) => s.vote === null)) return;
   const counts = state.seats.map((s) => state.seats.filter((v) => v.vote === s.id).length);
   const most = Math.max(...counts);

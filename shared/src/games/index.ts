@@ -8,6 +8,9 @@ import { chicken } from './chicken.ts';
 import { beans } from './beans.ts';
 import { blanks } from './blanks.ts';
 import { bluff } from './bluff.ts';
+import { flags, runes } from './quiz.ts';
+import { doodles, tales } from './chains.ts';
+import { songspy } from './songspy.ts';
 import { city } from './city.ts';
 import { clues } from './clues.ts';
 import { code } from './code.ts';
@@ -35,6 +38,8 @@ import { isles } from './isles.ts';
 import { life } from './life.ts';
 import { wires } from './wires.ts';
 import { drakes } from './drakes.ts';
+import { fever } from './fever.ts';
+import { pablo } from './pablo.ts';
 import { watten } from './watten.ts';
 import { poker } from './poker.ts';
 import { race } from './race.ts';
@@ -97,6 +102,8 @@ export const GAME_MODULES: Record<GameId, AnyGame> = {
   pairs,
   watten,
   drakes,
+  pablo,
+  fever,
   wires,
   isles,
   life,
@@ -107,6 +114,11 @@ export const GAME_MODULES: Record<GameId, AnyGame> = {
   city,
   whoami,
   bluff,
+  flags,
+  runes,
+  doodles,
+  tales,
+  songspy,
   memes,
   fortune,
   beans,

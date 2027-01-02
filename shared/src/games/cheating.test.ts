@@ -6,6 +6,9 @@ import { JADE_CARDS, JADE_PLACES, JADE_TOOLS, JADE_WHO } from '../jade.ts';
 import { canastaRank, isWild } from '../cardgames.ts';
 import { BUILDS, canBuild, geoOf, GOODS, openSpot } from '../isles.ts';
 import { markWord } from '../lock.ts';
+import { PABLO_ROLES } from '../pablo.ts';
+import { chainOf } from './chains.ts';
+import { categoryOf, WORD_COUNT } from './words.ts';
 import { GAME_MODULES, type Ctx } from './index.ts';
 import { ALLOWED, ANSWERS } from './lockwords.ts';
 import { copy } from './module.ts';
@@ -24,7 +27,7 @@ const PLAYERS = ['ana', 'ben', 'cem', 'dia', 'eli'];
 const [A, B] = PLAYERS as [string, string];
 const WATCHER = 'zuschauer';
 const STRANGER = 'fremd';
-const COUNT: Partial<Record<GameId, number>> = { mahjong: 4, mist: 4, ludo: 4, watten: 4, skat: 3, canasta: 4, drakes: 4, wires: 4, chase: 4, isles: 4, life: 4 };
+const COUNT: Partial<Record<GameId, number>> = { mahjong: 4, mist: 4, ludo: 4, watten: 4, skat: 3, canasta: 4, drakes: 4, wires: 4, chase: 4, isles: 4, life: 4, pablo: 4 };
 const TWO = new Set<GameId>(['chess', 'backgammon', 'go', 'shogi', 'checkers', 'connect', 'tictactoe', 'ships', 'mill', 'xiangqi', 'lantern']);
 const OPTIONS: Partial<Record<GameId, unknown[]>> = {
   chess: [{ white: A, black: B, minutes: 5, increment: 0 }],
@@ -39,6 +42,11 @@ const OPTIONS: Partial<Record<GameId, unknown[]>> = {
   code: [{ length: 4 }],
   mist: [{ lead: A }],
   bluff: [{ rounds: 5, seconds: 45 }],
+  flags: [{ rounds: 10, seconds: 10, set: 'all' }, { rounds: 10, seconds: 10, set: 'old' }],
+  runes: [{ rounds: 10, seconds: 10 }],
+  doodles: [{ language: 'de', seconds: 60 }],
+  tales: [{ language: 'de', seconds: 60, parts: 3 }, { language: 'de', seconds: 60, parts: 8 }],
+  songspy: [{ language: 'de', perPerson: 1 }, { language: 'de', perPerson: 2 }],
   beans: [{ length: 1 }],
   lock: [{ mode: 'race', language: 'en' }, { mode: 'daily', language: 'de' }],
   sudoku: [{ level: 'easy' }],
@@ -49,6 +57,8 @@ const OPTIONS: Partial<Record<GameId, unknown[]>> = {
   chase: [{ phantom: A }, { phantom: null }],
   isles: [{ mode: 'base' }, { mode: 'sea' }, { mode: 'guards' }],
   life: [{}],
+  pablo: [{ goal: 6 }, { goal: 8 }],
+  fever: [{ stages: 4, minutes: 0 }, { stages: 8, minutes: 10 }],
   drakes: [{ length: 'short' }, { length: 'full' }],
   canasta: [{ goal: 1500 }, { goal: 5000, partner: B }],
 };
@@ -66,6 +76,20 @@ const context = (game: GameId, chips: Record<string, number>, random: Rnd, now: 
   seats.push({ id: WATCHER, role: 'spectator', connected: true, chips: 1_000 });
   return { now, random, seats, photos: seats.flatMap(({ id, role }) => (role === 'player' ? [0, 1, 2].map((n) => ({ id: `bild-${id}-${n}`, by: id })) : [])) };
 };
+
+const chainShape = (r: Rnd) =>
+  some<unknown>(r, [
+    { type: 'ready', text: `Quark ${r(99)}` }, { type: 'ready', text: 'Quark' }, { type: 'draft', text: `Quark ${r(99)}` }, { type: 'next' }, { type: 'look', chain: r(6) }, r(5) ? null : { type: 'clear' }, r(5) ? null : { type: 'undo' },
+    { type: 'ink', fresh: r(2) === 0, stroke: { c: r(7), w: r(3), p: [r(1000), r(750), r(1000), r(750)] } },
+  ]);
+
+/** Die richtige Antwort und die Wahl der anderen bleiben bis zur Auflösung geheim. */
+function hideQuiz(s: Any, v: string): void {
+  if (s.phase !== 'ask') return;
+  s.truth = (s.truth + 1) % 4;
+  s.used = s.used.map(() => 'x');
+  for (const seat of s.seats) if (seat.id !== v && seat.pick !== null) Object.assign(seat, { pick: (seat.pick + 1) % 4, spare: 1 });
+}
 
 function begin(game: GameId, seed: number, ctx: Ctx) {
   const module = GAME_MODULES[game];
@@ -200,6 +224,20 @@ const SHAPES: Partial<Record<GameId, (r: Rnd, view: Any, who: string) => unknown
     const o = some<Any>(r, v.legal);
     return { type: 'go', to: o.to, by: some(r, o.by), twice: r(4) === 0 };
   },
+  pablo: (r, v) => {
+    const house = some(r, [...v.hand, ...(v.drawn ?? ['well'])]);
+    const other = some<Any>(r, v.seats);
+    return some<unknown>(r, [
+      v.phase === 'draft' ? { type: 'pick', role: some(r, v.pool ?? ['thief']) } : { type: some(r, ['coins', 'cards', 'income', 'press', 'end', 'end']) },
+      { type: 'build', house }, { type: 'build', house: some(r, v.hand) }, { type: 'keep', house: some(r, v.drawn ?? ['well']) }, { type: 'flea', house },
+      { type: 'name', role: some(r, PABLO_ROLES) }, { type: 'swap', id: other.id }, { type: 'redraw', houses: v.hand.slice(0, r(3)) }, { type: 'raze', id: other.id, house: some(r, other.row.length ? other.row : ['well']) }, { type: 'next' },
+    ]);
+  },
+  fever: (r, v) => {
+    const ids = (v.mine?.stage === 'craft' ? v.mine.shown : (v.mine?.hand ?? [])).map((c: Any) => c.id).slice(0, 1 + r(5));
+    const charm = some(r, [...(v.mine?.shop?.charms ?? []), ...(v.mine?.charms ?? []).map((c: Any) => c.id), 'fan']);
+    return some<unknown>(r, [{ type: 'play', cards: ids }, { type: 'toss', cards: ids }, { type: 'craft', cards: ids.slice(0, 1) }, { type: 'buy', charm }, { type: some(r, ['scroll', 'workshop', 'reroll', 'go', 'next']) }, r(4) ? null : { type: 'sell', charm }]);
+  },
   drakes: (r, v) => some<unknown>(r, [{ type: 'bid', n: r(v.cards + 1) }, { type: 'trump', suit: some(r, ['r', 'b', 'g', 'y']) }, { type: 'next' }, ...[0, 1, 2].map(() => ({ type: 'play', card: some(r, v.hand) }))]),
   skat: (r, v) => some<unknown>(r, [
     { type: 'bid' }, { type: r(3) ? 'bid' : 'pass' }, { type: 'take' }, { type: 'next' }, ...[0, 1, 2].map(() => ({ type: 'play', card: some(r, v.hand) })),
@@ -251,6 +289,9 @@ const SHAPES: Partial<Record<GameId, (r: Rnd, view: Any, who: string) => unknown
   lantern: steps(49),
   code: (r) => (r(9) ? { type: 'guess', colors: [r(6), r(6), r(6), r(6)] } : { type: 'next' }),
   songs: (r) => some<unknown>(r, [{ type: 'add', video: `${some(r, ['a', 'b', 'c', 'd', 'e', 'f', 'g'])}bcdefghijk`, title: 'Lied' }, { type: 'vote', choice: r(2) }, { type: 'vote', choice: r(2) }, r(6) ? { type: 'remove', video: 'abcdefghijk' } : { type: 'next' }]),
+  doodles: chainShape,
+  tales: chainShape,
+  songspy: (r) => some<unknown>(r, [{ type: 'add', video: `video${100000 + r(900000)}`, title: `Lied ${r(99)}` }, { type: 'add', video: `video${100000 + r(900000)}`, title: `Lied ${r(99)}` }, r(6) ? null : { type: 'remove' }, { type: 'vote', id: some(r, PLAYERS) }, { type: 'guess', choice: r(8) }, { type: 'next' }]),
   bluff: (r) => some<unknown>(r, [{ type: 'lie', text: `Quark${some(r, ['a', 'b', 'c'])}` }, { type: 'pick', choice: r(6) }, { type: 'next' }]),
   beans: (r, v) => some<unknown>(r, [
     ...['buy', 'flip', 'withdraw', 'finish', 'next'].map((type) => ({ type })),
@@ -267,6 +308,21 @@ const SHAPES: Partial<Record<GameId, (r: Rnd, view: Any, who: string) => unknown
     ]);
   },
 };
+
+/** Vom letzten Glied der eigenen Kette abgesehen, ist bis zum Ende alles geheim. */
+function hideChains(s: Any, v: string): void {
+  if (s.phase === 'done') return;
+  const mine = s.phase === 'make' && s.work[v] ? chainOf(s, v) : null;
+  for (const [id, work] of Object.entries<Any>(s.work)) if (id !== v) Object.assign(work, { text: 'x', ink: [] });
+  s.chains.forEach((chain: Any, i: number) => {
+    if (chain !== mine || s.step > 0) chain.idea = 'x';
+    chain.parts.forEach((part: Any, k: number) => {
+      const seen = s.phase === 'make' ? chain === mine && k === chain.parts.length - 1 : i < s.at || (i === s.at && k < s.shown);
+      if (!seen) Object.assign(part, { text: 'x', ink: null, by: 'x' });
+      else if (s.phase === 'make') part.by = 'x';
+    });
+  });
+}
 
 const CARDS = ['2S', '9H', 'KD', 'AC', 'TS', '5D'];
 /** Ersetzt, was `v` nicht wissen darf. Danach muss die Sicht genau gleich sein. */
@@ -330,6 +386,32 @@ const HIDE: Partial<Record<GameId, (s: Any, v: string, r: Rnd) => void>> = {
     const last = s.log.length;
     s.path = s.path.map((at: number, i: number) => (i > 0 && s.shows.includes(i) ? at : 0));
     if (!s.shows.includes(last)) s.at = s.pieces.some((p: Any) => p.at === 0) ? 1 : 0;
+  },
+  pablo(s, v) {
+    s.deck = s.deck.map(() => 'well');
+    s.pile = s.pile.map(() => 'well');
+    s.down = s.down.map(() => 'shadow');
+    if (s.turn !== v) {
+      if (s.drawn) s.drawn = s.drawn.map(() => 'well');
+      s.pool = s.pool.map(() => 'shadow');
+    }
+    if (s.phase === 'done') return;
+    const known = new Set(s.called.filter((c: Any) => c.id).map((c: Any) => c.role));
+    for (const seat of s.seats) {
+      if (seat.id === v) continue;
+      seat.hand = seat.hand.map(() => 'well');
+      seat.roles = seat.roles.map((r: string) => (known.has(r) ? r : 'shadow'));
+    }
+  },
+  fever(s, v) {
+    s.seed = 1;
+    for (const seat of s.seats) {
+      seat.draw = seat.draw.map(() => 0);
+      seat.queue = ['fan'];
+      if (seat.id === v) continue;
+      Object.assign(seat, { hand: [0], cards: [{ id: 0, face: '2s', mark: null }], coins: 99, shop: null, shown: [], last: null, gain: null });
+      if (s.phase !== 'done') seat.charms = [{ id: 'fan', n: 0 }];
+    }
   },
   drakes(s, v) {
     for (const seat of s.seats) if (seat.id !== v) seat.hand = seat.hand.map(() => 'r1');
@@ -482,6 +564,22 @@ const HIDE: Partial<Record<GameId, (s: Any, v: string, r: Rnd) => void>> = {
   pairs(s) {
     for (const [i, card] of s.cards.entries()) if (!card.owner && !s.open.includes(i)) card.motif = 99;
   },
+  doodles: hideChains,
+  tales: hideChains,
+  songspy(s, v) {
+    for (const seat of s.seats) {
+      if (seat.id === v) continue;
+      if (seat.next) seat.next = { video: 'x', title: 'x' };
+      if (seat.vote !== null && s.phase === 'vote') seat.vote = 'x';
+    }
+    if (s.phase === 'done') return;
+    if (s.phase !== 'guess' || v !== s.impostor) s.choices = s.choices.map(() => 0);
+    // Wer nicht dazugehört, kennt auch das Wort nicht, höchstens die Kategorie.
+    if (v === s.impostor || !s.seats.some((x: Any) => x.id === v)) s.row = Array.from({ length: WORD_COUNT }, (_, i) => i).find((i) => i !== s.row && categoryOf(i) === categoryOf(s.row));
+    else if (s.phase !== 'guess') s.impostor = s.seats.find((x: Any) => x.id !== v && x.id !== s.impostor).id;
+  },
+  flags: hideQuiz,
+  runes: hideQuiz,
   bluff(s, v) {
     if (s.phase === 'reveal' || s.phase === 'done') return;
     for (const seat of s.seats) {

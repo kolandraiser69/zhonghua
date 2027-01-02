@@ -401,6 +401,35 @@ const PIECES: Record<GameId, ReactElement> = {
       <circle cx="60" cy="60" r="4" fill="var(--ink)" />
     </>
   ),
+  doodles: (
+    <>
+      <path d="M8 14H70V54H36L24 68V54H8Z" fill="var(--piece)" className="cut" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M20 28H58M20 40H46" stroke="var(--ink)" strokeWidth="5" strokeLinecap="round" />
+      <rect x="44" y="46" width="68" height="60" rx="7" fill="var(--piece)" className="cut" strokeWidth="3" />
+      <path d="M54 92C60 66 68 98 76 78S92 70 102 84" fill="none" stroke="var(--red)" strokeWidth="5" strokeLinecap="round" />
+      <circle cx="98" cy="62" r="6" fill="var(--yellow)" />
+    </>
+  ),
+  tales: (
+    <>
+      {[[18, 8, -4], [26, 42, 3], [20, 76, -2]].map(([x, y, r], i) => (
+        <g key={y} transform={`rotate(${r} 60 60)`}>
+          <path d={`M${x} ${y}h80v34l-8 -4 -8 4 -8 -4 -8 4 -8 -4 -8 4 -8 -4 -8 4 -8 -4 -8 4Z`} fill="var(--piece)" className="cut" strokeWidth="3" strokeLinejoin="round" />
+          <path d={`M${x! + 12} ${y! + 11}h56M${x! + 12} ${y! + 21}h${[40, 30, 48][i]}`} stroke={['var(--ink)', 'var(--blue)', 'var(--red)'][i]} strokeWidth="4" strokeLinecap="round" />
+        </g>
+      ))}
+    </>
+  ),
+  songspy: (
+    <>
+      <circle cx="60" cy="60" r="50" fill="var(--ink)" stroke="var(--piece)" strokeWidth="2" />
+      <circle cx="60" cy="60" r="38" fill="none" stroke="var(--back)" strokeWidth="3" />
+      <circle cx="60" cy="60" r="25" fill="var(--red)" />
+      <text x="60" y="73" textAnchor="middle" fontSize="36" fontWeight="600" fill="var(--piece)">
+        ?
+      </text>
+    </>
+  ),
   sketch: (
     <>
       <rect x="10" y="22" width="100" height="80" rx="8" fill="var(--piece)" className="cut" strokeWidth="3" />
@@ -426,6 +455,21 @@ const PIECES: Record<GameId, ReactElement> = {
       <path d="M106 50H48V88H80L92 102V88H106Z" fill="var(--red)" className="cut" strokeWidth="3" strokeLinejoin="round" />
       <path d="M26 46 36 56 56 36" fill="none" stroke="var(--ink)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M68 60 86 78M86 60 68 78" stroke="var(--piece)" strokeWidth="6" strokeLinecap="round" />
+    </>
+  ),
+  flags: (
+    <>
+      <path d="M22 10V110" stroke="var(--piece)" strokeWidth="7" strokeLinecap="round" />
+      <path d="M26 18C50 6 74 32 106 18V72C74 86 50 60 26 72Z" fill="var(--piece)" className="cut" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M26 18C36 13 44 14 52 16.500V67.500C44 65 36 67 26 72Z" fill="var(--blue)" />
+      <path d="M79 23C88 24 97 22 106 18V72C97 76 88 78 79 77Z" fill="var(--red)" />
+    </>
+  ),
+  runes: (
+    <>
+      <path d="M60 6 104 36V84L60 114 16 84V36Z" fill="var(--piece)" className="cut" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M60 22 90 43V77L60 98 30 77V43Z" fill="var(--blue)" />
+      <path d="M50 84V36L72 52 50 64" fill="none" stroke="var(--yellow)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
     </>
   ),
   memes: (
@@ -522,6 +566,29 @@ const PIECES: Record<GameId, ReactElement> = {
           <path d="M-10-6-3-2-8 1ZM10-6 3-2 8 1Z" fill="var(--red)" />
           <path d="M-4 9v.1M4 9v.1" stroke="var(--red)" strokeWidth="3.600" strokeLinecap="round" />
         </g>
+      </g>
+    </>
+  ),
+  pablo: (
+    <>
+      <path d="M12 58V108H58V58Z" fill="var(--piece)" className="cut" strokeWidth="3" />
+      <path d="M8 58 35 36 62 58Z" fill="var(--blue)" className="cut" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M62 52V108H108V52Z" fill="var(--piece)" className="cut" strokeWidth="3" />
+      <path d="M58 52V40H112V52Z" fill="var(--green)" className="cut" strokeWidth="3" />
+      <path d="M28 108V84H42V108ZM76 66H94V82H76Z" fill="var(--ink)" />
+      <path d="M38 24C38 4 50 6 60 10 70 6 82 4 82 24Z" fill="var(--yellow)" className="cut" strokeWidth="3" />
+      <path d="M22 28C40 18 80 18 98 28 80 38 40 38 22 28Z" fill="var(--yellow)" className="cut" strokeWidth="3" />
+      <path d="M38 19C50 15 70 15 82 19V24C70 20 50 20 38 24Z" fill="var(--ink)" />
+    </>
+  ),
+  fever: (
+    <>
+      <Card rank="A" suit={DIAMOND} red transform="translate(8 20) rotate(-10)" />
+      <g transform="translate(50 12) rotate(7)">
+        <rect width="62" height="90" rx="8" fill="var(--piece)" className="cut" strokeWidth="3" />
+        <path d="M31 22V29M31 65V76" stroke="var(--yellow)" strokeWidth="4" strokeLinecap="round" />
+        <path d="M21 29H41C56 38 56 56 41 65H21C6 56 6 38 21 29Z" fill="var(--red)" />
+        <path d="M31 29V65M21 29C16 40 16 54 21 65M41 29C46 40 46 54 41 65" fill="none" stroke="var(--piece)" strokeWidth="2.400" />
       </g>
     </>
   ),

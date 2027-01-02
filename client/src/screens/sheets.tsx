@@ -39,6 +39,10 @@ export function InfoSheet({ onClose }: { onClose: () => void }) {
         <li>
           <a href="https://threejs.org">{t('threeCredit')}</a>
         </li>
+        <li>
+          <a href="https://github.com/lipis/flag-icons">{t('flagCredit')}</a>
+        </li>
+        <li>{t('runesCredit')}</li>
         <li>{t('emoteCredit')}</li>
         <li>
           <a href="https://the-odds-api.com">{t('btCredit')}</a>

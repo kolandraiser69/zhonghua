@@ -20,6 +20,8 @@ export interface Ctx {
   photos?: readonly { id: string; by: string }[];
   /** Immer dieselbe Zahl von 0 bis max - 1 zum selben Text. Ohne das Geheimnis des Servers lässt sie sich nicht vorhersagen. */
   fixed?: (label: string, max: number) => number;
+  /** Zufällige Kennung für ein Bild, das der Server unter `/api/flag` zeigt. */
+  seal?: (image: string) => string;
   /** Was diese Person unter diesem Schlüssel schon eingegeben hat, auch in einer anderen Lobby. */
   diary?: (id: string, key: string) => string[] | null;
 }

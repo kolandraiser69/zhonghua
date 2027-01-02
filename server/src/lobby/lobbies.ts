@@ -40,6 +40,7 @@ import {
 import { CHIP_GAMES, GAME_MODULES, type Ctx, type Step } from 'shared/games';
 import { Scorer, type MatchReport } from './matches.ts';
 import { newCode, newId, newPhotoId, newToken, random } from '../random.ts';
+import { Flags } from '../flags.ts';
 import { Diary } from './diary.ts';
 import type { Face } from '../account/pictures.ts';
 import { steer, type Troll } from './troll.ts';
@@ -169,6 +170,7 @@ const done: Result = { ok: true, data: null };
 
 /** Verwaltet alle Lobbys im Arbeitsspeicher. Kennt weder Netzwerk noch Spielregeln. */
 export class Lobbies {
+  readonly flags = new Flags();
   private readonly byCode = new Map<string, Lobby>();
   /** Eine Partie ging zu Ende, auch ohne Konten. */
   onFinished: (lobby: Lobby, match: MatchReport) => void = () => undefined;
@@ -944,7 +946,7 @@ export class Lobbies {
       const member = lobby.members.find((m) => m.id === id);
       return member ? this.diary.read(member, key) : null;
     };
-    return { now: this.now(), random, seats, photos, diary, fixed: this.diary.fixed };
+    return { now: this.now(), random, seats, photos, diary, fixed: this.diary.fixed, seal: this.flags.seal };
   }
 
   private apply(lobby: Lobby, step: Step<unknown>): void {

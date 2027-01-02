@@ -90,7 +90,7 @@
 
   /* Alles, was ein Brett hat: Personen links, Aktionen rechts. */
   main.game:is(.ludo, .halma, .isles, .life, .chase, .mist, .gems, .rings, .chicken, .pegs, .sudoku, .code, .fives, .pairs, .duel),
-  main.game:is(.sketch, .bluff, .memes, .city, .blanks, .songs, .lock) {
+  main.game:is(.sketch, .doodles, .tales, .bluff, .flags, .runes, .memes, .city, .blanks, .songs, .lock) {
     --top: 76px;
     position: relative;
     grid-template-rows: none;
@@ -98,7 +98,7 @@
     align-content: center;
     padding: var(--top) calc(var(--rail) + 48px) var(--space-3);
   }
-  main.game:is(.ludo, .halma, .isles, .life, .chase, .mist, .gems, .rings, .chicken, .pegs, .sudoku, .code, .fives, .pairs, .duel, .sketch, .bluff, .memes, .city, .blanks, .songs, .lock) {
+  main.game:is(.ludo, .halma, .isles, .life, .chase, .mist, .gems, .rings, .chicken, .pegs, .sudoku, .code, .fives, .pairs, .duel, .sketch, .doodles, .tales, .bluff, .flags, .runes, .memes, .city, .blanks, .songs, .lock) {
     > header {
       position: absolute;
       inset: 16px 32px auto;
@@ -439,6 +439,35 @@
     width: min(100%, (100dvh - 330px) * 4 / 3);
     margin-inline: auto;
   }
+  main.doodles :is(.paper, .chainLinks) {
+    width: min(100%, (100dvh - 360px) * 4 / 3);
+    margin-inline: auto;
+  }
+  /* Stifte, Stärken und „Fertig“ in einer Reihe: So bleibt mehr Platz für das Papier. */
+  main.doodles .pens {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+  }
+  main.tales :is(.taleSheet, .chainPrompt, .taleForm) {
+    width: min(100%, 860px);
+    margin-inline: auto;
+  }
+  main.game.songspy > .songList {
+    width: min(100%, 860px);
+    max-width: none;
+  }
+  main.flags .quizFlag img {
+    width: min(100%, (100dvh - 380px) * 4 / 3);
+  }
+  main.game:is(.flags, .runes) .lieChoices {
+    width: min(100%, 1040px);
+    margin-inline: auto;
+  }
+  main.game .quizChoice {
+    min-height: 60px;
+  }
   main.game .questionCard {
     width: 100%;
     max-width: 1040px;
@@ -556,6 +585,9 @@
   main.game :is(.person, .hintRow) .avatar {
     width: 48px;
     height: 48px;
+  }
+  main.game:is(.impostor, .songspy) .hintRow {
+    grid-template-columns: 48px minmax(0, 5fr) minmax(0, 9fr);
   }
 
   /* Mietshaie: Das Brett füllt die Seite, in der Mitte liegen Personen, Würfel und Aktionen. */

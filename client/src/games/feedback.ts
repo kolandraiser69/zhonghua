@@ -184,6 +184,19 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
         sound((v.youAre === 'impostor') === (v.result !== 'found') ? 'win' : 'lose');
       }
     }
+  } else if (old?.game === 'songspy' && next.game === 'songspy') {
+    const [before, v] = [old.view, next.view];
+    if (before.round === v.round) {
+      const ready = (view: typeof v) => view.seats.filter((s) => s.ready).length;
+      if (v.phase === 'submit' && ready(v) > ready(before)) sound('place');
+      if (v.phase !== before.phase && v.youAre && (v.phase === 'vote' || v.phase === 'submit')) sound('turn');
+      if (v.result && !before.result && v.result !== 'left' && v.youAre) sound((v.youAre === 'impostor') === (v.result !== 'found') ? 'win' : 'lose');
+    }
+  } else if ((old?.game === 'doodles' && next.game === 'doodles') || (old?.game === 'tales' && next.game === 'tales')) {
+    const [before, v] = [old.view, next.view];
+    const ready = (view: typeof v) => view.seats.filter((s) => s.ready).length;
+    if (v.phase === 'make') sound(...(v.step !== before.step || before.phase !== 'make' ? (['turn'] as const) : ready(v) > ready(before) ? (['place'] as const) : []));
+    else if (v.phase === 'show' && (before.phase !== 'show' || v.album?.index !== before.album?.index || v.album?.parts.length !== before.album?.parts.length)) sound('flip');
   } else if (old?.game === 'blanks' && next.game === 'blanks') {
     const [before, v] = [old.view, next.view];
     const ready = (view: typeof v) => view.seats.filter((s) => s.ready).length;
@@ -299,6 +312,24 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
       if (what === 'raise' || what === 'canasta' || what === 'call') sound('call');
     }
     if (before && v.phase === 'done' && before.phase !== 'done' && v.winners.length > 0 && v.seats.some((s) => s.id === you)) sound(v.winners.includes(you) ? 'win' : 'lose');
+  } else if (next.game === 'pablo') {
+    const before = old?.game === 'pablo' && old.view.game === next.view.game ? old.view : null;
+    const { said, step, phase, winners, seats } = next.view;
+    if (!before) out.takes.push(...seats.map((s) => ({ id: s.id, count: 3 })));
+    else if (before.step !== step) {
+      if (said) {
+        say(said.id, `said.pablo.${said.what}` as MessageKey, { ...(said.n === undefined ? {} : { values: { n: said.n } }), ...(said.about ? { about: said.about } : {}) });
+        sound(said.what === 'build' ? 'place' : said.what === 'raze' || said.what === 'robbed' ? 'caught' : said.n !== undefined && said.what !== 'redraw' ? 'chip' : 'flip');
+      }
+      if (phase === 'done' && before.phase !== 'done' && winners.length > 0 && seats.some((s) => s.id === you)) sound(winners.includes(you) ? 'win' : 'lose');
+    }
+  } else if (old?.game === 'fever' && next.game === 'fever') {
+    const [before, v] = [old.view, next.view];
+    const [was, now] = [before.mine, v.mine];
+    if (v.phase === 'done' && before.phase !== 'done') {
+      if (v.winners.length > 0 && now) sound(v.winners.includes(you) ? 'win' : 'lose');
+    } else if (was && now && was.stage !== now.stage) sound(now.stage === 'out' ? 'lose' : now.stage === 'shop' && was.stage === 'play' ? 'call' : 'flip');
+    else if (was && now && was.coins !== now.coins) sound('chip');
   } else if (old?.game === 'wires' && next.game === 'wires') {
     const [before, v] = [old.view, next.view];
     if (before.round === v.round && before.step !== v.step) {
@@ -358,6 +389,11 @@ export function feedback(old: TableView | null, next: TableView, you: string): F
     }
     if (v.phase === 'check' && before.phase === 'write') sound('flip');
     if (v.phase === 'done' && before.phase !== 'done' && v.seats.some((s) => s.id === you)) sound(v.winners.includes(you) ? 'win' : 'lose');
+  } else if ((old?.game === 'flags' && next.game === 'flags') || (old?.game === 'runes' && next.game === 'runes')) {
+    const [before, v] = [old.view, next.view];
+    if (v.phase === 'done' && before.phase !== 'done') ended(v.winners[0] ?? null, v.seats.map((s) => s.id));
+    else if (v.phase === 'ask' && v.round !== before.round) sound('flip');
+    else if (v.phase === 'reveal' && before.phase === 'ask' && v.pick !== null) sound(v.pick === v.truth ? 'win' : 'no');
   } else if (old?.game === 'bluff' && next.game === 'bluff') {
     const [before, v] = [old.view, next.view];
     if (v.phase !== before.phase) {

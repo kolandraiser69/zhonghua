@@ -63,9 +63,12 @@ export function outcomeOf({ game, view }: TableView): Outcome | null {
     case 'sketch':
     case 'city':
     case 'bluff':
+    case 'flags':
+    case 'runes':
     case 'beans':
     case 'streets':
     case 'sudoku':
+    case 'fever':
       return many(view);
     case 'lock':
       return view.mode === 'daily' ? null : many(view);
@@ -89,7 +92,9 @@ export function outcomeOf({ game, view }: TableView): Outcome | null {
     case 'chase':
     case 'isles':
     case 'life':
+    case 'pablo':
       return { players: ids(view.seats), end: view.phase !== 'done' ? null : view.result === 'left' ? 'void' : { winners: view.winners } };
+    case 'songspy':
     case 'impostor': {
       const players = ids(view.seats);
       if (view.phase !== 'done') return { players, end: null };

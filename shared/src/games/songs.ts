@@ -34,6 +34,12 @@ export interface SongsState extends Options {
 const parseTheme = (input: unknown): string | null =>
   (typeof input === 'string' && input.length <= 500 && cleanText(input, THEME_MAX)) || null;
 
+/** Ein eingereichter Song. Ohne Titel steht dort der kurze Link. */
+export function parseSong({ video, title }: Record<string, unknown>): Song | null {
+  if (typeof video !== 'string' || !VIDEO_ID.test(video) || typeof title !== 'string' || title.length > 1000) return null;
+  return { video, title: cleanText(title, TITLE_MAX) || `youtu.be/${video}` };
+}
+
 const begin = ({ theme, perPerson }: Options, round: number): SongsState => ({
   theme,
   perPerson,
@@ -140,9 +146,8 @@ export const songs: GameModule<SongsState, SongsMove, Options, SongsView> = {
   parseMove(input) {
     if (!isRecord(input)) return null;
     if (input.type === 'add') {
-      const { video, title } = input;
-      if (typeof video !== 'string' || !VIDEO_ID.test(video) || typeof title !== 'string' || title.length > 1000) return null;
-      return { type: 'add', video, title: cleanText(title, TITLE_MAX) || `youtu.be/${video}` };
+      const song = parseSong(input);
+      return song && { type: 'add', ...song };
     }
     if (input.type === 'remove') return typeof input.video === 'string' ? { type: 'remove', video: input.video } : null;
     if (input.type === 'vote') {

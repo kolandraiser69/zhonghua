@@ -225,7 +225,7 @@ describe('Abende', () => {
     await events.forget('chef');
     expect(await events.find(open)).toBeNull();
     const left = await db.selectFrom('event').select('data').where('code', '=', event.code).executeTakeFirst();
-    expect(left!.data).not.toMatch(/P0|chef/);
+    expect(left!.data).not.toMatch(/"P0"|chef/);
     expect(left!.data).toContain('P1');
   });
 });

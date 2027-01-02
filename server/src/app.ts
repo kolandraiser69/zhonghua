@@ -140,6 +140,14 @@ export function createApp(options: AppOptions): App {
     }
     const picture = path?.match(/^\/api\/picture\/([\w-]{1,40})$/);
     if (picture) return void pictureRoute(req, res, picture[1]!, pictures).catch(failed(res));
+    const flag = path?.match(/^\/api\/flag\/([\w-]{1,40})$/);
+    if (flag && req.method === 'GET') {
+      const svg = lobbies.flags.svg(flag[1]!);
+      if (!svg) return json(res, 404, { error: 'notFound' });
+      res.setHeader('Content-Type', 'image/svg+xml');
+      res.setHeader('Cache-Control', 'private, max-age=600');
+      return void res.end(svg);
+    }
     const photo = path?.match(/^\/api\/photo(?:\/([\w-]{1,40}))?$/);
     if (photo) return void photoRoute(req, res, photo[1] ?? '', lobbies, sockets.broadcast).catch(failed(res));
     if (path?.startsWith('/api/')) return json(res, 404, { error: 'notFound' });

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BEAN_LENGTHS, ISLES_MODES, ISLES_SEATS, LIFE_MAX, type IslesMode, CHASE_MAX, CHASE_MIN, WIRE_LEVELS, WIRES_MAX, WIRES_MIN, type WireLevel, DRAKE_LENGTHS, drakeRounds, DRAKES_MAX, DRAKES_MIN, type DrakeLength, CANASTA_GOALS, MAHJONG_VARIANTS, type MahjongVariant, SKAT_ROUNDS, WATTEN_GOALS, BLANK_GOALS, cleanText, HALMA_MAX, JADE_MAX, JADE_MIN, LOCK_LANGUAGES, LOCK_MODES, SUDOKU_LEVELS, LAST_CARD_RULES, LUDO_MAX, MIST_MAX, MIST_TALE_IDS, PAIR_COUNTS, STREET_ROUNDS, STREETS_MAX, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type LockLanguage, type LockMode, type MistTaleId, type SudokuLevel, type WordLanguage } from 'shared';
+import { BEAN_LENGTHS, ISLES_MODES, ISLES_SEATS, LIFE_MAX, type IslesMode, CHASE_MAX, CHASE_MIN, WIRE_LEVELS, WIRES_MAX, WIRES_MIN, type WireLevel, DRAKE_LENGTHS, drakeRounds, DRAKES_MAX, DRAKES_MIN, type DrakeLength, FEVER_LENGTHS, FEVER_MINUTES, FEVER_STEPS, PABLO_GOALS, PABLO_MAX, PABLO_MIN, CANASTA_GOALS, MAHJONG_VARIANTS, type MahjongVariant, SKAT_ROUNDS, WATTEN_GOALS, BLANK_GOALS, cleanText, HALMA_MAX, JADE_MAX, JADE_MIN, LOCK_LANGUAGES, LOCK_MODES, SUDOKU_LEVELS, LAST_CARD_RULES, LUDO_MAX, MIST_MAX, MIST_TALE_IDS, PAIR_COUNTS, STREET_ROUNDS, STREETS_MAX, WOLF_EXTRAS, WOLVES_MIN, WORD_LANGUAGES, wolvesFor, type GameId, type LobbyView, type LockLanguage, type LockMode, type MistTaleId, type SudokuLevel, type WordLanguage } from 'shared';
 import { LANGUAGES, useI18n, wordsOf, type MessageKey } from '../i18n/index.ts';
 import { lobby, type Problem } from '../lobby.ts';
 import { savedRoles, savedRules, saveRoles, saveRules } from '../storage.ts';
@@ -32,9 +32,9 @@ const SIDES = {
 const sidesOf = (game: GameId): readonly MessageKey[] => (game in SIDES ? SIDES[game as keyof typeof SIDES] : []);
 
 /** Spiele mit fester Mindestzahl. Zuschauer zählen nicht mit. */
-const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3, halma: 2, ludo: 2, pairs: 2, sketch: 2, city: 2, whoami: 2, bluff: 3, memes: 3, beans: 2, streets: 2, mist: 2, jade: JADE_MIN, watten: 2, skat: 3, canasta: 2, drakes: DRAKES_MIN, wires: WIRES_MIN, chase: CHASE_MIN, isles: 2, life: 2 };
-const isParty = (game: GameId): game is PartyGame => game === 'sketch' || game === 'city' || game === 'fortune' || game === 'bluff' || game === 'memes';
-const MAXIMUM: Partial<Record<GameId, number>> = { halma: HALMA_MAX, ludo: LUDO_MAX, streets: STREETS_MAX, mist: MIST_MAX, jade: JADE_MAX, watten: 4, skat: 4, canasta: 4, drakes: DRAKES_MAX, wires: WIRES_MAX, chase: CHASE_MAX, isles: 6, life: LIFE_MAX };
+const MINIMUM: Partial<Record<GameId, number>> = { clues: 4, impostor: 3, wolves: WOLVES_MIN, blanks: 3, halma: 2, ludo: 2, pairs: 2, sketch: 2, doodles: 3, tales: 2, songspy: 3, city: 2, whoami: 2, bluff: 3, memes: 3, beans: 2, streets: 2, mist: 2, jade: JADE_MIN, watten: 2, skat: 3, canasta: 2, drakes: DRAKES_MIN, pablo: PABLO_MIN, wires: WIRES_MIN, chase: CHASE_MIN, isles: 2, life: 2 };
+const isParty = (game: GameId): game is PartyGame => game === 'sketch' || game === 'doodles' || game === 'tales' || game === 'city' || game === 'fortune' || game === 'bluff' || game === 'flags' || game === 'runes' || game === 'memes';
+const MAXIMUM: Partial<Record<GameId, number>> = { halma: HALMA_MAX, ludo: LUDO_MAX, streets: STREETS_MAX, mist: MIST_MAX, jade: JADE_MAX, watten: 4, skat: 4, canasta: 4, drakes: DRAKES_MAX, pablo: PABLO_MAX, wires: WIRES_MAX, chase: CHASE_MAX, isles: 6, life: LIFE_MAX };
 
 /** Einstellungen vor dem Start. Nur der Host sieht sie. */
 export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyView; onClose: () => void }) {
@@ -68,12 +68,15 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
   const islesModes = ISLES_MODES.filter((id) => players >= ISLES_SEATS[id][0] && players <= ISLES_SEATS[id][1]);
   const islesVariant = islesModes.includes(islesMode) ? islesMode : (islesModes[0] ?? 'base');
   const [drakeLength, setDrakeLength] = useState<DrakeLength>('short');
+  const [pabloGoal, setPabloGoal] = useState<number>(6);
+  const [feverStages, setFeverStages] = useState<number>(4);
+  const [feverMinutes, setFeverMinutes] = useState<number>(0);
   const [partner, setPartner] = useState<string | null>(null);
   const [party, setParty] = useState<Record<string, unknown> | null>(null);
   const [size, setSize] = useState(9);
   const [komi, setKomi] = useState(7.5);
   const [theme, setTheme] = useState('');
-  const [perPerson, setPerPerson] = useState(1);
+  const [perPerson, setPerPerson] = useState(game === 'songspy' ? 2 : 1);
   const [length, setLength] = useState(4);
   const [missions, setMissions] = useState(1);
   const [rules, setRules] = useState(savedRules);
@@ -130,10 +133,15 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     ludo: {},
     pairs: { count: pairCount },
     sketch: party,
+    doodles: party,
+    tales: party,
+    songspy: { language: words, perPerson },
     city: party,
     fortune: party,
     whoami: {},
     bluff: party,
+    flags: party,
+    runes: party,
     memes: party,
     beans: { length: beanLength },
     streets: { rounds: streetRounds },
@@ -145,6 +153,8 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
     skat: { rounds: skatRounds },
     canasta: { goal: canastaGoal, partner },
     drakes: { length: drakeLength },
+    pablo: { goal: pabloGoal },
+    fever: { stages: feverStages, minutes: feverMinutes },
     wires: { level: wireLevel },
     chase: { phantom: phantom || null },
     isles: { mode: islesVariant },
@@ -254,12 +264,6 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
             <span>{t('songTheme')}</span>
             <input maxLength={60} value={theme} onChange={(e) => setTheme(e.target.value)} />
           </label>
-          <Choice
-            label={t('songPerPerson')}
-            value={perPerson}
-            onChange={setPerPerson}
-            options={[1, 2].map((n) => ({ value: n, label: number(n) }))}
-          />
         </>
       )}
       {game === 'lastcard' && !tooFew && (
@@ -280,13 +284,16 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
           ))}
         </div>
       )}
-      {(game === 'clues' || game === 'impostor') && !tooFew && (
+      {(game === 'clues' || game === 'impostor' || game === 'songspy') && !tooFew && (
         <Choice
           label={t('wordLanguage')}
           value={words}
           onChange={setWords}
           options={WORD_LANGUAGES.map((id) => ({ value: id, label: LANGUAGES[id].name, lang: id }))}
         />
+      )}
+      {(game === 'songs' || game === 'songspy') && !tooFew && (
+        <Choice label={t('songPerPerson')} value={perPerson} onChange={setPerPerson} options={[1, 2].map((n) => ({ value: n, label: number(n) }))} />
       )}
       {game === 'blanks' && !tooFew && (
         <>
@@ -410,6 +417,15 @@ export function StartSheet({ game, view, onClose }: { game: GameId; view: LobbyV
       )}
       {game === 'drakes' && !tooFew && (
         <Choice label={t('drLength')} value={drakeLength} onChange={setDrakeLength} options={DRAKE_LENGTHS.map((id) => ({ value: id, label: t(`drLength.${id}`, { n: drakeRounds(players, id).length }) }))} />
+      )}
+      {game === 'pablo' && !tooFew && (
+        <Choice label={t('pbGoal')} value={pabloGoal} onChange={setPabloGoal} options={PABLO_GOALS.map((n) => ({ value: n, label: number(n) }))} />
+      )}
+      {game === 'fever' && (
+        <>
+          <Choice label={t('fvLength')} value={feverStages} onChange={setFeverStages} options={FEVER_LENGTHS.map((n) => ({ value: n, label: t('fvHurdles', { n: n * FEVER_STEPS }) }))} />
+          <Choice label={t('fvTime')} value={feverMinutes} onChange={setFeverMinutes} options={FEVER_MINUTES.map((n) => ({ value: n, label: n === 0 ? t('fvNoTime') : t('fvMinutes', { n }) }))} />
+        </>
       )}
       {game === 'skat' && !tooFew && (
         <Choice label={t('skRounds')} value={skatRounds} onChange={setSkatRounds} options={SKAT_ROUNDS.map((n) => ({ value: n, label: t('skDeals', { n: n * players }) }))} />

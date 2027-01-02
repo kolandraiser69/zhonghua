@@ -90,17 +90,17 @@ export const winsEach = (need: number): number => Math.ceil(need / 3);
 const set = (...games: GameId[]): ReadonlySet<GameId> => new Set(games);
 export const TROPHY_GAMES = {
   thinker: set('chess', 'go', 'shogi', 'xiangqi', 'checkers', 'mill', 'backgammon', 'lantern', 'connect', 'tictactoe'),
-  shark: set('poker', 'lastcard', 'beans', 'blanks', 'mahjong', 'watten', 'skat', 'canasta', 'drakes'),
-  detective: set('jade', 'impostor', 'wolves', 'clues', 'whoami', 'code', 'lock', 'sudoku', 'wires', 'chase'),
+  shark: set('poker', 'lastcard', 'beans', 'blanks', 'mahjong', 'watten', 'skat', 'canasta', 'drakes', 'fever'),
+  detective: set('jade', 'impostor', 'songspy', 'wolves', 'clues', 'whoami', 'code', 'lock', 'sudoku', 'wires', 'chase'),
   general: set('chess', 'shogi', 'xiangqi'),
   puzzler: set('code', 'lock', 'sudoku'),
   dragon: set('mahjong'),
   stammtisch: set('watten', 'skat', 'canasta', 'drakes'),
   dice: set('fives', 'backgammon', 'ludo'),
-  liar: set('bluff', 'impostor', 'wolves'),
+  liar: set('bluff', 'impostor', 'songspy', 'wolves'),
   artist: set('sketch', 'memes'),
   sailor: set('ships'),
-  tycoon: set('streets', 'beans'),
+  tycoon: set('streets', 'beans', 'pablo'),
 };
 export const TROPHY_GROUPS = Object.keys(TROPHY_GAMES) as (keyof typeof TROPHY_GAMES)[];
 /** Hier gewinnt man gegen das Haus. Das zählt als gespielt, nie als Sieg. */

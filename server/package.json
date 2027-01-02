@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "better-auth": "^1.7.32",
+    "flag-icons": "7.10.0",
     "kysely": "^0.29.10",
     "pg": "^8.23.1",
     "shared": "workspace:*",

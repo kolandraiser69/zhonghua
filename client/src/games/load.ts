@@ -39,9 +39,14 @@ const files = {
   ludo: () => import('./LudoGame.tsx'),
   pairs: () => import('./PairsGame.tsx'),
   sketch: () => import('./SketchGame.tsx'),
+  doodles: () => import('./ChainGame.tsx'),
+  tales: () => import('./ChainGame.tsx'),
+  songspy: () => import('./SongspyGame.tsx'),
   city: () => import('./CityGame.tsx'),
   whoami: () => import('./WhoamiGame.tsx'),
   bluff: () => import('./BluffGame.tsx'),
+  flags: () => import('./QuizGame.tsx'),
+  runes: () => import('./QuizGame.tsx'),
   memes: () => import('./MemesGame.tsx'),
   fortune: () => import('./FortuneGame.tsx'),
   beans: () => import('./BeansGame.tsx'),
@@ -56,6 +61,8 @@ const files = {
   wires: () => import('./WiresGame.tsx'),
   chase: () => import('./ChaseGame.tsx'),
   drakes: () => import('./DrakesGame.tsx'),
+  pablo: () => import('./PabloGame.tsx'),
+  fever: () => import('./FeverGame.tsx'),
   canasta: () => import('./CanastaGame.tsx'),
 } satisfies Record<GameId, () => Promise<unknown>>;
 
@@ -101,6 +108,9 @@ export const HalmaGame = lazy(() => files.halma().then((f) => only(f.HalmaGame))
 export const LudoGame = lazy(() => files.ludo().then((f) => only(f.LudoGame)));
 export const PairsGame = lazy(() => files.pairs().then((f) => only(f.PairsGame)));
 export const SketchGame = lazy(() => files.sketch().then((f) => only(f.SketchGame)));
+export const QuizGame = lazy(() => files.flags().then((f) => only(f.QuizGame)));
+export const ChainGame = lazy(() => files.doodles().then((f) => only(f.ChainGame)));
+export const SongspyGame = lazy(() => files.songspy().then((f) => only(f.SongspyGame)));
 export const CityGame = lazy(() => files.city().then((f) => only(f.CityGame)));
 export const BluffGame = lazy(() => files.bluff().then((f) => only(f.BluffGame)));
 export const MemesGame = lazy(() => files.memes().then((f) => only(f.MemesGame)));
@@ -116,6 +126,8 @@ export const WattenGame = lazy(() => files.watten().then((f) => only(f.WattenGam
 export const SkatGame = lazy(() => files.skat().then((f) => only(f.SkatGame)));
 export const WiresGame = lazy(() => files.wires().then((f) => only(f.WiresGame)));
 export const ChaseGame = lazy(() => files.chase().then((f) => only(f.ChaseGame)));
+export const PabloGame = lazy(() => files.pablo().then((f) => only(f.PabloGame)));
+export const FeverGame = lazy(() => files.fever().then((f) => only(f.FeverGame)));
 export const DrakesGame = lazy(() => files.drakes().then((f) => only(f.DrakesGame)));
 export const CanastaGame = lazy(() => files.canasta().then((f) => only(f.CanastaGame)));
 export const JadeGame = lazy(() => files.jade().then((f) => only(f.JadeGame)));

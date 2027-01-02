@@ -119,7 +119,7 @@ function reveal(state: SketchState, ctx: Ctx): void {
 const allSolved = (state: SketchState, ctx: Ctx): boolean =>
   state.seats.every((s) => s.id === state.drawer || s.solved || !connected(ctx, s.id)) && state.seats.some((s) => s.solved);
 
-function readStroke(input: unknown): Stroke | null {
+export function readStroke(input: unknown): Stroke | null {
   if (!isRecord(input) || !Array.isArray(input.p) || input.p.length < 2 || input.p.length > SKETCH_CHUNK || input.p.length % 2) return null;
   const [c, w] = [cell(input.c, SKETCH_COLORS), cell(input.w, SKETCH_WIDTHS.length)];
   const fits = input.p.every((n: unknown, i) => cell(n, (i % 2 ? SKETCH_HEIGHT : SKETCH_WIDTH) + 1) !== null);

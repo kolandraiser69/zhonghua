@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import {
-  CITY_CATEGORY, CITY_MAX, CITY_MIN, CITY_ROUNDS, CITY_SECONDS, cleanText, FORTUNE_MAX, FORTUNE_TEXT, MEME_ROUNDS, MEME_SECONDS, QUIZ_ROUNDS, QUIZ_SECONDS, SKETCH_ROUNDS, SKETCH_SECONDS, WORD_LANGUAGES, type WordLanguage,
+  FLAG_SETS, GUESS_ROUNDS, GUESS_SECONDS, type FlagSet, DOODLE_SECONDS, TALE_PARTS, TALE_SECONDS, CITY_CATEGORY, CITY_MAX, CITY_MIN, CITY_ROUNDS, CITY_SECONDS, cleanText, FORTUNE_MAX, FORTUNE_TEXT, MEME_ROUNDS, MEME_SECONDS, QUIZ_ROUNDS, QUIZ_SECONDS, SKETCH_ROUNDS, SKETCH_SECONDS, WORD_LANGUAGES, type WordLanguage,
 } from 'shared';
 import { LANGUAGES, useI18n, wordsOf, type MessageKey } from '../i18n/index.ts';
 import { savedEntries, saveEntries } from '../storage.ts';
 import { Choice } from '../ui/controls.tsx';
 import { Option } from '../ui/Press.tsx';
 
-export type PartyGame = 'sketch' | 'city' | 'fortune' | 'bluff' | 'memes';
+export type PartyGame = 'sketch' | 'doodles' | 'tales' | 'city' | 'fortune' | 'bluff' | 'memes' | 'flags' | 'runes';
 interface Props {
   names: string[];
   /** `null`, solange die Angaben nicht reichen. */
@@ -17,6 +17,9 @@ interface Props {
 /** Einstellungen der Partyspiele vor dem Start. */
 export function PartyOptions({ game, ...props }: Props & { game: PartyGame }) {
   if (game === 'bluff' || game === 'memes') return <TalkOptions key={game} quiz={game === 'bluff'} {...props} />;
+  if (game === 'flags' || game === 'runes') return <GuessOptions key={game} flags={game === 'flags'} {...props} />;
+  if (game === 'doodles') return <DoodleOptions {...props} />;
+  if (game === 'tales') return <TaleOptions {...props} />;
   return game === 'sketch' ? <SketchOptions {...props} /> : game === 'city' ? <CityOptions {...props} /> : <FortuneOptions {...props} />;
 }
 
@@ -36,6 +39,47 @@ function SketchOptions({ onChange }: Props) {
       <Choice label={t('wordLanguage')} value={words} onChange={setWords} options={WORD_LANGUAGES.map((id) => ({ value: id, label: LANGUAGES[id].name, lang: id }))} />
       <Choice label={t('rounds')} value={rounds} onChange={setRounds} options={SKETCH_ROUNDS.map((n) => ({ value: n, label: number(n) }))} />
       <Choice label={t('timer')} value={seconds} onChange={setSeconds} options={SKETCH_SECONDS.map((n) => ({ value: n, label: t('seconds', { n }) }))} />
+    </>
+  );
+}
+
+function GuessOptions({ flags, onChange }: Props & { flags: boolean }) {
+  const { t, number } = useI18n();
+  const [set, setSet] = useState<FlagSet>('now');
+  const [rounds, setRounds] = useState<number>(10);
+  const [seconds, setSeconds] = useState<number>(20);
+  useReport({ rounds, seconds, ...(flags ? { set } : {}) }, onChange);
+  return (
+    <>
+      {flags && <Choice label={t('qzSet')} value={set} onChange={setSet} options={FLAG_SETS.map((id) => ({ value: id, label: t(`qzSet.${id}`) }))} />}
+      <Choice label={t('qzCount')} value={rounds} onChange={setRounds} options={GUESS_ROUNDS.map((n) => ({ value: n, label: number(n) }))} />
+      <Choice label={t('qzTime')} value={seconds} onChange={setSeconds} options={GUESS_SECONDS.map((n) => ({ value: n, label: t('seconds', { n }) }))} />
+    </>
+  );
+}
+
+function DoodleOptions({ onChange }: Props) {
+  const { t, language } = useI18n();
+  const [words, setWords] = useState<WordLanguage>(wordsOf(language));
+  const [seconds, setSeconds] = useState<number>(90);
+  useReport({ language: words, seconds }, onChange);
+  return (
+    <>
+      <Choice label={t('dzIdeas')} value={words} onChange={setWords} options={WORD_LANGUAGES.map((id) => ({ value: id, label: LANGUAGES[id].name, lang: id }))} />
+      <Choice label={t('dzTime')} value={seconds} onChange={setSeconds} options={DOODLE_SECONDS.map((n) => ({ value: n, label: t('seconds', { n }) }))} />
+    </>
+  );
+}
+
+function TaleOptions({ onChange }: Props) {
+  const { t, number, language } = useI18n();
+  const [parts, setParts] = useState<number>(5);
+  const [seconds, setSeconds] = useState<number>(120);
+  useReport({ language: wordsOf(language), parts, seconds }, onChange);
+  return (
+    <>
+      <Choice label={t('taParts')} value={parts} onChange={setParts} options={TALE_PARTS.map((n) => ({ value: n, label: number(n) }))} />
+      <Choice label={t('taTime')} value={seconds} onChange={setSeconds} options={TALE_SECONDS.map((n) => ({ value: n, label: t('seconds', { n }) }))} />
     </>
   );
 }

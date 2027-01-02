@@ -188,10 +188,18 @@ function Game({ table }: { table: TableView }) {
       return <Games.IslesGame view={table.view} />;
     case 'streets':
       return <Games.StreetsGame view={table.view} />;
+    case 'doodles':
+    case 'tales':
+      return <Games.ChainGame key={table.game} game={table.game} view={table.view} />;
+    case 'songspy':
+      return <Games.SongspyGame view={table.view} />;
     case 'sketch':
       return <Games.SketchGame view={table.view} />;
     case 'city':
       return <Games.CityGame view={table.view} />;
+    case 'flags':
+    case 'runes':
+      return <Games.QuizGame key={table.game} view={table.view} />;
     case 'bluff':
       return <Games.BluffGame view={table.view} />;
     case 'memes':
@@ -226,6 +234,10 @@ function Game({ table }: { table: TableView }) {
       return <Games.WiresGame view={table.view} />;
     case 'chase':
       return <Games.ChaseGame view={table.view} />;
+    case 'pablo':
+      return <Games.PabloGame view={table.view} />;
+    case 'fever':
+      return <Games.FeverGame view={table.view} />;
     case 'drakes':
       return <Games.DrakesGame view={table.view} />;
     case 'canasta':
